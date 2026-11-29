@@ -1,9 +1,9 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-10-28 · mode: off-season, iced** (Portola and ACL are
-done, and Kevin is pausing the project; the next festivals friends have crews
-for are EDC Orlando, Nov 6–8, and Seismic, Nov 13–15: full by-day lineups,
-no set times as of Oct 28)
+**last-updated: 2026-11-29 · mode: off-season, iced** (the 2026 season is
+over: EDC Orlando and Seismic 9 ran in November on their by-day lineups, and
+their set times never went in. The 2027 plan waits on Kevin's look, item 9
+under Open with Kevin)
 
 Where things stand, on one screen. Change stale lines in place; the story of
 how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
@@ -39,12 +39,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Off-season: what still moves
 
-- **Set-time drops.** EDC Orlando (not out on Oct 28; FestiPlannr guessed
-  around Oct 30) and Seismic (around Nov 9) have crews with picks. When a
-  festival posts its times, it is a data-only push under the standing OK
-  (validator + freeze + tests): `docs/fest-update-runbook.md`. Nothing
-  watches for the drop, so while the project is iced a drop waits for Kevin
-  to open a session and say "EDC set times are out"; a phone left open
+- **Set-time drops.** When a festival posts its times, it is a data-only
+  push under the standing OK (validator + freeze + tests):
+  `docs/fest-update-runbook.md`. Nothing watches for the drop yet (the 2027
+  plan's lineup watch would), so a drop waits for Kevin to open a session
+  and say "the set times are out"; a phone left open
   picks the data up when it comes back to the app (v116).
 - **ACL's weekend 2** ran on the Aug 27 posters; it was never re-read. It
   is history now.
@@ -113,6 +112,11 @@ Each has a default; "3: yes" is enough.
 8. **Ray's fork (raypp2)**: before any of his code comes over, say in one
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.
+9. **The 2027 season** (2026-11-29): Austin seasons (built Sept, never
+   merged), Dallas–Fort Worth, the 2027 festivals and cheap upkeep, laid
+   out for his look with six calls on picks:
+   `claude-plans/2026-11-29-season-2027/PLAN.md`. Nothing builds until his
+   Go.
 
 ## Next, when there is time
 

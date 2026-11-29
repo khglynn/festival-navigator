@@ -30,6 +30,13 @@ code, tests or AGENTS.md cite stay at this level; finished arcs move to
 - `2026-07-12-taste-rubric.md`: the judgment calls a surface is checked
   against before it counts as finished (draft).
 
+## The 2027 season
+
+- `2026-11-29-season-2027/PLAN.md`: Austin and Dallas–Fort Worth as city
+  seasons, the 2027 festival list with lineup drop dates, the three upkeep
+  loops, and making a festival a data change instead of a release. Waiting
+  on Kevin's look.
+
 ## The 2026 season
 
 - `2026-09-25-portola-live/`: live ops for Portola and ACL. `LEDGER.md` has
