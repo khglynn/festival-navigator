@@ -218,7 +218,12 @@ function festivalsSection(ctx, actions) {
     const doc = docOf(p.token);
     return !!doc && (Object.keys(model.picksFor(doc, p.fid)).length > 0 || model.totalNoteCount(doc, p.fid) > 0);
   };
+  const listStart = wrap.children.length;
   appendPairs(wrap, pairs, FESTIVAL_INDEX, { row: settingsRow, kept: hasSomething });
+  // The list's first head ("City seasons", "Past festivals", "More"), if it
+  // has one: the crew's own festivals below go just above it, with the other
+  // festivals, never under whichever head came last (review of #108).
+  const firstHead = [...wrap.children].slice(listStart).find((n) => n.classList.contains('micro-label')) || null;
   // This crew's own researched festivals (v119, 2026-10-30). The rows above
   // come from the crew doc, which names a festival only once someone picks in
   // it, so a custom saved a moment ago had no row anywhere and "Saved — find
@@ -232,7 +237,7 @@ function festivalsSection(ctx, actions) {
     shown.add(f.id);
     // The row reads this crew's own copy, not the shared catalog entry, which
     // another crew's custom with the same id may have written first.
-    wrap.appendChild(festRow(f, { muted: f.status === 'archived', chev: true, sub: f.dates || '', onPick: () => actions.switchFestival(f.id) }));
+    wrap.insertBefore(festRow(f, { muted: f.status === 'archived', chev: true, sub: f.dates || '', onPick: () => actions.switchFestival(f.id) }), firstHead);
   }
 
   const add = el('button', '', '+ Add a festival');

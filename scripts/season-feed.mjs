@@ -44,6 +44,12 @@ const FREEZE = join(ROOT, 'tests/fixtures/live-pick-keys.json');
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry');
 
+// Do512's robots.txt (checked 2026-11-30) blocks no reader and allows the
+// /venues/<slug>.json pages this reads, but the server answers a named,
+// honest user agent with 403, so this one reads as a browser. Its sister site
+// Do214 disallows ClaudeBot and GPTBot by name, which is why Dallas does not
+// read it; whether Austin keeps reading Do512 this way is Kevin's call
+// (review of #108; claude-plans/2026-11-29-season-2027/PLAN.md, Sources).
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
 const AUSTIN = { lat: 30.2672, lon: -97.7431, miles: 15 };
 const TZ = 'America/Chicago';

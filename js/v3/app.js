@@ -2527,12 +2527,20 @@ async function stepSeason(dir) {
   if (!to) return;
   seasonStep = { pending: 0 };
   try {
-    // The file first, with nothing moving: a turn is never half a page.
+    // The file first, with nothing moving: a turn is never half a page. The
+    // load is a wait, and the person can leave meanwhile (another crew, a
+    // link): a turn that finds its crew or boot changed does nothing at all,
+    // as the Settings switch does.
+    const token = state.getCrewToken();
+    const gen = bootGeneration;
+    const stillHere = () => state.getCrewToken() === token && bootGeneration === gen
+      && state.activeFestivalId === fest.id;
     try { await loadFestival(to.id); }
     catch {
-      showToast($('toast-root'), 'Can’t open that season offline yet — it loads once you’re back online.');
+      if (stillHere()) showToast($('toast-root'), 'Can’t open that season offline yet — it loads once you’re back online.');
       return;
     }
+    if (!stillHere()) return;
     unzoom({ instant: true, why: 'season step' });
     closeShowMenu({ instant: true });
     const moves = canAnimate($('wall-root'), ctx);
@@ -2548,18 +2556,12 @@ async function stepSeason(dir) {
     // frame until the IN ones exist). The accent changes here, where nothing
     // wearing it can be seen.
     const atTop = window.scrollY < 4;
-    state.setActiveFestivalId(to.id);
-    state.ensureFestivalState(to.id);
-    state.setCurrentDay(null);
-    ctx.query = '';
-    const searchBox = $('search-input');
-    if (searchBox) searchBox.value = '';
-    if (ctx.meName && spotify.isConnected() && spotify.libraryMap()) {
-      try { if (spotify.applyAffinityToCrew(ctx.meName, [...spotify.artistNamesOf(state.fest())]) > 0) sync.scheduleSync(); }
-      catch { /* stale map — "Read it again" in Settings is the recovery */ }
-    }
-    applyFestTheme();
+    enterFestival(to.id, 'season_step');
     repaintWall();
+    // The address follows the season shown (review of #108): boot wrote
+    // `&f=<the season it opened>`, and that hint wins at boot, so a reload or
+    // a copied link went back to the season before (v96's bug, on the arrows).
+    keepWallAddress();
     landSeason(atTop);
     if (moves) {
       const arrive = (els, dx, opts) => animations(els, [{ opacity: 0, transform: `translateX(${s * dx}px)` }, { opacity: 1, transform: 'none' }], { easing: EASE_ARRIVE, fill: 'backwards', ...opts });
@@ -4939,6 +4941,41 @@ function keepWallAddress() {
   } catch { /* an address this history will not take: the next boot writes it */ }
 }
 
+// Entering a festival from a wall that is already up: the Settings switch and
+// the season arrows (review of #108: the arrows had their own copy, which
+// skipped the address, the view count and the per-wall reset). Only a switch
+// that completed gets here; an abandoned load returned before calling it.
+function enterFestival(fid, via) {
+  state.setActiveFestivalId(fid);
+  state.ensureFestivalState(fid);
+  state.setCurrentDay(null);
+  track('fest_view', { via });
+  // A festival opened here is a new wall (Phase 1, Sol's review of v97):
+  // its past is judged now, nothing opened on the last one stays open, and
+  // the last one's view switch leaves no place behind.
+  ctx.pastAt = new Date();
+  ctx.pastOpen.clear();
+  viewPlace = null;
+  // Drop the search query with the festival it belonged to. It used to
+  // survive the switch, so arriving at a festival you had never searched
+  // showed you "No artists match" over a full lineup — the app reporting an
+  // empty festival because of something you typed on a different one.
+  ctx.query = '';
+  const searchBox = $('search-input');
+  if (searchBox) searchBox.value = '';
+  // The scanned library is a device asset: a festival you just added or
+  // switched to badges itself from the library already on this device, no
+  // reconnect, no rescan (SPOT-5; Kevin, 2026-07-12: "If I add fests later
+  // Spotify should just pull").
+  if (ctx.meName && spotify.isConnected() && spotify.libraryMap()) {
+    try {
+      const names = spotify.artistNamesOf(state.fest());
+      if (spotify.applyAffinityToCrew(ctx.meName, [...names]) > 0) sync.scheduleSync();
+    } catch { /* stale map — "Read it again" in Settings is the recovery */ }
+  }
+  applyFestTheme();
+}
+
 function openSettings() {
   closeSheet();
   refreshCtx();
@@ -4968,37 +5005,7 @@ function openSettings() {
         return;
       }
       if (!stillHere()) return;
-      state.setActiveFestivalId(fid);
-      state.ensureFestivalState(fid);
-      state.setCurrentDay(null);
-      track('fest_view', { via: 'switch' });
-      // A festival opened here is a new wall (Phase 1, Sol's review of v97):
-      // its past is judged now, nothing opened on the last one stays open, and
-      // the last one's view switch leaves no place behind. Only a switch that
-      // completed gets here — an abandoned one returned above.
-      ctx.pastAt = new Date();
-      ctx.pastOpen.clear();
-      viewPlace = null;
-      // Drop the search query with the festival it belonged to. It used to
-      // survive the switch, so arriving at a festival you had never searched
-      // showed you "No artists match" over a full lineup — the app reporting an
-      // empty festival because of something you typed on a different one.
-      ctx.query = '';
-      const searchBox = $('search-input');
-      if (searchBox) searchBox.value = '';
-      // The scanned library is a device asset — switching fests badges the
-      // new lineup from the cache, no rescan (SPOT-5).
-      // A festival you just added (or switched to) badges itself from the
-      // library already on this device — no reconnect, no rescan, no trip to
-      // Settings. "If I add fests later Spotify should just pull" (Kevin,
-      // 2026-07-12); this is the "just pull".
-      if (ctx.meName && spotify.isConnected() && spotify.libraryMap()) {
-        try {
-          const names = spotify.artistNamesOf(state.fest());
-          if (spotify.applyAffinityToCrew(ctx.meName, [...names]) > 0) sync.scheduleSync();
-        } catch { /* stale map — "Read it again" in the drill is the recovery */ }
-      }
-      applyFestTheme();
+      enterFestival(fid, 'switch');
       if (!router.requestClose()) closeSettings();
       sync.pollSync();
       maybeOfferBringPicks(); // a festival switch is entering that festival here

@@ -465,6 +465,9 @@ for (const [width, touch, where, reducedMotion] of [[390, true, 'dock', 'no-pref
       assert.ok(winter.prev.shown && winter.next.shown);
       assert.equal(winter.next.x, fall.next.x, 'the › did not move under the thumb');
       assert.equal(winter.prev.x, fall.prev.x);
+      // The address follows the season shown (review of #108): boot wrote
+      // Fall's `f=` into it, and that hint wins at boot.
+      assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('f'), 'austin-winter-2027', 'the address says Winter');
       await press('prev');
       const back = await landed('AUSTIN FALL');
       assert.deepEqual(back.tabs.filter((t) => t !== 'yours'), ['September', 'October', 'November']);
@@ -478,10 +481,65 @@ for (const [width, touch, where, reducedMotion] of [[390, true, 'dock', 'no-pref
       assert.equal(spring.name, 'AUSTIN SPRING');
       assert.ok(spring.lo >= '2027-03-01' && spring.hi <= '2027-05-31', 'the wall is Spring’s, whole');
       assert.deepEqual(spring.tabs.filter((t) => t !== 'yours'), [...new Set(pinnedFile('austin-spring-2027').artists.map((a) => a.day))]);
+      // A reload, or the address copied and opened, stays on the season turned
+      // to. The path is `/f/<id>`, which Vercel rewrites to the app and this
+      // static server does not, so the copy is opened at the root with its
+      // hash (a real document load: the path differs): the `&f=` there is
+      // the hint boot obeys.
+      const copied = new URL(page.url());
+      assert.equal(copied.pathname, '/f/austin-spring-2027', 'the address\u2019s path says Spring');
+      assert.equal(new URLSearchParams(copied.hash.slice(1)).get('f'), 'austin-spring-2027', 'and so does its hash');
+      await page.goto(`${server.origin}/${copied.hash}`, { waitUntil: 'load' });
+      await page.waitForFunction(() => document.querySelectorAll('#wall-root .day-block[data-kind="month"] .card').length > 0, null, { timeout: 15000 });
+      assert.equal((await landed('AUSTIN SPRING')).name, 'AUSTIN SPRING', 'a reload opens Spring, not Fall');
       assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
   });
 }
+
+// A crew's own researched festival (v119) is a festival: in Settings it sits
+// with the festivals, above the first head, never under "City seasons" or
+// "Past festivals" just because the list happened to end there (review of
+// #108).
+test('390: in Settings, a researched festival sits with the festivals, above the City seasons head', { skip }, async () => {
+  const TOKEN = 'season-settings-order-crew'; // a made-up crew, never a real link
+  const doc = {
+    v: 4, meta: { name: 'Seasons', inviteFestId: 'austin-winter-2027' }, spotify: {}, affinity: {},
+    people: { Kevin: { colorIndex: 0 } },
+    festivals: Object.fromEntries(SNAPSHOT.map((f) => [f.id, { selections: {} }])),
+  };
+  const RESEARCHED = {
+    id: 'researched-fest-2027', name: 'Researched Fest', year: 2027, status: 'scheduled', custom: true,
+    dates: 'Jun 4 – 6 2027', location: 'Somewhere, TX', timezone: 'America/Chicago',
+    artists: [{ name: 'Some Act', day: 'Friday' }], days: {},
+  };
+  const { ctx, page } = await pinnedContext({ width: 390, touch: false, doc, token: TOKEN, fest: 'austin-winter-2027' });
+  await ctx.addInitScript(([t, f]) => { localStorage.setItem(`fn_custom_fests_v1_${t}`, JSON.stringify([f])); }, [TOKEN, RESEARCHED]);
+  await ctx.route('**/api/festival-add**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ festivals: [RESEARCHED] }) }));
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  try {
+    await page.goto(`${server.origin}/#g=${TOKEN}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelectorAll('#wall-root .day-block[data-kind="month"] .card').length > 0, null, { timeout: 15000 });
+    await page.click('#dock-fest-link');
+    await page.waitForSelector('#dock-fest-wrap .sort-pop', { state: 'visible' });
+    await motionDone(page);
+    await page.locator('#dock-fest-wrap .sort-pop button.settings').first().click();
+    await page.waitForSelector('#screen-settings', { state: 'visible' });
+    // A festival row's name is its first span's own text (tools.js festRow).
+    await page.waitForFunction(() => [...document.querySelectorAll('#screen-settings .fest-row')].some((n) => /^RESEARCHED FEST$/.test(n.querySelector('span')?.firstChild?.textContent || '')), null, { timeout: 8000 });
+    const order = await page.evaluate(() => {
+      const nameOf = (n) => n.querySelector('span')?.firstChild?.textContent || '';
+      const row = [...document.querySelectorAll('#screen-settings .fest-row')].find((n) => nameOf(n) === 'RESEARCHED FEST');
+      return [...row.parentElement.children].map((n) => (n.classList.contains('micro-label') ? `head:${n.textContent}` : n.classList.contains('fest-row') ? nameOf(n) : null)).filter(Boolean);
+    });
+    const at = order.indexOf('RESEARCHED FEST');
+    const seasonsHead = order.findIndex((x) => /^head:city seasons$/i.test(x));
+    assert.ok(seasonsHead > 0, `the list has its City seasons head: ${JSON.stringify(order)}`);
+    assert.ok(at >= 0 && at < seasonsHead, `the researched festival is above it: ${JSON.stringify(order)}`);
+    assert.deepEqual(errors, []);
+  } finally { await ctx.close(); }
+});
 
 test('a festival never shows the season chevrons', { skip }, async () => {
   const { ctx, page } = await openSeason({ width: 390, touch: true }).catch(() => ({}));
