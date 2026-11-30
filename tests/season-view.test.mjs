@@ -419,13 +419,20 @@ test('the description line: its window, then when the feed last read it — toda
   assert.equal(seasonLine(m, CT('2027-01-03')), 'Dec 2026 – Feb 2027 · updated Sep 25, 2026');
   assert.equal(seasonLine({ ...m, status: 'archived' }, CT('2027-03-03')), 'Dec 2026 – Feb 2027', 'a season that is over is not read any more');
   assert.equal(seasonLine(m, CT('2027-03-03')), 'Dec 2026 – Feb 2027', '— over by its window, before the feed has marked it archived');
-  // Every place it shows says the same words: the header / Settings card
-  // line, and the Settings / add-a-fest rows.
-  const frag = festPlaceLine(m);
+  // Every place it shows says the same words, at the same moment: the header /
+  // Settings card line, and the Settings / add-a-fest rows. The moment is
+  // passed, never read off the clock (review of #108: past Feb 28, 2027 the
+  // real clock drops "updated" and the test would go red on a date).
+  const at = CT('2026-09-25', '20:00');
   const host = document.createElement('div');
-  host.appendChild(frag);
-  assert.match(host.textContent, /^Dec 2026 – Feb 2027 · updated /);
-  assert.match(festRow(m, { onPick: () => {} }).querySelector('.fest-dates').textContent, /^Dec 2026 – Feb 2027 · updated /);
+  host.appendChild(festPlaceLine(m, 'fest-place', at));
+  assert.equal(host.textContent, seasonLine(m, at));
+  assert.equal(festRow(m, { onPick: () => {}, now: at }).querySelector('.fest-dates').textContent, seasonLine(m, at));
+  const over = CT('2027-03-03');
+  const after = document.createElement('div');
+  after.appendChild(festPlaceLine(m, 'fest-place', over));
+  assert.equal(after.textContent, 'Dec 2026 – Feb 2027', 'and the same words once it is over');
+  assert.equal(festRow(m, { onPick: () => {}, now: over }).querySelector('.fest-dates').textContent, 'Dec 2026 – Feb 2027');
   // A season's label is its name and year: no month from startsOn ("Dec '27").
   assert.deepEqual(model.festLabelFor('austin-winter-2027', REAL_INDEX), { name: 'Austin Winter', year: "'27", accent: winter.accent });
 });

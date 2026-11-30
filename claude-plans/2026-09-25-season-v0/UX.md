@@ -1,5 +1,10 @@
 # The Austin season: goals, UX and live-usage rules (2026-09-25)
 
+> **Superseded (2026-11-30):** the seasons went onto main in PR #108; where
+> things stand and what comes next is `claude-plans/2026-11-29-season-2027/PLAN.md`.
+> This file is the September build's history: its branch, preview and
+> "production is untouched" lines describe September, not now.
+
 Written after Kevin's mid-build note (~1:45 PM PT): "recenter and think
 through the goals and ux of these new views … be thoughtful about the live
 usage, the fact that folks are live using the app rn." It sits beside

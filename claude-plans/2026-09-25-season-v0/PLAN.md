@@ -1,5 +1,10 @@
 # Austin season v0: the build Kevin can show off this week (2026-09-25)
 
+> **Superseded (2026-11-30):** the seasons went onto main in PR #108; where
+> things stand and what comes next is `claude-plans/2026-11-29-season-2027/PLAN.md`.
+> This file is the September build's history: its branch, preview and
+> "production is untouched" lines describe September, not now.
+
 **Kevin, 2026-09-25 ~1 PM PT:** "Let's do it now if it's safe - I'd love to
 show it off this week." Background: `claude-plans/2026-09-24-city-seasons/`
 on branch `seasons/kickoff` (STUDY.md, KEVIN-NOTES-ROUND1.md, BUILD-PLAN.md).

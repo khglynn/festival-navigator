@@ -112,7 +112,8 @@ Each has a default; "3: yes" is enough.
 8. **Ray's fork (raypp2)**: before any of his code comes over, say in one
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.
-9. **The 2027 season** (2026-11-29): Go on all six picks, plus theatre.
+9. **The 2027 season** (2026-11-29): his Go, on the look page's six picks
+   ("Didn't change any of your picks"), plus theatre.
    v120 (branch `gabby/festival-2027-season`) brings the Austin seasons
    onto main, Fall '26 to Fall '27, theatre included; its PR waits for his
    Approve (public repo). Next PRs, in order: the festival index out of the

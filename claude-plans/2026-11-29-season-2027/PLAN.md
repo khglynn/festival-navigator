@@ -1,7 +1,10 @@
 # The 2027 season: cities, festivals, and upkeep that costs almost nothing (2026-11-29)
 
-**Status: building.** Kevin said Go on 2026-11-29 with all six picks as
-set, and added theatre. Step 1 (the seasons onto main, theatre included) is
+**Status: building.** Kevin, 2026-11-29, answering the look page in his
+Gabby thread: "Good stuff! Didn't change any of your picks but left some
+notes thanks much. We're doing theatre shows too yeah?" So the six picks
+stand as set, theatre is added, and his notes on the page are still to be
+read (they couldn't be opened from the building session's login). Step 1 (the seasons onto main, theatre included) is
 PR #108; steps 2 and 3 below are next, and step 1's own leftovers are listed
 under it.
 

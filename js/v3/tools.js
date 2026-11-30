@@ -79,7 +79,7 @@ export const el = (tag, css, text) => {
 //
 // `sub` lets Settings add its pick counts without forking the component;
 // `chev` lets it keep its drill-in affordance. Everything else is shared.
-export function festRow(f, { muted = false, sub, chev = false, onPick }) {
+export function festRow(f, { muted = false, sub, chev = false, onPick, now = new Date() }) {
   const row = el('button', 'width: 100%;');
   row.className = 'fest-row';
   if (muted) row.style.opacity = '.72';
@@ -89,7 +89,7 @@ export function festRow(f, { muted = false, sub, chev = false, onPick }) {
   nm.appendChild(el('span', 'font-size: .65em; opacity: .75;', ' ' + (f.year || '')));
   left.appendChild(nm);
   // A city season's line says its window and when it was last updated.
-  const subEl = el('div', '', sub !== undefined ? sub : (f.kind === 'season' ? seasonLine(f) : (f.dates || '')));
+  const subEl = el('div', '', sub !== undefined ? sub : (f.kind === 'season' ? seasonLine(f, now) : (f.dates || '')));
   subEl.className = 'fest-dates';
   left.appendChild(subEl);
   row.appendChild(left);

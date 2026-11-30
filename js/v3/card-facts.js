@@ -546,12 +546,12 @@ export function placeDoor(text, url, className) {
 // carry an aside after the venue ("Zilker Park · both weekends"); only the
 // venue is the door, the aside stays text. ONE builder for the wall header
 // and the Settings fest card, so they can never say different things.
-export function festPlaceLine(fest, className = 'fest-place') {
+export function festPlaceLine(fest, className = 'fest-place', now = new Date()) {
   const frag = document.createDocumentFragment();
   // A city season describes itself by its window and when the feed last read
   // it — "Dec 2026 – Feb 2027 · updated Sep 25" (events.js seasonLine, the one
   // builder every list shares). Its name already says the city.
-  if (isSeason(fest)) { frag.append(seasonLine(fest)); return frag; }
+  if (isSeason(fest)) { frag.append(seasonLine(fest, now)); return frag; }
   const bits = [];
   const [venue, ...aside] = (fest.subtitle || '').split(' · ');
   const place = venue || fest.location || '';

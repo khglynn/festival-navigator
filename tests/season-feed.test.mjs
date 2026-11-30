@@ -155,3 +155,18 @@ test('the Long Center answers to its main hall’s name, so one show is never li
   assert.equal(feed.venueName('Dell Hall at the Long Center'), 'Long Center');
   assert.equal(feed.venueName('Long Center for the Performing Arts'), 'Long Center');
 });
+
+test('a Do512 bill: the act the title names headlines, else the first act (review of #108)', () => {
+  assert.deepEqual(feed.billOf('Rossi. at The Concourse Project', ['Blaise Bracic', 'Rossi.']), { headliner: 'Rossi.', with: ['Blaise Bracic'] },
+    'an alphabetical list does not crown the support act');
+  assert.deepEqual(feed.billOf('The Jungle Show w/ Gibbons, Vaughan', ['Billy F Gibbons', 'Jimmie Vaughan', 'Mike Flanigin']), { headliner: 'Billy F Gibbons', with: ['Jimmie Vaughan', 'Mike Flanigin'] },
+    'a title naming none of its acts is never the name: YOURS matches by name');
+  assert.deepEqual(feed.billOf('Spoon with The Lemonheads', ['The Lemonheads', 'Spoon']), { headliner: 'Spoon', with: ['The Lemonheads'] }, 'the earliest-named act');
+  assert.deepEqual(feed.billOf('An Evening of Songs', ['Ashe', 'Fink']), { headliner: 'Ashe', with: ['Fink'] }, 'two acts the title does not name: the first, as before');
+  assert.deepEqual(feed.billOf('Sap at Mohawk', ['Sapphire Lane']), { headliner: 'Sapphire Lane', with: [] }, 'a name is matched whole, never inside another word');
+  assert.equal(feed.billOf('Toadies', []).headliner, 'Toadies', 'no list: the title is the bill');
+  assert.equal(feed.billOf("Antone's R&B Christmas: LaLa Brooks (The Crystals), Willie Buck & More", ['La La Brooks', 'Soul Man Sam', 'Willie Buck']).headliner, 'La La Brooks',
+    'the same letters without the spaces: the act named first headlines');
+  assert.equal(feed.billOf('Big Sapphire Night', ['Sap', 'Lone Star']).headliner, 'Sap', 'a short name never matches inside a word (nothing named: the first act)');
+  assert.equal(feed.billOf('Big Sapphire Night', ['Lone Star', 'Sap']).headliner, 'Lone Star');
+});
