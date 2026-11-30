@@ -109,6 +109,10 @@ export default async function handler(req, res) {
     for (const a of Array.isArray(candidate.artists) ? candidate.artists : []) {
       if (a && typeof a === 'object') { delete a.page; delete a.tickets; }
     }
+    // Research finds festivals; a city season only ever comes from the season
+    // feed. A stray `kind` from the model would fail validation or, worse,
+    // make a festival render as a season.
+    if (candidate && typeof candidate === 'object') delete candidate.kind;
     // A researched stage grid stands whole or falls back to the lineup, with
     // the reason riding along for the preview (_lib/festival-research.mjs).
     const { gridNote, added } = settleGrid(candidate);

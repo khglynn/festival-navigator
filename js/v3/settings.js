@@ -13,11 +13,11 @@ import { colorIndexOf, meterChip, crewMark } from './wall.js';
 import { meterOf, whoCorner } from './aura.js';
 import { festPlaceLine } from './card-facts.js'; // the fest's place line, shared with the wall header
 import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track } from '../errlog.js';
-import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, openDayImage, gearIcon, lineGlyph } from './tools.js';
+import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, openDayImage, gearIcon, lineGlyph, appendPairs } from './tools.js';
 import { router } from './router.js';
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText } from '../util.js';
-import { cancelledNames } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
+import { cancelledNames, isSeason, seasonLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
 
 // {lowPower, stayOffline, crashReports}. The key's home is js/errlog.js: the
 // crash reporter reads Off and Stay offline before any other module runs.
@@ -192,23 +192,33 @@ function festivalsSection(ctx, actions) {
   // landing rows do. Adding a fest goes to the shared multi-pick page.
   const pairs = model.landingPairs(crew.knownCrews(), state.cachedDoc, FESTIVAL_INDEX)
     .filter((p) => p.fid && !(p.token === state.getCrewToken() && p.fid === state.activeFestivalId));
-  for (const p of pairs) {
+  // The seasons follow the festivals under their own small head — the next
+  // two, and any this crew already has something in; the rest behind "Later
+  // seasons" — and past festivals after them get theirs (tools.js appendPairs,
+  // the landing's own list).
+  const docOf = (token) => (token === state.getCrewToken() ? state.crewDoc : state.cachedDoc(token));
+  const settingsRow = (p) => {
     const meta = FESTIVAL_INDEX.find((f) => f.id === p.fid)
       || { id: p.fid, name: model.festLabelFor(p.fid, FESTIVAL_INDEX).name };
     const sameCrew = p.token === state.getCrewToken();
     const picks = sameCrew ? Object.keys(model.picksFor(state.crewDoc, p.fid)).length : 0;
     const names = p.people.map((x) => x.name);
-    wrap.appendChild(festRow(meta, {
-      muted: meta.status === 'archived',
+    return festRow(meta, {
+      muted: !!p.past,
       chev: true,
       sub: [
-        meta.dates,
+        meta.kind === 'season' ? seasonLine(meta) : meta.dates,
         sameCrew && picks ? `${picks} artist${picks === 1 ? '' : 's'} picked` : '',
         !sameCrew && names.length > 1 ? names.slice(0, 3).join(', ') : '',
       ].filter(Boolean).join(' · '),
       onPick: () => (sameCrew ? actions.switchFestival(p.fid) : actions.openBoard(p.token, p.fid)),
-    }));
-  }
+    });
+  };
+  const hasSomething = (p) => {
+    const doc = docOf(p.token);
+    return !!doc && (Object.keys(model.picksFor(doc, p.fid)).length > 0 || model.totalNoteCount(doc, p.fid) > 0);
+  };
+  appendPairs(wrap, pairs, FESTIVAL_INDEX, { row: settingsRow, kept: hasSomething });
   // This crew's own researched festivals (v119, 2026-10-30). The rows above
   // come from the crew doc, which names a festival only once someone picks in
   // it, so a custom saved a moment ago had no row anywhere and "Saved — find
@@ -914,7 +924,9 @@ export function renderSettings(root, ctx, actions) {
     list.appendChild(linkRow(`Import from the ${fest.name} app`, () => actions.openImport()));
   }
   list.appendChild(linkRow('Export picks', () => openSub('sub:export')));
-  list.appendChild(linkRow('Day image', () => openSub('sub:day-image')));
+  // A city season has no day to frame (a month is hundreds of shows), so it
+  // offers no day image rather than one saying "no lineup yet".
+  if (!isSeason(state.fest())) list.appendChild(linkRow('Day image', () => openSub('sub:day-image')));
   // Which build this phone runs, and the way to a newer one (v90) — beside
   // Diagnostics, the other row a "still broken?" conversation needs.
   list.appendChild(updateRow());

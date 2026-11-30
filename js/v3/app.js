@@ -8,19 +8,20 @@ import * as crew from '../crew.js';
 import * as sync from '../sync.js';
 import * as spotify from '../spotify.js';
 import * as model from './model.js';
-import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX } from '../festivals.js';
-import { renderWall, listOffered, refreshCard, showToast, wireScrollspy, restDayRow, holdDayRowEdges, colorIndexOf, positionNowLines, positionNowMarks, scrollToNowLine, dayNavOf, roomsOf, cardFor, roomOf, isStripScroller, DAY_ANCHOR, wallAnchors, pickWallAnchor, resolveWallAnchor, festLinkLabel, nowLanding, nowStops, nowStep, nowPulseable, nowLabelOf, nowSaid, stackRowKey, listFilters, rowKey } from './wall.js';
+import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX, defaultFestivalId } from '../festivals.js';
+import { renderWall, listOffered, refreshCard, showToast, wireScrollspy, restDayRow, holdDayRowEdges, colorIndexOf, positionNowLines, positionNowMarks, scrollToNowLine, dayNavOf, roomsOf, cardFor, roomOf, isStripScroller, DAY_ANCHOR, wallAnchors, pickWallAnchor, resolveWallAnchor, festLinkLabel, nowLanding, nowStops, nowStep, nowPulseable, nowLabelOf, nowSaid, stackRowKey, listFilters, rowKey, dockLinkLabel, LOCATION_KEY } from './wall.js';
 import { loadPeopleFilter, savePeopleFilter, togglePerson, pruneToActive, loadFolded, saveFolded, applyFoldToggle, showOf, foldFromShow, showLabel, foldIsSet, showSeeded, rememberShowSeeded, loadView, saveView, viewIsSet, LIST, BOARD } from './filters.js';
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate } from './motion.js';
 import { scrolledBefore, rememberScrolled, dayOfScrollKey, festivalClock } from './now.js';
 import { dayLabelParts } from '../time.js';
-import { disclosureFold, eqLoader, festRow, gearIcon, lineGlyph } from './tools.js';
+import { disclosureFold, eqLoader, festRow, gearIcon, lineGlyph, seasonsHead, appendPairs, laterSeasonsFold } from './tools.js';
 import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys } from './notes.js';
 import { renderSettings, appSettings, openSubviewByKey } from './settings.js';
 import { onStorageWriteFail, saveLS, errorText, timeoutSignal } from '../util.js';
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
 import { wireCardZoom, wireCardFocusZoom, zoomCard, unzoom, dismissZoom, zoomedCard, zoomContains, zoomSnapshot, refreshZoom, festPlaceLine, fingerHand, keyHand, focusQuietly } from './card-facts.js';
 import { hookGlobalErrors, configureReports, record, track } from '../errlog.js';
+import { isSeason, seasonLine, seasonLead, seasonIsOver, seasonNeighbours } from './events.js'; // a city season (2026-09-25)
 // The crash journal listens from the first module tick — an error during
 // boot is exactly the kind nobody can describe later (2026-08-31). index.html
 // hooks it earlier still, from a module script of its own; this second call
@@ -299,7 +300,9 @@ function refreshCtx() {
 // axis is visible; notes.js reads the answer and never re-derives it.
 function festDatesOf() {
   const fest = state.fest();
-  if (!fest) return [];
+  // A city season has no date doors (its months carry no dates), so there is
+  // nothing to list — and no reason to build its model on every tap.
+  if (!fest || isSeason(fest)) return [];
   const out = [];
   const seen = new Set();
   // The fold is stripped too: a hidden day renders nothing on the wall, but a
@@ -1349,7 +1352,9 @@ function wallUrl(token) {
   const fid = state.festivalForLinks();
   const own = !!fid && !state.isShownForNow();
   const list = own && listOffered(state.fest()) && loadView(fid) === LIST;
-  const show = own ? showOf(roomsOnWall(), loadFolded(fid)) : null;
+  // A city season's location filter stays on this phone (UX.md: device-local
+  // like every fold); fifty-odd locations in a link would outgrow its QR.
+  const show = own && !isSeason(state.fest()) ? showOf(roomsOnWall(), loadFolded(fid)) : null;
   return crew.crewLink(token, fid, null, show, list ? LIST : null);
 }
 
@@ -1386,16 +1391,51 @@ function applyLocalPick(artist, person, level) {
 function applyFestTheme() {
   const fest = state.fest();
   document.body.style.setProperty('--fest', fest.accent || '192, 132, 252');
+  // A city season's chrome (the chevrons' fixed ends): CSS reads this class.
+  document.body.classList.toggle('is-season', isSeason(fest));
   $('fest-name').textContent = fest.name.toUpperCase();
   $('fest-year').textContent = fest.year || '';
   $('fest-sub').replaceChildren(festPlaceLine(fest)); // the venue is a door to the map when the fest file knows where it is
   // Dock (mobile bottom) and day rail (desktop top) carry the same fest
   // name + sync dot — one component vocabulary, two positions (note 1.1).
-  $('dock-fest-name').textContent = festLinkLabel(fest);
+  $('dock-fest-name').textContent = dockLinkLabel(fest);
   $('rail-fest-name').textContent = festLinkLabel(fest);
+  holdSeasonNameWidth(fest);
   document.title = `${fest.name} — Festival Navigator`;
   startFavicon(fest.accent, { lowPower: ctx.lowPower });
 }
+
+// On a city season the name at the end of the dock and the rail is as wide
+// as the widest of the city's seasons ("AUSTIN WINTER '27"), so turning from
+// Fall to Winter never shoves the › chevron beside it (Kevin: the chevrons
+// "stay put"). Measured on the live element, one label at a time; a festival
+// gets its natural width back.
+function holdSeasonNameWidth(fest) {
+  for (const [id, label] of [['dock-fest-name', dockLinkLabel], ['rail-fest-name', festLinkLabel]]) {
+    const el = $(id);
+    if (!el) continue;
+    el.style.minWidth = '';
+    if (!isSeason(fest) || !el.getClientRects().length) continue;
+    const mine = el.textContent;
+    let widest = 0;
+    for (const r of FESTIVAL_INDEX.filter((x) => x.kind === 'season' && (x.location || '') === (fest.location || ''))) {
+      el.textContent = label(r);
+      widest = Math.max(widest, el.getBoundingClientRect().width);
+    }
+    el.textContent = mine;
+    if (widest) el.style.minWidth = `${Math.ceil(widest)}px`;
+  }
+}
+// The display face can land after the first paint, and every width changes
+// with it: measure again then (a fallback face's width held the › 32px off).
+try {
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { const f = state.fest && state.fest(); if (f) holdSeasonNameWidth(f); }, () => {});
+    if (typeof document.fonts.addEventListener === 'function') {
+      document.fonts.addEventListener('loadingdone', () => { const f = state.fest && state.fest(); if (f) holdSeasonNameWidth(f); });
+    }
+  }
+} catch { /* a font set that cannot be asked keeps the first measure */ }
 
 // A member chip has ONE job (2026-08-29): TAP = the people filter (design
 // option A, 2026-08-27) — the wall shows only what that person picked; tap
@@ -1523,11 +1563,23 @@ function tickClock(date = new Date()) {
   // minute tick and whenever the page is shown again.
   if (document.body.dataset.busy === 'show-menu' && !openMenu) delete document.body.dataset.busy;
   if (document.body.dataset.busy === 'plan-drag' && !planDragging()) delete document.body.dataset.busy;
+  // A city season's wall is "from today on": when its day turns (a phone
+  // resumed the next morning, or open past 5 AM), yesterday's shows and THIS
+  // WEEK have to go — a repaint, which holds the week you are reading. Only
+  // the day's turn repaints, never the minute.
+  const fest = state.fest();
+  const app = $('screen-app');
+  if (fest && isSeason(fest) && app && app.style.display !== 'none') {
+    const day = festivalClock(ctx.now || date, fest.timezone || null).iso;
+    if (seasonDay && day !== seasonDay) repaintWall();
+  }
   positionNowLines($('wall-root'), date);
   positionNowMarks($('wall-root'), date);
   settleLeftovers(); // a row that stopped belonging, once nobody is on it
   paintPlan(date); // the same minute decides the peek, and then whether NOW is there at all
 }
+// The season day the wall was last drawn for (repaintWall writes it).
+let seasonDay = null;
 
 // ---- NOW: the jump to what is playing (Kevin, 2026-09-24) -------------------------
 // "an option to the left of the days … if you tap it goes to now. A use case
@@ -2149,6 +2201,18 @@ function maybeOpenOnDay() {
   const tz = state.fest().timezone || null; // the festival's clock, not the phone's
   const key = dayOfScrollKey(ctx.fid, new Date(), tz);
   if (scrolledBefore(key)) return;
+  // A season opens on today (Kevin, at kickoff): the month it is, from
+  // today — which is the first month block, since the wall starts today. The
+  // one thing that can sit above it is YOURS, whose tab arrives in the dock
+  // to say it is there; with no YOURS today is already the top of the page,
+  // and the season's name stays in view.
+  if (isSeason(state.fest())) {
+    const month = document.querySelector('#wall-root .day-block[data-kind="month"]');
+    if (!month) return;
+    if (month.previousElementSibling) landOnDay(month);
+    rememberScrolled(key);
+    return;
+  }
   // During the festival: the now line, or today's first head before doors —
   // a Late nights date counts as today when no grid day is (wall.js
   // scrollToNowLine).
@@ -2305,6 +2369,32 @@ export function dayTab({ key, num = null, anchor = null }, label, { withNum = fa
   return tab;
 }
 
+// A season's YOURS tab arrives the way NOW does (VIEW-BRIEF, 2026-09-25): it
+// fades in from 6px to the left with the beat, and the months beside it slide
+// over to make room, tab by tab — never on a repaint that changed nothing, so
+// the rows are rebuilt as always and only the difference moves. Leaving is
+// quick and plain: the months slide back. Which fests last painted a YOURS,
+// for the life of the page: the first paint of a season with one is its
+// arrival too, as NOW's first appearance is.
+const yoursPainted = new Map();
+const lefts = (row) => new Map([...row.children].map((t) => [t.dataset.day, t.getBoundingClientRect().left]));
+function yoursMoves(rows, before, had) {
+  for (const [i, row] of rows.entries()) {
+    const yours = [...row.children].find((t) => t.dataset.day === 'yours');
+    for (const t of row.children) {
+      if (t === yours || !canAnimate(t, ctx)) continue;
+      const was = before[i].get(t.dataset.day);
+      if (was == null) continue;
+      const dx = was - t.getBoundingClientRect().left;
+      if (Math.abs(dx) >= 1) t.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: CASCADE_MS, easing: EASE_ARRIVE });
+    }
+    if (yours && !had && canAnimate(yours, ctx)) {
+      yours.animate([{ opacity: 0, transform: 'translateX(-6px)' }, { opacity: 1, transform: 'none' }],
+        { duration: CASCADE_MS, delay: STAGGER_MS, easing: EASE_ARRIVE, fill: 'backwards' });
+    }
+  }
+}
+
 function renderDayNav() {
   const dock = $('dock-days');
   const rail = $('rail-days');
@@ -2316,11 +2406,24 @@ function renderDayNav() {
   // The day lit before the rebuild: what the row shows until the spy has
   // read the placed page (wall.js wireScrollspy's initial claim).
   const was = ((dock.querySelector('.day-tab.active') || rail.querySelector('.day-tab.active') || {}).dataset || {}).day || null;
+  // Where the tabs stood, for YOURS's arrival — read only on a season: on a
+  // festival it would be a layout read on every repaint for nothing.
+  const season = isSeason(state.fest()) && !ctx.query;
+  const before = season ? [lefts(dock), lefts(rail)] : null;
   for (const row of [dock, rail]) for (const t of [...row.children]) if (!t.classList.contains('now-tab')) t.remove();
   // The wall is painted first on every path that gets here, so it can be the
   // answer to "which days are there": while a search is on, the tabs are the
   // days it answered and nothing else.
-  for (const day of dayNavOf(state.fest(), ctx, $('wall-root'))) {
+  const tabs = dayNavOf(state.fest(), ctx, $('wall-root'));
+  if (season) {
+    const has = tabs.some((t) => t.kind === 'yours');
+    const had = !!yoursPainted.get(ctx.fid);
+    yoursPainted.set(ctx.fid, has);
+    // A season arriving by the chevrons brings its YOURS with the page turn;
+    // only a YOURS that changes under a season you are on arrives on its own.
+    if (has !== had && !seasonStep) queueMicrotask(() => yoursMoves([dock, rail], before, had));
+  }
+  for (const day of tabs) {
     const at = day.anchor || day.key;
     const jump = () => {
       trackDay(day, 'tap');
@@ -2350,6 +2453,142 @@ function renderDayNav() {
   // something live (a repaint, a search, a hidden room can all change that).
   // Our plan's peek paints first, so the one-NOW rule reads this pass's peek.
   paintPlan();
+  paintSeasonSteps();
+}
+
+// ---- a season's previous / next (Kevin, 2026-09-25) --------------------------------
+// "a next season, previous season thing … little chevron style to the left and
+// right of our months list … And then we can just slide over into the next
+// season. That would be sick with a nice little transition." The storyboard:
+// claude-plans/2026-09-25-season-v0/SLIDE-STORYBOARD.md. The chevrons walk the
+// city's seasons in date order (events.js seasonNeighbours — every season,
+// tucked or over); a festival never shows them.
+const SEASON_STEPS = [['dock-season-prev', -1], ['dock-season-next', 1], ['rail-season-prev', -1], ['rail-season-next', 1]];
+let seasonStep = null; // the slide in flight: { pending } — a tap during it is remembered
+function paintSeasonSteps() {
+  const fest = state.fest();
+  const on = !!fest && isSeason(fest);
+  const { prev, next } = on ? seasonNeighbours(FESTIVAL_INDEX, fest.id) : { prev: null, next: null };
+  for (const [id, dir] of SEASON_STEPS) {
+    const b = $(id);
+    if (!b) continue;
+    b.hidden = !on;
+    const to = dir < 0 ? prev : next;
+    const was = !b.classList.contains('none');
+    b.classList.toggle('none', !to);
+    if (to) {
+      const label = `${dir < 0 ? 'Previous' : 'Next'} season: ${to.name} ${to.year || ''}`.trim();
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      b.tabIndex = 0;
+      // A chevron that gains somewhere to go arrives with the beat.
+      if (on && !was && canAnimate(b, ctx)) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CASCADE_MS, delay: STAGGER_MS * 3, easing: EASE_ARRIVE, fill: 'backwards' });
+    } else {
+      b.removeAttribute('aria-label');
+      b.removeAttribute('title');
+      b.tabIndex = -1; // nothing there: out of the tab order as well as out of sight
+    }
+  }
+}
+// Prefetch the neighbours once a season is on screen, so a turn never waits
+// on the network (the file is in memory by the time a thumb reaches ›).
+function prefetchSeasonNeighbours() {
+  const fest = state.fest();
+  if (!fest || !isSeason(fest)) return;
+  const { prev, next } = seasonNeighbours(FESTIVAL_INDEX, fest.id);
+  for (const r of [prev, next]) if (r) loadFestival(r.id).catch(() => { /* offline: the tap will say so */ });
+}
+// The pieces the page turn moves (SLIDE-STORYBOARD.md): the wall, the month
+// rows, and the season's name wherever it is written.
+const slidePieces = () => ({
+  wall: [$('wall-root')],
+  tabs: [$('dock-days'), $('rail-days')].filter(Boolean),
+  name: [document.querySelector('.app-header .title'), $('fest-sub'), $('dock-fest-name'), $('rail-fest-name')].filter(Boolean),
+});
+const animations = (els, frames, opts) => els.filter((el) => el.getClientRects().length).map((el) => el.animate(frames, opts));
+// Wait for a set of animations to finish. The one reason to stop waiting
+// early is a page that stops drawing (a hidden tab never finishes an
+// animation) — never a clock, which cut the exit short under DevTools'
+// slow motion and would on a phone dropping frames.
+const settle = (anims) => new Promise((resolve) => {
+  let done = false;
+  const end = () => { if (done) return; done = true; document.removeEventListener('visibilitychange', onHide); resolve(); };
+  const onHide = () => { if (document.visibilityState === 'hidden') end(); };
+  if (document.visibilityState === 'hidden') { end(); return; }
+  document.addEventListener('visibilitychange', onHide);
+  Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(end);
+});
+async function stepSeason(dir) {
+  if (seasonStep) { seasonStep.pending = dir; return; } // the last tap wins, after this turn lands
+  const fest = state.fest();
+  if (!fest || !isSeason(fest)) return;
+  const { prev, next } = seasonNeighbours(FESTIVAL_INDEX, fest.id);
+  const to = dir < 0 ? prev : next;
+  if (!to) return;
+  seasonStep = { pending: 0 };
+  try {
+    // The file first, with nothing moving: a turn is never half a page.
+    try { await loadFestival(to.id); }
+    catch {
+      showToast($('toast-root'), 'Can’t open that season offline yet — it loads once you’re back online.');
+      return;
+    }
+    unzoom({ instant: true, why: 'season step' });
+    closeShowMenu({ instant: true });
+    const moves = canAnimate($('wall-root'), ctx);
+    const p = slidePieces();
+    const s = dir; // +1: the page leaves left, the next comes from the right
+    let outs = [];
+    if (moves) {
+      const leave = (els, dx) => animations(els, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-s * dx}px)` }], { duration: OUT_MS, easing: EASE_LEAVE, fill: 'forwards' });
+      outs = [...leave(p.wall, 28), ...leave(p.tabs, 16), ...leave(p.name, 8)];
+      await settle(outs);
+    }
+    // The swap: one task, nothing visible (the OUT animations hold their last
+    // frame until the IN ones exist). The accent changes here, where nothing
+    // wearing it can be seen.
+    const atTop = window.scrollY < 4;
+    state.setActiveFestivalId(to.id);
+    state.ensureFestivalState(to.id);
+    state.setCurrentDay(null);
+    ctx.query = '';
+    const searchBox = $('search-input');
+    if (searchBox) searchBox.value = '';
+    if (ctx.meName && spotify.isConnected() && spotify.libraryMap()) {
+      try { if (spotify.applyAffinityToCrew(ctx.meName, [...spotify.artistNamesOf(state.fest())]) > 0) sync.scheduleSync(); }
+      catch { /* stale map — "Read it again" in Settings is the recovery */ }
+    }
+    applyFestTheme();
+    repaintWall();
+    landSeason(atTop);
+    if (moves) {
+      const arrive = (els, dx, opts) => animations(els, [{ opacity: 0, transform: `translateX(${s * dx}px)` }, { opacity: 1, transform: 'none' }], { easing: EASE_ARRIVE, fill: 'backwards', ...opts });
+      const ins = [
+        ...arrive(p.wall, 36, { duration: GROW_MS + 40 }),
+        ...arrive(p.tabs, 20, { duration: CASCADE_MS + 60, delay: STAGGER_MS }),
+        ...arrive(p.name, 8, { duration: CASCADE_MS, delay: STAGGER_MS * 2 }),
+      ];
+      for (const a of outs) a.cancel();
+      await settle(ins);
+    }
+    sync.pollSync();
+    maybeOfferBringPicks(); // a season switch is entering that season here, like any festival switch
+  } finally {
+    const pending = seasonStep ? seasonStep.pending : 0;
+    seasonStep = null;
+    if (pending) stepSeason(pending);
+  }
+}
+// Where a turned-to season lands (SLIDE-STORYBOARD.md): its first month (today,
+// its first month ahead, or its start) at the top of what you see — the page
+// turns where you were reading, under YOURS when there is one — and from the
+// top of the page, at the top: the turn stays a turn in place.
+function landSeason(atTop) {
+  const month = document.querySelector('#wall-root .day-block[data-kind="month"]');
+  if (atTop || !month) window.scrollTo({ top: 0, behavior: 'auto' });
+  else landOnDay(month);
+  // The open has happened for today: a later close of Settings must not yank.
+  rememberScrolled(dayOfScrollKey(ctx.fid, new Date(), state.fest().timezone || null));
 }
 
 // ---- the show menu (MODEL-V4 §3.1) ------------------------------------------------
@@ -2530,6 +2769,142 @@ function showMenuRow(label, { key = null, on = null, settings = false } = {}) {
   return row;
 }
 
+// ---- a season's locations (2026-09-25, UX.md §3) ----------------------------------
+// On a city season the fest name's menu lists its LOCATIONS (Kevin: "Let's
+// call this location … in pretty much every context"), busiest first with
+// their counts, under "Show · 64 of 69 locations". People have home rooms, so
+// a tap keeps the menu open — unticking five rooms is one visit, not five —
+// and the wall moves under it: that location's cards leave quick and plain,
+// and the cards that stay slide into the room they left (slideSeasonCards).
+// "All locations" leads: one tap back from any filter, or a clean wall to
+// build one up from. Device-local like every fold, never the crew doc.
+const ALL_LOCATIONS = `${LOCATION_KEY}*`;
+function paintLocationMenu(pop, rooms, folded) {
+  const shown = rooms.filter((r) => !folded.has(r.key)).length;
+  const head = pop.querySelector('.pop-head');
+  if (head) head.textContent = `Show · ${shown} of ${rooms.length} locations`;
+  for (const row of pop.querySelectorAll('[data-room]')) {
+    const on = row.dataset.room === ALL_LOCATIONS ? shown === rooms.length : !folded.has(row.dataset.room);
+    row.setAttribute('aria-selected', on ? 'true' : 'false');
+    row.querySelector('.check').textContent = on ? '✓' : '';
+  }
+}
+function buildLocationMenu(rooms, folded) {
+  const pop = document.createElement('ul');
+  pop.className = 'sort-pop locations';
+  pop.setAttribute('role', 'listbox');
+  pop.setAttribute('aria-label', 'Locations on the wall');
+  // The same signature paintShowMenus compares, or every repaint rebuilds it.
+  pop.dataset.rooms = menuSignature(rooms, listOffered(state.fest()));
+  pop.style.display = 'none';
+  const head = document.createElement('li');
+  head.className = 'pop-head';
+  head.setAttribute('role', 'presentation');
+  pop.appendChild(head);
+  const all = showMenuRow('All locations', { key: ALL_LOCATIONS, on: true });
+  all.addEventListener('click', () => {
+    const hiddenNow = rooms.some((r) => (ctx.folded || []).includes(r.key));
+    const others = (ctx.folded || []).filter((k) => !k.startsWith(LOCATION_KEY));
+    setSeasonLocations(hiddenNow ? others : [...others, ...rooms.map((r) => r.key)]);
+  });
+  pop.appendChild(all.parentElement);
+  for (const room of rooms) {
+    const row = showMenuRow(room.label, { key: room.key, on: !folded.has(room.key) });
+    const n = document.createElement('span');
+    n.className = 'count';
+    n.textContent = String(room.count);
+    n.setAttribute('aria-label', `${room.count} show${room.count === 1 ? '' : 's'}`);
+    row.appendChild(n);
+    row.addEventListener('click', () => {
+      const cur = ctx.folded || [];
+      setSeasonLocations(cur.includes(room.key) ? cur.filter((k) => k !== room.key) : [...cur, room.key]);
+    });
+    pop.appendChild(row.parentElement);
+  }
+  const divider = document.createElement('li');
+  divider.className = 'pop-div';
+  divider.setAttribute('role', 'presentation');
+  divider.setAttribute('aria-hidden', 'true');
+  pop.appendChild(divider);
+  const settings = showMenuRow('Settings', { settings: true });
+  settings.addEventListener('click', () => {
+    closeShowMenu({ instant: true });
+    openSettings();
+    router.push('settings');
+  });
+  pop.appendChild(settings.parentElement);
+  paintLocationMenu(pop, rooms, folded);
+  return pop;
+}
+
+// The cards a person can see (and a screen either side), by the identity a
+// repaint keeps — artist, show, room — with where each one is now.
+const cardIdentity = (c) => `${c.dataset.artist}|${c.dataset.occ || ''}|${roomOf(c) || ''}`;
+function cardsInView() {
+  const out = new Map();
+  const h = window.innerHeight;
+  for (const c of document.querySelectorAll('#wall-root .card[data-artist]')) {
+    const r = c.getBoundingClientRect();
+    if (r.bottom > -h / 2 && r.top < h * 1.5) out.set(cardIdentity(c), { card: c, r });
+  }
+  return out;
+}
+// After the repaint: a card that stayed in its row (or its column) slides from
+// where it was — the neighbours making room. A card the reflow carried to
+// another row AND column does not travel: a diagonal across the grid runs it
+// over its neighbours mid-flight (watched in slow motion, 2026-09-25). It
+// fades in where it now is, pushed a little from the side it came from — the
+// next row's start (from the right) or the last row's end (from the left). A
+// card that arrived (a location ticked back on) rises in with the beat.
+// Transforms and opacity only, and only the cards on screen.
+function slideSeasonCards(before) {
+  let arrivals = 0;
+  for (const [id, { card, r }] of cardsInView()) {
+    if (!canAnimate(card, ctx)) return;
+    const was = before.get(id);
+    if (was) {
+      const dx = was.r.left - r.left;
+      const dy = was.r.top - r.top;
+      const moved = Math.abs(dx) >= 1 || Math.abs(dy) >= 1;
+      if (moved && (Math.abs(dx) < 1 || Math.abs(dy) < 1)) {
+        card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: CASCADE_MS + 80, easing: EASE_ARRIVE });
+      } else if (moved) {
+        card.animate([{ opacity: 0, transform: `translateX(${dy > 0 ? 14 : -14}px)` }, { opacity: 1, transform: 'none' }],
+          { duration: CASCADE_MS + 40, delay: STAGGER_MS * 2, easing: EASE_ARRIVE, fill: 'backwards' });
+      }
+    } else if (r.bottom > 0 && r.top < window.innerHeight) {
+      card.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { duration: CASCADE_MS, delay: OUT_MS + Math.min(arrivals, 8) * STAGGER_MS, easing: EASE_ARRIVE, fill: 'backwards' });
+      arrivals += 1;
+    }
+  }
+}
+function setSeasonLocations(next) {
+  const was = new Set(ctx.folded || []);
+  const hiding = new Set(next.filter((k) => !was.has(k)).map((k) => k.slice(LOCATION_KEY.length)));
+  // The setting lands now — memory, storage and ctx; only the leaving is deferred.
+  ctx.folded = next;
+  saveFolded(ctx.fid, next);
+  const before = cardsInView();
+  const finish = () => {
+    repaintWall();
+    slideSeasonCards(before);
+  };
+  const venueOfCard = (c) => { try { return JSON.parse(c.dataset.occ || '{}').venue || null; } catch { return null; } };
+  const leaving = [...before.values()].map((x) => x.card)
+    .filter((c) => hiding.has(venueOfCard(c)) && canAnimate(c, ctx));
+  if (!leaving.length) { finish(); return; }
+  let done = false;
+  const go = () => { if (!done) { done = true; finish(); } };
+  let pending = leaving.length;
+  for (const c of leaving) {
+    const a = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: OUT_MS, easing: EASE_LEAVE, fill: 'forwards' });
+    a.onfinish = () => { pending -= 1; if (pending <= 0) go(); };
+    a.oncancel = a.onfinish;
+  }
+  setTimeout(go, OUT_MS * 3 + 50); // a backgrounded tab must not hang the filter
+}
+
 // The menu (Phase 1, 2026-09-26): the rooms and their checks, a line, the
 // Board · List row, a line, Settings. Each part only where it has something
 // to choose: the rooms where there are two or more (one room cannot be
@@ -2565,6 +2940,7 @@ function viewRow() {
   return li;
 }
 function buildShowMenu(rooms, folded, { views = false } = {}) {
+  if (isSeason(state.fest())) return buildLocationMenu(rooms, folded);
   const pop = document.createElement('ul');
   pop.className = 'sort-pop';
   pop.setAttribute('role', 'listbox');
@@ -2700,6 +3076,10 @@ function paintShowMenus() {
     link.setAttribute('aria-label', 'Show on the wall');
     // A repaint on the 25 s poll must not snatch an open menu away: while the
     // rooms are the same list, the checks are repainted in place.
+    if (existing && existing.dataset.rooms === signature && existing.classList.contains('locations')) {
+      paintLocationMenu(existing, rooms, folded);
+      continue;
+    }
     if (existing && existing.dataset.rooms === signature) {
       for (const row of existing.querySelectorAll('[data-room]')) {
         const on = !folded.has(row.dataset.room);
@@ -2717,6 +3097,31 @@ function paintShowMenus() {
     wrap.appendChild(buildShowMenu(rooms, folded, { views }));
   }
 }
+
+// A season's wall can change height ABOVE where you are standing without you
+// doing anything: YOURS arrives when your Spotify scan lands, grows when a
+// feed adds a show by someone you love. A festival repaint redraws the same
+// shape, but a season's must not carry the months you are reading down the
+// page. So the week you are in (the first room still on screen under the
+// chrome) is read before the repaint and held where it was after it — a
+// no-op when nothing above it changed. Nothing to hold at the top of the page,
+// or when the room you were in is gone.
+function seasonPlace() {
+  if (!isSeason(state.fest()) || !(window.scrollY > 0)) return null;
+  const top = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--jump-offset')) || 8;
+  const room = [...document.querySelectorAll('#wall-root .room')].find((r) => r.getBoundingClientRect().bottom > top);
+  if (!room) return null;
+  return { room: room.dataset.room, week: room.dataset.week || '', top: room.getBoundingClientRect().top };
+}
+function holdSeasonPlace(place) {
+  if (!place) return;
+  const room = [...document.querySelectorAll('#wall-root .room')]
+    .find((r) => r.dataset.room === place.room && (r.dataset.week || '') === place.week);
+  if (!room) return;
+  const dy = room.getBoundingClientRect().top - place.top;
+  if (Math.abs(dy) >= 1) window.scrollTo({ top: window.scrollY + dy, behavior: 'auto' });
+}
+
 
 // ---- the people menu (2026-09-26) ------------------------------------------------
 // Your avatar, at the LEFT of the dock and of the laptop's day rail, opens
@@ -2982,10 +3387,16 @@ function repaintWall({ place = null, byTime = false } = {}) {
   const keepRoom = keep ? roomOf(zoomedCard()) : null;
   unzoom({ instant: !!keep, why: 'wall repaint' });
   refreshCtx();
+  // A season holds the week you are reading when nothing else asked for a
+  // place (seasonPlace); a festival's place comes from the caller.
+  const seasonAt = place ? null : seasonPlace();
+  const fest = state.fest();
+  seasonDay = fest && isSeason(fest) ? festivalClock(ctx.now || new Date(), fest.timezone || null).iso : null;
   ctx.holdRows = hold;
   try { renderWall($('wall-root'), ctx); } finally { ctx.holdRows = null; }
   if (hold.size) watchLeftovers(); // what was held leaves once it is let go
   if (place) keepWallPlace(place, { byTime });
+  else holdSeasonPlace(seasonAt);
   if (keep) {
     const again = cardFor($('wall-root'), keep.artist, keep.occ, { room: keepRoom });
     if (again) zoomCard(again, keep.artist, ctx, { ...keep, instant: true });
@@ -2993,12 +3404,14 @@ function repaintWall({ place = null, byTime = false } = {}) {
   refocusPlace(focused);
   renderDayNav();
   paintShowMenus();
+  prefetchSeasonNeighbours();
   positionNowMarks($('wall-root'), ctx.now || new Date());
   $('notes-count').textContent = String(model.totalNoteCount(state.crewDoc, ctx.fid));
   // A timetable has one true order — a sort control there would be a lie
-  // (CORE-5). Searching a scheduled fest sorts chronologically by design.
+  // (CORE-5). Searching a scheduled fest sorts chronologically by design. A
+  // season is a calendar: its one order is the date's.
   const scheduled = !!(state.fest().days && Object.keys(state.fest().days).length);
-  $('sort-control').style.display = scheduled ? 'none' : '';
+  $('sort-control').style.display = scheduled || isSeason(state.fest()) ? 'none' : '';
   updateMigrationBanner();
   updateArchiveNote();
   measureStickyChrome();
@@ -3251,9 +3664,13 @@ function renderCreate() {
     // cannot finish must not start (Codex reshape gate, P2). 8 leaves
     // headroom for singles in the same hour.
     goBtn.disabled = !n || n > 8;
+    // Austin alone is not "1 festival" (UX.md §6: a season says its own name).
+    const picked = FESTIVAL_INDEX.filter((f) => createSel.has(f.id));
+    const onlySeasons = picked.length && picked.every((f) => f.kind === 'season');
     goBtn.textContent = !n ? 'Pick your fests'
       : n > 8 ? '8 at a time is the max'
-        : `ADD ${n} FESTIVAL${n === 1 ? '' : 'S'} →`;
+        : onlySeasons ? `ADD ${picked.length === 1 ? picked[0].name.toUpperCase() : `${n} SEASONS`} →`
+          : `ADD ${n} FESTIVAL${n === 1 ? '' : 'S'} →`;
   };
   const pick = (f, rowEl) => {
     if (createSel.has(f.id)) createSel.delete(f.id);
@@ -3261,14 +3678,25 @@ function renderCreate() {
     rowEl.classList.toggle('sel-fest', createSel.has(f.id));
     paintGo();
   };
-  for (const f of FESTIVAL_INDEX.filter((x) => x.status !== 'archived')) {
-    const rowEl = festPickRow(f, { onPick: () => pick(f, rowEl) });
-    list.appendChild(rowEl);
-  }
+  // The upcoming festivals, then the city seasons under their own small head
+  // (UX.md §9) — never in the index's order, which is by start date.
+  // Of the seasons, only the city's next two show; the rest wait in one
+  // "Later seasons" row (Kevin, 2026-09-25), soonest first. A season whose
+  // window is over is a past festival, even before the feed has marked it.
+  const { today, lead } = seasonLead(FESTIVAL_INDEX);
+  const isPast = (x) => x.status === 'archived' || seasonIsOver(x, today);
+  const upcoming = FESTIVAL_INDEX.filter((x) => !isPast(x));
+  const seasons = upcoming.filter((x) => x.kind === 'season').sort((a, b) => String(a.startsOn).localeCompare(String(b.startsOn)));
+  const seasonRow = (f) => { const rowEl = festPickRow(f, { onPick: () => pick(f, rowEl) }); return rowEl; };
+  for (const f of upcoming.filter((x) => x.kind !== 'season')) list.appendChild(seasonRow(f));
+  if (seasons.length) list.appendChild(seasonsHead());
+  for (const f of seasons.filter((x) => lead.has(x.id))) list.appendChild(seasonRow(f));
+  const later = seasons.filter((x) => !lead.has(x.id));
+  if (later.length) list.appendChild(laterSeasonsFold(later, seasonRow));
   // Past festivals stay reachable (spec F2/F12) but folded: full-size rows
   // gave history the same weight as the fests you'd actually plan — the
   // wrong emphasis on the doorway screen (Kevin note 8).
-  const past = FESTIVAL_INDEX.filter((x) => x.status === 'archived');
+  const past = FESTIVAL_INDEX.filter(isPast);
   if (past.length) {
     list.appendChild(disclosureFold(`Past festivals · ${past.length}`, (rows) => {
       for (const f of past) {
@@ -3433,7 +3861,7 @@ function shareView() {
   if (state.isShownForNow()) return null;
   const rooms = roomsOnWall();
   const folded = ctx.folded || [];
-  const show = showOf(rooms, folded);
+  const show = isSeason(state.fest()) ? null : showOf(rooms, folded); // a season's locations stay on the phone
   const list = ctx.view === LIST;
   return show || list ? { show, label: show ? showLabel(rooms, folded) : null, list } : null;
 }
@@ -4801,7 +5229,10 @@ function renderLanding() {
   const list = $('landing-fests');
   list.textContent = '';
   const crews = crew.knownCrews();
-  for (const pair of model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX)) {
+  // One row per (crew, fest) pair. The seasons come after the festivals
+  // (landingPairs orders them) under their own small head, only the next two
+  // unless a crew already has something in one (tools.js appendPairs).
+  const landingRow = (pair) => {
     const row = document.createElement('button');
     row.className = 'fest-row';
     row.style.width = '100%';
@@ -4833,6 +5264,15 @@ function renderLanding() {
         ? names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : '')
         : 'just you — add your people inside')
       : 'tap to open';
+    // A city season says its window and when it was last updated, above the
+    // people (UX.md, 2026-09-25: the description line).
+    const seasonMeta = pair.fid ? FESTIVAL_INDEX.find((f) => f.id === pair.fid && f.kind === 'season') : null;
+    if (seasonMeta) {
+      const when = document.createElement('div');
+      when.className = 'fest-dates';
+      when.textContent = seasonLine(seasonMeta);
+      left.appendChild(when);
+    }
     left.appendChild(sub);
     const cluster = document.createElement('span');
     cluster.className = 'avatar-cluster';
@@ -4878,8 +5318,13 @@ function renderLanding() {
       location.hash = `#g=${pair.token}`;
       boot();
     });
-    list.appendChild(row);
-  }
+    return row;
+  };
+  const hasSomething = (pair) => {
+    const doc = state.cachedDoc(pair.token);
+    return !!doc && (Object.keys(model.picksFor(doc, pair.fid)).length > 0 || model.totalNoteCount(doc, pair.fid) > 0);
+  };
+  appendPairs(list, model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX), FESTIVAL_INDEX, { row: landingRow, kept: hasSomething });
   $('landing-empty').style.display = crews.length ? 'none' : '';
 }
 
@@ -6167,6 +6612,7 @@ export function init() {
   let refitTimer = 0;
   window.addEventListener('resize', () => { clearTimeout(refitTimer); refitTimer = setTimeout(refitPill, 160); });
   for (const [id] of NOW_DOORS) $(id).addEventListener('click', jumpToNow);
+  for (const [id, dir] of SEASON_STEPS) { const b = $(id); if (b) b.addEventListener('click', () => stepSeason(dir)); }
   const openSettingsLayer = () => { openSettings(); router.push('settings'); };
   $('gear-btn').addEventListener('click', openSettingsLayer);
   // The fest name opens the show menu when the fest has rooms to choose

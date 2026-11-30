@@ -15,7 +15,7 @@ the catalog, with crews already picking: EDC Orlando (Nov 6–8) and Seismic
 (March 2027). This is a personal project built by Kevin HG for his friends,
 in the open.
 
-**Festivals loaded:** 10. The list lives in
+**Festivals loaded:** 15, five of them Austin seasons. The list lives in
 [`data/festivals/index.json`](data/festivals/index.json), and only there.
 Adding one: [`docs/add-a-festival.md`](docs/add-a-festival.md).
 

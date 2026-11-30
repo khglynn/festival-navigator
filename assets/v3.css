@@ -350,6 +350,16 @@ html { touch-action: manipulation; }
   font-size: 10px; font-weight: 800; letter-spacing: var(--track-label); text-transform: uppercase;
 }
 .sort-pop .pop-div { height: 1px; margin: 5px 7px; background: var(--hairline); }
+/* A season's show menu lists its locations (2026-09-25): dozens of rows, so
+ * it scrolls inside itself and never past the screen (the dock's opens
+ * upward, the rail's downward), and each row ends in its count. */
+.sort-pop.locations { min-width: 236px; max-height: min(62vh, 560px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sort-pop .count { margin-left: auto; padding-left: 12px; color: var(--text-tertiary); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Sixty rows all in brand violet is a wall of colour: here the check carries
+ * the brand, the name stays in body text, and an unticked name steps back. */
+.sort-pop.locations [role="option"][aria-selected="true"] { color: var(--text-body); }
+.sort-pop.locations .check { color: rgb(var(--brand)); }
+.sort-pop.locations [role="option"][aria-selected="false"] > span:not(.check):not(.count) { color: var(--text-tertiary); }
 .sort-pop .chev { color: var(--text-tertiary); margin-left: auto; padding-left: 10px; }
 /* Settings wears the header's gear in the check column (v93), so its word
  * lines up with the rooms' names above it. */
@@ -979,7 +989,7 @@ button.room-head { cursor: pointer; }
 
   /* --- the opt-outs: small controls that take borrowed space instead ------ */
   .person-chip, .chip-notes, .note-action, .f-chip,
-  .dock .day-tab, .day-rail .day-tab, .now-tab,
+  .dock .day-tab, .day-rail .day-tab, .now-tab, .season-step,
   .back-btn, .gear-btn, .fest-link, .sheet-close, .sheet-back,
   button.avatar,
   .plan-grab,   /* Our plan's grabber: the whole peek is its target (plan-shelf.js) */
@@ -989,11 +999,15 @@ button.room-head { cursor: pointer; }
     min-height: 0;
   }
   .person-chip, .chip-notes, .note-action, .f-chip,
-  .dock .day-tab, .day-rail .day-tab, .now-tab,
+  .dock .day-tab, .day-rail .day-tab, .now-tab, .season-step,
   .back-btn, .gear-btn, .fest-link, .sheet-close, .sheet-back,
   button.avatar {
     position: relative;
   }
+  /* A season chevron is a glyph at the end of the months: 44px of real height
+   * would make the dock 18px taller, so it borrows — the full height, and
+   * the few px either side it has before the next control (2026-09-25). */
+  .season-step::after { content: ''; position: absolute; inset: -14px -8px; }
   /* Chips and day tabs sit in ROWS, ~5px apart. Vertical is where they were
    * unusable (17-28px); horizontal stays at -2px so one chip cannot swallow the
    * tap meant for its neighbour — in a crowd, that is a pick recorded under the
@@ -1051,11 +1065,38 @@ button.room-head { cursor: pointer; }
                      font-size: var(--fs-micro); text-transform: uppercase; padding: 2px 0 3px; }
 .dock .day-tab .num { font-size: 9px; font-weight: 600; margin-left: 2px; }
 .dock .day-tab.active { color: rgb(var(--fest)); font-weight: 800; border-bottom-color: rgb(var(--fest)); }
+/* A city season's previous / next (2026-09-25, Kevin: "little chevron style to
+ * the left and right of our months list"). Glyphs, no words — the aria-label
+ * and title say where each goes. Text colours, never --fest (the accent's four
+ * homes do not include them). A direction with no season keeps its space
+ * (`.none`, visibility) so the row never jumps; a festival hides both. They
+ * sit a little closer to the months they turn than the dock's gap. */
+.season-step { flex: none; display: inline-flex; align-items: center; justify-content: center;
+               width: 20px; height: 24px; padding: 0; margin: 0 -5px; background: none; border: 0;
+               border-radius: 6px; cursor: pointer; color: var(--text-secondary); }
+.season-step[hidden] { display: none; }
+.season-step.none { visibility: hidden; }
+.season-step svg { width: 8px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2;
+                   stroke-linecap: round; stroke-linejoin: round; }
+.season-step:focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) { .season-step:hover { color: var(--text-header); } }
+/* On the rail the months row is only as wide as its labels, so the › after it
+ * rode along with them (SEPTEMBER … NOVEMBER vs DECEMBER … FEBRUARY ’27): on a
+ * season the row takes the rest of the line, as the dock's always has, and
+ * the › stays put beside the season's name. */
+.is-season .day-rail .rail-days { flex: 1 1 auto; min-width: 0; }
+/* A season's dock carries its chevrons too, and its four tabs are three
+ * letters each (YOURS SEP OCT NOV): a little closer, so they fit a 390 dock. */
+.is-season .dock .days { gap: 18px; }
 /* Shared between dock and day rail (one component, two positions). */
 .fest-link { display: inline-flex; align-items: center; gap: 5px; background: none;
              border: none; cursor: pointer; flex: none; }
 .fest-link .fest-name { font-family: var(--font-display); letter-spacing: .04em;
-                        font-size: 13px; color: rgb(var(--fest)); }
+                        font-size: 13px; color: rgb(var(--fest));
+                        /* app.js holdSeasonNameWidth: a season's name holds the
+                         * city's widest, hugging the sync dot, so the › beside
+                         * it never moves between seasons. */
+                        display: inline-block; text-align: right; }
 /* The menu bar (Phase 1, 2026-09-26 — Kevin: "an icon to the right of fest
  * name that's a 3 line hamburger menu icon and then move the dot to the left.
  * That's a clear 'this opens a menu' affordance"). The fest link reads
@@ -1322,6 +1363,9 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
  * a state, not a failure. Where the switch is depends on the chrome: the dock
  * at the bottom under 720px, the rail at the top from 720 (the dock's own
  * breakpoint), so the hint says below or up top and only one is shown. */
+/* A season search that answered nothing (wall.js renderSeason) — the lineup's
+ * own "no match" line, as a class instead of an inline style. */
+.season-empty { color: var(--text-tertiary); font-size: 12px; font-weight: 600; text-align: center; padding: 30px 0; }
 .wall-empty { text-align: center; padding: 30px 0; }
 .wall-empty p { margin: 0; }
 .wall-empty .lead { color: var(--text-secondary); font-size: 12px; font-weight: 700; }
@@ -1424,6 +1468,14 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 .f-grown { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
 .f-sub { color: rgba(255, 255, 255, .78); font-size: 11.5px; font-weight: 600;
          display: inline-flex; align-items: center; gap: 6px; }
+/* A season show's quiet lines (2026-09-25): the bill under the name, then —
+ * under the ticket doors — when they go on sale and the artist's other
+ * nights. WHEN's voice, a step quieter, and they wrap (a bill can be long);
+ * several lines in one piece stack like a run's window and order. */
+.f-quiet { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 32ch;
+           color: rgba(255, 255, 255, .72); font-size: 11px; font-weight: 600; line-height: 1.35; text-align: center; }
+.f-quiet > span { overflow-wrap: anywhere; }
+.f-bill { margin-top: -2px; }
 /* WHERE gets its own row under WHEN; a venue with a maps entry is a door. */
 .f-where { color: rgba(255, 255, 255, .85); font-size: 11.5px; font-weight: 600;
            display: inline-flex; align-items: center; gap: 5px; }

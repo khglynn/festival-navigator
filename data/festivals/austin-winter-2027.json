@@ -1,0 +1,4882 @@
+{
+  "id": "austin-winter-2027",
+  "kind": "season",
+  "name": "Austin Winter",
+  "year": "'27",
+  "location": "Austin, TX",
+  "dates": "Dec 2026 – Feb 2027",
+  "startsOn": "2026-12-01",
+  "endsOn": "2027-02-28",
+  "updated": "2026-11-29",
+  "status": "scheduled",
+  "timezone": "America/Chicago",
+  "accent": "125, 196, 255",
+  "artists": [
+    {
+      "name": "Darkest Hour",
+      "day": "December",
+      "date": "2026-12-01",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "with": [
+        "Judiciary"
+      ],
+      "billedAs": "Darkest Hour at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/darkest-hour-come-and-take-it-live-20261201",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/85843993/darkest-hour-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17097730"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Jennifer Foster and the Audacity",
+      "day": "December",
+      "date": "2026-12-01",
+      "venue": "Continental Club",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/1/jennifer-foster-the-audacity-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18054044"
+      }
+    },
+    {
+      "name": "Emma Ruth Rundle",
+      "day": "December",
+      "date": "2026-12-01",
+      "venue": "29th Street Ballroom",
+      "time": "8 PM",
+      "billedAs": "Emma Ruth Rundle at 29th Street Ballroom",
+      "page": {
+        "url": "https://www.jambase.com/show/emma-ruth-rundle-29th-street-ballroom-20261201",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://prod-nts-api.seeticketsusa.us/v1.0.0/promote/YWZmOlNUVVMtNjk5MzgyOjE4/clickthru?utm_source=jambase",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "jambase": "jambase:16995093"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Eric Benet",
+      "day": "December",
+      "date": "2026-12-01",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/1/eric-benet-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1595881/eric-benet-tickets?skin=acllive&_gl=1*1vebbe7*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1O?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17821669"
+      }
+    },
+    {
+      "name": "the olllam",
+      "day": "December",
+      "date": "2026-12-01",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Niamh Regan"
+      ],
+      "billedAs": "the olllam w/ Niamh Regan",
+      "page": {
+        "url": "https://do512.com/events/2026/12/1/the-olllam-w-niamh-regan-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fthe-olllam-w-niamh-regan-austin-texas-12-01-2026%2Fevent%2F3A006505CA0ABDB3",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17942872"
+      }
+    },
+    {
+      "name": "James McMurtry",
+      "day": "December",
+      "date": "2026-12-01",
+      "venue": "Continental Club",
+      "time": "10 PM",
+      "billedAs": "James McMurtry and The Martial Law Review, TBA",
+      "page": {
+        "url": "https://do512.com/events/2026/12/1/james-mcmurtry-and-the-martial-law-review-tba-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17926141"
+      }
+    },
+    {
+      "name": "Music Helps Christmas Party & Community Album Launch",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Continental Club",
+      "time": "5 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/2/music-helps-christmas-party-community-album-launch-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18106665"
+      }
+    },
+    {
+      "name": "Concision",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Brushy Street",
+      "time": "6 PM",
+      "with": [
+        "Lost not Found",
+        "Shoganai",
+        "mom found the pistol"
+      ],
+      "billedAs": "Concision / Lost Not Found / Shoganai / Mom Found The Pistol",
+      "page": {
+        "url": "https://do512.com/events/2026/12/2/concision-lost-not-found-shoganai-mom-found-the-pistol-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18034105"
+      }
+    },
+    {
+      "name": "Hot Club of Cowtown",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Continental Club",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/wed/hot-club-of-cowtown-tickets-mbknmjqw",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18045181"
+      }
+    },
+    {
+      "name": "D.R.I. (Dirty Rotten Imbeciles)",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Come and Take It Live",
+      "time": "7 PM",
+      "with": [
+        "Authors of Fate"
+      ],
+      "billedAs": "D.R.I. (Dirty Rotten Imbeciles) at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/d-r-i-dirty-rotten-imbeciles-come-and-take-it-live-20261202",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/93401418/dri-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17116337"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Patterson Hood",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "Patterson Hood (of Drive-By Truckers)",
+      "page": {
+        "url": "https://do512.com/events/2026/12/2/patterson-hood-of-drive-by-truckers-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17877258"
+      }
+    },
+    {
+      "name": "Victoria Monet",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Victoria Monét - Frequency Of Love Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/2/victoria-monet-frequency-of-love-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1595745/victoria-monet-tickets?skin=acllive&_gl=1*1vvqi2l*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3O",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17829891"
+      }
+    },
+    {
+      "name": "Louisiana Surf Department",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Continental Club",
+      "time": "10 PM",
+      "billedAs": "Louisiana Surf Department @ Continental Club, every Wednesday",
+      "page": {
+        "url": "https://do512.com/events/2026/12/2/louisiana-surf-department-continental-club-every-wednesdayv-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18102057"
+      }
+    },
+    {
+      "name": "Weekly Guests!",
+      "day": "December",
+      "date": "2026-12-02",
+      "venue": "Vulcan Gas Co.",
+      "time": "10 PM",
+      "billedAs": "Wobble Wednesdays",
+      "page": {
+        "url": "https://do512.com/events/weekly/wed/wobble-wednesdays-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "12821413"
+      }
+    },
+    {
+      "name": "West Texas Exiles",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Antone's",
+      "time": "6 PM",
+      "with": [
+        "Louisiana Surf Department",
+        "Caroline Hale"
+      ],
+      "billedAs": "West Texas Exiles w/ Louisiana Surf Dept and Caroline Hale",
+      "page": {
+        "url": "https://do512.com/events/2026/12/3/west-texas-exiles-w-louisiana-surf-dept-and-caroline-hale-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17983618"
+      }
+    },
+    {
+      "name": "Louisiana Surf Department",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Antone's",
+      "time": "6 PM",
+      "with": [
+        "West Texas Exiles",
+        "Caroline Hale"
+      ],
+      "billedAs": "Louisiana Surf Department at Antone’s",
+      "page": {
+        "url": "https://www.jambase.com/show/louisiana-surf-department-antones-20261203",
+        "at": "JamBase"
+      },
+      "sources": {
+        "jambase": "jambase:17033421"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Casper Rawls",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Continental Club",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/thu/casper-rawls-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17564712"
+      }
+    },
+    {
+      "name": "Danny Brown",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "billedAs": "Danny Brown - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/3/danny-brown-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F31052827%2Fdanny-brown-mohawk-20th-anniversary-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884671"
+      }
+    },
+    {
+      "name": "Rippleberry",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "White Tiger",
+      "time": "7 PM",
+      "billedAs": "Rippleberry at White Tiger",
+      "page": {
+        "url": "https://www.jambase.com/show/rippleberry-white-tiger-20261203",
+        "at": "JamBase"
+      },
+      "cancelled": {
+        "on": "2026-09-25",
+        "source": "https://www.jambase.com/show/rippleberry-white-tiger-20261203",
+        "note": "A source lists it as cancelled."
+      },
+      "sources": {
+        "jambase": "jambase:15678855"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Los Tucanes De Tijuana",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Los Tucanes de Tijuana: Tucanes Time Tour 2026",
+      "page": {
+        "url": "https://do512.com/events/2026/12/3/los-tucanes-de-tijuana-tucanes-time-tour-2026-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1561846/los-tucanes-de-tijuana-tickets?skin=acllive&_gl=1*hdgyqo*_gcl_au*MTIyOTA5MjgyNS4xNzg2Mzk0MDQ5*_ga*MTkxODY1MzU4OC4xNzg2Mzk0MDQ5*_ga_12QE9CF8FS*czE3ODY5ODY2ODckbzQkZzAkdDE3ODY5ODY2OTckajUwJGwwJGgw?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17739042"
+      }
+    },
+    {
+      "name": "Franky Rizardo",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Franky Rizardo presents FLOW (Extended Set) | Austin",
+      "page": {
+        "url": "https://do512.com/events/2026/12/3/franky-rizardo-presents-flow-extended-set-austin-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Franky-Rizardo-presents-FLOW-Extended-Set-Austin/702951?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17794721"
+      }
+    },
+    {
+      "name": "Caleb Lee Hutchinson",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Hole in the Wall",
+      "time": "9 PM",
+      "billedAs": "Caleb Lee Hutchinson at Hole in the Wall",
+      "page": {
+        "url": "https://www.jambase.com/show/caleb-lee-hutchinson-hole-in-the-wall-20261203",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949028154563?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16995009"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Barfield, The Tyrant",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Continental Club",
+      "time": "10:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/thu/barfield-the-tyrant-1793920397",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18045174"
+      }
+    },
+    {
+      "name": "Lil Texxan",
+      "day": "December",
+      "date": "2026-12-03",
+      "venue": "Vulcan Gas Co.",
+      "time": "10:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/3/lil-texxan-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18101397"
+      }
+    },
+    {
+      "name": "Eyes Set To Kill",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "with": [
+        "Sicksense",
+        "Twist It"
+      ],
+      "page": {
+        "url": "https://www.jambase.com/show/eyes-set-to-kill-come-and-take-it-live-20261204",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZ3f-",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAZ3f-",
+        "jambase": "jambase:16809212"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Blues Specialists",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Continental Club",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/fri/the-blues-specialists-1728003775",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "15269841"
+      }
+    },
+    {
+      "name": "Kendall Street Company",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Brushy Street",
+      "time": "7 PM",
+      "billedAs": "Kendall Street Company: Yodeling Astroman Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/kendall-street-company-yodeling-astroman-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17665866"
+      }
+    },
+    {
+      "name": "64th annual production of The Nutcracker",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Long Center",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/the-nutcracker-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17949513"
+      }
+    },
+    {
+      "name": "The Black Angels",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "with": [
+        "Daiistar",
+        "Thor Harris",
+        "DJ Tropicana Joe"
+      ],
+      "billedAs": "The Black Angels w/ DAIISTAR, Thor Harris, & DJ Tropicana Joe - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/the-black-angels-w-daiistar-thor-harris-dj-tropicana-joe-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F85552566%2Fthe-black-angels-wdaiistarthor-harrisand-dj-tropicana-joe-mohawk-20th-anniversary-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884691"
+      }
+    },
+    {
+      "name": "Disney Worlds Collide Concert Tour",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Disney Worlds Collide - Worlds Collide Concert Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/disney-worlds-collide-worlds-collide-concert-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A00646C3500E378?CAMEFROM=CFC_MOODY_CENTER_WEB_MOODYSITE_DISNEYWORLDSCOLLIDE",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17100628"
+      }
+    },
+    {
+      "name": "Temachii",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "29th Street Ballroom",
+      "time": "8 PM",
+      "with": [
+        "Orca"
+      ],
+      "billedAs": "Temachii at 29th Street Ballroom",
+      "page": {
+        "url": "https://www.jambase.com/show/temachii-29th-street-ballroom-20261204",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://prod-nts-api.seeticketsusa.us/v1.0.0/promote/YWZmOlNUVVMtNzA0MzcyOjE4/clickthru?utm_source=jambase",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "jambase": "jambase:17037445"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "John R. Miller",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/john-r-miller-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1576455/john-r-miller-tickets?skin=3ten&_gl=1*1d37w7*_gcl_au*MTIyOTA5MjgyNS4xNzg2Mzk0MDQ5*_ga*MTkxODY1MzU4OC4xNzg2Mzk0MDQ5*_ga_12QE9CF8FS*czE3ODcwNzQwMTckbzckZzAkdDE3ODcwNzQwMzEkajQ2JGwwJGgw?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17742501"
+      }
+    },
+    {
+      "name": "Kansas",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Brother Cane"
+      ],
+      "billedAs": "Kansas w/ Brother Cane",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/kansas-w-brother-cane-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1594124/kansas-tickets?skin=acllive&_gl=1*iycx74*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3NT?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17824765"
+      }
+    },
+    {
+      "name": "Futurebirds",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Central Machine Works",
+      "time": "8 PM",
+      "billedAs": "Futurebirds at Central Machine Works",
+      "page": {
+        "url": "https://www.jambase.com/show/futurebirds-central-machine-works-20261204",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://prod-nts-api.seeticketsusa.us/v1.0.0/promote/YWZmOlNUVVMtNzAzMDk1OjE4/clickthru?utm_source=jambase",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "jambase": "jambase:16942304"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Maceo Plex",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Maceo Plex at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/maceo-plex-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Maceo-Plex-at-The-Concourse-Project/707058?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17951896"
+      }
+    },
+    {
+      "name": "Me Nd Adam",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Continental Club",
+      "time": "9 PM",
+      "with": [
+        "Thebrosfresh",
+        "Kylie Hernandez",
+        "Elijah Ford",
+        "Nico Little and the North Americans",
+        "Brother Thunder",
+        "Katrina Cain"
+      ],
+      "billedAs": "Keep Austin Cheer'd w/ Me nd Adam, THEBROSFRESH & More",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/keep-austin-cheerd-w-me-nd-adam-thebrosfresh-more-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18033421"
+      }
+    },
+    {
+      "name": "FOVOS",
+      "day": "December",
+      "date": "2026-12-04",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/4/fovos-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F81311121%2Ffovos-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17878329"
+      }
+    },
+    {
+      "name": "Earl Poole Ball",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Continental Club",
+      "time": "3:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/sat/earl-poole-ball-tickets-lkyifvdt",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18079035"
+      }
+    },
+    {
+      "name": "The Milk Carton Kids",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "State Theater",
+      "time": "4 PM",
+      "billedAs": "The Milk Carton Kids at State Theater",
+      "page": {
+        "url": "https://www.jambase.com/show/the-milk-carton-kids-state-theater-20261205",
+        "at": "JamBase"
+      },
+      "sources": {
+        "jambase": "jambase:17055620"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Milk Carton Kids",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Paramount Theatre",
+      "time": "5:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/the-milk-carton-kids-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17843642"
+      }
+    },
+    {
+      "name": "American Aquarium",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "3TEN",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/american-aquarium-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1524202/american-aquarium-tickets?skin=3ten&_gl=1*nwaf0*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3ODQ1Njg1NzkkbzQ2NiRnMCR0MTc4NDU2ODU5NCRqNDUkbDAkaDA.*_ga_WE38K849S4*czE3ODQ1Njg1Nzk",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17630605"
+      }
+    },
+    {
+      "name": "Sleepwalk",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Brushy Street",
+      "time": "7 PM",
+      "with": [
+        "Glaze",
+        "Toothpick"
+      ],
+      "billedAs": "Sleepwalk w/ Glaze & Toothpick",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/sleepwalk-w-glaze-toothpick-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/sleepwalk/704890?afflky=POFTX",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18088490"
+      }
+    },
+    {
+      "name": "The Impossibles",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "with": [
+        "Recover",
+        "Valley Video"
+      ],
+      "billedAs": "The Impossibles w/ Recover, Valley Video & God Wants Blood - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/the-impossibles-w-recover-valley-video-god-wants-blood-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F42713410%2Fthe-impossibles-mohawk-20th-anniversary-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884706"
+      }
+    },
+    {
+      "name": "Ben Schwartz",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Ben Schwartz & Friends",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/ben-schwartz-friends-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1378813/ben-schwartz-friends-tickets?skin=acllive&_gl=1*10a0dk0*_gcl_au*MTMzNjQ3NDU0NS4xNzcyNDc0Nzg1*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3NzQzNzI4MTAkbzM5MSRnMSR0MTc3NDM3Mjg0MiRqMjgkbDAkaDA.*_ga_WE38K849S4*czE3NzQ?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17127774"
+      }
+    },
+    {
+      "name": "Trym",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "CLAWZ"
+      ],
+      "billedAs": "Trym at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/trym-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Trym-at-The-Concourse-Project/706853?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17936417"
+      }
+    },
+    {
+      "name": "The Milk Carton Kids",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Paramount Theatre",
+      "time": "9 PM",
+      "billedAs": "The Milk Carton Kids (Late Show)",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/the-milk-carton-kids-late-show-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17843643"
+      }
+    },
+    {
+      "name": "Amtrac",
+      "day": "December",
+      "date": "2026-12-05",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/5/amtrac-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F44637223%2Famtrac-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17775504"
+      }
+    },
+    {
+      "name": "Marshall Hood",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Continental Club",
+      "time": "2:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/sun/marshall-hood-1767986548",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "16811293"
+      }
+    },
+    {
+      "name": "Oliver Rajamani",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Paramount Theatre",
+      "time": "6 PM",
+      "billedAs": "Flamenco India with Oliver Rajamani",
+      "page": {
+        "url": "https://do512.com/events/2026/12/6/flamenco-india-with-oliver-rajamani-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17580801"
+      }
+    },
+    {
+      "name": "Heybale!",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Continental Club",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/weekly/sun/heybale-tickets-aeuotuum",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18079056"
+      }
+    },
+    {
+      "name": "Echos",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "3TEN",
+      "time": "7:30 PM",
+      "with": [
+        "Summer Hoop"
+      ],
+      "billedAs": "Echos w/ Summer Hoop",
+      "page": {
+        "url": "https://do512.com/events/2026/12/6/echos-w-summer-hoop-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088423"
+      }
+    },
+    {
+      "name": "JD McPherson",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "billedAs": "JD McPherson at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/jd-mcpherson-the-04-center-20261206",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949015794152?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17037355"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "DJ Paul",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "DJ Montay",
+        "LOS KEMET",
+        "Ttbby",
+        "Stockz",
+        "DJ Hella Yella"
+      ],
+      "billedAs": "DJ Paul of Three 6 Mafia: Crunk Gods Tour w/ Montay",
+      "page": {
+        "url": "https://do512.com/events/2026/12/6/dj-paul-of-three-6-mafia-crunk-gods-tour-w-montay-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fdj-paul-of-three-6-mafia-austin-texas-08-09-2026%2Fevent%2F3A0064D6E006194D",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17541979"
+      }
+    },
+    {
+      "name": "Scarlet Demore",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Come and Take It Live",
+      "time": "8 PM",
+      "billedAs": "Babe Haven, Spaced, Scarlet Demore",
+      "tickets": {
+        "url": "https://www.ticketweb.com/event/babe-haven-spaced-scarlet-demore-come-and-take-it-live-tickets/14192774",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-06-16T16:00:00Z",
+      "sources": {
+        "ticketmaster": "rZ7HnEZ1Afk3qV"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Sap",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Radio/East",
+      "time": "8 PM",
+      "billedAs": "Sap at Radio/East",
+      "page": {
+        "url": "https://www.jambase.com/show/sap-radio-east-20261206",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949039747179?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16945647"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Bad Acid",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Mohawk",
+      "time": "9 PM",
+      "with": [
+        "Flounce",
+        "The God Catchers"
+      ],
+      "billedAs": "Bad Acid Single Release Show",
+      "page": {
+        "url": "https://do512.com/events/2026/12/6/bad-acid-single-release-show-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527948929810024",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "do512": "18119501"
+      }
+    },
+    {
+      "name": "Willie Pipkin",
+      "day": "December",
+      "date": "2026-12-06",
+      "venue": "Continental Club",
+      "time": "9:30 PM",
+      "billedAs": "Willie Pipkin & Friends",
+      "page": {
+        "url": "https://do512.com/events/weekly/sun/willie-pipkin-friends-tickets-miluswrb",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17325881"
+      }
+    },
+    {
+      "name": "A Magical Cirque Christmas",
+      "day": "December",
+      "date": "2026-12-07",
+      "venue": "ACL Live",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/7/a-magical-cirque-christmas-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1525104/a-magical-cirque-christmas-tickets?skin=acllive&_gl=1*5bz5ir*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3ODQ1Njg1NzkkbzQ2NiRnMSR0MTc4NDU2ODcyMiRqMzAkbDAkaDA.*_ga_WE38K849S4*cz?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17630607"
+      }
+    },
+    {
+      "name": "Insomnium",
+      "day": "December",
+      "date": "2026-12-08",
+      "venue": "Come and Take It Live",
+      "time": "6:30 PM",
+      "with": [
+        "Amorphis"
+      ],
+      "billedAs": "Insomnium w/ Amorphis",
+      "page": {
+        "url": "https://www.jambase.com/show/insomnium-come-and-take-it-live-20261208",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAv60J",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAv60J",
+        "jambase": "jambase:16946478"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Beartooth",
+      "day": "December",
+      "date": "2026-12-09",
+      "venue": "ACL Live",
+      "time": "6:30 PM",
+      "with": [
+        "DON BROCO",
+        "Windwaker",
+        "Magnolia Park"
+      ],
+      "billedAs": "Beartooth - Pure Ecstasy World Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/9/beartooth-pure-ecstasy-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1449718/beartooth-tickets?skin=acllive&_gl=1*n3e9oe*_gcl_au*MTMzNjQ3NDU0NS4xNzcyNDc0Nzg1*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3NzkyMTA1NDQkbzQyNyRnMSR0MTc3OTIxMDY2MyRqMjgkbDAkaDA.*_ga_WE38K849S4*czE3NzkyMTA1NDQkbzQ?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17372920"
+      }
+    },
+    {
+      "name": "Trans-Siberian Orchestra",
+      "day": "December",
+      "date": "2026-12-09",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Trans-Siberian Orchestra: The Ghosts of Christmas Eve",
+      "page": {
+        "url": "https://do512.com/events/2026/12/9/trans-siberian-orchestra-the-ghosts-of-christmas-eve-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A006510C43173A4?CAMEFROM=CFC_MOODY_CENTER_WEB_MOODYSITE_TSO-EVENTPAGE",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17824851"
+      }
+    },
+    {
+      "name": "Hayes Carll",
+      "day": "December",
+      "date": "2026-12-09",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "with": [
+        "Calder Allen"
+      ],
+      "billedAs": "Hayes Carll w/ Calder Allen",
+      "page": {
+        "url": "https://www.jambase.com/show/hayes-carll-the-04-center-20261209",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvg1Z",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAvg1Z",
+        "jambase": "jambase:17051637"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Jackopierce",
+      "day": "December",
+      "date": "2026-12-09",
+      "venue": "Pershing",
+      "time": "8 PM",
+      "billedAs": "Jackopierce at Pershing",
+      "page": {
+        "url": "https://www.jambase.com/show/jackopierce-pershing-20261209",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949131704946?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16443345"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Louisiana Surf Department",
+      "day": "December",
+      "date": "2026-12-09",
+      "venue": "Continental Club",
+      "time": "10 PM",
+      "billedAs": "Louisiana Surf Department @ Continental Club, Every Wednesday",
+      "page": {
+        "url": "https://do512.com/events/2026/12/9/louisiana-surf-department-continental-club-every-wednesday-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18120471"
+      }
+    },
+    {
+      "name": "Jelly Ellington",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "3TEN",
+      "time": "7 PM",
+      "with": [
+        "Henry Invisible",
+        "Lew Apollo",
+        "Curtis Lee",
+        "AJ Vallejo",
+        "Sisi",
+        "Mélat",
+        "Kelly Green",
+        "Chip Vayenas"
+      ],
+      "billedAs": "Jelly's 14th Annual Christmas Jam",
+      "page": {
+        "url": "https://do512.com/events/2026/12/10/jellys-14th-annual-christmas-jam-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18038360"
+      }
+    },
+    {
+      "name": "Eelke Kleijn",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "Brushy Street",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/10/eelke-kleijn-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.eventim.us/event/Eelke-Kleijn/705128",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18088480"
+      }
+    },
+    {
+      "name": "Amigo the Devil",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "billedAs": "Amigo the Devil - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/10/amigo-the-devil-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F69183420%2Famigo-the-devil-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884859"
+      }
+    },
+    {
+      "name": "Hayes Carll",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "with": [
+        "Calder Allen"
+      ],
+      "billedAs": "Hayes Carll w/ Calder Allen",
+      "page": {
+        "url": "https://www.jambase.com/show/hayes-carll-the-04-center-20261210",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvg1v",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAvg1v",
+        "jambase": "jambase:17051633"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Live from Laurel Canyon",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Live From Laurel Canyon - Stories of American Folk Rock",
+      "page": {
+        "url": "https://do512.com/events/2026/12/10/live-from-laurel-canyon-stories-of-american-folk-rock-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1605607/live-from-laurel-canyon-tickets?skin=acllive&_gl=1*zycqwk*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17847286"
+      }
+    },
+    {
+      "name": "Venna",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/10/venna-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fvenna-austin-texas-12-10-2026%2Fevent%2F3A006505C80EBA86",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17714020"
+      }
+    },
+    {
+      "name": "D. Dan",
+      "day": "December",
+      "date": "2026-12-10",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/10/d-dan-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F58451649%2Fddan-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17983625"
+      }
+    },
+    {
+      "name": "Booher",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "with": [
+        "CorMae",
+        "EddieAngel",
+        "Gran Moreno",
+        "Jennifer Foster and the Audacity",
+        "Judy Blank",
+        "LeTrainiump",
+        "Restos",
+        "The Animeros"
+      ],
+      "billedAs": "Sonic Guild Ball",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/sonic-guild-ball-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1601212/sonic-guild-ball-tickets?skin=acllive&_gl=1*eshrb3*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17821672"
+      }
+    },
+    {
+      "name": "Sonic Guild Ball",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/sonic-guild-ball-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1601212/sonic-guild-ball-tickets?skin=acllive&_gl=1*eshrb3*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17821672"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Ben Kweller",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "billedAs": "Ben Kweller - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/ben-kweller-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F78981828%2Fben-kweller-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884852"
+      }
+    },
+    {
+      "name": "Tyla",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Tyla: THE A*POP WORLD TOUR",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/tyla-the-apop-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A0064F8A6F0F07A%3FCAMEFROM%3DCFC_MOODY_CENTER_WEB_MOODYSITE_TYLA",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17656884"
+      }
+    },
+    {
+      "name": "Hayes Carll",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "with": [
+        "Calder Allen"
+      ],
+      "billedAs": "Hayes Carll w/ Calder Allen",
+      "page": {
+        "url": "https://www.jambase.com/show/hayes-carll-the-04-center-20261211",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvSqo",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAvSqo",
+        "jambase": "jambase:17051629"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Joshua Ray Walker",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/joshua-ray-walker-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fjoshua-ray-walker-austin-texas-12-11-2026%2Fevent%2F3A0064EDDF80C037",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17637364"
+      }
+    },
+    {
+      "name": "Blue October",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Bass Concert Hall",
+      "time": "8 PM",
+      "billedAs": "Blue October - Foiled 20th Anniversary World Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/blue-october-foiled-20th-anniversary-world-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17127812"
+      }
+    },
+    {
+      "name": "Blaise Bracic",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Rossi. at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/rossi-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Rossi-at-The-Concourse-Project/701142?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17690338"
+      }
+    },
+    {
+      "name": "Rossi.",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Rossi. at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/rossi-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Rossi-at-The-Concourse-Project/701142?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17690338",
+        "jambase": "jambase:16836633"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Mason Collective",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/11/mason-collective-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F64863744%2Fmason-collective-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17944611"
+      }
+    },
+    {
+      "name": "Holiday Hootenanny",
+      "day": "December",
+      "date": "2026-12-11",
+      "venue": "Radio/East",
+      "with": [
+        "Thundercat",
+        "54 Ultra",
+        "The Two Lips",
+        "Drugdealer",
+        "Sports",
+        "Hannah Cohen",
+        "Twen",
+        "Chinese American Bear"
+      ],
+      "page": {
+        "url": "https://www.jambase.com/festival/holiday-hootenanny-2026",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/find-tickets/id/-2852527949096852903",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16741673"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Rave Jesus",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Kingdom",
+      "time": "5 PM",
+      "billedAs": "Rave Jesus – Rave Revival Fall Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/rave-jesus-rave-revival-fall-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F72889151%2Frave-jesus-rave-revival-fall-tour-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17781789"
+      }
+    },
+    {
+      "name": "Bailout",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Brushy Street",
+      "time": "6 PM",
+      "with": [
+        "Thru The Ashes",
+        "Born Savage",
+        "By Any Means",
+        "The Master's Call",
+        "Immortal Cry",
+        "Shit Outta Luck"
+      ],
+      "billedAs": "Thru The Ashes / Born Savage / By Any Means & more!",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/thru-the-ashes-born-savage-by-any-means-more-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088475"
+      }
+    },
+    {
+      "name": "The Stitches",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Lost Well",
+      "time": "6 PM",
+      "with": [
+        "Bullshit Detector",
+        "The 13th Victim"
+      ],
+      "billedAs": "The Stitches at The Lost Well",
+      "page": {
+        "url": "https://www.jambase.com/show/the-stitches-the-lost-well-20261212",
+        "at": "JamBase"
+      },
+      "sources": {
+        "jambase": "jambase:16983370"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Kingdom of Giants",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Come and Take It Live",
+      "time": "7 PM",
+      "with": [
+        "Holy Wars",
+        "Deadlands",
+        "Night Rider"
+      ],
+      "billedAs": "Kingdom of Giants at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/kingdom-of-giants-come-and-take-it-live-20261212",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://prod-nts-api.seeticketsusa.us/v1.0.0/promote/YWZmOlNUVVMtNzAwOTE5OjE4/clickthru?utm_source=jambase",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "jambase": "jambase:16836403"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "White Denim",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "with": [],
+      "billedAs": "White Denim - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/white-denim-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F54759812%2Fwhite-denim-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884873"
+      }
+    },
+    {
+      "name": "Billy Strings",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/billy-strings-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A0064DE8BE85BE9",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17573177"
+      }
+    },
+    {
+      "name": "Rippleberry",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "White Tiger",
+      "time": "7 PM",
+      "billedAs": "Rippleberry at White Tiger",
+      "page": {
+        "url": "https://www.jambase.com/show/rippleberry-white-tiger-20261212",
+        "at": "JamBase"
+      },
+      "sources": {
+        "jambase": "jambase:16060339"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Ian Moore",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "with": [
+        "Bukka Allen",
+        "Warren Hood"
+      ],
+      "billedAs": "Ian Moore at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/ian-moore-the-04-center-20261212",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949022373825?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17005327"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Distant Worlds",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Bass Concert Hall",
+      "time": "8 PM",
+      "billedAs": "Distant Worlds: Music from FINAL FANTASY",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/distant-worlds-music-from-final-fantasy-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17409933"
+      }
+    },
+    {
+      "name": "Distant Worlds: music from FINAL FANTASY",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Bass Concert Hall",
+      "time": "8 PM",
+      "page": {
+        "url": "https://www.jambase.com/show/distant-worlds-music-from-final-fantasy-bass-concert-hall-20261212",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7PkGF",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7PkGF",
+        "jambase": "jambase:16953892"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Peterson Brothers Band (ATX)",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Continental Club",
+      "time": "8 PM",
+      "billedAs": "The Peterson Brothers Live at The Continental Club 12/12/26",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/the-peterson-brothers-live-at-the-continental-club-12-12-26-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://consumer.pxf.io/APvP5J?u=https%3A%2F%2Fwww.eventbrite.com%2Fe%2F1999933108765%3Faff%3Doddtdtcreator",
+        "at": "Eventbrite"
+      },
+      "sources": {
+        "do512": "17816966"
+      }
+    },
+    {
+      "name": "Mazel Tov Kocktail Hour",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Radio Coffee & Beer",
+      "time": "8 PM",
+      "billedAs": "Mazel Tov Kocktail Hour at Radio Coffee & Beer",
+      "page": {
+        "url": "https://www.jambase.com/show/mazel-tov-kocktail-hour-radio-coffee-beer-20261212",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949010272708?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17075189"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Flight by Nothing",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Stubb's",
+      "time": "8 PM",
+      "with": [
+        "Vision Arcade"
+      ],
+      "billedAs": "Flight by Nothing w/ Vision Arcade",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/flight-by-nothing-w-vision-arcade-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/flight-by-nothing-austin-texas-12-12-2026/event/3A00654CF63139C5?utm_medium=affiliate&fbclid=IwY2xjawU7aYhleHRuA2FlbQIxMABwZG9mBWJyaWQRMU9UNzQ2UFA1Y0ZPdkxoT1lzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEerhn6yWkR3tk5dftQUvDKl-NceAm",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17952191"
+      }
+    },
+    {
+      "name": "Bob Moses",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Bob Moses (Club Set) + Notre Dame",
+      "page": {
+        "url": "https://do512.com/events/2026/12/12/bob-moses-club-set-notre-dame-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Bob-Moses-Club-Set-Notre-Dame-at-The-Concourse-Project/705829?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17870139"
+      }
+    },
+    {
+      "name": "Greg 99",
+      "day": "December",
+      "date": "2026-12-12",
+      "venue": "ROMA",
+      "time": "10 PM",
+      "billedAs": "GREG 99 at ROMA",
+      "page": {
+        "url": "https://www.jambase.com/show/greg-99-roma-20261212",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://link.dice.fm/p1f99a9b5da7?utm_source=jambase",
+        "at": "DICE"
+      },
+      "sources": {
+        "jambase": "jambase:17065333"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Rock and Roll Playhouse",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "3TEN",
+      "time": "12 PM",
+      "billedAs": "The Rock and Roll Playhouse Plays the Music of Taylor Swift",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/the-rock-and-roll-playhouse-plays-the-music-of-taylor-swift-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1579460/the-rock-and-roll-playhouse-tickets?skin=3ten&_gl=1*1v0m69i*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17770382"
+      }
+    },
+    {
+      "name": "Carrie Rodriguez",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Paramount Theatre",
+      "time": "2 PM",
+      "billedAs": "Carrie Rodriguez's Laboratorio, The Youth Edition",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/carrie-rodriguezs-laboratorio-the-youth-edition-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17479096"
+      }
+    },
+    {
+      "name": "Austin Chamber Music Center",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Bass Concert Hall",
+      "time": "4 PM",
+      "billedAs": "Austin Chamber Music Center - A Charlie Brown Christmas",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/austin-chamber-music-center-a-charlie-brown-christmas-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17630633"
+      }
+    },
+    {
+      "name": "A Charlie Brown Christmas",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Bass Concert Hall",
+      "time": "4 PM",
+      "billedAs": "Charlie Brown Christmas",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZe_Z",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAZe_Z"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Girl Guitar Holiday Student Showcase",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Stubb's",
+      "time": "4 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/girl-guitar-holiday-student-showcase-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18043542"
+      }
+    },
+    {
+      "name": "Upon A Burning Body",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "billedAs": "Upon A Burning Body at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/upon-a-burning-body-come-and-take-it-live-20261213",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/80226473/upon-a-burning-body-austin-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:16955588"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Why?",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Brushy Street",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/why-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/why/701126?afflky=ResoundPresents",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17695314",
+        "jambase": "jambase:16833034"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Heartless Bastards",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "with": [
+        "Tele Novella"
+      ],
+      "billedAs": "Heartless Bastards w/ Tele Novella - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/heartless-bastards-w-tele-novella-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F70691367%2Fheartless-bastards-mohawk-20th-anniversary-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884882"
+      }
+    },
+    {
+      "name": "The Here & Now",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "The Here & Now - A Celtic Christmas Celebration",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/the-here-now-a-celtic-christmas-celebration-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17932788"
+      }
+    },
+    {
+      "name": "Grieves",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "with": [
+        "Mouse Powell"
+      ],
+      "billedAs": "Grieves w/ Mouse Powell",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/grieves-w-mouse-powell-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1629380/grieves-tickets?skin=3ten&_gl=1*11lqbzs*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3NTg",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17897024"
+      }
+    },
+    {
+      "name": "Molly Tuttle",
+      "day": "December",
+      "date": "2026-12-13",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Marty Stuart"
+      ],
+      "billedAs": "Molly Tuttle x Marty Stuart: Guitars on Fire",
+      "page": {
+        "url": "https://do512.com/events/2026/12/13/molly-tuttle-x-marty-stuart-guitars-on-fire-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1593468/molly-tuttle-x-marty-stuart-guitars-on-fire-tickets?skin=acllive&_gl=1*14tx08z*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNUR",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17794528"
+      }
+    },
+    {
+      "name": "The Secret Sisters",
+      "day": "December",
+      "date": "2026-12-14",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/14/the-secret-sisters-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17847323"
+      }
+    },
+    {
+      "name": "Underoath",
+      "day": "December",
+      "date": "2026-12-15",
+      "venue": "ACL Live",
+      "time": "6:30 PM",
+      "with": [
+        "August Burns Red",
+        "Atreyu",
+        "Emery"
+      ],
+      "billedAs": "Underoath: Define the Great Line 20th Anniversary Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/15/underoath-define-the-great-line-20th-anniversary-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1473793/underoath-tickets?skin=acllive&_gl=1*w46uan*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_WE38K849S4*czE3ODEwMjQ2ODIkbzQ0MiRnMCR0MTc4MTAyNDY5OCRqNDQkbDAkaDA.*_ga_12QE9CF8FS*czE3ODEwMjQ2ODIkbzQ",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17464334"
+      }
+    },
+    {
+      "name": "Pentatonix",
+      "day": "December",
+      "date": "2026-12-15",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Pentatonix: Christmas in the City Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/15/pentatonix-christmas-in-the-city-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A006504EE731AE5%3Futm_campaign%3DPRM-00523463%26utm_source%3Ddo512.com%26utm_medium%3Dln_promo",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17700369"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "December",
+      "date": "2026-12-15",
+      "venue": "Long Center",
+      "time": "7:30 PM",
+      "with": [
+        "Elf in Concert"
+      ],
+      "billedAs": "Elf in Concert",
+      "page": {
+        "url": "https://do512.com/events/2026/12/15/elf-in-concert-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087874"
+      }
+    },
+    {
+      "name": "Wishy",
+      "day": "December",
+      "date": "2026-12-15",
+      "venue": "29th Street Ballroom",
+      "time": "8 PM",
+      "billedAs": "Wishy at 29th Street Ballroom",
+      "page": {
+        "url": "https://www.jambase.com/show/wishy-29th-street-ballroom-20261215",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://prod-nts-api.seeticketsusa.us/v1.0.0/promote/YWZmOlNUVVMtNzAxMDM5OjE4/clickthru?utm_source=jambase",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "jambase": "jambase:16917487"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Taken by Tides",
+      "day": "December",
+      "date": "2026-12-16",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "with": [
+        "Rain Division"
+      ],
+      "billedAs": "Taken by Tides at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/taken-by-tides-come-and-take-it-live-20261216",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/64569103/taken-by-tidesghost-vibrations-tour-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17112834"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "December",
+      "date": "2026-12-16",
+      "venue": "Long Center",
+      "time": "7:30 PM",
+      "with": [
+        "Elf in Concert"
+      ],
+      "billedAs": "Elf in Concert",
+      "page": {
+        "url": "https://do512.com/events/2026/12/16/elf-in-concert-1794848084",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087875"
+      }
+    },
+    {
+      "name": "Blind Boys of Alabama",
+      "day": "December",
+      "date": "2026-12-16",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Asleep at the Wheel"
+      ],
+      "billedAs": "Blind Boys of Alabama & Asleep At The Wheel",
+      "page": {
+        "url": "https://do512.com/events/2026/12/16/blind-boys-of-alabama-asleep-at-the-wheel-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1616851/blind-boys-of-alabama-asleep-at-the-wheel-tickets?skin=acllive&_gl=1*lwh8vm*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFM?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17873295"
+      }
+    },
+    {
+      "name": "Louisiana Surf Department",
+      "day": "December",
+      "date": "2026-12-16",
+      "venue": "Continental Club",
+      "time": "10 PM",
+      "billedAs": "Louisiana Surf Department @ Continental Club, Every Wednesday",
+      "page": {
+        "url": "https://do512.com/events/2026/12/16/louisiana-surf-department-continental-club-every-wednesday-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18125080"
+      }
+    },
+    {
+      "name": "The Lemon Twigs",
+      "day": "December",
+      "date": "2026-12-17",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "billedAs": "The Lemon Twigs w/ LOVE OF MY LIFE",
+      "page": {
+        "url": "https://do512.com/events/2026/12/17/the-lemon-twigs-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F86247413%2Fthe-lemon-twigs-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17775785"
+      }
+    },
+    {
+      "name": "Ballet Afrique presents Duke Ellington's The Nutcracker Suite",
+      "day": "December",
+      "date": "2026-12-17",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/17/ballet-afrique-presents-duke-ellingtons-the-nutcracker-suite-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "18028474"
+      }
+    },
+    {
+      "name": "Deep Eddies Band",
+      "day": "December",
+      "date": "2026-12-17",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/17/deep-eddies-band-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1541839/deep-eddies-band-tickets?skin=3ten&_gl=1*jcb2wc*_gcl_au*MTIyOTA5MjgyNS4xNzg2Mzk0MDQ5*_ga*MTkxODY1MzU4OC4xNzg2Mzk0MDQ5*_ga_12QE9CF8FS*czE3ODcxNTkyNDIkbzgkZzEkdDE3ODcxNTk0MjkkajM2JGwwJGgw?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17746386"
+      }
+    },
+    {
+      "name": "Robert Earl Keen",
+      "day": "December",
+      "date": "2026-12-17",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Drayton Farley"
+      ],
+      "billedAs": "Robert Earl Keen - I Will Survive...Christmas",
+      "page": {
+        "url": "https://do512.com/events/2026/12/17/robert-earl-keen-i-will-survivechristmas-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17975205"
+      }
+    },
+    {
+      "name": "Tanner Usrey",
+      "day": "December",
+      "date": "2026-12-17",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Cam Allen"
+      ],
+      "billedAs": "Tanner Usrey w/ Cam Allen",
+      "page": {
+        "url": "https://do512.com/events/2026/12/17/tanner-usrey-w-cam-allen-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Ftanner-usrey-w-cam-allen-austin-texas-12-17-2026%2Fevent%2F3A00650FEB5EF883",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17821651"
+      }
+    },
+    {
+      "name": "DJ Mel",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "3TEN",
+      "time": "7 PM",
+      "billedAs": "EARLY: Nasty's Edition w/ DJ Mel",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/early-nastys-edition-w-dj-mel-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18073086"
+      }
+    },
+    {
+      "name": "The Sword",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "billedAs": "The Sword - Mohawk 20th Anniversary",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/the-sword-mohawk-20th-anniversary-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F75958580%2Fthe-sword-mohawk-20th-anniversary-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884819"
+      }
+    },
+    {
+      "name": "Kat Edmonson",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "Kat Edmonson - Have Your Merry Christmas With Me",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/kat-edmonson-have-your-merry-christmas-with-me-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17851474"
+      }
+    },
+    {
+      "name": "William Beckmann",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "William Beckmann - Las Posadas Tour",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/william-beckmann-las-posadas-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1645202/william-beckmann-tickets?skin=acllive&_gl=1*1xjckd2*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17952171"
+      }
+    },
+    {
+      "name": "La La Brooks",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Willie Buck",
+        "Soul Man Sam"
+      ],
+      "billedAs": "Antone's R&B Christmas: LaLa Brooks (The Crystals), Willie Buck & More",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/antone-s-r-b-christmas-lala-brooks-the-crystals-willie-buck-more-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fantones-rb-christmas-lala-brooks-the-austin-texas-12-18-2026%2Fevent%2F3A00655101205CA8",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17981285"
+      }
+    },
+    {
+      "name": "Yaelokre",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "Brushy Street",
+      "time": "8 PM",
+      "with": [
+        "Ben Caplan"
+      ],
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/yaelokre-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.seetickets.us/event/Yaelokre/695337?afflky=C3Presents",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "do512": "17497459"
+      }
+    },
+    {
+      "name": "Ferry Corsten",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Markus Schulz"
+      ],
+      "billedAs": "Ferry Corsten b2b Markus Schulz at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/ferry-corsten-b2b-markus-schulz-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Ferry-Corsten-b2b-Markus-Schulz-at-The-Concourse-Project/701145?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17897030"
+      }
+    },
+    {
+      "name": "Chromeo",
+      "day": "December",
+      "date": "2026-12-18",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "billedAs": "Chromeo (DJ Set)",
+      "page": {
+        "url": "https://do512.com/events/2026/12/18/chromeo-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F41135075%2Fchromeo-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "18001217"
+      }
+    },
+    {
+      "name": "Soulhat!",
+      "day": "December",
+      "date": "2026-12-19",
+      "venue": "Antone's",
+      "time": "7 PM",
+      "with": [
+        "English Teeth"
+      ],
+      "billedAs": "Soulhat with English Teeth",
+      "page": {
+        "url": "https://do512.com/events/2026/12/19/soulhat-with-english-teeth-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fsoulhat-austin-texas-12-19-2026%2Fevent%2F3A006564E241BE4D",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18101267"
+      }
+    },
+    {
+      "name": "Lucy Bedroque",
+      "day": "December",
+      "date": "2026-12-19",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/19/lucy-bedroque-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F74981247%2Flucy-bedroque-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17761994"
+      }
+    },
+    {
+      "name": "Kat Edmonson",
+      "day": "December",
+      "date": "2026-12-19",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "Kat Edmonson - Have Your Merry Christmas With Me",
+      "page": {
+        "url": "https://do512.com/events/2026/12/19/kat-edmonson-have-your-merry-christmas-with-me-1789583326",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17851491"
+      }
+    },
+    {
+      "name": "Skyrocket!",
+      "day": "December",
+      "date": "2026-12-19",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/19/skyrocket-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1634169/skyrocket-tickets?skin=3ten&_gl=1*12vyjaq*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3N",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17905359"
+      }
+    },
+    {
+      "name": "INZO",
+      "day": "December",
+      "date": "2026-12-19",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Late Night Radio",
+        "Align",
+        "BLOOKAH"
+      ],
+      "billedAs": "INZO at The Concourse Project - Ages 18+",
+      "page": {
+        "url": "https://www.jambase.com/show/inzo-the-concourse-project-20261219",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZMa0",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAZMa0",
+        "jambase": "jambase:16916886"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "DANNY",
+      "day": "December",
+      "date": "2026-12-19",
+      "venue": "Vulcan Gas Co.",
+      "time": "9 PM",
+      "billedAs": "NiteLyfe Promotions x Manifest Texas Present: DANNY",
+      "page": {
+        "url": "https://do512.com/events/2026/12/19/nitelyfe-promotions-x-manifest-texas-present-danny-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18101399"
+      }
+    },
+    {
+      "name": "Glenn Miller Orchestra",
+      "day": "December",
+      "date": "2026-12-20",
+      "venue": "Bass Concert Hall",
+      "time": "3 PM",
+      "billedAs": "Glenn Miller Orchestra - In the Christmas Mood",
+      "page": {
+        "url": "https://do512.com/events/2026/12/20/glenn-miller-orchestra-in-the-christmas-mood-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17342684"
+      }
+    },
+    {
+      "name": "In The Christmas Mood",
+      "day": "December",
+      "date": "2026-12-20",
+      "venue": "Bass Concert Hall",
+      "time": "3 PM",
+      "with": [
+        "Glenn Miller Orchestra"
+      ],
+      "billedAs": "In The Christmas Mood w/ Glenn Miller Orchestra",
+      "page": {
+        "url": "https://www.jambase.com/show/glenn-miller-orchestra-bass-concert-hall-20261220",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A70_P4",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A70_P4",
+        "jambase": "jambase:16337110"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Mariachi Sol de Mexico® de José Hernández",
+      "day": "December",
+      "date": "2026-12-22",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/22/mariachi-sol-de-mexico-de-jose-hernandez-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1616977/mariachi-sol-de-mexico-de-jose-hernandez-tickets?skin=acllive&_gl=1*53pzgg*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17877251"
+      }
+    },
+    {
+      "name": "Louisiana Surf Department",
+      "day": "December",
+      "date": "2026-12-23",
+      "venue": "Continental Club",
+      "time": "10 PM",
+      "billedAs": "Louisiana Surf Department @ Continental Club, Every Wednesday",
+      "page": {
+        "url": "https://do512.com/events/2026/12/23/louisiana-surf-department-continental-club-every-wednesday-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18125484"
+      }
+    },
+    {
+      "name": "Will Taylor",
+      "day": "December",
+      "date": "2026-12-25",
+      "venue": "Strings in the Woods South Corner Park",
+      "time": "4 PM",
+      "with": [
+        "Strings Attached"
+      ],
+      "billedAs": "Will Taylor at Strings in the Woods South Corner Park",
+      "page": {
+        "url": "https://www.jambase.com/show/will-taylor-strings-in-the-woods-south-corner-park-20261225",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.eventbrite.com/e/1979053919548?aff=ebdijbjambase&utm_source=jambase",
+        "at": "Eventbrite"
+      },
+      "sources": {
+        "jambase": "jambase:17096048"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Toadies",
+      "day": "December",
+      "date": "2026-12-26",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Sparta"
+      ],
+      "billedAs": "Toadies - The Charmer Tour with Sparta",
+      "page": {
+        "url": "https://do512.com/events/2026/12/26/toadies-the-charmer-tour-with-sparta-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1607328/toadies-tickets?skin=acllive&_gl=1*fs74fd*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3N",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17847303"
+      }
+    },
+    {
+      "name": "The Peterson Brothers Band (ATX)",
+      "day": "December",
+      "date": "2026-12-26",
+      "venue": "Continental Club",
+      "time": "8 PM",
+      "billedAs": "The Peterson Brothers Live at The Continental Club 12/26/26",
+      "page": {
+        "url": "https://do512.com/events/2026/12/26/the-peterson-brothers-live-at-the-continental-club-12-26-26-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://consumer.pxf.io/APvP5J?u=https%3A%2F%2Fwww.eventbrite.com%2Fe%2Fthe-peterson-brothers-live-at-the-continental-club-122626-tickets-1999278906027%3Faff%3Doddtdtcreator",
+        "at": "Eventbrite"
+      },
+      "sources": {
+        "do512": "17790472"
+      }
+    },
+    {
+      "name": "Billy F Gibbons",
+      "day": "December",
+      "date": "2026-12-27",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Jimmie Vaughan",
+        "Mike 'The Drifter' Flanigin",
+        "Chris Layton"
+      ],
+      "billedAs": "The Jungle Show w/ Gibbons, Vaughan, Flanigin & Layton",
+      "page": {
+        "url": "https://do512.com/events/2026/12/27/the-jungle-show-w-gibbons-vaughan-flanigin-layton-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fthe-jungle-show-w-gibbons-vaughan-austin-texas-12-27-2026%2Fevent%2F3A00654C1BEC89FF",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17972395"
+      }
+    },
+    {
+      "name": "Billy F Gibbons",
+      "day": "December",
+      "date": "2026-12-28",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Jimmie Vaughan",
+        "Mike 'The Drifter' Flanigin",
+        "Chris Layton"
+      ],
+      "billedAs": "The Jungle Show w/ Gibbons, Vaughan, Flanigin & Layton",
+      "page": {
+        "url": "https://do512.com/events/2026/12/28/the-jungle-show-w-gibbons-vaughan-flanigin-layton-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fthe-jungle-show-w-gibbons-vaughan-austin-texas-12-28-2026%2Fevent%2F3A00654C1BEE8A08",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17972396"
+      }
+    },
+    {
+      "name": "Benny Turner",
+      "day": "December",
+      "date": "2026-12-29",
+      "venue": "Antone's",
+      "time": "7 PM",
+      "billedAs": "Benny Turner Album Release & Freddie King Celebration",
+      "page": {
+        "url": "https://do512.com/events/2026/12/29/benny-turner-album-release-freddie-king-celebration-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fbenny-turner-album-release-freddie-king-austin-texas-12-29-2026%2Fevent%2F3A00655540470F53",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18006772"
+      }
+    },
+    {
+      "name": "The Temptations",
+      "day": "December",
+      "date": "2026-12-29",
+      "venue": "ACL Live",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/29/the-temptations-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1556422/the-temptations-tickets?skin=acllive&_gl=1*hp91g9*_gcl_au*MTIyOTA5MjgyNS4xNzg2Mzk0MDQ5*_ga*MTkxODY1MzU4OC4xNzg2Mzk0MDQ5*_ga_12QE9CF8FS*czE3ODY0Njg1MzYkbzIkZzAkdDE3ODY0Njg1MzkkajU3JGwwJGgw?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17717241"
+      }
+    },
+    {
+      "name": "Bob Schneider",
+      "day": "December",
+      "date": "2026-12-30",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/30/bob-schneider-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fbob-schneider-austin-texas-12-30-2026%2Fevent%2F3A006530D34A3780",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17872336"
+      }
+    },
+    {
+      "name": "Klangkuenstler",
+      "day": "December",
+      "date": "2026-12-30",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Klangkuenstler at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2026/12/30/klangkuenstler-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Klangkuenstler-at-The-Concourse-Project/707883?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18001778"
+      }
+    },
+    {
+      "name": "Louisiana Surf Department",
+      "day": "December",
+      "date": "2026-12-30",
+      "venue": "Continental Club",
+      "time": "10 PM",
+      "billedAs": "Louisiana Surf Department @ Continental Club, Every Wednesday",
+      "page": {
+        "url": "https://do512.com/events/2026/12/30/louisiana-surf-department-continental-club-every-wednesday-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18125493"
+      }
+    },
+    {
+      "name": "John Doe Folk Trio",
+      "day": "December",
+      "date": "2026-12-31",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "with": [
+        "David Garza"
+      ],
+      "billedAs": "John Doe’s Grown Folks New Year’s Eve",
+      "page": {
+        "url": "https://do512.com/events/2026/12/31/john-does-grown-folks-new-years-eve-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18044241"
+      }
+    },
+    {
+      "name": "Madam Radar",
+      "day": "December",
+      "date": "2026-12-31",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "billedAs": "Madam Radar at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/madam-radar-the-04-center-20261231",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949071713139?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16818229"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Magoo",
+      "day": "December",
+      "date": "2026-12-31",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2026/12/31/magoo-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A00652AD679B71B",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17884913"
+      }
+    },
+    {
+      "name": "Spoon",
+      "day": "December",
+      "date": "2026-12-31",
+      "venue": "ACL Live",
+      "time": "8:30 PM",
+      "with": [
+        "Alejandro Escovedo",
+        "Jo Alice"
+      ],
+      "billedAs": "New Year's Eve w/ Spoon, Alejandro Escovedo & Jo Alice",
+      "page": {
+        "url": "https://do512.com/events/2026/12/31/new-years-eve-w-spoon-alejandro-escovedo-jo-alice-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17873299"
+      }
+    },
+    {
+      "name": "HeartByrne",
+      "day": "December",
+      "date": "2026-12-31",
+      "venue": "3TEN",
+      "time": "8:45 PM",
+      "with": [
+        "Mixer Rogers"
+      ],
+      "billedAs": "New Year's Eve w/ Heartbyrne & Mixer Rogers",
+      "page": {
+        "url": "https://do512.com/events/2026/12/31/new-years-eve-w-heartbyrne-mixer-rogers-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18006236"
+      }
+    },
+    {
+      "name": "Gorgon City",
+      "day": "December",
+      "date": "2026-12-31",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Azzecca"
+      ],
+      "billedAs": "Gorgon City (3 Hour Set) + Azzecca — NYE | Austin",
+      "page": {
+        "url": "https://do512.com/events/2026/12/31/gorgon-city-3-hour-set-azzecca-nye-austin-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Gorgon-City-3-Hour-Set-Azzecca-NYE-Austin/707490?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17982911"
+      }
+    },
+    {
+      "name": "Old 97's",
+      "day": "January",
+      "date": "2027-01-01",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Buttercup"
+      ],
+      "billedAs": "Old 97's w/ Buttercup",
+      "page": {
+        "url": "https://do512.com/events/2027/1/1/old-97-s-w-buttercup-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fold-97s-w-buttercup-austin-texas-01-01-2027%2Fevent%2F3A006539E55D9916",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17906801"
+      }
+    },
+    {
+      "name": "Mindchatter",
+      "day": "January",
+      "date": "2027-01-01",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "billedAs": "Mindchatter (DJ Set)",
+      "page": {
+        "url": "https://do512.com/events/2027/1/1/mindchatter-dj-set-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F65463387%2Fmindchatter-dj-set-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17935560"
+      }
+    },
+    {
+      "name": "Max Dean b2b Luke Dean",
+      "day": "January",
+      "date": "2027-01-02",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Max Dean",
+        "Luke Dean",
+        "Tommy Phillips",
+        "George Smeddles"
+      ],
+      "billedAs": "Max Dean b2b Luke Dean at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/1/2/max-dean-b2b-luke-dean-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Max-Dean-b2b-Luke-Dean-at-The-Concourse-Project/703678?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17877209"
+      }
+    },
+    {
+      "name": "Red Not Chili Peppers",
+      "day": "January",
+      "date": "2027-01-07",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Lips Speak Louder"
+      ],
+      "billedAs": "Red NOT Chili Peppers (RHCP Tribute) w/ Lips Speak Louder",
+      "page": {
+        "url": "https://do512.com/events/2027/1/7/red-not-chili-peppers-rhcp-tribute-w-lips-speak-louder-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fred-not-chili-peppers-rhcp-tribute-austin-texas-01-07-2027%2Fevent%2F3A006543DCFB681A",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17965601"
+      }
+    },
+    {
+      "name": "Rob Baird",
+      "day": "January",
+      "date": "2027-01-08",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "billedAs": "Rob Baird Birthday Bash",
+      "page": {
+        "url": "https://do512.com/events/2027/1/8/rob-baird-birthday-bash-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Frob-baird-birthday-bash-austin-texas-01-08-2027%2Fevent%2F3A0064FBE21DF89B",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17816325"
+      }
+    },
+    {
+      "name": "Molecular Steve",
+      "day": "January",
+      "date": "2027-01-15",
+      "venue": "3TEN",
+      "time": "7:30 PM",
+      "with": [
+        "Kaytee Klinkenberg"
+      ],
+      "billedAs": "Molecular Steve w/ Kaytee Klinkenberg",
+      "page": {
+        "url": "https://do512.com/events/2027/1/15/molecular-steve-w-kaytee-klinkenberg-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18073095"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "January",
+      "date": "2027-01-15",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Pictures at an Exhibition",
+      "page": {
+        "url": "https://do512.com/events/2027/1/15/pictures-at-an-exhibition-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087878"
+      }
+    },
+    {
+      "name": "D.O.D",
+      "day": "January",
+      "date": "2027-01-15",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "D.O.D at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/1/15/d-o-d-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/DOD-at-The-Concourse-Project/709786?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18028470"
+      }
+    },
+    {
+      "name": "The Koffin Kats",
+      "day": "January",
+      "date": "2027-01-16",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "with": [
+        "The Last Gang",
+        "Hans Gruber and the Die Hards"
+      ],
+      "billedAs": "The Koffin Kats at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/the-koffin-kats-come-and-take-it-live-20270116",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/88500105/the-koffin-kats-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17117361"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Cari Hutson & Good Company",
+      "day": "January",
+      "date": "2027-01-16",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "with": [
+        "The South Austin Moonlighters"
+      ],
+      "billedAs": "Cari Hutson & Good Company at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/cari-hutson-good-company-the-04-center-20270116",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949023604243?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17033310"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The English Channels",
+      "day": "January",
+      "date": "2027-01-16",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "with": [
+        "Panic - Morrissey & Smiths tribute"
+      ],
+      "billedAs": "The English Channels with PANIC",
+      "page": {
+        "url": "https://do512.com/events/2027/1/16/the-english-channels-with-panic-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1670968/the-english-channels-tickets?skin=3ten&_gl=1*tn234j*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17979119"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "January",
+      "date": "2027-01-17",
+      "venue": "Long Center",
+      "time": "2 PM",
+      "billedAs": "Pictures at an Exhibition",
+      "page": {
+        "url": "https://do512.com/events/2027/1/17/pictures-at-an-exhibition-1794848280",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087879"
+      }
+    },
+    {
+      "name": "Audra McDonald",
+      "day": "January",
+      "date": "2027-01-17",
+      "venue": "Bass Concert Hall",
+      "time": "6 PM",
+      "billedAs": "An Evening with Audra McDonald",
+      "page": {
+        "url": "https://do512.com/events/2027/1/17/an-evening-with-audra-mcdonald-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17434794"
+      }
+    },
+    {
+      "name": "Phantom of the Opera",
+      "day": "January",
+      "date": "2027-01-20",
+      "venue": "Bass Concert Hall",
+      "time": "12 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/20/the-phantom-of-the-opera-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106758"
+      }
+    },
+    {
+      "name": "Dan Penn & Spooner Oldham",
+      "day": "January",
+      "date": "2027-01-20",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "with": [
+        "Spooner Oldham",
+        "Theo Lawrence",
+        "Barfield, The Tyrant"
+      ],
+      "billedAs": "RESCHEDULED - Dan Penn & Spooner Oldham w/ Theo Lawrence & Barfield the Tyrant",
+      "page": {
+        "url": "https://do512.com/events/2027/1/20/dan-penn-spooner-oldham-w-theo-lawrence-barfield-the-tyrant-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fdan-penn-spooner-oldham-w-theo-austin-texas-11-07-2026%2Fevent%2F3A006529E4772C71",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17831392"
+      }
+    },
+    {
+      "name": "Alan Walker",
+      "day": "January",
+      "date": "2027-01-21",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/21/alan-walker-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18101934"
+      }
+    },
+    {
+      "name": "Ty Herndon",
+      "day": "January",
+      "date": "2027-01-21",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "Ty Herndon (Acoustic)",
+      "page": {
+        "url": "https://do512.com/events/2027/1/21/ty-herndon-acoustic-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17799380"
+      }
+    },
+    {
+      "name": "An Evening",
+      "day": "January",
+      "date": "2027-01-22",
+      "venue": "3TEN",
+      "time": "7 PM",
+      "billedAs": "An Evening with CG5",
+      "page": {
+        "url": "https://do512.com/events/2027/1/22/an-evening-with-cg5-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1664441/cg5-tickets?skin=3ten&_gl=1*4u8y3e*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3NTguQ2ow",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17971944"
+      }
+    },
+    {
+      "name": "Sam Baker",
+      "day": "January",
+      "date": "2027-01-22",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/22/sam-baker-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17929071"
+      }
+    },
+    {
+      "name": "Slim Thug",
+      "day": "January",
+      "date": "2027-01-22",
+      "venue": "Antone's",
+      "time": "9 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/22/slim-thug-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fslim-thug-austin-texas-01-22-2027%2Fevent%2F3A006543EC359CB1",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17956464"
+      }
+    },
+    {
+      "name": "Hedex",
+      "day": "January",
+      "date": "2027-01-22",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Hedex at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/1/22/hedex-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Hedex-at-The-Concourse-Project/706826?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17900952"
+      }
+    },
+    {
+      "name": "Winona Fighter",
+      "day": "January",
+      "date": "2027-01-23",
+      "venue": "Brushy Street",
+      "time": "7 PM",
+      "billedAs": "WINONA FIGHTER is BRUTAL & EXTREMELY UNDERRATED…the tour",
+      "page": {
+        "url": "https://do512.com/events/2027/1/23/winona-fighter-is-brutal-extremely-underratedthe-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088456"
+      }
+    },
+    {
+      "name": "Vansire",
+      "day": "January",
+      "date": "2027-01-23",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/23/vansire-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F84931855%2Fvansire-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17657150"
+      }
+    },
+    {
+      "name": "Nora En Pure",
+      "day": "January",
+      "date": "2027-01-23",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Nora En Pure at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/1/23/nora-en-pure-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Nora-En-Pure-at-The-Concourse-Project/709249?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18124937"
+      }
+    },
+    {
+      "name": "Purity Ring",
+      "day": "January",
+      "date": "2027-01-23",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "billedAs": "Purity Ring (DJ Set)",
+      "page": {
+        "url": "https://do512.com/events/2027/1/23/purity-ring-dj-set-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F38916209%2Fpurity-ring-dj-set-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17993964"
+      }
+    },
+    {
+      "name": "The Jazz Room",
+      "day": "January",
+      "date": "2027-01-24",
+      "venue": "Antone's",
+      "time": "4 PM",
+      "billedAs": "The Jazz Room: A Journey to the Heart of New Orleans",
+      "page": {
+        "url": "https://do512.com/events/2027/1/24/the-jazz-room-a-journey-to-the-heart-of-new-orleans-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18006855"
+      }
+    },
+    {
+      "name": "James Tonic",
+      "day": "January",
+      "date": "2027-01-24",
+      "venue": "Austin Scottish Rite Theater",
+      "time": "6:30 PM",
+      "billedAs": "James Tonic at Austin Scottish Rite Theater",
+      "page": {
+        "url": "https://www.jambase.com/show/james-tonic-austin-scottish-rite-theater-20270124",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://link.dice.fm/a1d8d51fe8d2?utm_source=jambase",
+        "at": "DICE"
+      },
+      "sources": {
+        "jambase": "jambase:16583505"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Gary P. Nunn",
+      "day": "January",
+      "date": "2027-01-26",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "with": [
+        "Ray Benson",
+        "Ray Wylie Hubbard",
+        "Kevin Fowler"
+      ],
+      "billedAs": "HOME with the Armadillo: Honoring Gary P. Nunn",
+      "page": {
+        "url": "https://do512.com/events/2027/1/26/home-with-the-armadillo-honoring-gary-p-nunn-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18015181"
+      }
+    },
+    {
+      "name": "MANIA",
+      "day": "January",
+      "date": "2027-01-27",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "MANIA - The Abba Tribute",
+      "page": {
+        "url": "https://do512.com/events/2027/1/27/mania-the-abba-tribute-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18033342"
+      }
+    },
+    {
+      "name": "Eddie 9V",
+      "day": "January",
+      "date": "2027-01-28",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/28/eddie-9v-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Feddie-9v-austin-texas-01-28-2027%2Fevent%2F3A006543E17F76D8",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17933129"
+      }
+    },
+    {
+      "name": "Dynasty Handbag - Hell in a Handbag",
+      "day": "January",
+      "date": "2027-01-29",
+      "venue": "Paramount Theatre",
+      "time": "6 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/29/dynasty-handbag-hell-in-a-handbag-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "18001592"
+      }
+    },
+    {
+      "name": "Liam St. John",
+      "day": "January",
+      "date": "2027-01-29",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/29/liam-st-john-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1644710/liam-st-john-tickets?skin=3ten&_gl=1*189o7a3*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OT",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17932763"
+      }
+    },
+    {
+      "name": "CID (Extended Set)",
+      "day": "January",
+      "date": "2027-01-29",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "CID (Extended Set) at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/1/29/cid-extended-set-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/CID-Extended-Set-at-The-Concourse-Project/706829?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17972133"
+      }
+    },
+    {
+      "name": "Ely Oaks",
+      "day": "January",
+      "date": "2027-01-29",
+      "venue": "Kingdom",
+      "time": "10 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/29/ely-oaks-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F98419656%2Fely-oaks-austin-kingdom-nightclub%3Fpartner_id%3D100",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17878330"
+      }
+    },
+    {
+      "name": "Fabian Mazur",
+      "day": "January",
+      "date": "2027-01-29",
+      "venue": "Vulcan Gas Co.",
+      "time": "10 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/29/fabian-mazur-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18101382"
+      }
+    },
+    {
+      "name": "Stella Lefty",
+      "day": "January",
+      "date": "2027-01-31",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Stella Lefty - Long Way Home Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/1/31/stella-lefty-long-way-home-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1580750/stella-lefty-tickets?skin=acllive&_gl=1*17tvqyp*_gcl_au*MTIyOTA5MjgyNS4xNzg2Mzk0MDQ5*_ga*MTkxODY1MzU4OC4xNzg2Mzk0MDQ5*_ga_12QE9CF8FS*czE3ODc1OTIxNTIkbzExJGcwJHQxNzg3NTkyMTYyJGo1MCRsMCRoMA..",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17763070"
+      }
+    },
+    {
+      "name": "Sons of Cream",
+      "day": "January",
+      "date": "2027-01-31",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/1/31/sons-of-cream-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fsons-of-cream-austin-texas-01-31-2027%2Fevent%2F3A00652AD793BA8E",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17877544"
+      }
+    },
+    {
+      "name": "Brubeck Brothers Quartet",
+      "day": "February",
+      "date": "2027-02-02",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/2/brubeck-brothers-quartet-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17877271"
+      }
+    },
+    {
+      "name": "Daughtry",
+      "day": "February",
+      "date": "2027-02-03",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Daughtry - 20 Years Unplugged Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/3/daughtry-20-years-unplugged-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1621549/daughtry-tickets?skin=acllive&_gl=1*ug0km6*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17900573"
+      }
+    },
+    {
+      "name": "Andrea Bocelli",
+      "day": "February",
+      "date": "2027-02-04",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Andrea Bocelli : Romanza - 30th Anniversary World Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/4/andrea-bocelli-romanza-30th-anniversary-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A006521A5AD9867?CAMEFROM=CFC_MOODY_CENTER_WEB_MOODYSITE_BOCELLI-EVENTPAGE",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17829913"
+      }
+    },
+    {
+      "name": "BoomBox",
+      "day": "February",
+      "date": "2027-02-05",
+      "venue": "Antone's",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/5/boombox-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17963619"
+      }
+    },
+    {
+      "name": "ALLEYCVT",
+      "day": "February",
+      "date": "2027-02-05",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "billedAs": "ALLEYCVT - Beginning of Forever Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/5/alleycvt-beginning-of-forever-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/alleycvt-beginning-of-forever-tour-austin-texas-02-05-2027/event/3A00655ABF37BC2A?utm_medium=affiliate&fbclid=IwY2xjawVXBV1leHRuA2FlbQIxMABwZG9mBWJyaWQRMVVaZVN4WVY1TlNxYjBBMmRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfp3pFlk-aYF",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18033346"
+      }
+    },
+    {
+      "name": "Aubory Bugg",
+      "day": "February",
+      "date": "2027-02-05",
+      "venue": "Radio/East",
+      "time": "8 PM",
+      "billedAs": "Aubory Bugg at Radio/East",
+      "page": {
+        "url": "https://www.jambase.com/show/aubory-bugg-radio-east-20270205",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949006875753?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17086844"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Riordan",
+      "day": "February",
+      "date": "2027-02-05",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Bushbaby"
+      ],
+      "billedAs": "Riordan at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/2/5/riordan-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Riordan-at-The-Concourse-Project/706834?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17955042"
+      }
+    },
+    {
+      "name": "Cold As Life",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "Brushy Street",
+      "time": "4 PM",
+      "with": [
+        "Fear of Loss",
+        "Spit My Rage",
+        "fendz",
+        "Soul Exchange"
+      ],
+      "billedAs": "Cold As Life w/ Fear of Loss, Spit My Rage & More",
+      "page": {
+        "url": "https://do512.com/events/2027/2/6/cold-as-life-w-fear-of-loss-spit-my-rage-more-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.eventim.us/event/cold-as-life/691682?ttc=1870109",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17369934"
+      }
+    },
+    {
+      "name": "Rebirth Brass Band",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "3TEN",
+      "time": "6 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/6/rebirth-brass-band-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18038364"
+      }
+    },
+    {
+      "name": "Nervosa",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "with": [
+        "Embryonic Autopsy"
+      ],
+      "billedAs": "Nervosa at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/nervosa-come-and-take-it-live-20270206",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/58519272/nervosa-austin-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:16780422"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Bronx Wanderers",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "Hogg Auditorium",
+      "time": "7 PM",
+      "billedAs": "The Bronx Wanderers at Hogg Auditorium",
+      "page": {
+        "url": "https://www.jambase.com/show/the-bronx-wanderers-hogg-auditorium-20270206",
+        "at": "JamBase"
+      },
+      "sources": {
+        "jambase": "jambase:16529928"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Gracie Abrams",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "Ashe",
+        "girlsweetvoiced"
+      ],
+      "billedAs": "Gracie Abrams - The Look at My Life Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/6/gracie-abrams-the-look-at-my-life-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18028476"
+      }
+    },
+    {
+      "name": "BoomBox",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "Antone's",
+      "time": "9 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/6/boombox-tickets-medloom",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fboombox-austin-texas-02-06-2027%2Fevent%2F3A006548C4F6452D",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17965603"
+      }
+    },
+    {
+      "name": "Twinsick",
+      "day": "February",
+      "date": "2027-02-06",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "TWINSICK at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/2/6/twinsick-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/TWINSICK-at-The-Concourse-Project/705132?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17855386"
+      }
+    },
+    {
+      "name": "The Fab Four",
+      "day": "February",
+      "date": "2027-02-07",
+      "venue": "ACL Live",
+      "time": "7:30 PM",
+      "billedAs": "The Fab Four: A HARD DAY'S NIGHT",
+      "page": {
+        "url": "https://do512.com/events/2027/2/7/the-fab-four-a-hard-days-night-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1644702/the-fab-four-a-hard-days-night-tickets?skin=acllive&_gl=1*1o4n8f3*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17929017"
+      }
+    },
+    {
+      "name": "Fink",
+      "day": "February",
+      "date": "2027-02-07",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "with": [
+        "Maggie Koerner"
+      ],
+      "billedAs": "Fink w/ Maggie Koerner",
+      "page": {
+        "url": "https://www.jambase.com/show/fink-the-04-center-20270207",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvKba",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAvKba",
+        "jambase": "jambase:16969069"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Madds Buckley",
+      "day": "February",
+      "date": "2027-02-07",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/7/madds-buckley-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fmadds-buckley-austin-texas-02-07-2027%2Fevent%2F3A0064EDE3CDC539",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17666039"
+      }
+    },
+    {
+      "name": "Los Lonely Boys",
+      "day": "February",
+      "date": "2027-02-11",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "An Acoustic Evening with Los Lonely Boys and Guests",
+      "page": {
+        "url": "https://do512.com/events/2027/2/11/an-acoustic-evening-with-los-lonely-boys-and-guests-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17975226"
+      }
+    },
+    {
+      "name": "Amira Elfeky",
+      "day": "February",
+      "date": "2027-02-11",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "with": [
+        "My Upside Down",
+        "Meghan Curtin"
+      ],
+      "billedAs": "Amira Elfeky - It Was Only A Dream Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/11/amira-elfeky-it-was-only-a-dream-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18090549"
+      }
+    },
+    {
+      "name": "Bella Poarch",
+      "day": "February",
+      "date": "2027-02-11",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "billedAs": "Bella Poarch: Picnic at the Cemetery Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/11/bella-poarch-picnic-at-the-cemetery-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fbella-poarch-picnic-at-the-cemetery-austin-texas-02-11-2027%2Fevent%2F3A006543E7698B73",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17926061"
+      }
+    },
+    {
+      "name": "LOTUS",
+      "day": "February",
+      "date": "2027-02-12",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "with": [
+        "Michael Wilbur of Moon Hooch"
+      ],
+      "billedAs": "Lotus w/ Michael Wilbur (of Moon Hooch)",
+      "page": {
+        "url": "https://do512.com/events/2027/2/12/lotus-w-michael-wilbur-of-moon-hooch-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F38888548%2Flotus-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17959375"
+      }
+    },
+    {
+      "name": "Gipsy Kings",
+      "day": "February",
+      "date": "2027-02-12",
+      "venue": "ACL Live",
+      "time": "7:30 PM",
+      "with": [
+        "Nicolas Reyes"
+      ],
+      "billedAs": "Gipsy Kings featuring Nicolas Reyes",
+      "page": {
+        "url": "https://do512.com/events/2027/2/12/gipsy-kings-featuring-nicolas-reyes-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18028468"
+      }
+    },
+    {
+      "name": "Los Lonely Boys",
+      "day": "February",
+      "date": "2027-02-12",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/12/los-lonely-boys-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Flos-lonely-boys-austin-texas-02-12-2027%2Fevent%2F3A006548C1A73BEE",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17981280"
+      }
+    },
+    {
+      "name": "Daily Bread",
+      "day": "February",
+      "date": "2027-02-13",
+      "venue": "Moody Amphitheater",
+      "time": "7 PM",
+      "billedAs": "Daily Bread - Vanishing Point Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/13/daily-bread-vanishing-point-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/daily-bread-vanishing-point-tour-austin-texas-02-13-2027/event/3A00656FE3E5E3A8?utm_medium=affiliate&fbclid=IwY2xjawVpiSRleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlYM0IwbTFab2Z0TEIyUjVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfpjGDCBFPgVa-",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18090670"
+      }
+    },
+    {
+      "name": "The Legend of Korra in Concert",
+      "day": "February",
+      "date": "2027-02-13",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/13/the-legend-of-korra-in-concert-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17611703"
+      }
+    },
+    {
+      "name": "Tommy Stinson & English Teeth 9",
+      "day": "February",
+      "date": "2027-02-13",
+      "venue": "Continental Club",
+      "time": "7:30 PM",
+      "billedAs": "Tommy Stinson w English Teeth, Karla Rose",
+      "page": {
+        "url": "https://do512.com/events/2027/2/13/tommy-stinson-w-english-teeth-karla-rose-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18101602"
+      }
+    },
+    {
+      "name": "Los Lonely Boys",
+      "day": "February",
+      "date": "2027-02-13",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/13/los-lonely-boys-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Flos-lonely-boys-austin-texas-02-13-2027%2Fevent%2F3A006548C1A93BFA",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17981281"
+      }
+    },
+    {
+      "name": "Swimming Paul",
+      "day": "February",
+      "date": "2027-02-13",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Swimming Paul at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/2/13/swimming-paul-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Swimming-Paul-at-The-Concourse-Project/707604?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17958479"
+      }
+    },
+    {
+      "name": "Wynonna Judd",
+      "day": "February",
+      "date": "2027-02-16",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Wynonna Judd - The Hard Truth Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/16/wynonna-judd-the-hard-truth-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17998204"
+      }
+    },
+    {
+      "name": "Jake Xerxes Fussell",
+      "day": "February",
+      "date": "2027-02-16",
+      "venue": "Sagebrush",
+      "time": "8 PM",
+      "billedAs": "Jake Xerxes Fussell at Sagebrush",
+      "page": {
+        "url": "https://www.jambase.com/show/jake-xerxes-fussell-sagebrush-20270216",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://link.dice.fm/H256a5aca6bc?utm_source=jambase",
+        "at": "DICE"
+      },
+      "sources": {
+        "jambase": "jambase:17051821"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Karla Bonoff",
+      "day": "February",
+      "date": "2027-02-17",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "billedAs": "Karla Bonoff at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/karla-bonoff-the-04-center-20270217",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949075858706?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16803878"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "John Craigie",
+      "day": "February",
+      "date": "2027-02-18",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "with": [
+        "Paper Wings"
+      ],
+      "billedAs": "John Craigie w/ special guest Paper Wings",
+      "page": {
+        "url": "https://do512.com/events/2027/2/18/john-craigie-w-special-guest-paper-wings-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18001596"
+      }
+    },
+    {
+      "name": "Kodo",
+      "day": "February",
+      "date": "2027-02-18",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "billedAs": "KODO: Luminance",
+      "page": {
+        "url": "https://do512.com/events/2027/2/18/kodo-luminance-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17434811"
+      }
+    },
+    {
+      "name": "Crowe Boys",
+      "day": "February",
+      "date": "2027-02-18",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "with": [
+        "Gareth"
+      ],
+      "billedAs": "Crowe Boys with Gareth",
+      "page": {
+        "url": "https://do512.com/events/2027/2/18/crowe-boys-with-gareth-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18006225"
+      }
+    },
+    {
+      "name": "Ashley Cooke",
+      "day": "February",
+      "date": "2027-02-18",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "billedAs": "Ashley Cooke: The Baby Blues Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/18/ashley-cooke-the-baby-blues-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fashley-cooke-the-baby-blues-tour-austin-texas-02-18-2027%2Fevent%2F3A0064A6E7D49291",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17346861"
+      }
+    },
+    {
+      "name": "Cody Johnson",
+      "day": "February",
+      "date": "2027-02-19",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "Carly Pearce",
+        "COLTON DAWSON"
+      ],
+      "billedAs": "Cody Johnson (Night One) w/ Carly Pearce & Colton Dawson",
+      "page": {
+        "url": "https://do512.com/events/2027/2/19/cody-johnson-night-one-w-carly-pearce-colton-dawson-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A006554B3FBC02A?utm_source=moodysite&utm_medium=web&utm_campaign=cody-johnson&utm_content=event-details-page-night-two",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17998257"
+      }
+    },
+    {
+      "name": "Joshua Bell",
+      "day": "February",
+      "date": "2027-02-19",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "with": [
+        "The Austin Symphony"
+      ],
+      "billedAs": "Joshua Bell Plays Beethoven",
+      "page": {
+        "url": "https://do512.com/events/2027/2/19/joshua-bell-plays-beethoven-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087883"
+      }
+    },
+    {
+      "name": "Jack Kays",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "with": [
+        "Willowake",
+        "Dear Cincinnati"
+      ],
+      "billedAs": "Jack Kays - Jack Kays and His Band",
+      "page": {
+        "url": "https://do512.com/events/2027/2/20/jack-kays-jack-kays-and-his-band-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/jack-kays-jack-kays-and-his-austin-texas-02-20-2027/event/3A006538B0BCA5EF?utm_medium=affiliate&fbclid=IwY2xjawUngjpleHRuA2FlbQIxMABwZG9mBWJyaWQRMUd5ZTVYVzJQa0dwakE2d0JzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeK61CmwsyOZg2NMRZ0",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17897114"
+      }
+    },
+    {
+      "name": "Johnnie Guilbert",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "Brushy Street",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/20/johnnie-guilbert-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088435"
+      }
+    },
+    {
+      "name": "Cody Johnson",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "Tracy Byrd",
+        "COLTON DAWSON"
+      ],
+      "billedAs": "Cody Johnson (Night Two) w/ Tracy Byrd & Colton Dawson",
+      "page": {
+        "url": "https://do512.com/events/2027/2/20/cody-johnson-w-tracy-byrd-colton-dawson-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A006551E27088BC?utm_source=moodysite&utm_medium=web&utm_campaign=cody-johnson&utm_content=event-details-page",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17971964"
+      }
+    },
+    {
+      "name": "Jim Beavers",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "ACL Live",
+      "time": "7:30 PM",
+      "with": [
+        "Kimmie Rhodes",
+        "Shane McAnally",
+        "Jimmie Vaughn"
+      ],
+      "billedAs": "2027 Texas Songwriters Hall of Fame Awards",
+      "page": {
+        "url": "https://do512.com/events/2027/2/20/2027-texas-songwriters-hall-of-fame-awards-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1636716/2027-texas-songwriters-hall-of-fame-awards-tickets?skin=acllive&_gl=1*x8yulo*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUF",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17910369"
+      }
+    },
+    {
+      "name": "Steep Canyon Rangers",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "billedAs": "Steep Canyon Rangers at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/steep-canyon-rangers-the-04-center-20270220",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949068037692?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:16836521"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Marian Hill",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "billedAs": "Marian Hill ACT TWO: THE TOUR",
+      "page": {
+        "url": "https://www.jambase.com/show/marian-hill-antones-20270220",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/marian-hill-act-two-the-tour-austin-texas-02-20-2027/event/3A00652806825560",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-09-18T15:00:00Z",
+      "presales": [
+        {
+          "name": "artist presale",
+          "start": "2026-09-17T15:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "G5dIZ_3OkOP4O",
+        "jambase": "jambase:17060721"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Joshua Bell",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "with": [
+        "The Austin Symphony"
+      ],
+      "billedAs": "Joshua Bell Plays Beethoven",
+      "page": {
+        "url": "https://do512.com/events/2027/2/20/joshua-bell-plays-beethoven-1794848430",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087887"
+      }
+    },
+    {
+      "name": "Adriatique",
+      "day": "February",
+      "date": "2027-02-20",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Adriatique at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/2/20/adriatique-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Adriatique-at-The-Concourse-Project/707494?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18010666"
+      }
+    },
+    {
+      "name": "Ashe",
+      "day": "February",
+      "date": "2027-02-21",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Claire Rosinkranz"
+      ],
+      "billedAs": "Ashe - The Girl of Your Dreams Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/21/ashe-the-girl-of-your-dreams-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1669450/ashe-tickets?skin=acllive&_gl=1*4udmch*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3NTgu",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17983093"
+      }
+    },
+    {
+      "name": "Hell's Kitchen",
+      "day": "February",
+      "date": "2027-02-22",
+      "venue": "Bass Concert Hall",
+      "time": "3:59 AM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/23/hells-kitchen-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106761"
+      }
+    },
+    {
+      "name": "Public Image Ltd.",
+      "day": "February",
+      "date": "2027-02-23",
+      "venue": "Mohawk",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/23/public-image-ltd-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F51035340%2Fpublic-image-ltd-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17126114"
+      }
+    },
+    {
+      "name": "The Lemonheads",
+      "day": "February",
+      "date": "2027-02-23",
+      "venue": "Radio/East",
+      "time": "8:30 PM",
+      "billedAs": "The Lemonheads at Radio/East",
+      "page": {
+        "url": "https://www.jambase.com/show/the-lemonheads-radio-east-20270223",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949014606946?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17053471"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Pigeons Playing Ping Pong",
+      "day": "February",
+      "date": "2027-02-24",
+      "venue": "Mohawk",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/24/pigeons-playing-ping-pong-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F74208726%2Fpigeons-playing-ping-pong-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17959362"
+      }
+    },
+    {
+      "name": "Willi Carlisle",
+      "day": "February",
+      "date": "2027-02-25",
+      "venue": "Antone's",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/25/willi-carlisle-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fwilli-carlisle-austin-texas-02-25-2027%2Fevent%2F3A006539E3BC92BB%3F",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17959002"
+      }
+    },
+    {
+      "name": "Silversun Pickups",
+      "day": "February",
+      "date": "2027-02-26",
+      "venue": "Stubb's",
+      "time": "6:30 PM",
+      "with": [
+        "Hannah Cole"
+      ],
+      "billedAs": "Silversun Pickups: Tenterhooks Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/2/26/silversun-pickups-tenterhooks-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/silversun-pickups-tenterhooks-tour-austin-texas-02-26-2027/event/3A00655BE50F1F40?utm_medium=affiliate&fbclid=IwY2xjawVgQiFleHRuA2FlbQIxMABwZG9mBWJyaWQRMUoyNnJCWFR6aDBvWGZUTFRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEf0hLSKjn0St",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18064276"
+      }
+    },
+    {
+      "name": "Rayland Baxter",
+      "day": "February",
+      "date": "2027-02-26",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/26/rayland-baxter-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F80093657%2Frayland-baxterthe-true-violet-tour-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884990"
+      }
+    },
+    {
+      "name": "Delfeayo Marsalis",
+      "day": "February",
+      "date": "2027-02-26",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "with": [
+        "Delfeayo Marsalis & the Uptown Jazz Orchestra"
+      ],
+      "billedAs": "Delfeayo Marsalis & The Uptown Jazz Orchestra",
+      "page": {
+        "url": "https://do512.com/events/2027/2/26/delfeayo-marsalis-the-uptown-jazz-orchestra-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17847311"
+      }
+    },
+    {
+      "name": "Joan Osborne",
+      "day": "February",
+      "date": "2027-02-26",
+      "venue": "04 Center",
+      "time": "8 PM",
+      "billedAs": "Joan Osborne at The 04 Center",
+      "page": {
+        "url": "https://www.jambase.com/show/joan-osborne-the-04-center-20270226",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.prekindle.com/promo/id/-2852527949006875751?utm_source=jambase",
+        "at": "Prekindle"
+      },
+      "sources": {
+        "jambase": "jambase:17085229"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Pink Floyd Laser Spectacular",
+      "day": "February",
+      "date": "2027-02-26",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/2/26/pink-floyd-laser-spectacular-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1631200/pink-floyd-laser-spectacular-tickets?skin=acllive&_gl=1*12c6t0m*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gc",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17900612"
+      }
+    },
+    {
+      "name": "NICOLE MOUDABER",
+      "day": "February",
+      "date": "2027-02-26",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Nicole Moudaber at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/2/26/nicole-moudaber-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Nicole-Moudaber-at-The-Concourse-Project/709246?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18001394"
+      }
+    },
+    {
+      "name": "Rumours ATL: A Fleetwood Mac Tribute",
+      "day": "February",
+      "date": "2027-02-27",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Rumours ATL: A Fleetwood Mac Tribute at 3TEN Austin City Limits Live",
+      "page": {
+        "url": "https://www.jambase.com/show/rumours-atl-a-fleetwood-mac-tribute-3ten-austin-city-limits-live-20270227",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1617564/rumours-atl-a-fleetwood-mac-tribute-tickets?cid=usaffjambase&utm_source=jambase",
+        "at": "AXS"
+      },
+      "sources": {
+        "jambase": "jambase:17094878"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Daniel Donato",
+      "day": "February",
+      "date": "2027-02-27",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Daniel Donato's Cosmic Country",
+      "page": {
+        "url": "https://do512.com/events/2027/2/27/daniel-donatos-cosmic-country-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1662630/daniel-donatos-cosmic-country-tickets?skin=acllive&_gl=1*1x1238b*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_g",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17979104"
+      }
+    },
+    {
+      "name": "Hamdi",
+      "day": "February",
+      "date": "2027-02-27",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Osmosis Jones"
+      ],
+      "billedAs": "Hamdi FC vs. Austin at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/2/27/hamdi-fc-vs-austin-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Hamdi-FC-vs-Austin-at-The-Concourse-Project/708765?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18038378"
+      }
+    }
+  ],
+  "dayMeta": {
+    "December": {
+      "date": "Dec 2026"
+    },
+    "January": {
+      "date": "Jan 2027"
+    },
+    "February": {
+      "date": "Feb 2027"
+    }
+  },
+  "venues": {
+    "Come and Take It Live": "https://maps.google.com/?q=Come+and+Take+It+Live%2C+2015+E.+Riverside+Dr%2C+Austin%2C+TX",
+    "Continental Club": "https://maps.google.com/?q=The+Continental+Club,+1315+S+Congress+Ave,+Austin",
+    "29th Street Ballroom": "https://maps.google.com/?q=29th+Street+Ballroom%2C+2906+Fruth+St%2C+Austin%2C+TX",
+    "ACL Live": "https://maps.google.com/?q=ACL+Live+at+the+Moody+Theater,+310+W+Willie+Nelson+Blvd,+Austin",
+    "Antone's": "https://maps.google.com/?q=Antone's+Nightclub,+305+E+5th+St,+Austin",
+    "Brushy Street": "https://maps.google.com/?q=Brushy+Street+Commons,+Austin",
+    "Paramount Theatre": "https://maps.google.com/?q=Paramount+Theatre,+713+Congress+Ave,+Austin",
+    "Vulcan Gas Co.": "https://maps.google.com/?q=Vulcan+Gas+Company,+418+E+6th+St,+Austin",
+    "Mohawk": "https://maps.google.com/?q=Mohawk+Austin,+912+Red+River+St,+Austin",
+    "White Tiger": "https://maps.google.com/?q=White+Tiger%2C+1321+South+Congress+Avenue%2C+Austin%2C+TX",
+    "Concourse Project": "https://maps.google.com/?q=The+Concourse+Project,+8509+Burleson+Rd,+Austin",
+    "Hole in the Wall": "https://maps.google.com/?q=Hole+in+the+Wall%2C+2538+Guadalupe+St.%2C+Austin%2C+TX",
+    "Long Center": "https://maps.google.com/?q=Long+Center+for+the+Performing+Arts,+701+W+Riverside+Dr,+Austin",
+    "Moody Center": "https://maps.google.com/?q=Moody+Center,+2001+Robert+Dedman+Dr,+Austin",
+    "3TEN": "https://maps.google.com/?q=3TEN+ACL+Live,+310+Willie+Nelson+Blvd,+Austin",
+    "Central Machine Works": "https://maps.google.com/?q=Central+Machine+Works%2C+4824+East+Cesar+Chavez%2C+Austin%2C+TX",
+    "Kingdom": "https://maps.google.com/?q=Kingdom+Nightclub,+Austin",
+    "State Theater": "https://maps.google.com/?q=State+Theater%2C+719+Congress+Ave%2C+Austin%2C+TX",
+    "04 Center": "https://maps.google.com/?q=04+Center%2C+2701+South+Lamar+Blvd.%2C+Austin%2C+TX",
+    "Radio/East": "https://maps.google.com/?q=Radio%2FEast%2C+3504+Montopolis+Dr%2C+Austin%2C+TX",
+    "Pershing": "https://maps.google.com/?q=Pershing%2C+2415+East+5th+Street%2C+Austin%2C+TX",
+    "Bass Concert Hall": "https://maps.google.com/?q=Bass+Concert+Hall,+2350+Robert+Dedman+Dr,+Austin",
+    "Lost Well": "https://maps.google.com/?q=Lost+Well%2C+1141+1%2F2+Airport+Boulevard%2C+Austin%2C+TX",
+    "Radio Coffee & Beer": "https://maps.google.com/?q=Radio+Coffee+%26+Beer%2C+4204+Manchaca+Road%2C+Austin%2C+TX",
+    "Stubb's": "https://maps.google.com/?q=Stubb's+Waller+Creek+Amphitheater,+801+Red+River+St,+Austin",
+    "ROMA": "https://maps.google.com/?q=ROMA%2C+309+East+3rd+Street%2C+Austin%2C+TX",
+    "Strings in the Woods South Corner Park": "https://maps.google.com/?q=Strings+in+the+Woods+South+Corner+Park%2C+207+E+Monroe%2C+Austin%2C+TX",
+    "Austin Scottish Rite Theater": "https://maps.google.com/?q=Austin+Scottish+Rite+Theater%2C+207+West+18th+Street%2C+Austin%2C+TX",
+    "Hogg Auditorium": "https://maps.google.com/?q=Hogg+Auditorium%2C+510+East+23rd+Street%2C+Austin%2C+TX",
+    "Moody Amphitheater": "https://maps.google.com/?q=Moody+Amphitheater+at+Waterloo+Park,+Austin",
+    "Sagebrush": "https://maps.google.com/?q=Sagebrush%2C+5500+S+Congress+Ave%2C+Austin%2C+TX",
+    "Scoot Inn": "https://maps.google.com/?q=Historic+Scoot+Inn,+1308+E+4th+St,+Austin"
+  },
+  "meta": {
+    "announcementStatus": "scheduled",
+    "researchedAt": "2026-11-29",
+    "sources": [
+      "https://do512.com/",
+      "https://data.jambase.com/",
+      "https://developer.ticketmaster.com/"
+    ],
+    "feed": {
+      "generatedAt": "2026-11-30T03:31:30.762Z",
+      "counts": {
+        "do512": 343,
+        "jambase": 0,
+        "ticketmaster": 0,
+        "jambaseCalls": 0,
+        "merged": 339,
+        "inAnotherFest": 1,
+        "movedPerJamBaseOnly": 0,
+        "keptFromBefore": 664,
+        "newlyUnlisted": 61
+      },
+      "problems": []
+    },
+    "note": "Generated by scripts/season-feed.mjs; do not hand-edit shows (a re-run keeps names, never overwrites a past show). Plan: claude-plans/2026-09-25-season-v0/PLAN.md."
+  },
+  "days": {}
+}
