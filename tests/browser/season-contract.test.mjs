@@ -18,8 +18,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from '../helpers/static-server.mjs';
-import { launchBrowser, NO_BROWSER } from '../helpers/browser.mjs';
+import { launchBrowser, NO_BROWSER, motionDone } from '../helpers/browser.mjs';
 import { seasonShape } from '../helpers/season-shape.mjs';
+import { TEST_CLOCK } from '../helpers/test-clock.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +41,10 @@ const browser = await launchBrowser();
 test.after(async () => { if (browser) await browser.close(); await server.close(); });
 const skip = browser ? false : NO_BROWSER;
 
-const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+// Today is the harness's today: every page here believes it is TEST_CLOCK
+// unless a test names its own moment (tests/helpers/test-clock.mjs), so the
+// fixture is built around that same day, never the machine's.
+const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(TEST_CLOCK));
 // The season in progress around the REAL today — Fall on Sep 25, Winter from
 // Dec 1 — under its real id, with the index row it would have (routed below),
 // so the suite reads the same on any day of the year.
@@ -221,33 +225,30 @@ test('1280: hover grows a card into its zoom — the bill, the date with its sta
   } finally { await ctx.close(); }
 });
 
-test('390: a held finger zooms a YOURS card with its on-sale timeline; a tap on the zoom picks it, and its other card follows', { skip }, async () => {
+// A finger opens a card's shelf (AGENTS.md: a hold is a slow tap; the shelf
+// is the one place a finger picks), so a season card's shelf carries the same
+// facts its zoom does, the on-sale timeline included.
+test('390: a finger opens a YOURS card\u2019s shelf with its on-sale timeline; its + picks it, and its other card follows', { skip }, async () => {
   const { ctx, page } = await openSeason({ width: 390, touch: true });
+  const centre = (b) => ({ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) });
   try {
-    const at = await page.evaluate(() => {
-      const el = document.querySelector('#wall-root .day-block[data-day="yours"] .card[data-artist="Presale Darlings"]');
-      el.scrollIntoView({ block: 'center' });
-      const r = el.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    });
+    const card = page.locator('#wall-root .day-block[data-day="yours"] .card[data-artist="Presale Darlings"]');
+    await card.scrollIntoViewIfNeeded();
     await sleep(300);
-    const cdp = await ctx.newCDPSession(page); // a real held finger: Playwright's tap cannot hold
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-    for (let i = 0; i < 40 && !(await page.$('#zoom-layer .zoom-slot.shown')); i++) await sleep(50);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await cdp.detach().catch(() => {});
-    await page.waitForSelector('#zoom-layer .zoom-slot.shown', { timeout: 4000 });
-    await sleep(600);
-    const sale = await page.evaluate(() => [...document.querySelectorAll('#zoom-layer .zoom-slot.shown .f-sale > span')].map((s) => s.textContent));
+    const at = centre(await card.boundingBox());
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForFunction(() => { const n = document.getElementById('artist-sheet'); return !!n && !n.classList.contains('join-shelf'); }, null, { timeout: 4000 });
+    await motionDone(page, { within: '#artist-sheet' });
+    const sale = await page.evaluate(() => [...document.querySelectorAll('#artist-sheet .sheet-card .f-sale > span')].map((s) => s.textContent));
     assert.equal(sale.length, 2, `presale then on-sale: ${JSON.stringify(sale)}`);
     assert.match(sale[0], /^Presale /);
     assert.match(sale[1], /^On sale /);
-    const n = await page.evaluate(() => { const r = document.querySelector('#zoom-layer .zoom-slot.shown .f-name').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    await page.touchscreen.tap(n.x, n.y);
-    await sleep(400);
+    const plus = centre(await page.locator('#artist-sheet .sheet-card .f-step.plus').boundingBox());
+    await page.touchscreen.tap(plus.x, plus.y);
+    await page.waitForFunction(() => [...document.querySelectorAll('#wall-root .card[data-artist="Presale Darlings"]')].every((c) => /\u2014 picked/.test(c.getAttribute('aria-label') || '')), null, { timeout: 4000 });
     const labels = await page.evaluate(() => [...document.querySelectorAll('#wall-root .card[data-artist="Presale Darlings"]')].map((c) => c.getAttribute('aria-label')));
     assert.equal(labels.length, 2, 'the show is in YOURS and in its month');
-    assert.ok(labels.every((l) => /— picked/.test(l)), `both cards carry the pick: ${JSON.stringify(labels)}`);
+    assert.ok(labels.every((l) => /\u2014 picked/.test(l)), `both cards carry the pick: ${JSON.stringify(labels)}`);
   } finally { await ctx.close(); }
 });
 

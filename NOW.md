@@ -1,9 +1,9 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-11-29 · mode: off-season, iced** (the 2026 season is
-over: EDC Orlando and Seismic 9 ran in November on their by-day lineups, and
-their set times never went in. The 2027 plan waits on Kevin's look, item 9
-under Open with Kevin)
+**last-updated: 2026-11-29 · mode: off-season, building 2027** (the 2026
+season is over: EDC Orlando and Seismic 9 ran in November on their by-day
+lineups, and their set times never went in. Kevin said Go on the 2027 plan
+on Nov 29, item 9 under Open with Kevin)
 
 Where things stand, on one screen. Change stale lines in place; the story of
 how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
@@ -112,11 +112,14 @@ Each has a default; "3: yes" is enough.
 8. **Ray's fork (raypp2)**: before any of his code comes over, say in one
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.
-9. **The 2027 season** (2026-11-29): Austin seasons (built Sept, never
-   merged), Dallas–Fort Worth, the 2027 festivals and cheap upkeep, laid
-   out for his look with six calls on picks:
-   `claude-plans/2026-11-29-season-2027/PLAN.md`. Nothing builds until his
-   Go.
+9. **The 2027 season** (2026-11-29): Go on all six picks, plus theatre.
+   v120 (branch `gabby/festival-2027-season`) brings the Austin seasons
+   onto main, Fall '26 to Fall '27, theatre included; its PR waits for his
+   Approve (public repo). Next PRs, in order: the festival index out of the
+   app shell (a festival becomes data, not a release), the festivals whose
+   2027 lineups are out plus waiting rows, Dallas–Fort Worth, and the
+   weekly feed and lineup watch on the Air posting to #gaberts. The plan:
+   `claude-plans/2026-11-29-season-2027/PLAN.md`.
 
 ## Next, when there is time
 
