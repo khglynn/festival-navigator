@@ -1,8 +1,9 @@
 # The 2027 season: cities, festivals, and upkeep that costs almost nothing (2026-11-29)
 
-**Status: a plan waiting on Kevin's look** (a page with six calls, each on a
-pick). Nothing here is built yet. This file is what the next session starts
-from once he answers.
+**Status: building.** Kevin said Go on 2026-11-29 with all six picks as
+set, and added theatre. Step 1 (the seasons onto main, theatre included) is
+PR #108; steps 2 and 3 below are next, and step 1's own leftovers are listed
+under it.
 
 Kevin, 2026-11-29 (voice clip): get 2027 mapped, or at least the first six
 months, for Austin and Dallas, including the festivals he plans to do, so
@@ -131,11 +132,11 @@ it needs, since lineups move.
 
 ## After his Go: the PRs
 
-1. **Seasons onto main:** merge `origin/seasons/austin-v0` into current main
-   (763 commits of drift; js/v3 app, wall, card-facts, events and model all
-   moved), keep the season view's browser contract green, generalise the
-   feed to a city config (Austin, DFW), take the index out of the app shell,
-   and run the feed for Jan–Jun.
+1. **Seasons onto main: done in PR #108** (2026-11-29): `seasons/austin-v0`
+   merged onto main, theatre added, the Do512 feed run through Fall '27.
+   Still open from this step: generalise the feed to a city config (Austin,
+   DFW), take the index out of the app shell, and the keyed run (JamBase,
+   Ticketmaster), which goes with the scheduled job.
 2. **Festivals:** `add-festival`, waiting rows, and the festivals Kevin
    picks (default: every 2027 lineup that's out, plus waiting rows for the
    rest).

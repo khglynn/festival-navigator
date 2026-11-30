@@ -565,21 +565,6 @@
       "unlisted": "2026-11-29"
     },
     {
-      "name": "Beetlejuice",
-      "day": "March",
-      "date": "2027-03-18",
-      "venue": "Bass Concert Hall",
-      "time": "3:59 AM",
-      "page": {
-        "url": "https://do512.com/events/2027/3/19/beetlejuice-tickets",
-        "at": "Do512"
-      },
-      "genre": "theatre",
-      "sources": {
-        "do512": "17106788"
-      }
-    },
-    {
       "name": "Armored Saint",
       "day": "March",
       "date": "2027-03-19",
@@ -601,6 +586,20 @@
         "jambase": "jambase:17100736"
       },
       "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Beetlejuice",
+      "day": "March",
+      "date": "2027-03-19",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/3/19/beetlejuice-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106788"
+      }
     },
     {
       "name": "Frank Turner & the Sleeping Souls",
@@ -1063,21 +1062,6 @@
       }
     },
     {
-      "name": "Water for Elephants",
-      "day": "April",
-      "date": "2027-04-05",
-      "venue": "Bass Concert Hall",
-      "time": "3:59 AM",
-      "page": {
-        "url": "https://do512.com/events/2027/4/6/water-for-elephants-tickets",
-        "at": "Do512"
-      },
-      "genre": "theatre",
-      "sources": {
-        "do512": "17106845"
-      }
-    },
-    {
       "name": "We Three",
       "day": "April",
       "date": "2027-04-06",
@@ -1094,6 +1078,20 @@
       },
       "sources": {
         "do512": "17952169"
+      }
+    },
+    {
+      "name": "Water for Elephants",
+      "day": "April",
+      "date": "2027-04-06",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/4/6/water-for-elephants-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106845"
       }
     },
     {
@@ -1725,21 +1723,6 @@
       }
     },
     {
-      "name": "Death Becomes Her",
-      "day": "April",
-      "date": "2027-04-26",
-      "venue": "Bass Concert Hall",
-      "time": "3:59 AM",
-      "page": {
-        "url": "https://do512.com/events/2027/4/27/death-becomes-her-tickets",
-        "at": "Do512"
-      },
-      "genre": "theatre",
-      "sources": {
-        "do512": "17106903"
-      }
-    },
-    {
       "name": "Brooke Alexx",
       "day": "April",
       "date": "2027-04-27",
@@ -1788,6 +1771,20 @@
       },
       "sources": {
         "do512": "17998201"
+      }
+    },
+    {
+      "name": "Death Becomes Her",
+      "day": "April",
+      "date": "2027-04-27",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/4/27/death-becomes-her-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106903"
       }
     },
     {
@@ -2123,9 +2120,8 @@
     {
       "name": "Harry Potter and the Cursed Child",
       "day": "May",
-      "date": "2027-05-18",
+      "date": "2027-05-19",
       "venue": "Bass Concert Hall",
-      "time": "3:59 AM",
       "page": {
         "url": "https://do512.com/events/2027/5/19/harry-potter-and-the-cursed-child-tickets",
         "at": "Do512"
@@ -2274,7 +2270,7 @@
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-11-30T03:31:30.762Z",
+      "generatedAt": "2026-11-30T05:31:53.735Z",
       "counts": {
         "do512": 343,
         "jambase": 0,
@@ -2283,8 +2279,8 @@
         "merged": 339,
         "inAnotherFest": 1,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 664,
-        "newlyUnlisted": 61
+        "keptFromBefore": 671,
+        "newlyUnlisted": 7
       },
       "problems": []
     },

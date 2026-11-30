@@ -4549,7 +4549,7 @@
       "name": "Randy Travis",
       "day": "October",
       "date": "2026-10-14",
-      "venue": "Michael & Susan Dell Hall",
+      "venue": "Long Center",
       "time": "7:30 PM",
       "billedAs": "Randy Travis at Michael & Susan Dell Hall",
       "page": {
@@ -14140,20 +14140,6 @@
       }
     },
     {
-      "name": "Leslie Odom, Jr.",
-      "day": "November",
-      "date": "2026-11-29",
-      "venue": "Michael & Susan Dell Hall",
-      "time": "7:30 PM",
-      "tickets": {
-        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7J3G-",
-        "at": "Ticketmaster"
-      },
-      "sources": {
-        "ticketmaster": "Z7r9jZ1A7J3G-"
-      }
-    },
-    {
       "name": "BEAT",
       "day": "November",
       "date": "2026-11-29",
@@ -14186,21 +14172,6 @@
       "soldOut": true,
       "sources": {
         "do512": "17751020"
-      }
-    },
-    {
-      "name": "Buena Vista Social Club",
-      "day": "November",
-      "date": "2026-11-30",
-      "venue": "Bass Concert Hall",
-      "time": "3:59 AM",
-      "page": {
-        "url": "https://do512.com/events/2026/12/1/buena-vista-social-club-tickets",
-        "at": "Do512"
-      },
-      "genre": "theatre",
-      "sources": {
-        "do512": "17106743"
       }
     },
     {
@@ -14299,7 +14270,6 @@
     "Austin Garden at Inn Cahoots": "https://maps.google.com/?q=Austin+Garden+at+Inn+Cahoots%2C+1209+East+6th+Street%2C+Austin%2C+TX",
     "Baths": "https://maps.google.com/?q=Baths%2C+207+San+Jacinto+Boulevard%2C+Austin%2C+TX",
     "Cactus Cafe": "https://maps.google.com/?q=Cactus+Cafe%2C+2247+Guadalupe+St%2C+Austin%2C+TX",
-    "Michael & Susan Dell Hall": "https://maps.google.com/?q=Michael+%26+Susan+Dell+Hall%2C+701+W.+Riverside+Drive%2C+Austin%2C+TX",
     "LINE Austin": "https://maps.google.com/?q=LINE+Austin%2C+111+East+Cesar+Chavez+Street%2C+Austin%2C+TX",
     "Sunset Room": "https://maps.google.com/?q=Sunset+Room%2C+310+E+3rd+St%2C+Austin%2C+TX",
     "Meridian": "https://maps.google.com/?q=Meridian%2C+200+Main+Street%2C+Austin%2C+TX",
@@ -14325,7 +14295,7 @@
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-11-30T03:31:30.762Z",
+      "generatedAt": "2026-11-30T05:31:53.735Z",
       "counts": {
         "do512": 343,
         "jambase": 0,
@@ -14334,8 +14304,8 @@
         "merged": 339,
         "inAnotherFest": 1,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 664,
-        "newlyUnlisted": 61
+        "keptFromBefore": 671,
+        "newlyUnlisted": 7
       },
       "problems": []
     },

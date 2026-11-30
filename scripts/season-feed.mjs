@@ -73,7 +73,7 @@ const VENUE_ALIASES = [
   [/^(the )?continental club/, 'Continental Club'], [/^(the )?concourse project/, 'Concourse Project'],
   [/^brushy street|^the parish/, 'Brushy Street'], [/^kingdom/, 'Kingdom'], [/^vulcan gas/, 'Vulcan Gas Co.'],
   [/^radio[\s/-]*east/, 'Radio/East'], [/^circuit of the americas/, 'Germania Amphitheater'],
-  [/^bass concert hall/, 'Bass Concert Hall'], [/^long center/, 'Long Center'],
+  [/^bass concert hall/, 'Bass Concert Hall'], [/^long center|^(michael (&|and) susan )?dell hall/, 'Long Center'],
   [/^(paramount|stateside)( theatre| theater| and stateside)?/, 'Paramount Theatre'],
 ];
 // Where each graded room is (checked by hand for the seed, 2026-09-25). Any
@@ -174,6 +174,16 @@ function destinationOf(url) {
   } catch { /* not a URL */ }
   return url;
 }
+// Do512's start, as a date and a clock. A touring run Do512 lists with no
+// curtain time says 03:59, a stand-in rather than a time (Beetlejuice's page
+// is /events/2027/3/19 and its begin_time 03:59 on the 19th; review of #108,
+// 2026-11-29): read as a clock, the night-before rule moved seven shows a day
+// early with a "3:59 AM" start. So 03:59 is no clock, and the date stands.
+export function do512Clock(beginTime) {
+  const begin = String(beginTime || '');
+  const date = begin.slice(0, 10), hhmm = begin.slice(11, 16);
+  return { date, hhmm: hhmm === '03:59' ? '' : hhmm };
+}
 export function ticketsOf(url) {
   if (typeof url !== 'string') return null;
   const https = url.replace(/^http:\/\//, 'https://');
@@ -203,8 +213,7 @@ async function readDo512(problems) {
           // A play or a touring musical is named for the show, not its first
           // cast member, and says it is theatre (the zoom's first line).
           const theatre = /theat(re|er)/i.test(e.category_param || '');
-          const begin = String(e.begin_time || '');
-          const date = begin.slice(0, 10), hhmm = begin.slice(11, 16);
+          const { date, hhmm } = do512Clock(e.begin_time);
           if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
           const artists = (e.artists || []).map((a) => clean(a.title)).filter(Boolean);
           // A festival listing is the festival, with its lineup as the bill:

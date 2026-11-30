@@ -34,8 +34,8 @@ code, tests or AGENTS.md cite stay at this level; finished arcs move to
 
 - `2026-11-29-season-2027/PLAN.md`: Austin and Dallas–Fort Worth as city
   seasons, the 2027 festival list with lineup drop dates, the three upkeep
-  loops, and making a festival a data change instead of a release. Waiting
-  on Kevin's look.
+  loops, and making a festival a data change instead of a release. Building
+  since Kevin's Go (2026-11-29); the Austin seasons are PR #108.
 
 ## The 2026 season
 

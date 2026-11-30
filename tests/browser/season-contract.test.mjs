@@ -266,7 +266,7 @@ test('390: the fest name opens the locations — a tap hides one and the menu st
     const r = pop.getBoundingClientRect();
     const venues = [...document.querySelectorAll('#wall-root .card')].map((c) => JSON.parse(c.dataset.occ).venue);
     return {
-      open: pop.style.display !== 'none', head: pop.querySelector('.pop-head').textContent,
+      open: pop.style.display !== 'none', head: pop.querySelector('.menu-label').textContent,
       first: pop.querySelectorAll('[data-room]')[1].dataset.room, cards: venues.length, venues,
       onScreen: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
     };

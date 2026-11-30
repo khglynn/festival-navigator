@@ -2781,7 +2781,7 @@ function showMenuRow(label, { key = null, on = null, settings = false } = {}) {
 const ALL_LOCATIONS = `${LOCATION_KEY}*`;
 function paintLocationMenu(pop, rooms, folded) {
   const shown = rooms.filter((r) => !folded.has(r.key)).length;
-  const head = pop.querySelector('.pop-head');
+  const head = pop.querySelector('.menu-label');
   if (head) head.textContent = `Show · ${shown} of ${rooms.length} locations`;
   for (const row of pop.querySelectorAll('[data-room]')) {
     const on = row.dataset.room === ALL_LOCATIONS ? shown === rooms.length : !folded.has(row.dataset.room);
@@ -2798,7 +2798,7 @@ function buildLocationMenu(rooms, folded) {
   pop.dataset.rooms = menuSignature(rooms, listOffered(state.fest()));
   pop.style.display = 'none';
   const head = document.createElement('li');
-  head.className = 'pop-head';
+  head.className = 'menu-label';
   head.setAttribute('role', 'presentation');
   pop.appendChild(head);
   const all = showMenuRow('All locations', { key: ALL_LOCATIONS, on: true });

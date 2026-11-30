@@ -9,6 +9,7 @@ import {
   keyOf, venueName, headlinerFromTitle, tidyHeadliner, nightOf, ticketsOf,
   nearName, mergeShows, clampName, monthOf, seasonOf,
 } from '../scripts/season-feed.mjs';
+import * as feed from '../scripts/season-feed.mjs';
 
 const pickSeason = (s) => [s.id, s.name, s.year, s.startsOn, s.endsOn];
 
@@ -139,4 +140,18 @@ test('a city runs in seasons, each its own entry with a window (Kevin, 2026-09-2
   assert.equal(seasonOf('2027-03-01').id, 'austin-spring-2027');
   assert.equal(seasonOf('2027-08-31').id, 'austin-summer-2027');
   assert.equal(monthOf('2027-01-15'), 'January', 'a season is three months, so a month label is just its name');
+});
+
+test('a Do512 03:59 start is no clock: the touring run keeps its own date and gets no "3:59 AM" (review of #108)', () => {
+  assert.deepEqual(feed.do512Clock('2027-03-19T03:59:00-05:00'), { date: '2027-03-19', hhmm: '' });
+  assert.equal(feed.nightOf('2027-03-19', feed.do512Clock('2027-03-19T03:59:00-05:00').hhmm), '2027-03-19', 'never moved to the night before');
+  assert.deepEqual(feed.do512Clock('2027-03-20T01:30:00-05:00'), { date: '2027-03-20', hhmm: '01:30' }, 'a real after-midnight start is still a clock');
+  assert.equal(feed.nightOf('2027-03-20', '01:30'), '2027-03-19', 'and still belongs to the night before');
+  assert.deepEqual(feed.do512Clock(null), { date: '', hhmm: '' });
+});
+
+test('the Long Center answers to its main hall’s name, so one show is never listed twice', () => {
+  assert.equal(feed.venueName('Michael & Susan Dell Hall'), 'Long Center');
+  assert.equal(feed.venueName('Dell Hall at the Long Center'), 'Long Center');
+  assert.equal(feed.venueName('Long Center for the Performing Arts'), 'Long Center');
 });

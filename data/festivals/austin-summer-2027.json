@@ -53,9 +53,8 @@
     {
       "name": "The Book of Mormon",
       "day": "June",
-      "date": "2027-06-07",
+      "date": "2027-06-08",
       "venue": "Bass Concert Hall",
-      "time": "3:59 AM",
       "page": {
         "url": "https://do512.com/events/2027/6/8/the-book-of-mormon-tickets",
         "at": "Do512"
@@ -308,7 +307,7 @@
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-11-30T03:31:30.762Z",
+      "generatedAt": "2026-11-30T05:31:53.735Z",
       "counts": {
         "do512": 343,
         "jambase": 0,
@@ -317,8 +316,8 @@
         "merged": 339,
         "inAnotherFest": 1,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 664,
-        "newlyUnlisted": 61
+        "keptFromBefore": 671,
+        "newlyUnlisted": 7
       },
       "problems": []
     },
