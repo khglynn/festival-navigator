@@ -70,6 +70,8 @@ test('what a listing adds to a name comes off, so night 2 shares night 1\'s pick
   // "at" that is not the room stays: it is part of the name.
   assert.equal(tidyHeadliner('Live at the Apollo Revue', 'Mohawk'), 'Live at the Apollo Revue');
   assert.equal(headlinerFromTitle('Official 2026 ACL Nights: Bleachers w/ Montclair'), 'Bleachers');
+  assert.equal(headlinerFromTitle('An Evening with CG5'), 'CG5');
+  assert.equal(headlinerFromTitle('An Intimate Evening with Bob Schneider w/ Guest'), 'Bob Schneider');
 });
 
 test('the sources\' spellings of a room land on one location', () => {

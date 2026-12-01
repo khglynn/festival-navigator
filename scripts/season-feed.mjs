@@ -130,8 +130,11 @@ export function keyOf(s) {
   return key || raw.replace(/\s+/g, ' ').trim();
 }
 const PREFIX = /^\s*(official\s+\d{4}\s+acl(\s+fest)?\s+nights|[^:]{0,40}\bpresents?)\s*:\s*/i;
+// "An Evening with CG5" is CG5's show: the lead-in is not a name, and cutting
+// at "with" would leave "An Evening" as the act.
+const EVENING_WITH = /^\s*an?\s+(?:(?:intimate|special)\s+)?(?:evening|night|afternoon)\s+with\s+/i;
 export function headlinerFromTitle(title) {
-  return clean(title).replace(PREFIX, '')
+  return clean(title).replace(PREFIX, '').replace(EVENING_WITH, '')
     .replace(/\s*@\s*\d.*$/, '')
     .split(/\s*(?::|\s[-–—|]\s|\s\/\s|,|\bw\/|\bwith\b|\bfeat\.?\s|\bft\.?\s|\bfeaturing\b)\s*/i)[0].trim();
 }
