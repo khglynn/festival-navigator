@@ -71,7 +71,9 @@
   var probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);bottom:auto;visibility:hidden';
   document.body.appendChild(probe);
-  say('fyi', 'Safe area at the top: ' + probe.getBoundingClientRect().height + 'px');
+  // Read at the end of the run: at the page's first script the app's window
+  // has no insets yet (the first Simulator run said 0px on an iPhone 17
+  // whose page plainly cleared the island).
 
   // 1. A server call, through the shell, cross-origin: needs the API's CORS answer.
   try {
@@ -133,6 +135,7 @@
     check(typeof kept === 'string' && count(kept) > 0, 'The phone kept the live catalog for next time', kept ? count(kept) + ' festivals' : 'nothing held');
   } catch (e) { check(false, 'The phone kept the live catalog for next time', String(e && e.message || e)); }
 
+  say('fyi', 'Safe area at the top: ' + probe.getBoundingClientRect().height + 'px');
   say('fyi', 'Done: ' + passed + ' passed, ' + failed.length + ' failed', new Date().toISOString());
   console.log('FN-SELFCHECK ' + JSON.stringify({ pass: passed, fail: failed.length, failed: failed, home: native.home() }));
 
