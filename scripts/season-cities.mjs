@@ -137,7 +137,7 @@ const DFW = {
   grounds: null,
   festivals: /dallas|fort worth|arlington|irving|grand prairie|frisco/i,
   // The 2026-11-29 count of 22 main rooms alone was 136 in December and 77,
-  // 76, 72 after; the keyed sources reach every room in 30 miles.
+  // 76, 72 after; the keyed sources reach every room in 32 miles.
   expect: { upcoming: [200, 8000], next90: 100 },
 };
 

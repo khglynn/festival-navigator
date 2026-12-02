@@ -11,7 +11,7 @@ Newest first. One entry per meaningful unit of work.
 - **What.** `scripts/season-cities.mjs` holds each city: rooms and their
   spellings, map links, center and radius, sources, expected ranges.
   `season-feed.mjs` and `season-alert.mjs` take `--city`. DFW reads JamBase
-  and Ticketmaster within 30 miles of the midpoint of the two downtowns;
+  and Ticketmaster within 32 miles of the midpoint of the two downtowns;
   never Do214 (robots.txt, ai-train=no) or Edmtrain (its API terms forbid
   combining, keeping past events and showing data a day old). Ticketmaster
   is now asked a month at a time, music and theatre each, because one
