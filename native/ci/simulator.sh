@@ -21,6 +21,7 @@ NATIVE="$(dirname "$HERE")"
 OUT="${1:-$NATIVE/ci-out}"
 BUILD="$NATIVE/ci-build"
 mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)" # absolute, before the cd below: a relative one would land under native/
 cd "$NATIVE"
 
 BUNDLE_ID="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("capacitor.config.json","utf8")).appId)')"

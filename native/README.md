@@ -17,6 +17,8 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file, the shell script first in the page, and the app icon drawn by `scripts/brand-assets.mjs`. |
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath. |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode; `.github/workflows/ios.yml` runs it on GitHub's. |
+| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (`.github/workflows/ios-testflight.yml`, by hand, from main). Not yet run: see TestFlight below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version. Its own package, so the site's dependencies stay as they were. |
 | `ios/` | The Xcode project Capacitor generated, with four hand changes: a plain dark launch screen, the icon slot, the permission wording and dark style in `Info.plist`, and the Back swipe in `SceneDelegate.swift`. |
 
@@ -67,8 +69,34 @@ The tests for all of this run with the rest of the suite (`npm test`):
 `tests/native-shell.test.mjs`, `tests/native-bundle.test.mjs`,
 `tests/native-server.test.mjs`, `tests/native-host.test.mjs`.
 
+## The Simulator run
+
+`native/ci/simulator.sh [out-dir]` builds a test build (the self-check page
+and the fixture gallery inside, crash reports off), boots the newest iPhone
+Simulator, and opens the app three times: on the self-check, as a new person
+sees it, and on `gallery.html`. The self-check prints one `FN-CHECK` line a
+check on the app's console and the script fails unless all pass. Its server
+checks read the live site, so they pass only once the server change that
+lets the app's origin in is live (v121).
+
+## TestFlight
+
+`native/ci/testflight.sh` has not run yet: it waits on an App Store Connect
+API key, which only Kevin can make, and its first run is its test. What it
+needs, once:
+
+1. The app exists in App Store Connect (My Apps, New App, bundle ID
+   `com.kevinhg.festival`).
+2. An API key (Users and Access, Integrations, App Store Connect API; role
+   Admin, which Xcode's own signing needs), saved as three repo secrets:
+   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
+
+Then Actions, "iOS TestFlight", Run workflow. The version people see is
+`1.<web build>` (1.121 is v121's code); the build number is the run's.
+
 ## After a web release
 
-Nothing to remember: the bundle is built from the repo at build time. After
+Nothing to remember: the bundle is built from the repo at build time, so the
+next TestFlight build carries it. After
 upgrading Capacitor, run `npx cap sync ios` in this folder and commit what it
 changes in `ios/App/CapApp-SPM/Package.swift`.
