@@ -1,0 +1,164 @@
+// The cities the season feed reads (scripts/season-cities.mjs, 2026-12-02),
+// held to the rules that keep a second city from bleeding into the first.
+// A season id starts with its city's id and the app groups a city's seasons
+// by `location`, so an id that prefixes another, two cities sharing a
+// location, or a season row whose location is not its city's would mix two
+// cities' seasons on the chevrons and in the lists. Offline: no source is read.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { CITIES } from '../scripts/season-cities.mjs';
+import {
+  venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow,
+} from '../scripts/season-feed.mjs';
+import { seasonLead, seasonNeighbours, seasonOrder } from '../js/v3/events.js';
+
+const cities = Object.values(CITIES);
+const INDEX = JSON.parse(readFileSync(new URL('../data/festivals/index.json', import.meta.url), 'utf8'));
+const SOURCES = ['do512', 'jambase', 'ticketmaster'];
+
+test('every city: an id that names it alone, its own location, a real zone, and only the sources we may read', () => {
+  for (const c of cities) {
+    assert.equal(CITIES[c.id], c, `${c.id} is filed under its own id`);
+    assert.match(c.id, /^[a-z]+$/, `${c.id}: one lowercase word, so "<id>-" starts only its own seasons`);
+    for (const o of cities) if (o !== c) assert.ok(!o.id.startsWith(c.id), `${c.id} is not the start of ${o.id}`);
+    assert.ok(c.name && c.name.length <= 10, `${c.id}: a short name, the wall header prints "${c.name.toUpperCase()} WINTER '27"`);
+    assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: c.timezone }), `${c.id}: a real time zone`);
+    assert.ok(c.center && Math.abs(c.center.lat) <= 90 && Math.abs(c.center.lon) <= 180 && c.center.miles > 0 && c.center.miles <= 40);
+    assert.ok(c.sources.length, `${c.id} reads something`);
+    for (const s of c.sources) assert.ok(SOURCES.includes(s), `${c.id}: ${s} is a source the feed has a reader for`);
+    assert.equal(c.sources.includes('do512'), c.do512.length > 0, `${c.id}: Do512 rooms exactly when Do512 is read`);
+    const [low, high] = c.expect.upcoming;
+    assert.ok(low > 0 && high > low && c.expect.next90 > 0, `${c.id}: an expected range`);
+  }
+  assert.equal(new Set(cities.map((c) => c.location)).size, cities.length, 'no two cities share a location');
+});
+
+test('the sources we never read stay unread (Do214 and Resident Advisor by robots.txt, Edmtrain by its API terms)', () => {
+  const feed = readFileSync(new URL('../scripts/season-feed.mjs', import.meta.url), 'utf8');
+  for (const host of ['do214.com', 'edmtrain.com', 'ra.co', 'residentadvisor.net']) assert.ok(!feed.includes(host), `the feed has no ${host} URL`);
+  for (const c of cities) for (const s of c.sources) assert.ok(!/do214|edmtrain|resident/i.test(s), `${c.id} reads ${s}`);
+});
+
+test('each room name a city maps to is its own name again, and every hand-checked map is for one of its rooms', () => {
+  for (const c of cities) {
+    const names = new Set([...c.rooms.map(([, n]) => n), ...c.do512.map(([, n]) => n)]);
+    for (const n of names) assert.equal(venueName(n, c), n, `${c.id}: "${n}" reads as itself`);
+    for (const n of Object.keys(c.maps)) {
+      assert.ok(names.has(n), `${c.id}: a map for ${n}, which is one of its rooms`);
+      assert.match(c.maps[n], /^https:\/\/maps\.google\.com\/\?q=/);
+    }
+  }
+});
+
+test('DFW: the sources\' spellings of its rooms land on one name, and a room it does not know keeps its own', () => {
+  const dfw = CITIES.dfw;
+  const cases = [
+    ['Dos Equis Pavilion', 'Dos Equis Pavilion'], ['Gexa Energy Pavilion', 'Dos Equis Pavilion'],
+    ['The Pavilion at Toyota Music Factory', 'Toyota Music Factory'], ['The Bomb Factory', 'Bomb Factory'],
+    ['House of Blues Dallas', 'House of Blues Dallas'], ['Texas Trust CU Theatre at Grand Prairie', 'Texas Trust CU Theatre'],
+    ['Verizon Theatre at Grand Prairie', 'Texas Trust CU Theatre'], ["Billy Bob's Texas", "Billy Bob's Texas"],
+    ['Nancy Lee and Perry R. Bass Performance Hall', 'Bass Performance Hall'], ['It’ll Do Club', "It'll Do"],
+    ['Trees', 'Trees'], ['Granada Theater', 'Granada Theater'],
+  ];
+  for (const [raw, want] of cases) assert.equal(venueName(raw, dfw), want, raw);
+  assert.equal(venueName('Club Dada', dfw), 'Club Dada');
+  assert.equal(venueName('Treesdale Tavern', dfw), 'Treesdale Tavern', 'a whole name, never the start of another word');
+  // Austin's rooms are Austin's: a Dallas room named like one is left alone.
+  assert.equal(venueName('Mohawk', dfw), 'Mohawk');
+  assert.equal(venueName("Stubb's BBQ", dfw), "Stubb's BBQ");
+});
+
+test('a city runs in its own seasons: DFW Winter \'27 is dfw-winter-2027, beside Austin\'s', () => {
+  const s = seasonOf('2026-12-15', CITIES.dfw);
+  assert.deepEqual([s.id, s.name, s.year, s.startsOn, s.endsOn], ['dfw-winter-2027', 'DFW Winter', "'27", '2026-12-01', '2027-02-28']);
+  assert.equal(seasonOf('2026-12-15', CITIES.austin).id, 'austin-winter-2027');
+  assert.equal(seasonOf('2026-12-15', CITIES.dfw).accent, seasonOf('2026-12-15', CITIES.austin).accent, 'a season\'s colour says when, not where');
+});
+
+test('every season in the index belongs to a city here, and carries that city\'s location and zone', () => {
+  for (const r of INDEX.filter((x) => x.kind === 'season')) {
+    const c = cities.find((x) => r.id.startsWith(`${x.id}-`));
+    assert.ok(c, `${r.id} is a season of a known city`);
+    assert.equal(r.location, c.location, `${r.id}: the city's location, which is how the app groups it`);
+    assert.equal(r.timezone, c.timezone, `${r.id}: the city's zone`);
+    assert.ok(r.name.startsWith(`${c.name} `), `${r.id}: named for its city`);
+  }
+});
+
+test('a keyed source skipped by its flag is not read; Do512 is never skipped by a key flag', () => {
+  assert.deepEqual(sourcesRun(CITIES.dfw, new Set()), ['jambase', 'ticketmaster']);
+  assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase'])), ['ticketmaster']);
+  assert.deepEqual(sourcesRun(CITIES.austin, new Set(['--no-jambase', '--no-ticketmaster'])), ['do512']);
+  assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase', '--no-ticketmaster'])), [], 'the run refuses an empty list');
+});
+
+test('Ticketmaster is asked a month at a time, so no search reaches its 1,000-result ceiling', () => {
+  const w = ticketmasterWindows('2026-12-02');
+  assert.equal(w.length, 13);
+  assert.deepEqual(w[0], ['2026-12-02T00:00:00Z', '2027-01-01T00:00:00Z'], 'from today, not the first of the month');
+  assert.deepEqual(w[1], ['2027-01-01T00:00:00Z', '2027-02-01T00:00:00Z']);
+  for (let i = 1; i < w.length; i++) assert.equal(w[i][0], w[i - 1][1], 'the windows meet, with no gap');
+  assert.equal(w.at(-1)[1], '2028-01-01T00:00:00Z', 'Fall \'27 is in reach');
+  const url = new URL(ticketmasterUrl(CITIES.dfw, 'k', 'music', w[0], 0));
+  assert.equal(url.searchParams.get('latlong'), `${CITIES.dfw.center.lat},${CITIES.dfw.center.lon}`);
+  assert.equal(url.searchParams.get('radius'), String(CITIES.dfw.center.miles));
+  assert.equal(url.searchParams.get('startDateTime'), '2026-12-02T00:00:00Z');
+  assert.equal(Number(url.searchParams.get('size')) * 5, 1000, 'five pages of 200 is the ceiling');
+  const jb = new URL(jamBaseUrl(CITIES.dfw));
+  assert.equal(jb.searchParams.get('geoRadiusAmount'), String(CITIES.dfw.center.miles));
+});
+
+test('a DFW listing from each keyed source becomes a show in the city\'s room, with the town its map needs', () => {
+  // Shapes as the Discovery API v2 and JamBase v3 print them.
+  const tm = ticketmasterShow({
+    id: 'G5v', name: 'Tame Impala', url: 'http://www.ticketmaster.com/event/x',
+    dates: { start: { localDate: '2027-04-10', localTime: '20:00:00' }, status: { code: 'onsale' } },
+    sales: { public: { startDateTime: '1900-01-01T06:00:00Z' }, presales: [{ name: 'Artist Presale', startDateTime: '2026-12-08T16:00:00Z' }] },
+    _embedded: { venues: [{ name: 'The Pavilion at Toyota Music Factory', address: { line1: '316 W Las Colinas Blvd' }, city: { name: 'Irving' }, state: { stateCode: 'TX' } }], attractions: [{ name: 'Tame Impala' }, { name: 'Fcukers' }] },
+  }, CITIES.dfw, false);
+  assert.deepEqual([tm.venue, tm.town, tm.date, tm.time, tm.headliner, tm.with], ['Toyota Music Factory', 'Irving, TX', '2027-04-10', '8 PM', 'Tame Impala', ['Fcukers']]);
+  assert.equal(tm.onSale, null, 'Ticketmaster\'s 1900 is no date');
+  assert.equal(tm.tickets.url, 'https://www.ticketmaster.com/event/x');
+  const play = ticketmasterShow({ id: 'p', name: 'Hamilton', dates: { start: { localDate: '2027-05-01', localTime: '19:30:00' } }, _embedded: { venues: [{ name: 'Music Hall at Fair Park' }], attractions: [{ name: 'Lin-Manuel Miranda' }] } }, CITIES.dfw, true);
+  assert.deepEqual([play.headliner, play.with, play.theatre, play.venue], ['Hamilton', [], true, 'Music Hall at Fair Park'], 'a play is named for the show');
+  const jb = jamBaseShow({
+    identifier: 'jambase:1', name: 'Khruangbin', startDate: '2027-03-20T20:00:00', url: 'https://www.jambase.com/show/x',
+    location: { name: 'Dos Equis Pavilion', address: { streetAddress: '1818 1st Ave', addressLocality: 'Dallas', addressRegion: { alternateName: 'TX' } } },
+    performer: [{ name: 'Khruangbin' }, { name: 'Men I Trust' }], offers: [{ url: 'https://www.stubhub.com/x' }, { url: 'https://www.livenation.com/event/y' }],
+  }, CITIES.dfw);
+  assert.deepEqual([jb.venue, jb.town, jb.address, jb.headliner, jb.with], ['Dos Equis Pavilion', 'Dallas, TX', '1818 1st Ave', 'Khruangbin', ['Men I Trust']]);
+  assert.equal(jb.tickets.at, 'Ticketmaster', 'a resale offer is never the seller');
+  assert.equal(jamBaseShow({ name: 'x', startDate: 'soon' }, CITIES.dfw), null, 'no date, no show');
+});
+
+// ---- the app: two cities side by side ------------------------------------------------
+const season = (city, key, startsOn, endsOn) => ({
+  id: `${city.id}-${key}`, kind: 'season', name: `${city.name} ${key}`, startsOn, endsOn, status: 'scheduled', location: city.location, timezone: city.timezone,
+});
+const ROWS = [
+  season(CITIES.austin, 'winter-2027', '2026-12-01', '2027-02-28'), season(CITIES.austin, 'spring-2027', '2027-03-01', '2027-05-31'),
+  season(CITIES.austin, 'summer-2027', '2027-06-01', '2027-08-31'),
+  season(CITIES.dfw, 'winter-2027', '2026-12-01', '2027-02-28'), season(CITIES.dfw, 'spring-2027', '2027-03-01', '2027-05-31'),
+  season(CITIES.dfw, 'summer-2027', '2027-06-01', '2027-08-31'),
+  { id: 'portola-2027', startsOn: '2027-09-25', endsOn: '2027-09-26', status: 'lineup', location: 'San Francisco, CA' },
+];
+const NOW = new Date('2026-12-10T18:00:00Z');
+
+test('each city leads its own two seasons: a second city never tucks the first city\'s Spring away', () => {
+  assert.deepEqual([...seasonLead(ROWS, NOW).lead].sort(), ['austin-spring-2027', 'austin-winter-2027', 'dfw-spring-2027', 'dfw-winter-2027']);
+  // The real index, with DFW's Winter beside it: Austin's lead is unchanged.
+  const real = seasonLead(INDEX, NOW).lead;
+  const both = seasonLead([...INDEX, season(CITIES.dfw, 'winter-2027', '2026-12-01', '2027-02-28')], NOW).lead;
+  for (const id of real) assert.ok(both.has(id), `${id} still leads`);
+  assert.ok(both.has('dfw-winter-2027'));
+});
+
+test('the chevrons stay in their city, and a list reads one city\'s run, then the next', () => {
+  const n = (id) => { const x = seasonNeighbours(ROWS, id); return [x.prev && x.prev.id, x.next && x.next.id]; };
+  assert.deepEqual(n('austin-summer-2027'), ['austin-spring-2027', null], 'Austin\'s last season never turns into DFW\'s');
+  assert.deepEqual(n('dfw-winter-2027'), [null, 'dfw-spring-2027']);
+  const shuffled = [ROWS[3], ROWS[0], ROWS[4], ROWS[1], ROWS[5], ROWS[2]];
+  assert.deepEqual([...shuffled].sort(seasonOrder(ROWS)).map((r) => r.id),
+    ['austin-winter-2027', 'austin-spring-2027', 'austin-summer-2027', 'dfw-winter-2027', 'dfw-spring-2027', 'dfw-summer-2027']);
+});
