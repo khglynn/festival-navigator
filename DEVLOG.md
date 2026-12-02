@@ -2,6 +2,34 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-02 — v121: the season feed takes a city, and Dallas–Fort Worth is the second
+
+- **Why.** Kevin, 2026-11-29: "I'd also do events and festivals that are in
+  Dallas", and adding a festival or a city should be cheap. The feed was
+  Austin through and through (its rooms, its center, its season ids, its
+  registry), so a second city would have been a fork of the script.
+- **What.** `scripts/season-cities.mjs` holds each city: rooms and their
+  spellings, map links, center and radius, sources, expected ranges.
+  `season-feed.mjs` and `season-alert.mjs` take `--city`. DFW reads JamBase
+  and Ticketmaster within 32 miles of the midpoint of the two downtowns;
+  never Do214 (robots.txt, ai-train=no) or Edmtrain (its API terms forbid
+  combining, keeping past events and showing data a day old). Ticketmaster
+  is now asked a month at a time, music and theatre each, because one
+  search stops at 1,000 results and a big city's year is more. In the app,
+  each city leads its own two seasons and a list reads a city's run, then
+  the next; the chevrons already stayed within a city.
+- **Not yet.** DFW's seasons are written by the first keyed run (JamBase
+  and Ticketmaster keys), which no worker could make; until then the city
+  is config only.
+- **Measured.** Spotify matches cost a crew file about 45 bytes per matched
+  artist per person, against a 256 KB cap: Austin's biggest season (574
+  names) is 25 KB a person if every name matched. A DFW season of ~2,000
+  names would be ~18 KB a person at a heavy listener's 20%; fine for a
+  small crew, the ceiling to watch past about ten heavy listeners.
+- **Proof.** `tests/season-cities.test.mjs` (every city's rules, DFW's room
+  spellings, both keyed sources' listings as DFW shows, the per-city lead
+  and order); an Austin dry run from Do512 still finds 364 shows.
+
 ## 2026-10-30 — v119: a researched festival has a door
 
 - **Why.** Adding Freaky Deaky through v118's research worked end to end
