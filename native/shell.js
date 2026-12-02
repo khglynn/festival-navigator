@@ -15,7 +15,10 @@
 //      inside 4 s, else the last copy this phone fetched, else the copy that
 //      shipped in the app, else the network however long it takes. So a
 //      set-times drop reaches an online phone on its next open, and a phone
-//      in a field always has a wall.
+//      in a field always has a wall. The same copies are handed to the app's
+//      warm open with no network in the way (window.__fnNative.copy, read by
+//      js/festivals.js), as the worker's caches are on the web: on a jammed
+//      network the wall paints at once and refreshes when the live file lands.
 //   3. sendBeacon for those server paths becomes a keepalive fetch without
 //      credentials: a beacon always sends credentials, and a credentialed
 //      cross-origin request needs a looser CORS answer than this API gives.
@@ -130,6 +133,26 @@
       return new env.Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     }
 
+    // The copy that shipped in the app, as text; null when the app carries
+    // none (a festival newer than this build) or it is not JSON.
+    function shipped(path) {
+      return realFetch(path).then(function (res) {
+        return res && res.ok ? res.text() : null;
+      }).then(function (text) {
+        if (text === null) return null;
+        try { JSON.parse(text); return text; } catch (e) { return null; }
+      }, function () { return null; });
+    }
+
+    // What this phone holds of a festival file, with no network in the way:
+    // the copy it fetched last, else the one that shipped. The web app's warm
+    // open reads the worker's caches for its first paint (js/festivals.js
+    // cachedJSON); in the app it reads this. Never rejects.
+    function copy(path) {
+      if (typeof path !== 'string' || path.indexOf(DATA_PREFIX) !== 0) return Promise.resolve(null);
+      return held(path).then(function (text) { return text !== null ? text : shipped(path); });
+    }
+
     // The value of `p` if it settles inside `ms`, else null. Never rejects.
     function inTime(p, ms) {
       return new Promise(function (resolve) {
@@ -189,7 +212,7 @@
       } catch (e) { return false; }
     }
 
-    return { fetch: shellFetch, sendBeacon: shellBeacon, route: route, home: home, held: held, keep: keep };
+    return { fetch: shellFetch, sendBeacon: shellBeacon, route: route, home: home, held: held, keep: keep, copy: copy };
   }
 
   // The tests take the factory; the page installs it.
@@ -220,5 +243,5 @@
       Object.defineProperty(nav, 'sendBeacon', { value: shell.sendBeacon, configurable: true, writable: true });
     } catch (e) { /* then a hide-time beacon goes nowhere; the edits stay pending and ride the next sync (js/sync.js flushOnHide) */ }
   }
-  root.__fnNative = { home: shell.home, route: shell.route, held: shell.held };
+  root.__fnNative = { home: shell.home, route: shell.route, held: shell.held, copy: shell.copy };
 })(typeof window !== 'undefined' ? window : globalThis);
