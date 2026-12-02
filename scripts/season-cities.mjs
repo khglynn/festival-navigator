@@ -92,10 +92,10 @@ const AUSTIN = {
 };
 
 // Dallas–Fort Worth (Kevin, 2026-11-29: "I'd also do events and festivals
-// that are in Dallas"). Centered between the two downtowns, 30 miles out:
+// that are in Dallas"). Centered between the two downtowns, 32 miles out:
 // Deep Ellum, Fair Park, Irving's Toyota Music Factory, Grand Prairie,
-// Arlington's stadiums and Fort Worth's Stockyards and Dickies Arena are all
-// inside; Denton (35 miles from the center) is not. The rooms are the ones the
+// Arlington's stadiums and Fort Worth's Stockyards and Dickies Arena are well
+// inside; Frisco (30 miles) and Denton (31) just inside. The rooms are the ones the
 // 2026-11-29 horizon count read (22 main rooms, music and theatre); their
 // spellings are the names the rooms go by and the ones they went by before
 // (Gexa and Starplex for Dos Equis Pavilion, Verizon Theatre for Texas Trust),
@@ -105,7 +105,7 @@ const DFW = {
   name: 'DFW',
   location: 'Dallas–Fort Worth, TX',
   timezone: 'America/Chicago',
-  center: { lat: 32.7668, lon: -97.0639, miles: 30 },
+  center: { lat: 32.7668, lon: -97.0639, miles: 32 },
   sources: ['jambase', 'ticketmaster'],
   do512: [],
   rooms: [
@@ -116,7 +116,9 @@ const DFW = {
     [/^(the )?studio at (the )?factory/, 'Studio at the Factory'],
     [/^house of blues/, 'House of Blues Dallas'],
     [/^granada theat/, 'Granada Theater'],
-    [/^south side (ballroom|music hall)/, 'South Side Ballroom'],
+    // Two rooms in one complex: the Ballroom and the Music Hall stay apart.
+    [/^south side ballroom/, 'South Side Ballroom'],
+    [/^south side music hall/, 'South Side Music Hall'],
     [/^(texas trust (cu )?theat|verizon theat|(the )?theatre at grand prairie)/, 'Texas Trust CU Theatre'],
     [/^majestic theat/, 'Majestic Theatre'],
     [/^(the )?music hall at fair park|^fair park music hall/, 'Music Hall at Fair Park'],
@@ -140,4 +142,3 @@ const DFW = {
 };
 
 export const CITIES = { austin: AUSTIN, dfw: DFW };
-export const cityNamed = (id) => CITIES[id] || null;

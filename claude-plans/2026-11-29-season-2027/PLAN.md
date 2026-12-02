@@ -67,8 +67,10 @@ fall as tours announce.
   not without DoStuff's OK; JamBase + Ticketmaster instead, and a note to
   DoStuff for Kevin to send).
   Electronic rooms on Do214: Silo, It'll Do, Ctrl Room, Ductwork, AM/FM;
-  Edmtrain fills Sounders and the Green Elephant. Stereo Live Dallas lists
-  nothing anywhere (dormant?). Dickies Arena isn't on Do214.
+  Sounders and the Green Elephant were only on Edmtrain. With Do214 and
+  Edmtrain both out, check the first keyed run's room list for these small
+  clubs. Stereo Live Dallas lists nothing anywhere (dormant?). Dickies
+  Arena isn't on Do214.
 - **Not Edmtrain** (read 2026-12-02): its API terms forbid combining its
   events with other sources in a discovery service, showing them more than
   24 hours old, and storing past events, which is everything the feed does.

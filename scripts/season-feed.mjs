@@ -190,18 +190,30 @@ export function ticketsOf(url) {
 }
 
 // ---- fetch -----------------------------------------------------------------------
+// One retry after a pause: a 429 or a dropped connection is usually gone a
+// few seconds later. A read that still fails is a FAILED read, never a quiet
+// gap: the shows only that page had would be marked unlisted, so a run with
+// any failed read writes nothing (main's range check) and says which.
 async function getJson(url, headers = {}) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', ...headers } });
-  if (!res.ok) throw new Error(`${res.status} ${url.replace(/apikey=[^&]+/, 'apikey=…')}`);
-  return res.json();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', ...headers } });
+      if (!res.ok) throw new Error(`${res.status} ${url.replace(/apikey=[^&]+/, 'apikey=…')}`);
+      return await res.json();
+    } catch (e) {
+      if (attempt >= 1) throw e;
+      await sleep(3000);
+    }
+  }
 }
+const FAILED = 'read failed: ';
 
 async function readDo512(city, problems) {
   const shows = [];
   for (const [slug, name] of city.do512) {
     for (let page = 1; page <= 8; page++) {
       let d;
-      try { d = await getJson(`https://do512.com/venues/${slug}.json?page=${page}`); } catch (e) { problems.push(`do512 ${slug}: ${e.message}`); break; }
+      try { d = await getJson(`https://do512.com/venues/${slug}.json?page=${page}`); } catch (e) { problems.push(`${FAILED}do512 ${slug}: ${e.message}`); break; }
       for (const g of d.event_groups || []) {
         for (const e of g.events || []) {
           if (e.category_param && !/music|concert|dj|dance|festival|theat(re|er)/i.test(e.category_param)) continue;
@@ -263,7 +275,7 @@ async function readJamBase(city, key, problems) {
   let calls = 0, next = jamBaseUrl(city);
   while (next && calls < JAMBASE_MAX_CALLS) {
     let d;
-    try { d = await getJson(next, { Authorization: `Bearer ${key}` }); calls++; } catch (e) { problems.push(`jambase: ${e.message}`); break; }
+    try { d = await getJson(next, { Authorization: `Bearer ${key}` }); calls++; } catch (e) { problems.push(`${FAILED}jambase: ${e.message}`); break; }
     for (const e of d.events || []) {
       const s = jamBaseShow(e, city);
       if (!s || (s.id && seen.has(s.id))) continue;
@@ -297,7 +309,10 @@ export const ticketmasterUrl = (city, key, kind, [from, to], page) => `https://a
 // One Ticketmaster event as a show. A theatre listing is named for the show,
 // never its first cast member.
 export function ticketmasterShow(e, city, theatre) {
-  const date = e.dates?.start?.localDate, hhmm = e.dates?.start?.localTime || '';
+  // localTime is "01:00:00": the clock is its first five, or the night-before
+  // rule never sees it and a 1 AM set lands a day late (and apart from the
+  // same set from JamBase, which prints "01:00").
+  const date = e.dates?.start?.localDate, hhmm = String(e.dates?.start?.localTime || '').slice(0, 5);
   if (!date) return null;
   const attractions = (e._embedded?.attractions || []).map((a) => clean(a.name)).filter(Boolean);
   const pub = e.sales?.public?.startDateTime;
@@ -325,7 +340,7 @@ async function readTicketmaster(city, key, today, problems) {
     for (const win of ticketmasterWindows(today)) {
       for (let page = 0; page < 5; page++) {
         let d;
-        try { d = await getJson(ticketmasterUrl(city, key, kind, win, page)); calls++; } catch (e) { problems.push(`ticketmaster: ${e.message}`); break; }
+        try { d = await getJson(ticketmasterUrl(city, key, kind, win, page)); calls++; } catch (e) { problems.push(`${FAILED}ticketmaster ${kind} ${win[0].slice(0, 7)}: ${e.message}`); break; }
         for (const e of d._embedded?.events || []) {
           const s = ticketmasterShow(e, city, theatre);
           // Windows meet at midnight UTC: an event on the line comes once.
@@ -334,7 +349,8 @@ async function readTicketmaster(city, key, today, problems) {
           shows.push(s);
         }
         const pg = d.page || {};
-        if (page === 0 && pg.totalElements > 1000) problems.push(`ticketmaster: ${kind} ${win[0].slice(0, 7)} has ${pg.totalElements} listings, more than one search returns`);
+        // Past 1,000 the rest of the month is unread, which is a failed read.
+        if (page === 0 && pg.totalElements > 1000) problems.push(`${FAILED}ticketmaster: ${kind} ${win[0].slice(0, 7)} has ${pg.totalElements} listings, more than one search returns`);
         if (pg.number == null || pg.number + 1 >= pg.totalPages) break;
         await sleep(250);
       }
@@ -401,7 +417,7 @@ export function mergeShows(all) {
     if (!hit) { shows.push({ ...s, sources: { [s.source]: s.id } }); continue; }
     hit.sources[s.source] = s.id;
     if (s.source === 'ticketmaster' && s.headliner) hit.tmName = s.headliner;
-    for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address']) if (!hit[f] && s[f]) hit[f] = s[f];
+    for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
     if (s.presales?.length) hit.presales = s.presales;
     if (!hit.with.length && s.with.length) hit.with = s.with;
     hit.cancelled = hit.cancelled || s.cancelled;
@@ -601,8 +617,10 @@ async function main() {
   const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted };
   // Where a room is, as a source printed it: its street and its town (a
   // DFW room can be in Irving or Grand Prairie, never "Dallas–Fort Worth").
+  // The fullest a source printed wins: a street and a town over a town alone.
   const addressOf = {};
-  for (const s of merged) if ((s.address || s.town) && !addressOf[s.venue]) addressOf[s.venue] = [s.address, s.town || city.location];
+  const fullness = (s) => (s.address ? 2 : 0) + (s.town ? 1 : 0);
+  for (const s of merged) if (fullness(s) > (addressOf[s.venue]?.n || 0)) addressOf[s.venue] = { n: fullness(s), at: [s.address, s.town || city.location] };
 
   // One file per season that has a show; a season already in the index keeps
   // its file even when this run found nothing for it.
@@ -624,7 +642,7 @@ async function main() {
       status: today > season.endsOn ? 'archived' : 'scheduled', timezone: TZ, accent: prev?.accent || season.accent,
       artists: shows,
       dayMeta: Object.fromEntries(months.map((m) => { const any = shows.find((e) => e.day === m); return [m, { date: `${m.slice(0, 3)} ${any.date.slice(0, 4)}` }]; })),
-      venues: Object.fromEntries(venuesSeen.map((v) => [v, city.maps[v] || prev?.venues?.[v] || mapSearch(v, ...(addressOf[v] || [city.location]))])),
+      venues: Object.fromEntries(venuesSeen.map((v) => [v, city.maps[v] || prev?.venues?.[v] || mapSearch(v, ...(addressOf[v]?.at || [city.location]))])),
       meta: {
         announcementStatus: 'scheduled', researchedAt: today,
         sources: city.sources.map((src) => SOURCE_HOME[src]),
@@ -642,6 +660,7 @@ async function main() {
   const [low, high] = city.expect.upcoming;
   if (future.length < low || future.length > high) range.push(`${future.length} upcoming shows is outside ${low}–${high}`);
   if (next90.length < city.expect.next90) range.push(`only ${next90.length} shows in the next 90 days`);
+  for (const p of problems) if (p.startsWith(FAILED)) range.push(p);
   if (run.includes('do512') && !do512.length) range.push('Do512 returned nothing');
   if (run.includes('jambase') && !jb.shows.length) range.push('JamBase returned nothing');
   if (run.includes('ticketmaster') && !tm.shows.length) range.push('Ticketmaster returned nothing');

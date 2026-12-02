@@ -69,6 +69,17 @@ export function calendarUrl(show, place, timeZone = TZ) {
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
+// Where a calendar puts a show: the room's own map search from the season
+// file ("Toyota Music Factory, 316 W Las Colinas Blvd, Irving, TX"), which
+// names its real town; else the room and the city's name.
+export function placeOf(venue, fest) {
+  try {
+    const q = new URL(fest.venues?.[venue]).searchParams.get('q');
+    if (q) return q;
+  } catch { /* no link, or not a URL */ }
+  return [venue, fest.location].filter(Boolean).join(', ');
+}
+
 // Loved artists' shows, soonest first. A show counts when the headliner is
 // loved, or someone loved is on the bill (they get named).
 export function matchShows(fest, loved, today) {
@@ -122,7 +133,7 @@ export function buildMessage(fest, allMatches, now = new Date()) {
     const doors = [];
     if (show.tickets) doors.push(button('tix', `Tix @ ${show.tickets.at}`, show.tickets.url, true));
     if (show.page) doors.push(button('info', `Info @ ${show.page.at}`, show.page.url));
-    doors.push(button('cal', 'Add to calendar', calendarUrl(show, [show.venue, fest.location].filter(Boolean).join(', '), fest.timezone || TZ)));
+    doors.push(button('cal', 'Add to calendar', calendarUrl(show, placeOf(show.venue, fest), fest.timezone || TZ)));
     blocks.push({ type: 'actions', elements: doors });
   });
   if (n > matches.length) blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `+${n - matches.length} more later in the season` }] });
@@ -142,7 +153,11 @@ async function main() {
   const index = JSON.parse(readFileSync(join(ROOT, 'data/festivals/index.json'), 'utf8'));
   const files = opt('--season') ? [opt('--season')]
     : index.filter((f) => f.kind === 'season' && f.id.startsWith(`${city.id}-`) && f.status !== 'archived').map((f) => join(ROOT, 'data/festivals', `${f.id}.json`));
-  const fest = { name: city.name, location: city.location, timezone: city.timezone, artists: files.flatMap((file) => JSON.parse(readFileSync(file, 'utf8')).artists || []) };
+  const docs = files.map((file) => JSON.parse(readFileSync(file, 'utf8')));
+  const fest = {
+    name: city.name, location: city.location, timezone: city.timezone,
+    artists: docs.flatMap((d) => d.artists || []), venues: Object.assign({}, ...docs.map((d) => d.venues || {})),
+  };
   const loved = JSON.parse(readFileSync(lovedFile, 'utf8'));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: city.timezone }).format(new Date());
   const msg = buildMessage(fest, matchShows(fest, loved, today));

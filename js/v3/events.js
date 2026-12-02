@@ -774,9 +774,13 @@ export function seasonLead(rows, now = new Date()) {
 // Seasons in a list: city by city (the first city the index names first),
 // each city's in date order, so Austin's run reads as one and DFW's as
 // another rather than interleaved by start date.
-export function seasonOrder(rows) {
+export function seasonCityRank(rows) {
   const cities = [...new Set((rows || []).filter((r) => r && r.kind === 'season').map(cityOf))];
-  return (a, b) => cities.indexOf(cityOf(a)) - cities.indexOf(cityOf(b)) || byStart(a, b);
+  return (r) => cities.indexOf(cityOf(r));
+}
+export function seasonOrder(rows) {
+  const rank = seasonCityRank(rows);
+  return (a, b) => rank(a) - rank(b) || byStart(a, b);
 }
 // A season's neighbours, for the chevrons beside its months (Kevin,
 // 2026-09-25: "a next season, previous season thing … little arrows on the

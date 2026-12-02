@@ -9,8 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CITIES } from '../scripts/season-cities.mjs';
 import {
-  venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow,
+  venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow, mergeShows,
 } from '../scripts/season-feed.mjs';
+import { placeOf } from '../scripts/season-alert.mjs';
 import { seasonLead, seasonNeighbours, seasonOrder } from '../js/v3/events.js';
 
 const cities = Object.values(CITIES);
@@ -60,6 +61,7 @@ test('DFW: the sources\' spellings of its rooms land on one name, and a room it 
     ['Verizon Theatre at Grand Prairie', 'Texas Trust CU Theatre'], ["Billy Bob's Texas", "Billy Bob's Texas"],
     ['Nancy Lee and Perry R. Bass Performance Hall', 'Bass Performance Hall'], ['It’ll Do Club', "It'll Do"],
     ['Trees', 'Trees'], ['Granada Theater', 'Granada Theater'],
+    ['South Side Ballroom', 'South Side Ballroom'], ['South Side Music Hall', 'South Side Music Hall'],
   ];
   for (const [raw, want] of cases) assert.equal(venueName(raw, dfw), want, raw);
   assert.equal(venueName('Club Dada', dfw), 'Club Dada');
@@ -132,6 +134,25 @@ test('a DFW listing from each keyed source becomes a show in the city\'s room, w
   assert.equal(jamBaseShow({ name: 'x', startDate: 'soon' }, CITIES.dfw), null, 'no date, no show');
 });
 
+test('a 1 AM set is the night before from both keyed sources, so the two listings are one show (review of #110)', () => {
+  // Ticketmaster prints "01:00:00", JamBase "01:00".
+  const tm = ticketmasterShow({ id: 't', name: 'Late Set', dates: { start: { localDate: '2027-01-16', localTime: '01:00:00' } }, _embedded: { venues: [{ name: "It'll Do Club", city: { name: 'Dallas' }, state: { stateCode: 'TX' } }], attractions: [{ name: 'Late Set' }] } }, CITIES.dfw, false);
+  const jb = jamBaseShow({ identifier: 'j', name: 'Late Set', startDate: '2027-01-16T01:00', location: { name: "It'll Do", address: { streetAddress: '4322 Elm St', addressLocality: 'Dallas' } }, performer: [{ name: 'Late Set' }] }, CITIES.dfw);
+  assert.deepEqual([tm.date, tm.time], ['2027-01-15', '1 AM']);
+  assert.deepEqual([jb.date, jb.time], ['2027-01-15', '1 AM']);
+  const [one, ...rest] = mergeShows([tm, jb]);
+  assert.equal(rest.length, 0, 'one show');
+  assert.equal(one.address, '4322 Elm St', 'the street JamBase printed fills Ticketmaster\'s gap');
+  assert.equal(one.town, 'Dallas, TX');
+});
+
+test('a calendar invite names the room\'s real town from its map link, never the metro', () => {
+  const fest = { location: 'Dallas–Fort Worth, TX', venues: { 'Toyota Music Factory': 'https://maps.google.com/?q=Toyota+Music+Factory%2C+316+W+Las+Colinas+Blvd%2C+Irving%2C+TX' } };
+  assert.equal(placeOf('Toyota Music Factory', fest), 'Toyota Music Factory, 316 W Las Colinas Blvd, Irving, TX');
+  assert.equal(placeOf('Club Dada', fest), 'Club Dada, Dallas–Fort Worth, TX', 'no link: the room and the city');
+  assert.equal(placeOf('Mohawk', { venues: { Mohawk: 'not a url' } }), 'Mohawk');
+});
+
 // ---- the app: two cities side by side ------------------------------------------------
 const season = (city, key, startsOn, endsOn) => ({
   id: `${city.id}-${key}`, kind: 'season', name: `${city.name} ${key}`, startsOn, endsOn, status: 'scheduled', location: city.location, timezone: city.timezone,
@@ -160,5 +181,14 @@ test('the chevrons stay in their city, and a list reads one city\'s run, then th
   assert.deepEqual(n('dfw-winter-2027'), [null, 'dfw-spring-2027']);
   const shuffled = [ROWS[3], ROWS[0], ROWS[4], ROWS[1], ROWS[5], ROWS[2]];
   assert.deepEqual([...shuffled].sort(seasonOrder(ROWS)).map((r) => r.id),
+    ['austin-winter-2027', 'austin-spring-2027', 'austin-summer-2027', 'dfw-winter-2027', 'dfw-spring-2027', 'dfw-summer-2027']);
+});
+
+test('Home and Settings list a crew\'s seasons city by city too, as the add list does (review of #110)', async () => {
+  const { landingPairs } = await import('../js/v3/model.js');
+  const crews = ROWS.filter((r) => r.kind === 'season').reverse().map((r) => ({ token: `t-${r.id}`, name: r.name }));
+  const docs = Object.fromEntries(crews.map((c) => [c.token, { people: { Kevin: {} }, festivals: { [c.token.slice(2)]: { selections: {} } } }]));
+  const pairs = landingPairs(crews, (t) => docs[t], ROWS, { now: NOW });
+  assert.deepEqual(pairs.map((p) => p.fid),
     ['austin-winter-2027', 'austin-spring-2027', 'austin-summer-2027', 'dfw-winter-2027', 'dfw-spring-2027', 'dfw-summer-2027']);
 });
