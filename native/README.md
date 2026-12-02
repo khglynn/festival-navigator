@@ -30,6 +30,10 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 2. **Server calls cross origins.** The server lets exactly this origin in:
    `api/_lib/guard.mjs` `APP_ORIGIN` and the `/api` headers in `vercel.json`
    (`tests/native-server.test.mjs` holds the two together).
+   One cost: the last send as the app is hidden (`js/sync.js` `flushOnHide`)
+   is a cross-origin request with a preflight here, so it is less sure to
+   land than the web's beacon. Nothing is lost: an edit that did not go
+   stays pending and goes on the next open.
 3. **Which host am I on** has a fourth answer, `'app'` (`js/errlog.js`
    `hostKind`): crash reports say so, and links the app hands out name
    fest.kevinhg.com (`js/crew.js` `shareOrigin`).

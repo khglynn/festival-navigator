@@ -112,7 +112,11 @@ for (const [name, browser] of engines) {
       assert.equal(calls.length, 2, 'the beacon arrived');
       assert.equal(calls[1].url, `${HOME}/api/crew?t=beacon`);
       assert.equal(calls[1].method, 'POST');
-      assert.equal(calls[1].body, '{"sv":4}');
+      // Playwright's WebKit hands a route no post data when the body is a
+      // Blob (null in CI, 2026-12-02; the string body above arrives whole).
+      // There the arrival, the address and the method are the proof, and
+      // Chromium proves the bytes.
+      if (name !== 'WebKit' || calls[1].body !== null) assert.equal(calls[1].body, '{"sv":4}');
     } finally { await ctx.close(); }
   });
 }
