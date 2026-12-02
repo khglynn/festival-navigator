@@ -34,8 +34,17 @@ Newest first. One entry per meaningful unit of work.
   4 s budget, each fallback, receiver-strict globals);
   `tests/native-bundle.test.mjs`, `tests/native-server.test.mjs` and
   `tests/native-host.test.mjs` hold the bundle, the CORS pair and the host
-  kind. Inside a real WKWebView: `native/ci/simulator.sh` and its self-check
-  page.
+  kind; `tests/browser/native-bundle.test.mjs` boots the real page from the
+  bundle in Chromium and WebKit with no worker and no signal.
+- **In a real WKWebView** (GitHub run 46928001883, an iPhone 17 Simulator on
+  iOS 26.5, from PR #111's workflow, before this was live): the project
+  builds, the app opens on its landing, the page loads once, the live
+  catalog arrives, the phone keeps it, and with no signal the wall opens
+  from the bundled copy. Its two server calls failed, as they must until
+  the server change here is live; the run after the merge is their proof.
+  What that first run taught: Xcode refuses a comment before a storyboard's
+  root element, and the app's file server fails a request for a file it does
+  not have where a web server answers 404.
 - **Tidied.** NOW.md (it still said v118 and carried the paste for the Mac
   session); the three September season notes that lacked their superseded
   banner; the plans index; a where-things-live table in the README.

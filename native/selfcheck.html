@@ -96,7 +96,11 @@
   var b = await bundled('/data/festivals/index.json');
   check(b.status === 200 && count(b.text) > 0, 'The festival catalog shipped in the app', count(b.text) + ' festivals');
   var none = await bundled('/data/festivals/no-such-festival.json');
-  check(none.status === 404, 'A festival the app does not carry is a plain 404', 'HTTP ' + none.status);
+  // The app's own file server fails the request for a file it does not have
+  // (status 0 in the first Simulator run, 2026-12-02), where a web server
+  // answers 404. Either is "no copy" to the shell; what must never happen is
+  // a 200 with something else in it (the page itself, say).
+  check(none.status !== 200, 'A festival the app does not carry is never answered from the bundle', none.status === 0 ? 'the request fails' : 'HTTP ' + none.status);
   try {
     var t0 = Date.now();
     var live = await fetch('/data/festivals/index.json');
