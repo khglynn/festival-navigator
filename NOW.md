@@ -118,9 +118,11 @@ Each has a default; "3: yes" is enough.
    v121 makes the festival list data, not a build: `node
    scripts/add-festival.mjs` adds one as a data push (no restamp, no reload
    strip), a festival whose lineup isn't out sits as a waiting row (dates,
-   `expectLineup`, `watchUrl`), and the 2027 festivals are in. Next:
-   Dallas–Fort Worth, and the weekly feed and daily lineup watch on the Air
-   (it reads `watchUrl` from the index). The plan:
+   `expectLineup`, `watchUrl`), and the 2027 festivals are in.
+   Dallas–Fort Worth is PR #110 (the feed on a city config; DFW's seasons
+   arrive with the first keyed run, waiting on Kevin's keys). Next: the
+   weekly feed and daily lineup watch on the Air (it reads `watchUrl` from
+   the index). The plan:
    `claude-plans/2026-11-29-season-2027/PLAN.md`.
 
 ## Next, when there is time

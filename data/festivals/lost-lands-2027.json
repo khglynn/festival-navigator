@@ -5,7 +5,7 @@
   "subtitle": "Legend Valley",
   "location": "Thornville, OH",
   "locationUrl": "https://maps.google.com/?q=Legend+Valley,+7585+Kindle+Rd,+Thornville,+OH",
-  "dates": "Sept 17–19, 2027 (expected; dates not announced)",
+  "dates": "~September 17–19, 2027",
   "status": "lineup",
   "artists": [],
   "meta": {
@@ -17,7 +17,7 @@
       "https://edmidentity.com/2025/05/30/lost-lands-2025-lineup",
       "https://www.setlist.fm/festivals/lost-lands-73d65ea5.html"
     ],
-    "note": "2027 dates are NOT announced; the official site (read 2026-12-02) still says Sept. 18-20 2026 (the 9th year, which sold out). Nothing suggests the festival is ending. The dates and startsOn are a guess from the pattern: the third weekend of September, Fri–Sun (2025 Sep 19–21, 2026 Sep 18–20), so Sep 17–19, 2027; the 2026 site assets went up in January, so 2027 dates likely appear around January. Lineup history (one big 200+ act drop): May 30 2025, May 13 2026. Expect mid-to-late May 2027 (best guess Tue May 18). The /lineup URL refuses our fetches (403), so watch the homepage."
+    "note": "2027 dates are NOT announced; the official site (read 2026-12-02) still says Sept. 18-20 2026 (the 9th year, which sold out). Nothing suggests the festival is ending. The dates and startsOn are a guess from the pattern: the third weekend of September, Fri–Sun (2025 Sep 19–21, 2026 Sep 18–20), so Sep 17–19, 2027; the 2026 site assets went up in January, so 2027 dates likely appear around January. Lineup history (one big 200+ act drop): May 30 2025, May 13 2026. Expect mid-to-late May 2027 (best guess Tue May 18). The /lineup URL refuses our fetches (403), so watch the homepage. Dates as researched: \"Sept 17–19, 2027 (expected; dates not announced)\" (a \"~\" in the dates is our read of past years, not the festival's word)."
   },
   "accent": "236, 72, 153",
   "timezone": "America/New_York",
