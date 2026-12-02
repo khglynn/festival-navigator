@@ -6,7 +6,11 @@
 //   node scripts/add-festival.mjs --from <candidate.json>  a candidate researched any other way
 //   options: --watch <https url>   the page its lineup is (or will be) posted on
 //            --expect <YYYY-MM-DD> when the lineup (or its next wave) is expected
+//            --starts <YYYY-MM-DD> its first day, when the candidate does not say
+//            --name <short name>   the name people say, when the poster's is long
 //            --dry                 say what would change, write nothing
+// A researched candidate that fails a check is kept in a temp file, named in
+// the message, to fix and run again with --from.
 //
 // What it does, in order: settles the candidate (the same research prompt and
 // grid rules as the crew-scoped add in Settings, api/_lib/festival-research.mjs),
@@ -19,11 +23,14 @@
 //
 // A festival whose lineup is not out yet is a WAITING row: a candidate with no
 // artists becomes one (it needs --watch, or a watchUrl in the candidate), and
-// the daily lineup watch reads watchUrl and expectLineup off its index row.
-// Run it again for the same id when the lineup drops (or a next wave does):
-// names are only ever ADDED — a name in the file is a pick key and stays,
-// byte for byte (data/festivals/README.md) — and the row stops waiting. A
-// festival that already has a grid is a set-times drop, not an add:
+// its index row carries watchUrl and expectLineup for the lineup watch (the
+// daily job on the Air, still to be built, will read them there).
+// Run it again for the same id when the lineup drops, a next wave does or
+// the days come out: names are only ever ADDED — a name in the file is a pick
+// key and stays, byte for byte (data/festivals/README.md) — a dayless act
+// takes its day, an act already on another day is held for a person
+// (mergeInto), and the row stops waiting. It prints what changed. A festival
+// that already has a grid is a set-times drop, not an add:
 // docs/fest-update-runbook.md.
 //
 // A link preview (assets/og/<id>.jpg) is NOT written: a JPEG in a data PR
@@ -33,6 +40,7 @@
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { validateFestivalDoc, festNameProblems, indexWatchProblems, SLUG_RE, ACCENT_RE } from '../api/_lib/festival-rules.mjs';
 import { researchPrompt, settleGrid, extractJson } from '../api/_lib/festival-research.mjs';
@@ -53,7 +61,6 @@ const FILE_KEYS = ['id', 'name', 'year', 'subtitle', 'location', 'locationUrl', 
 const ARTIST_KEYS = ['name', 'day', 'weekends', 'stage', 'time'];
 
 const isoOk = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
-const sameAct = (a, b) => a.name === b.name && (a.day || '') === (b.day || '');
 
 // The festival's first day: the candidate's own startsOn, else its earliest
 // dayMeta date. Null when neither says.
@@ -98,37 +105,67 @@ function asFile(candidate) {
   return fest;
 }
 
-// A festival already in the catalog: its names stay, new ones join after them.
-function mergeInto(old, fresh) {
+// A festival already in the catalog: its names stay, new ones join after
+// them, matched by NAME (the pick key), never by name and day — or a day
+// split would list everyone twice, once with no day and once on it (#112
+// review). So, for each act the news carries:
+//   - already there on that day, or the news gives no day: nothing to do;
+//   - there with no day yet: it takes the news's day (the name, the key, is
+//     untouched; the new day label is frozen with the rest);
+//   - there only on OTHER days: held, never added — a second night or a moved
+//     set is a person's call (a moved set is a set-times job);
+//   - not there at all: added.
+// Returns the merged festival and what changed, for the data PR to show.
+export function mergeInto(old, fresh) {
   if (old.days && Object.keys(old.days).length) {
     throw new Error(`${old.id} already has set times — that is a set-times drop, not an add: docs/fest-update-runbook.md`);
   }
-  const artists = [...old.artists];
-  for (const a of fresh.artists) if (!artists.some((b) => sameAct(a, b))) artists.push(a);
+  const artists = old.artists.map((a) => ({ ...a }));
+  const change = { added: [], dayed: [], held: [] };
+  for (const a of fresh.artists) {
+    const mine = artists.filter((b) => b.name === a.name);
+    if (!mine.length) { artists.push(a); change.added.push(a.name); continue; }
+    if (!a.day || mine.some((b) => b.day === a.day)) continue;
+    const open = mine.find((b) => !b.day);
+    if (open) { open.day = a.day; if (a.weekends && !open.weekends) open.weekends = a.weekends; change.dayed.push(`${a.name} → ${a.day}`); continue; }
+    change.held.push(`${a.name}: ${a.day}? (on ${mine.map((b) => b.day).join(', ')} already)`);
+  }
   const meta = { ...(old.meta || {}), ...(fresh.meta || {}) };
   const sources = [...new Set([...((old.meta && old.meta.sources) || []), ...((fresh.meta && fresh.meta.sources) || [])])];
   if (sources.length) meta.sources = sources;
   // Identity stays the catalog's: the id, its name (the index and the share
   // links know it) and its colour. Dates, place and day labels take the news.
-  return { ...old, ...fresh, id: old.id, name: old.name, accent: old.accent || fresh.accent, artists, dayMeta: { ...(old.dayMeta || {}), ...(fresh.dayMeta || {}) }, meta };
+  const merged = { ...old, ...fresh, id: old.id, name: old.name, accent: old.accent || fresh.accent, artists, dayMeta: { ...(old.dayMeta || {}), ...(fresh.dayMeta || {}) }, meta };
+  if (!Object.keys(merged.dayMeta).length) delete merged.dayMeta;
+  return { fest: merged, change };
 }
 
 // The validator's ❌ lines for one checkout (none when it passes).
 function validatorErrors(root) {
   try {
-    execFileSync(process.execPath, [join(root, 'scripts', 'validate-festivals.mjs')], { cwd: root, stdio: 'pipe' });
-    return [];
+    const said = execFileSync(process.execPath, [join(root, 'scripts', 'validate-festivals.mjs')], { cwd: root, stdio: 'pipe' });
+    return String(said).split('\n').filter(blocking);
   } catch (e) {
-    const lines = String(e.stdout || '').split('\n').filter((l) => l.startsWith('❌'));
+    const lines = String(e.stdout || '').split('\n').filter(blocking);
     return lines.length ? lines : [String(e.stderr || e.message)];
   }
 }
+// What stops an add: an error, and a duplicate act — only a warning to the
+// validator (a hand-built file may mean it), but from this command always a
+// mistake, and one the wall would show twice.
+const blocking = (l) => l.startsWith('❌') || (l.startsWith('⚠️') && l.includes('duplicate artist'));
+
+// What the shared catalog needs that the crew-scoped prompt never asks for:
+// the first day (the index sorts on it), the zone, the days' dates before any
+// set times, and for a festival with no lineup yet, the page to watch.
+export const CATALOG_ASK = `
+Also include, at the top level: "startsOn": "<YYYY-MM-DD, the festival's first day>", "timezone": "<IANA time zone of the venue>", and when the official lineup assigns acts to days, "dayMeta" with one entry per day label ({"wd": "Fri", "date": "Jun 25", "iso": "2027-06-25"}) even when set times are not out. If no lineup is announced yet, return "artists": [] and "watchUrl": "<https URL of the official page the lineup will be posted on>".`;
 
 async function research(name) {
   if (!process.env.GEMINI_API_KEY) throw new Error('research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
   const { callGemini } = await import('../api/_lib/guard.mjs');
   for (const grid of [true, false]) {
-    const result = await callGemini(researchPrompt(name, { grid }), { grounded: true });
+    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK, { grounded: true });
     if (result.error) throw new Error(`research failed: ${result.error}`);
     const candidate = extractJson(result.text);
     if (!candidate) continue;
@@ -151,9 +188,11 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
   const from = opt('--from');
   const watch = opt('--watch');
   const expect = opt('--expect');
+  const starts = opt('--starts');
+  const rename = opt('--name');
   const unknown = args.filter((a) => a.startsWith('--'));
   if (unknown.length || (!from && !args.length) || (from && args.length)) {
-    return { code: 2, out: 'usage: node scripts/add-festival.mjs "<festival and year>" | --from <candidate.json>  [--watch <https url>] [--expect YYYY-MM-DD] [--dry]' };
+    return { code: 2, out: 'usage: node scripts/add-festival.mjs "<festival and year>" | --from <candidate.json>  [--watch <https url>] [--expect YYYY-MM-DD] [--starts YYYY-MM-DD] [--name <short name>] [--dry]' };
   }
 
   let candidate;
@@ -161,11 +200,18 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
     candidate = from ? JSON.parse(readFileSync(from, 'utf8')) : await researchFn(args.join(' '));
   } catch (e) { return { code: 1, out: e.message }; }
   if (!candidate || typeof candidate !== 'object') return { code: 1, out: 'the candidate is not a JSON object' };
+  // Research costs a call: when it fails a check below, keep what came back
+  // so a person can fix it and run again with --from, not research it again.
+  const kept = !from ? join(tmpdir(), `add-festival-${String(candidate.id || 'candidate').replace(/[^a-z0-9-]/gi, '')}.json`) : null;
+  if (kept) writeFileSync(kept, JSON.stringify(candidate, null, 2) + '\n');
+  const refuse = (msg) => ({ code: 1, out: kept ? `${msg}\nthe research is kept in ${kept}: fix it and run again with --from ${kept}` : msg });
+  if (starts !== undefined) candidate.startsOn = starts;
+  if (rename !== undefined) candidate.name = rename;
   delete candidate.kind; // a city season comes from its own feed (scripts/season-feed.mjs)
   let watchUrl = watch !== undefined ? watch : candidate.watchUrl;
   const expectLineup = expect !== undefined ? expect : candidate.expectLineup;
   const startsOn = startsOnOf(candidate);
-  if (!startsOn) return { code: 1, out: 'no startsOn: give the candidate "startsOn": "YYYY-MM-DD" (its first day) or dated dayMeta' };
+  if (!startsOn) return refuse('no first day: pass --starts YYYY-MM-DD, or give the candidate "startsOn" or dated dayMeta');
 
   // settleGrid strips a candidate with no grid back to a bare lineup, as the
   // crew-scoped add wants. A shared file keeps its days' dates and its time
@@ -177,7 +223,8 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
   if (timezone && !candidate.timezone) candidate.timezone = timezone;
   if (gridNote) out.push(`grid dropped: ${gridNote}`);
   let fest = asFile(candidate);
-  if (!SLUG_RE.test(fest.id || '')) return { code: 1, out: `bad id ${JSON.stringify(fest.id)} — a lowercase slug with its year, e.g. electric-forest-2027` };
+  let change = null;
+  if (!SLUG_RE.test(fest.id || '')) return refuse(`bad id ${JSON.stringify(fest.id)} — a lowercase slug with its year, e.g. electric-forest-2027`);
 
   const index = JSON.parse(readFileSync(indexPath, 'utf8'));
   const filePath = join(dir, `${fest.id}.json`);
@@ -188,7 +235,7 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
   // date goes unless given again (a full lineup is not expecting anything).
   if (watchUrl === undefined && listed) watchUrl = listed.watchUrl;
   if (existsSync(filePath)) {
-    try { fest = mergeInto(JSON.parse(readFileSync(filePath, 'utf8')), fest); } catch (e) { return { code: 1, out: e.message }; }
+    try { ({ fest, change } = mergeInto(JSON.parse(readFileSync(filePath, 'utf8')), fest)); } catch (e) { return { code: 1, out: e.message }; }
   }
   // A returning festival wears last year's colour; a new one the least used.
   const lastYear = index.find((f) => f.name === fest.name && f.id !== fest.id && ACCENT_RE.test(f.accent || ''));
@@ -207,7 +254,7 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
     ...festNameProblems(fest.name),
     ...indexWatchProblems(entry),
   ];
-  if (problems.length) return { code: 1, out: [`${fest.id}: not added —`, ...problems.map((p) => `  ${p}`)].join('\n') };
+  if (problems.length) return refuse([`${fest.id}: not added —`, ...problems.map((p) => `  ${p}`)].join('\n'));
 
   const nextIndex = placeInIndex(index, entry);
   const what = `${listed ? 'updated' : 'added'} ${fest.id}: ${waiting ? `waiting row (lineup ${expectLineup ? `expected ${expectLineup}` : 'date unknown'})` : `${fest.artists.length} artists`}`;
@@ -231,9 +278,15 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
   }
   if (fresh.length) {
     restore();
-    return { code: 1, out: `${fest.id}: the validator said no, nothing changed\n${fresh.join('\n')}` };
+    return refuse(`${fest.id}: the validator said no, nothing changed\n${fresh.join('\n')}`);
   }
   out.push(what);
+  if (change) {
+    const list = (xs) => (xs.length > 8 ? `${xs.slice(0, 8).join(', ')} and ${xs.length - 8} more` : xs.join(', '));
+    out.push(`  names added: ${change.added.length ? list(change.added) : 'none'}`);
+    if (change.dayed.length) out.push(`  days filled: ${list(change.dayed)}`);
+    if (change.held.length) out.push(`  HELD for a person (an act already on another day): ${change.held.join('; ')}`);
+  }
   if (already.size) out.push(`(the catalog already had ${already.size} validator error${already.size === 1 ? '' : 's'}, not this add's — node scripts/validate-festivals.mjs)`);
   out.push(`next: npm test, then commit data/festivals/${fest.id}.json, data/festivals/index.json and tests/fixtures/live-pick-keys.json as a data PR. No restamp: the catalog is data since v121.`);
   return { code: 0, out: out.join('\n') };

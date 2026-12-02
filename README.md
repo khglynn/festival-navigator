@@ -204,7 +204,7 @@ db/schema.sql                 Neon Postgres schema incl. the atomic jsonb_deep_m
 assets/v3-tokens.css          design tokens: look values up here, never invent them
 assets/v3.css                 components; hand-written, no framework, no build step
 assets/mark.svg               the mark: one vector source for every icon and preview
-assets/og/                    pre-rendered link previews, one per festival
+assets/og/                    pre-rendered link previews (a festival without one uses default.jpg)
 data/festivals/index.json     the festival list (single source of truth)
 data/venues/index.json        the venue registry: each room's usual doors, close and set lengths, with sources
 scripts/validate-festivals.mjs  run before committing festival data; CI enforces it

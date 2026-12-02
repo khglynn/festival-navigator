@@ -154,3 +154,44 @@ test('an error the catalog already had is reported, never blamed on the add', as
     assert.ok(existsSync(join(s.root, 'data/festivals/forest-2027.json')));
   } finally { s.done(); }
 });
+
+test('the days come out: every dayless act takes its day, nobody is listed twice, a second night is held (#112 review)', async () => {
+  const s = sandbox();
+  try {
+    const wave = { ...FOREST, watchUrl: 'https://example.com/lineup', artists: [{ name: 'Tycho' }, { name: 'Odesza' }, { name: 'Bonobo', day: 'Friday' }] };
+    assert.equal((await addFestival(['--from', s.candidate(wave)], { root: s.root })).code, 0);
+    const split = { ...wave, artists: [{ name: 'Tycho', day: 'Friday' }, { name: 'Odesza', day: 'Saturday' }, { name: 'Bonobo', day: 'Sunday' }, { name: 'Fresh', day: 'Sunday' }] };
+    const r = await addFestival(['--from', s.candidate(split)], { root: s.root });
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(s.read('data/festivals/forest-2027.json').artists, [
+      { name: 'Tycho', day: 'Friday' }, { name: 'Odesza', day: 'Saturday' }, { name: 'Bonobo', day: 'Friday' }, { name: 'Fresh', day: 'Sunday' },
+    ]);
+    assert.match(r.out, /names added: Fresh/);
+    assert.match(r.out, /days filled: Tycho → Friday, Odesza → Saturday/);
+    assert.match(r.out, /HELD for a person[^\n]*Bonobo: Sunday\?/);
+    // A research re-run that comes back without days adds nothing.
+    const bare = { ...wave, artists: [{ name: 'Tycho' }, { name: 'Odesza' }] };
+    assert.equal((await addFestival(['--from', s.candidate(bare)], { root: s.root })).code, 0);
+    assert.equal(s.read('data/festivals/forest-2027.json').artists.length, 4);
+  } finally { s.done(); }
+});
+
+test('research: the catalog asks for a first day; --starts and --name fix a candidate; a refused one is kept for --from', async () => {
+  const { CATALOG_ASK } = await import('../scripts/add-festival.mjs');
+  assert.match(CATALOG_ASK, /"startsOn"/);
+  assert.match(CATALOG_ASK, /"watchUrl"/);
+  const s = sandbox();
+  try {
+    const researched = { ...FOREST, id: 'long-2027', name: 'A Festival With A Long Name', startsOn: undefined };
+    const r = await addFestival(['Long 2027'], { root: s.root, researchFn: async () => structuredClone(researched) });
+    assert.equal(r.code, 1);
+    const kept = /kept in (\S+): fix it/.exec(r.out);
+    assert.ok(kept, r.out);
+    assert.equal(JSON.parse(readFileSync(kept[1], 'utf8')).name, 'A Festival With A Long Name', 'what research returned, as it returned it');
+    const ok = await addFestival(['--from', kept[1], '--starts', '2027-06-24', '--name', 'Long'], { root: s.root });
+    assert.equal(ok.code, 0, ok.out);
+    const row = s.read('data/festivals/index.json').find((f) => f.id === 'long-2027');
+    assert.deepEqual([row.name, row.startsOn], ['Long', '2027-06-24']);
+    rmSync(kept[1], { force: true });
+  } finally { s.done(); }
+});

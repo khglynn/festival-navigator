@@ -445,9 +445,9 @@ export function festNameProblems(name) {
 // whose lineup is not out yet is a WAITING row: in the index with its dates,
 // `waiting: true`, the page its lineup will be posted on (`watchUrl`) and,
 // when known, the day it is expected (`expectLineup`). A partial lineup keeps
-// `watchUrl` and `expectLineup` for its next wave. The daily lineup watch
-// reads these from the index, and the lists say "lineup ~Dec 8" from them, so
-// they live there once, not in the festival file.
+// `watchUrl` and `expectLineup` for its next wave. The lists say "lineup
+// ~Dec 8" from them, and the daily lineup watch (on the Air, not built yet)
+// will read them there, so they live there once, not in the festival file.
 // Held by scripts/validate-festivals.mjs against each entry's file too
 // (waiting exactly when the lineup is empty); scripts/add-festival.mjs writes them.
 export function indexWatchProblems(entry) {
@@ -459,7 +459,7 @@ export function indexWatchProblems(entry) {
     try { ok = typeof entry.watchUrl === 'string' && new URL(entry.watchUrl).protocol === 'https:'; } catch { ok = false; }
     if (!ok) problems.push('watchUrl must be an https URL');
   }
-  if (entry.waiting && !entry.watchUrl) problems.push('a waiting festival needs a watchUrl — the page the lineup watch reads');
+  if (entry.waiting && !entry.watchUrl) problems.push('a waiting festival needs a watchUrl — the page its lineup will be posted on');
   if (entry.waiting && entry.status === 'archived') problems.push('an archived festival is not waiting for anything');
   return problems;
 }

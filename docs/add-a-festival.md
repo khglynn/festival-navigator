@@ -24,10 +24,13 @@ its next open with no reload strip. That is the whole cost of a festival.
   and an index row with `"waiting": true`, `watchUrl` (the page the lineup
   will be posted on; required) and `expectLineup` (when it is expected, our
   read of past years). The lists say "lineup ~Dec 8", its wall says when to
-  expect it, and the daily lineup watch reads `watchUrl` off the index. The
+  expect it, and the daily lineup watch on the Air (not built yet: until it
+  is, a drop waits for someone to notice) will read `watchUrl` there. The
   validator holds `waiting` to exactly the festivals with an empty lineup.
-- **The lineup drops, or a next wave does:** run the same command for the
-  same id. Names are only ever added; the row stops waiting; `watchUrl`
+- **The lineup drops, a next wave does, or the days come out:** run the same
+  command for the same id. Names are only ever added and a dayless act takes
+  its day (an act already on another day is held and printed, for a person);
+  the row stops waiting; `watchUrl`
   stays unless you pass another, `expectLineup` goes unless you pass one (a
   partial lineup keeps both for its next wave).
 - **Set times are not an add:** a festival with a grid takes the set-times
@@ -162,7 +165,8 @@ Two files:
      open lands on the right day. The validator rejects an unknown zone.
 
 2. **Add an entry to `data/festivals/index.json`** (keep it ordered by date,
-   archived last — the first non-archived entry is the default festival),
+   archived last — the first non-archived entry that is not waiting on its
+   lineup is the default festival),
    its `name` the file's own, character for character.
    Every index entry needs `startsOn: "YYYY-MM-DD"` (the festival's first
    day) — it drives the landing's date sort and its "Sep '26" labels; the

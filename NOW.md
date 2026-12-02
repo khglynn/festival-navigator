@@ -121,8 +121,8 @@ Each has a default; "3: yes" is enough.
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
    Dallas–Fort Worth is PR #110 (the feed on a city config; DFW's seasons
    arrive with the first keyed run, waiting on Kevin's keys). Next: the
-   weekly feed and daily lineup watch on the Air (it reads `watchUrl` from
-   the index). The plan:
+   weekly feed and daily lineup watch on the Air (it will read `watchUrl`
+   from the index). The plan:
    `claude-plans/2026-11-29-season-2027/PLAN.md`.
 
 ## Next, when there is time

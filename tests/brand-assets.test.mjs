@@ -1,15 +1,15 @@
 // The brand rasters and the link-preview wiring.
 //
-// The failure this exists to catch is quiet by nature: someone adds a
-// festival to data/festivals/index.json, never runs `npm run brand`, and the
-// new fest's crew link unfurls with a 404 image — a blank grey card in
-// iMessage, which is exactly the bug this whole piece of work was for. There
-// is no error anywhere; the page is fine, the app is fine, only the preview is
-// missing, and nobody sees a preview of their own link.
+// The failure this exists to catch is quiet by nature: a crew link that
+// unfurls with a 404 image — a blank grey card in iMessage, which is exactly
+// the bug this whole piece of work was for. There is no error anywhere; the
+// page is fine, the app is fine, only the preview is missing, and nobody sees
+// a preview of their own link.
 //
-// So: every festival in the index must have a preview file, the file must be
-// the right size and shape, and the tags api/share.js emits must point at
-// files that exist on disk.
+// So: every preview that ships is the right size and shape, the tags
+// api/share.js emits point at files that exist on disk, and a festival with
+// no preview of its own (added as data since v121, until a release runs
+// `npm run brand`) points at the default card, never at a missing file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
