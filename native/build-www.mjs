@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+// Build the web bundle the iOS app ships (native/www), from the web app in
+// the repo root. The web app has no build step and still has none: this only
+// copies it, and adds the one thing the app needs that the web does not.
+//
+//   node native/build-www.mjs                    the bundle, as TestFlight ships it
+//   node native/build-www.mjs --home <https://…> server calls go to another host
+//                                                (a preview deploy, for a test build)
+//   node native/build-www.mjs --selfcheck        a test build: also bundles native/selfcheck.html
+//                                                and the fixture gallery (gallery.html), and
+//                                                sends no crash reports or usage
+//
+// What goes in is not a second list: it is the service worker's own
+// (APP_CORE and APP_EXTRAS in service-worker.js, which the suite already
+// proves complete), plus every festival file as the offline floor. So a file
+// the web app gains reaches the iOS app the same day, with nothing to
+// remember here.
+//
+// The one addition: native/shell.js goes first in the page's <head>, where it
+// stands in for the service worker (server calls go to the canonical host,
+// festival data is network-first with the bundled copy underneath).
+//
+// And the app icon: the brand script draws it (scripts/brand-assets.mjs), so
+// no picture of it is checked in.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { appCoreFiles } from '../scripts/sw-stamp.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+
+// Shell extras the app has no use for: the web's own 404 page, and the page
+// Spotify sends a browser back to (sign-in is not in the app yet).
+const NOT_IN_THE_APP = new Set(['/404.html', '/spotify-callback']);
+
+export const SHELL_TAG = '<script src="/native-shell.js"></script>';
+const ANCHOR = '<meta charset="UTF-8">';
+
+export function appExtraFiles(sw) {
+  const block = sw.match(/const APP_EXTRAS = \[([\s\S]*?)\];/);
+  if (!block) throw new Error('service-worker.js declares no APP_EXTRAS');
+  return [...block[1].matchAll(/'(\/[^']+)'/g)].map((m) => m[1]);
+}
+
+// Every file of the bundle, as paths from the web root ('/js/sync.js').
+export function bundleFiles(root = ROOT) {
+  const sw = readFileSync(join(root, 'service-worker.js'), 'utf8');
+  const data = readdirSync(join(root, 'data/festivals'))
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => `/data/festivals/${f}`);
+  const all = [...appCoreFiles(sw), ...appExtraFiles(sw), ...data]
+    .filter((f) => f !== '/' && !NOT_IN_THE_APP.has(f));
+  return [...new Set(all)].sort();
+}
+
+// The page as the app loads it: the shell first, before any other script.
+// With `home`, the host a test build's server calls go to.
+export function nativePage(html, { home = null } = {}) {
+  if (html.split(ANCHOR).length !== 2) throw new Error(`index.html must carry ${ANCHOR} exactly once: the native shell goes right after it`);
+  if (html.includes('native-shell.js')) throw new Error('index.html already loads native-shell.js; the bundle adds it');
+  if (home !== null && !/^https:\/\/[a-z0-9.-]+$/i.test(home)) throw new Error(`--home must be an https origin, got ${home}`);
+  const where = home === null ? '' : `<script>window.__fnNativeHome=${JSON.stringify(home)};</script>\n    `;
+  return html.replace(ANCHOR, `${ANCHOR}\n    ${where}${SHELL_TAG}`);
+}
+
+// A test build reports nothing: its page carries no report key, which
+// js/errlog.js reads as "no report leaves this phone". A Simulator on CI is
+// not a person, and its opens and errors do not belong in the crew's numbers.
+const REPORT_KEY_RE = /(<meta name="fn-report-key" content=")[^"]*(")/;
+export function withoutReports(html) {
+  if (!REPORT_KEY_RE.test(html)) throw new Error('index.html carries no <meta name="fn-report-key">: a test build could not switch reports off');
+  return html.replace(REPORT_KEY_RE, '$1$2');
+}
+
+export function buildWww({ root = ROOT, out = join(HERE, 'www'), home = null, selfcheck = false } = {}) {
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const files = bundleFiles(root);
+  for (const f of files) {
+    const from = join(root, f);
+    if (!existsSync(from)) throw new Error(`the service worker lists ${f}, and it is not in the repo`);
+    cpSync(from, join(out, f), { recursive: false });
+  }
+  const page = nativePage(readFileSync(join(root, 'index.html'), 'utf8'), { home });
+  writeFileSync(join(out, 'index.html'), selfcheck ? withoutReports(page) : page);
+  cpSync(join(HERE, 'shell.js'), join(out, 'native-shell.js'));
+  if (selfcheck) {
+    // The fixture gallery too: real cards and a wall with a fictional crew,
+    // so the Simulator run can picture the app's own drawing without ever
+    // touching a real crew.
+    cpSync(join(root, 'gallery.html'), join(out, 'gallery.html'));
+    const check = readFileSync(join(HERE, 'selfcheck.html'), 'utf8');
+    writeFileSync(join(out, 'native-selfcheck.html'), home === null ? check : check.replace('<head>', `<head>\n<script>window.__fnNativeHome=${JSON.stringify(home)};</script>`));
+  }
+  return { out, files: files.length + 1 };
+}
+
+const ICON = join(HERE, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png');
+
+async function main() {
+  const argv = process.argv.slice(2);
+  let home = null;
+  let selfcheck = false;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--home' && argv[i + 1]) home = argv[++i];
+    else if (argv[i] === '--selfcheck') selfcheck = true;
+    else {
+      console.error(`build-www: unknown ${argv[i]}. Usage: node native/build-www.mjs [--home https://host] [--selfcheck]`);
+      process.exit(2);
+    }
+  }
+  const { out, files } = buildWww({ home, selfcheck });
+  console.log(`build-www: ${files} files in ${out}${home ? ` (server calls go to ${home})` : ''}${selfcheck ? ' (with the self-check page)' : ''}`);
+  // Imported here, not at the top: the brand script needs the repo's dev
+  // dependencies (resvg), and the tests of the functions above do not.
+  const { appIconPng } = await import('../scripts/brand-assets.mjs');
+  writeFileSync(ICON, appIconPng());
+  console.log(`build-www: app icon drawn (${ICON.slice(ROOT.length + 1)})`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((e) => { console.error(`build-www: ${e.message}`); process.exit(1); });
+}

@@ -24,3 +24,6 @@ db/
 screenshots/
 tests/
 scripts/
+# The iOS app (a Capacitor shell around this site). It is built into an app,
+# never served from the site.
+native/

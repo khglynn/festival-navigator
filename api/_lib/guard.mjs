@@ -17,11 +17,20 @@ export function rateLimited(req, bucket, max, windowMs) {
   return rec.count > max;
 }
 
+// The iOS app's page (native/, a Capacitor shell): its bundled copy of this
+// site runs on this origin and calls the API across origins. It is the one
+// cross-origin caller let through, and vercel.json's /api headers answer its
+// CORS preflight with the same string (tests/native-server.test.mjs holds the
+// two together). Letting it in opens nothing: every endpoint is guarded by the
+// token in the request, never a cookie, and no web page can claim this origin.
+export const APP_ORIGIN = 'capacitor://localhost';
+
 // Browser cross-site JS is refused; requests without an Origin header (curl,
-// same-origin GETs in some browsers) pass.
+// same-origin GETs in some browsers) pass, and so does the iOS app.
 export function crossSite(req) {
   const origin = req.headers.origin;
   if (!origin) return false;
+  if (origin === APP_ORIGIN) return false;
   try { return new URL(origin).host !== req.headers.host; } catch { return true; }
 }
 

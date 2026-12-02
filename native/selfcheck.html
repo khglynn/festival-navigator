@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/native-shell.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="fn-canonical-host" content="fest.kevinhg.com">
+<title>Festival: app self-check</title>
+<!-- A test page, never in a TestFlight build (native/build-www.mjs bundles it
+     only with the self-check flag). The Simulator run on CI opens the app on
+     it and takes a picture: each line is something the app needs from inside
+     a WKWebView that no test outside one can show. It reads; it never writes
+     to the server. -->
+<style>
+  html { background: #0C0A14; color: #EDEAF4; font: 15px/1.35 -apple-system, sans-serif; }
+  body { margin: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 24px; }
+  h1 { font-size: 17px; margin: 0 0 10px; }
+  p { margin: 0 0 7px; padding-left: 26px; text-indent: -26px; overflow-wrap: anywhere; }
+  .ok::before { content: "PASS  "; color: #7CE0A3; font-weight: 700; font-size: 11px; }
+  .no::before { content: "FAIL  "; color: #FF8A8A; font-weight: 700; font-size: 11px; }
+  .fyi::before { content: "INFO  "; color: #877FA4; font-weight: 700; font-size: 11px; }
+  small { color: #877FA4; }
+</style>
+</head>
+<body>
+<h1>App self-check</h1>
+<div id="out"></div>
+<script>
+(async function () {
+  var out = document.getElementById('out');
+  function say(kind, text, detail) {
+    var p = document.createElement('p');
+    p.className = kind;
+    p.textContent = text;
+    if (detail) { var s = document.createElement('small'); s.textContent = ' ' + detail; p.appendChild(s); }
+    out.appendChild(p);
+  }
+  // Each check is also one line on the console, and the run ends with a
+  // total: Capacitor copies the page's console to the app's own output, which
+  // is how native/ci/simulator.sh reads the result (the picture is for people).
+  var failed = [];
+  var passed = 0;
+  function check(ok, text, detail) {
+    say(ok ? 'ok' : 'no', text, detail);
+    if (ok) passed++; else failed.push(text);
+    console.log('FN-CHECK ' + (ok ? 'PASS ' : 'FAIL ') + text + (detail ? ' (' + detail + ')' : ''));
+  }
+  // The bundle's own file, around the shell: XMLHttpRequest is not rerouted.
+  function bundled(path) {
+    return new Promise(function (resolve) {
+      var x = new XMLHttpRequest();
+      x.open('GET', path);
+      x.onload = function () { resolve({ status: x.status, text: x.responseText }); };
+      x.onerror = function () { resolve({ status: 0, text: '' }); };
+      x.send();
+    });
+  }
+  function count(text) { try { var j = JSON.parse(text); return Array.isArray(j) ? j.length : -1; } catch (e) { return -1; } }
+
+  var native = window.__fnNative;
+  check(!!native, 'The shell is installed', location.protocol + '//' + location.host);
+  if (!native) { console.log('FN-SELFCHECK ' + JSON.stringify({ pass: 0, fail: 1, failed: failed })); return; }
+  say('fyi', 'Server calls go to', native.home());
+  check(window.isSecureContext === true, 'Secure context (the crypto, clipboard and camera doors)');
+  check(!!(window.crypto && crypto.subtle), 'crypto.subtle');
+  check(!!window.indexedDB, 'IndexedDB (the phone’s copies of festival files)');
+  say('fyi', 'Service worker: ' + ('serviceWorker' in navigator ? 'present' : 'none, as expected'));
+  say('fyi', 'Cache storage: ' + (typeof window.caches === 'object' ? 'present' : 'none'));
+  say('fyi', 'Share sheet (navigator.share): ' + (typeof navigator.share === 'function' ? 'yes' : 'no'));
+  say('fyi', 'ScrollTimeline (the strip follows the grid): ' + (typeof window.ScrollTimeline === 'function' ? 'yes' : 'no'));
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);bottom:auto;visibility:hidden';
+  document.body.appendChild(probe);
+  say('fyi', 'Safe area at the top: ' + probe.getBoundingClientRect().height + 'px');
+
+  // 1. A server call, through the shell, cross-origin: needs the API's CORS answer.
+  try {
+    var r = await fetch('/api/access?config=1', { cache: 'no-store' });
+    var body = await r.text();
+    check(r.ok, 'Server call from inside the app (GET /api/access?config=1)', 'HTTP ' + r.status + ', ' + body.length + ' bytes');
+  } catch (e) { check(false, 'Server call from inside the app', String(e && e.message || e)); }
+
+  // 2. The same with the header only the app's own calls carry: a preflight.
+  try {
+    var r2 = await fetch('/api/access?config=1', { cache: 'no-store', headers: { 'X-Person-Token': 'selfcheck' } });
+    check(r2.ok, 'Server call with the person header (a CORS preflight)', 'HTTP ' + r2.status);
+  } catch (e) { check(false, 'Server call with the person header (a CORS preflight)', String(e && e.message || e)); }
+
+  // 3. The crash-report door answers this origin (no report is sent: an empty body is refused).
+  try {
+    var r3 = await fetch('/fn-i/batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', credentials: 'omit' });
+    check(r3.status > 0, 'The report door answers the app', 'HTTP ' + r3.status);
+  } catch (e) { check(false, 'The report door answers the app', String(e && e.message || e)); }
+
+  // 4. Festival data: the copy in the app, then the live one through the shell.
+  var b = await bundled('/data/festivals/index.json');
+  check(b.status === 200 && count(b.text) > 0, 'The festival catalog shipped in the app', count(b.text) + ' festivals');
+  var none = await bundled('/data/festivals/no-such-festival.json');
+  check(none.status === 404, 'A festival the app does not carry is a plain 404', 'HTTP ' + none.status);
+  try {
+    var t0 = Date.now();
+    var live = await fetch('/data/festivals/index.json');
+    var n = count(await live.text());
+    check(live.ok && n > 0, 'The festival catalog through the shell (live first)', n + ' festivals in ' + (Date.now() - t0) + ' ms');
+  } catch (e) { check(false, 'The festival catalog through the shell', String(e && e.message || e)); }
+
+  // 5. No signal: a second shell whose host cannot answer falls back to a copy.
+  try {
+    var dead = window.__fnNativeShell({
+      location: location, document: document, home: 'https://no-signal.invalid',
+      URL: URL, Request: Request, Response: Response, indexedDB: null,
+      fetch: function (i, o) { return XHRless(i, o); },
+      setTimeout: function (f, ms) { return setTimeout(f, ms); },
+      clearTimeout: function (t) { clearTimeout(t); },
+    });
+    var t1 = Date.now();
+    var off = await dead.fetch('/data/festivals/index.json');
+    var m = count(await off.text());
+    check(off.ok && m > 0, 'With no signal, the wall opens from the copy in the app', m + ' festivals in ' + (Date.now() - t1) + ' ms');
+  } catch (e) { check(false, 'With no signal, the wall opens from the copy in the app', String(e && e.message || e)); }
+
+  // 6. The phone keeps what it fetched (after the live read above lands).
+  try {
+    await new Promise(function (res) { setTimeout(res, 600); });
+    var kept = await native.held('/data/festivals/index.json');
+    check(typeof kept === 'string' && count(kept) > 0, 'The phone kept the live catalog for next time', kept ? count(kept) + ' festivals' : 'nothing held');
+  } catch (e) { check(false, 'The phone kept the live catalog for next time', String(e && e.message || e)); }
+
+  say('fyi', 'Done: ' + passed + ' passed, ' + failed.length + ' failed', new Date().toISOString());
+  console.log('FN-SELFCHECK ' + JSON.stringify({ pass: passed, fail: failed.length, failed: failed, home: native.home() }));
+
+  // The page's real fetch, for the dead-host shell: bundle paths answer, the
+  // dead host fails the way a phone with no signal does.
+  function XHRless(input, init) {
+    return String(input).indexOf('https://no-signal.invalid') === 0
+      ? Promise.reject(new TypeError('no signal'))
+      : bundled(String(input)).then(function (x) { return new Response(x.text, { status: x.status || 500 }); });
+  }
+})();
+</script>
+</body>
+</html>

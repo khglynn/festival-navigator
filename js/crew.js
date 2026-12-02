@@ -154,7 +154,10 @@ const PLAN_NIGHT_RE = /^\d{4}-\d{2}-\d{2}$/;
 // handed to someone (shareLink): the address bar's own link (app.js wallUrl,
 // boot's replaceState) stays crewLink on this page's origin, because
 // history refuses a URL on another one.
-const PROD_HOSTS = ['fest', 'festival', 'crew']; // errlog.js hostKind's names for them
+// The iOS app is one of them: its own origin (capacitor://localhost) opens
+// nothing on anyone else's phone, so a link made there names the canonical
+// host as well.
+const PROD_HOSTS = ['fest', 'festival', 'crew', 'app']; // errlog.js hostKind's names for them
 const HOST_NAME_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 export function shareOrigin() {
   if (!PROD_HOSTS.includes(hostKind())) return location.origin;
