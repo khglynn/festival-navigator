@@ -163,11 +163,26 @@ export async function fetchCustomFestivals(token) {
 export const DATA_CACHE_NAME = 'festival-nav-data-v1';
 
 async function cachedJSON(path) {
+  // The iOS app has no worker and no worker caches: its shell holds the
+  // copies (the one this phone fetched last, else the one that shipped in the
+  // app) and hands them over with no network in the way (native/shell.js).
+  const held = await nativeCopy(path);
+  if (held) return held;
   try {
     const store = caches;
     if (!store || typeof store.match !== 'function') return null;
     const hit = (await store.match(path, { cacheName: DATA_CACHE_NAME })) || (await store.match(path));
     return hit ? await hit.json() : null;
+  } catch { return null; }
+}
+
+// Null on the web (there is no shell), and on any failure.
+async function nativeCopy(path) {
+  try {
+    const shell = typeof window !== 'undefined' ? window.__fnNative : null;
+    if (!shell || typeof shell.copy !== 'function') return null;
+    const text = await shell.copy(path);
+    return typeof text === 'string' ? JSON.parse(text) : null;
   } catch { return null; }
 }
 

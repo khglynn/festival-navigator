@@ -68,6 +68,29 @@ test('a crash inside the app keeps its file names: frames on the app’s own sch
   assert.equal(frames.find((f) => f.filename === '/vendor/uqr.mjs').in_app, false);
 });
 
+test('the warm open reads the shell’s copies in the app (there are no worker caches there), and nothing changes without a shell', async () => {
+  const festivals = await import('../js/festivals.js');
+  assert.equal(await festivals.festivalFromCache('acl-2026'), null, 'no shell, no caches (Node): nothing held, as on a first web visit');
+  const asked = [];
+  globalThis.window.__fnNative = {
+    copy: async (path) => {
+      asked.push(path);
+      if (path === '/data/festivals/index.json') return JSON.stringify([{ id: 'acl-2026', name: 'ACL' }]);
+      if (path === '/data/festivals/acl-2026.json') return JSON.stringify({ id: 'acl-2026', artists: [] });
+      if (path === '/data/festivals/broken.json') return '<html>';
+      return null;
+    },
+  };
+  try {
+    assert.equal(await festivals.festivalIndexFromCache(), true);
+    assert.deepEqual(festivals.FESTIVAL_INDEX.map((f) => f.id), ['acl-2026']);
+    assert.deepEqual(await festivals.festivalFromCache('acl-2026'), { id: 'acl-2026', artists: [] });
+    assert.equal(await festivals.festivalFromCache('broken'), null, 'a copy that is not JSON is no copy');
+    assert.equal(await festivals.festivalFromCache('not-in-the-app'), null);
+    assert.ok(asked.includes('/data/festivals/index.json') && asked.includes('/data/festivals/acl-2026.json'));
+  } finally { delete globalThis.window.__fnNative; }
+});
+
 test('Spotify sign-in is not offered in the app, and connect() says where it works', async () => {
   assert.equal(spotify.availableHere(), false);
   await assert.rejects(spotify.connect(), /not in the app yet.*fest\.kevinhg\.com/);

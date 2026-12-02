@@ -182,6 +182,27 @@ test('a captive portal’s 200 login page is never kept as a festival', async ()
   assert.equal(idb.rows.size, 0);
 });
 
+test('copy: what the phone holds with no network asked — the copy it fetched last, else the one that shipped, else nothing', async () => {
+  const idb = fakeIndexedDB({ '/data/festivals/acl-2026.json': '{"id":"acl-2026","from":"last time"}' });
+  const { shell, calls } = shellWith({
+    idb,
+    net: (url) => {
+      if (url.startsWith(HOME)) return Promise.reject(new Error('copy() must never ask the network'));
+      if (url === '/data/festivals/portola-2026.json') return Promise.resolve(json({ id: 'portola-2026', from: 'the app' }));
+      if (url === '/data/festivals/broken.json') return Promise.resolve(new Response('<html>', { status: 200 }));
+      return Promise.resolve(new Response('not found', { status: 404 }));
+    },
+  });
+  assert.deepEqual(JSON.parse(await shell.copy('/data/festivals/acl-2026.json')), { id: 'acl-2026', from: 'last time' });
+  assert.equal(calls.length, 0, 'the fetched copy needs no request at all');
+  assert.deepEqual(JSON.parse(await shell.copy('/data/festivals/portola-2026.json')), { id: 'portola-2026', from: 'the app' });
+  assert.equal(await shell.copy('/data/festivals/new-fest-2027.json'), null, 'a festival newer than the app: nothing held');
+  assert.equal(await shell.copy('/data/festivals/broken.json'), null, 'never a copy that is not JSON');
+  assert.equal(await shell.copy('/js/v3/app.js'), null, 'festival files only');
+  assert.equal(await shell.copy(undefined), null);
+  assert.ok(calls.every((c) => !c.url.startsWith(HOME)), 'no request left the phone');
+});
+
 test('a phone whose storage is blocked still gets its festival: every store failure is "no copy"', async () => {
   const throwing = { open() { throw new Error('SecurityError'); } };
   const { shell } = shellWith({ idb: throwing, net: (url) => (url.startsWith(HOME) ? Promise.reject(new TypeError('Load failed')) : Promise.resolve(json({ id: 'acl-2026' }))) });
