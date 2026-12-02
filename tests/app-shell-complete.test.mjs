@@ -48,6 +48,17 @@ test('every module reachable from js/v3/app.js by static import is in the servic
   assert.deepEqual(missing, [], `add to APP_CORE in service-worker.js (and bump CACHE_VERSION): ${missing.join(', ')}`);
 });
 
+test('the festival catalog is data, never shell: adding a festival is not a build (v121)', () => {
+  // In APP_CORE the catalog was hashed into ASSET_STAMP, so every festival
+  // added to the list needed a restamp and put a reload strip on every phone.
+  // The install seeds it into the data cache instead (service-worker.js CATALOG).
+  const sw = readFileSync(join(ROOT, 'service-worker.js'), 'utf8');
+  const core = appCore(sw);
+  const data = [...core].filter((f) => f.startsWith('/data/'));
+  assert.deepEqual(data, [], `festival data in APP_CORE makes a data push a release: ${data.join(', ')}`);
+  assert.match(sw, /const CATALOG = '\/data\/festivals\/index\.json';/, 'the install still seeds the catalog');
+});
+
 test('the walker would catch a module that is imported but not cached', () => {
   const sw = readFileSync(join(ROOT, 'service-worker.js'), 'utf8');
   const core = appCore(sw);

@@ -90,21 +90,32 @@ test('assets/mark.svg is the committed vector source', () => {
 });
 
 // ---- the link previews -------------------------------------------------------------
-test('every festival in the index has a link-preview image, at 1200x630', () => {
-  const missing = [];
+// A festival added as data (v121, scripts/add-festival.mjs) has no preview of
+// its own until a release runs `npm run brand`: a JPEG in a data change would
+// send it to a person's review, since no reviewer reads a binary. Until then
+// its link unfurls with its own title and the default card (api/share.js
+// hasPreview), never a blank one.
+test('every link-preview image that ships is 1200x630, the default included', () => {
+  assert.ok(existsSync(path('assets/og/default.jpg')), 'assets/og/default.jpg is missing — run npm run brand');
   for (const fest of [{ id: 'default' }, ...index]) {
     const file = `assets/og/${fest.id}.jpg`;
-    if (!existsSync(path(file))) { missing.push(file); continue; }
+    if (!existsSync(path(file))) continue;
     const { width, height } = jpegSize(read(file));
     assert.deepEqual(
       { width, height }, { width: 1200, height: 630 },
       `${file} is ${width}x${height}; every platform expects 1200x630`,
     );
   }
-  assert.deepEqual(
-    missing, [],
-    `add these with \`npm run brand\` — a festival with no preview unfurls as a blank card: ${missing.join(', ')}`,
-  );
+});
+
+test('a festival with no preview of its own unfurls with the default card, not a blank one', async () => {
+  const share = await import('../api/share.js');
+  const fest = { id: 'no-such-preview-2099', name: 'Nowhere', year: "'99", location: 'Austin, TX', startsOn: '2099-04-01' };
+  const tags = share.tagsFor(fest);
+  assert.match(tags, /og:image" content="https:\/\/fest\.kevinhg\.com\/assets\/og\/default\.jpg"/);
+  assert.match(tags, /og:title" content="Nowhere &#39;99"/, 'the title is still the festival\'s own');
+  const vercel = JSON.parse(read('vercel.json').toString('utf8'));
+  assert.match(vercel.functions['api/share.js'].includeFiles, /assets\/og\/\*\.jpg/, 'share.js can only see which previews shipped if they are bundled with it');
 });
 
 test('no preview is too heavy to be fetched', () => {

@@ -158,7 +158,8 @@ export async function fetchCustomFestivals(token) {
 // site data blocked throws from the `caches` getter itself.
 //
 // The worker's persistent festival-data bucket, looked in first because every
-// fetch refreshes it; the shell's install snapshot (index.json) is the fallback.
+// fetch refreshes it (and since v121 the install seeds the catalog there); any
+// other cache is the fallback, which is where a pre-v121 shell kept index.json.
 // Must equal service-worker.js DATA_CACHE (tests/sw-data-network-first.test.mjs).
 export const DATA_CACHE_NAME = 'festival-nav-data-v1';
 
