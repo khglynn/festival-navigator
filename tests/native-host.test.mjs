@@ -33,6 +33,33 @@ test('a link the app hands out says https://fest.kevinhg.com, never capacitor://
   assert.doesNotMatch(crew.shareLink(TOKEN), /capacitor/);
 });
 
+test('the me link (carried to a new phone) and every link a person reads name the canonical host too; on the web they stay on the page’s own', () => {
+  const was = globalThis.localStorage;
+  globalThis.localStorage = { ...was, getItem: (k) => (k === 'fn_person_v1' ? JSON.stringify({ token: 'persontoken_native_0123456789', id: 'pid_native_1', name: 'Kevin', crews: {} }) : null) };
+  try {
+    assert.equal(crew.pageOrigin(), 'https://fest.kevinhg.com');
+    assert.equal(crew.meLink(), 'https://fest.kevinhg.com/#p=persontoken_native_0123456789');
+    onPage({ protocol: 'https:', hostname: 'festival.kevinhg.com', origin: 'https://festival.kevinhg.com' }, () => {
+      assert.equal(crew.pageOrigin(), 'https://festival.kevinhg.com', 'the web is as it was: its own origin');
+      assert.equal(crew.meLink(), 'https://festival.kevinhg.com/#p=persontoken_native_0123456789');
+    });
+  } finally { globalThis.localStorage = was; }
+});
+
+test('no module hands a person a link built on the page’s raw origin: the app’s opens nothing anywhere else', async () => {
+  // The places a raw origin is right: history's own URL (crewLink's default,
+  // which shareLink and pageOrigin override), pageOrigin itself, and Spotify's
+  // return address, which the app never reaches (availableHere).
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const allowed = { 'js/crew.js': 3, 'js/spotify.js': 2 };
+  const count = (file) => (readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/location\.origin/g) || []).length;
+  const files = [...readdirSync(new URL('../js', import.meta.url)).filter((f) => /\.m?js$/.test(f)).map((f) => `js/${f}`),
+    ...readdirSync(new URL('../js/v3', import.meta.url)).filter((f) => /\.m?js$/.test(f)).map((f) => `js/v3/${f}`)];
+  for (const file of files) {
+    assert.equal(count(file), allowed[file] || 0, `${file}: a new location.origin. A link someone reads or carries asks crew.pageOrigin() or shareOrigin(); if this one is history's, raise the count here and say why`);
+  }
+});
+
 test('a crash inside the app keeps its file names: frames on the app’s own scheme are the app’s', () => {
   const frames = errlog.parseStack('Error: x\n    at paint (capacitor://localhost/js/v3/wall.js:10:5)\n    at capacitor://localhost/vendor/uqr.mjs:1:1', []);
   const wall = frames.find((f) => f.filename === '/js/v3/wall.js');

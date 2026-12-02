@@ -1,8 +1,9 @@
 #!/bin/bash
 # Build the app from this checkout, sign it, and send it to TestFlight.
-# .github/workflows/ios-testflight.yml runs it on a GitHub macOS runner, by
-# hand and from main only. NOT YET RUN: it waits on the Apple key below, and
-# its first run is its test (native/README.md, "TestFlight").
+# Meant for a GitHub macOS runner, started by hand and from main only
+# (native/README.md, "On GitHub's macOS runners"). NOT YET RUN: it waits on
+# the Apple key below, and its first run is its test (native/README.md,
+# "TestFlight").
 #
 # Signing is Xcode's own, with no certificate or profile kept anywhere: given
 # an App Store Connect API key, xcodebuild makes what it needs

@@ -233,7 +233,8 @@ scripts/brand-assets.mjs      npm run brand: regenerates the icons and every lin
 native/                       the iOS app: a Capacitor shell around this web app (native/README.md)
 native/shell.js               the app's stand-in for the service worker: server calls go home, festival data live-first
 native/build-www.mjs          builds the app's web bundle from the service worker's own file list
-native/ios/                   the Xcode project; GitHub's macOS runners build it (native/ci/)
+native/ios/                   the Xcode project
+native/ci/                    builds the app, runs it in the Simulator, sends it to TestFlight (needs a Mac with Xcode)
 tests/                        node --test suites (npm test); every test runs on a pinned clock (tests/README.md)
 tests/browser/                real-input contracts in Chromium and WebKit (npm run test:browser)
 docs/user-flows.md            what every screen is supposed to do

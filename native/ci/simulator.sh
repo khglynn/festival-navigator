@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build the app for the iOS Simulator, run it, let it check itself, and take
-# its picture. Needs a Mac with Xcode; .github/workflows/ios.yml runs it on
-# GitHub's macOS runners, and it runs the same on any Mac:
+# its picture. Needs a Mac with Xcode: one of GitHub's macOS runners
+# (native/README.md, "On GitHub's macOS runners") or any other.
 #
 #   npm ci && (cd native && npm ci) && native/ci/simulator.sh [out-dir]
 #
@@ -118,6 +118,14 @@ if [ -z "$TOTAL" ]; then
   exit 1
 fi
 echo "$TOTAL" > "$OUT/selfcheck.json"
+# One page, once: the scene's storyboard and SceneDelegate.swift both name the
+# app's view controller, and two web views would run the app (and sync) twice.
+LOADS="$(grep -a -c "Loading app at" "$OUT/selfcheck.console.log" || true)"
+echo "   the app loaded its page ${LOADS:-0} time(s) at launch"
+if [ "${LOADS:-0}" -gt 1 ]; then
+  echo "simulator.sh: the app loaded its page $LOADS times at launch; it must be once"
+  exit 1
+fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
 for picture in selfcheck first-open gallery; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
