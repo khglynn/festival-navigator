@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// The season alert (v0, 2026-09-25): which upcoming Austin shows are by
-// artists a person loves, as one Slack message. v0 runs once, by hand, to
+// The season alert (v0, 2026-09-25; any city since 2026-12-02): which
+// upcoming shows in a city are by artists a person loves, as one Slack message. v0 runs once, by hand, to
 // show the idea (claude-plans/2026-09-25-season-v0/PLAN.md); a schedule and
 // "only what is new since last time" come later.
 //
-//   node scripts/season-alert.mjs --loved loved.json            # print the message
-//   node scripts/season-alert.mjs --loved loved.json --post C…  # post it (SLACK_BOT_TOKEN)
+//   node scripts/season-alert.mjs --city austin --loved loved.json            # print the message
+//   node scripts/season-alert.mjs --city dfw --loved loved.json --post C…     # post it (SLACK_BOT_TOKEN)
 //   … --post C… --update <ts>                                   # edit a message it posted
 //
 // loved.json is [{ "name": "Four Tet", "why": "picked at Portola 2026" }, …],
@@ -16,7 +16,7 @@
 // (claude-plans/2026-09-24-analytics/slack-alert-design.md §0): the first
 // words say which app, a field with nothing to say is left out, anything a
 // source typed is plain_text, and a message with nothing in it is not sent.
-// One difference, on purpose: a show's time prints in Austin time as plain
+// One difference, on purpose: a show's time prints in the city's time as plain
 // text, because doors are at 8 PM in Austin wherever the reader is. On-sale
 // and presale moments are absolute, so those use Slack's date token and read
 // in the reader's own zone.
@@ -25,9 +25,10 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keyOf } from './season-feed.mjs';
+import { CITIES } from './season-cities.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TZ = 'America/Chicago';
+const TZ = 'America/Chicago'; // Austin's and DFW's; a city in another zone passes its own
 const DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 
 // "9 PM" / "7:30 PM" -> minutes after midnight, or null.
@@ -36,12 +37,13 @@ export function minutesOf(clock) {
   return m ? ((Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2] || 0) : null;
 }
 
-// A wall-clock time in Austin as a UTC instant (DST-correct for that date).
-export function austinInstant(dateIso, minutes) {
+// A wall-clock time in the city (Austin's zone unless told) as a UTC instant
+// (DST-correct for that date).
+export function austinInstant(dateIso, minutes, timeZone = TZ) {
   const [y, mo, d] = dateIso.split('-').map(Number);
   const guess = Date.UTC(y, mo - 1, d, Math.floor(minutes / 60), minutes % 60);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-    timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
   }).formatToParts(new Date(guess)).map((p) => [p.type, p.value]));
   const seen = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute));
   return new Date(guess - (seen - guess));
@@ -50,7 +52,7 @@ export function austinInstant(dateIso, minutes) {
 const gcal = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 // Google Calendar's "add event" link. A show with no time is an all-day
 // event, never a guessed hour; a timed show runs three hours.
-export function calendarUrl(show, place) {
+export function calendarUrl(show, place, timeZone = TZ) {
   const start = minutesOf(show.time);
   let dates;
   if (start == null) {
@@ -58,11 +60,11 @@ export function calendarUrl(show, place) {
     dates = `${show.date.replace(/-/g, '')}/${next.toISOString().slice(0, 10).replace(/-/g, '')}`;
   } else {
     // The feed files a 1 AM set under the night before; the clock is the next morning.
-    const t = new Date(austinInstant(show.date, start).getTime() + (start < 5 * 60 ? 864e5 : 0));
+    const t = new Date(austinInstant(show.date, start, timeZone).getTime() + (start < 5 * 60 ? 864e5 : 0));
     dates = `${gcal(t)}/${gcal(new Date(t.getTime() + 3 * 3600e3))}`;
   }
   const details = [show.tickets && `Tickets: ${show.tickets.url}`, show.page && `Info: ${show.page.url}`].filter(Boolean).join('\n');
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: `${show.name} at ${show.venue}`, dates, location: place, ctz: TZ });
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: `${show.name} at ${show.venue}`, dates, location: place, ctz: timeZone });
   if (details) q.set('details', details);
   return `https://calendar.google.com/calendar/render?${q}`;
 }
@@ -120,7 +122,7 @@ export function buildMessage(fest, allMatches, now = new Date()) {
     const doors = [];
     if (show.tickets) doors.push(button('tix', `Tix @ ${show.tickets.at}`, show.tickets.url, true));
     if (show.page) doors.push(button('info', `Info @ ${show.page.at}`, show.page.url));
-    doors.push(button('cal', 'Add to calendar', calendarUrl(show, `${show.venue}, Austin, TX`)));
+    doors.push(button('cal', 'Add to calendar', calendarUrl(show, [show.venue, fest.location].filter(Boolean).join(', '), fest.timezone || TZ)));
     blocks.push({ type: 'actions', elements: doors });
   });
   if (n > matches.length) blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `+${n - matches.length} more later in the season` }] });
@@ -133,15 +135,16 @@ async function main() {
   const args = process.argv.slice(2);
   const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
   const lovedFile = opt('--loved');
-  if (!lovedFile) { console.error('usage: node scripts/season-alert.mjs --loved loved.json [--post <channel id>]'); process.exit(2); }
-  // Every Austin season that is not over, as one city (a season is its own
-  // entry in the app; the alert is about the city).
+  const city = CITIES[opt('--city')];
+  if (!lovedFile || !city) { console.error(`usage: node scripts/season-alert.mjs --city <${Object.keys(CITIES).join('|')}> --loved loved.json [--post <channel id>]`); process.exit(2); }
+  // Every season of the city that is not over, as one city (a season is its
+  // own entry in the app; the alert is about the city).
   const index = JSON.parse(readFileSync(join(ROOT, 'data/festivals/index.json'), 'utf8'));
   const files = opt('--season') ? [opt('--season')]
-    : index.filter((f) => f.kind === 'season' && f.id.startsWith('austin-') && f.status !== 'archived').map((f) => join(ROOT, 'data/festivals', `${f.id}.json`));
-  const fest = { name: 'Austin', artists: files.flatMap((file) => JSON.parse(readFileSync(file, 'utf8')).artists || []) };
+    : index.filter((f) => f.kind === 'season' && f.id.startsWith(`${city.id}-`) && f.status !== 'archived').map((f) => join(ROOT, 'data/festivals', `${f.id}.json`));
+  const fest = { name: city.name, location: city.location, timezone: city.timezone, artists: files.flatMap((file) => JSON.parse(readFileSync(file, 'utf8')).artists || []) };
   const loved = JSON.parse(readFileSync(lovedFile, 'utf8'));
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: city.timezone }).format(new Date());
   const msg = buildMessage(fest, matchShows(fest, loved, today));
   if (!msg) { console.log('nothing to send: no upcoming show by a loved artist'); return; }
   const channel = opt('--post');
