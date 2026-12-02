@@ -1,16 +1,17 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-11-29 · mode: off-season, building 2027** (the 2026
-season is over: EDC Orlando and Seismic 9 ran in November on their by-day
-lineups, and their set times never went in. Kevin said Go on the 2027 plan
-on Nov 29, item 9 under Open with Kevin)
+**last-updated: 2026-12-02 · mode: off-season, building 2027** (the 2026
+season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
+with Kevin. The seasons, the iOS app and the upkeep are being built in
+parallel, each on its own PR)
 
 Where things stand, on one screen. Change stale lines in place; the story of
 how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v118 from `main` on all three hosts, checked 2026-10-30.
+- **Live:** v120 from `main` on all three hosts, checked 2026-12-02 (PR
+  #108: the Austin seasons, Fall '26 to Fall '27, theatre included).
 - **v119** (2026-10-30): a researched festival gets a row under Your
   festivals, and saving one makes it current.
 - **v118** (PR #102, 2026-10-30): the Settings research add brings back
@@ -48,19 +49,27 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **ACL's weekend 2** ran on the Aug 27 posters; it was never re-read. It
   is history now.
 
-## Next: the iOS app
+## The iOS app
 
-The plan is `claude-plans/2026-09-29-native-apps-stack.md`: Capacitor around
-this app, TestFlight for the crew. Not started (the Mac session planned for
-Oct 1 never ran). Kevin's side, as of Sep 29: Apple Developer approved and
-Play identity verified; still to do, a Mac with Xcode 26 and Android Studio
-(~30 GB free) and Developer Mode on his iPhone. Then paste this into a fresh
-session on that Mac:
+Built 2026-12-02: today's app as a Capacitor iOS app, in `native/`
+(`native/README.md` says how it works; the stack decision is
+`claude-plans/2026-09-29-native-apps-stack.md`). The web code ships inside
+the app; a small script stands in for the service worker
+(`native/shell.js`), and the server lets the app's one origin in
+(`api/_lib/guard.mjs`). It builds on GitHub's macOS runners, never a Mac of
+Kevin's: `native/ci/simulator.sh` runs it in the Simulator and takes its
+picture, `native/ci/testflight.sh` sends a build to TestFlight (the two
+workflows that run them: `native/README.md`).
 
-> This is a fresh session stepping into work we grounded in one research chat (a claude.ai cloud session, Sep 28–29, 2026: the stack comparison, Capacitor research, Apple and Play rules). Run the re-entry ritual first: festival-navigator's AGENTS.md, then NOW.md, then `claude-plans/2026-09-29-native-apps-stack.md` (the stack decision, the native pieces, the decisions and runbook; its dates have passed, its steps have not; the stack comparison is finished, don't redo it) and the chat itself at "~/Documents/HG Main/0.2 Clips + Social + AI/Agentic Research/misc/2026-09-29-festival-ios-tech-stack-chat.md" (Kevin's vault, outside this repo; it stays out of the public repo). Decisions already made, build on them, and reopen one only with new evidence: (1) Capacitor wraps the existing web app, no rewrite; (2) TestFlight and Android internal testing or a direct install first, no store listing yet; (3) over-the-air web updates with the web bundle shipped inside the app and a self-hosted updater, never loading fest.kevinhg.com remotely; (4) Buy Me a Coffee stays a link out, no in-app purchases. Still open, talk before building: the widget / Live Activity (Kevin, 2026-09-29: "not convinced about a widget"), the app ID (com.kevinhg.festival?) and the home-screen name. The deliverable is the Capacitor shell running today's app in the iOS Simulator and on Kevin's iPhone (`apiBase()` pointing server calls at fest.kevinhg.com, the offline data fallback), then a TestFlight build for the crew, with the release discipline of v103–v115 (red-first tests, CI green including Linux WebKit, an independent review, a real-input walk, never production data). Check Kevin's side first (Apple Team ID, Play's identity check, Xcode 26 and Android Studio installed, Developer Mode on his iPhone) and link every site or step you send him to. Before doing any work, echo back where we are and where we're going, and ask your questions.
->
-> launch-pad: 3e80501e-f950-812d-ac9f-faea1a54b83b
-> (leave this line in — pasting it clears this entry's handoff automatically)
+- **Proposed, his to veto:** app ID `com.kevinhg.festival`, name "Festival".
+- **Waits on Kevin:** the app's record in App Store Connect and an API key
+  as three repo secrets (the steps: `native/README.md`, TestFlight). The
+  TestFlight script has never run; its first run is its test.
+- **Not in the app yet**, each a part of its own, in this order: crew links
+  that open the app (today a friend's link opens Safari), updates without a
+  new build, Spotify sign-in, the person token in the Keychain. Then the
+  native pieces: an alert before a picked set, and the widget he is "not
+  convinced about" (2026-09-29).
 
 ## Open with Kevin
 
@@ -104,11 +113,10 @@ Each has a default; "3: yes" is enough.
    Vercel project in the codercom team (his login; it deploys every push),
    and the 2026-08-27 and 2026-09-23 backup branches (auto mode refused
    those two deletes): console.neon.tech, project floral-meadow-70237530.
-7. **Dependabot #97** (pglite, jsdom, Playwright) is red: one unit test
-   fails, "the show menu's rows are real buttons, and still options in the
-   listbox" ("a keyboard can stand on a row"), most likely the jsdom bump
-   (CI run 39714208542, Oct 22). The required checks keep it from merging,
-   so it waits safely for the thaw.
+7. **Dependabot #106** (four minor and patch bumps) is red on `checks`,
+   so the required checks keep it from merging. #105 took pglite and
+   Playwright by hand and held jsdom back: its bump fails "the show menu's
+   rows are real buttons, and still options in the listbox".
 8. **Ray's fork (raypp2)**: before any of his code comes over, say in one
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.

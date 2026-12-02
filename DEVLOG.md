@@ -2,6 +2,53 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-02 — v121: the iOS app's foundation
+
+- **Why.** Kevin wants the festival app on his and his crew's home screens
+  as a real app, "mainly for home screen widgets, notifications, native
+  stuff" (2026-10-28). The stack was decided in September
+  (`claude-plans/2026-09-29-native-apps-stack.md`); the Mac session that was
+  to build it never ran, and the only Mac to hand has no Xcode.
+- **What.** `native/`: a Capacitor 8 project around today's app, made to
+  build on GitHub's macOS runners (the workflow files that do it are their
+  own PR, #111). The web code ships inside the app. Three things
+  differ from the web and each has one home: `native/shell.js` stands in for
+  the service worker; the server lets the app's origin in
+  (`api/_lib/guard.mjs` APP_ORIGIN, vercel.json's `/api` headers); and
+  `hostKind()` answers `'app'`, so crash reports say so, handed-out links
+  name fest.kevinhg.com, and Spotify steps aside until sign-in can come back
+  to the app. The web app's behaviour is unchanged; v121 is a stamp because
+  four shell files gained those lines.
+- **Calls.** Capacitor 8.6.2, not 9.0.0: 9 was two days old and the repo
+  waits seven. Swift Package Manager, no CocoaPods. Nothing binary checked
+  in: the launch screen is the page colour and the icon is drawn at build
+  time by the brand script (as an RGB PNG; App Store Connect refuses alpha).
+  No plugins yet: the page's own requests with CORS, not Capacitor's native
+  HTTP, so `AbortSignal`, `keepalive` and the app's own timeouts behave as
+  they do in Safari.
+- **Found on the way.** A branch preview answers 302 to Vercel's login, so
+  the app cannot be pointed at one: its server checks pass only against
+  production, after the merge. `native/build-www.mjs --home` stays for a
+  host that is open.
+- **Proof.** `tests/native-shell.test.mjs` runs shell.js's own bytes (the
+  4 s budget, each fallback, receiver-strict globals);
+  `tests/native-bundle.test.mjs`, `tests/native-server.test.mjs` and
+  `tests/native-host.test.mjs` hold the bundle, the CORS pair and the host
+  kind; `tests/browser/native-bundle.test.mjs` boots the real page from the
+  bundle in Chromium and WebKit with no worker and no signal.
+- **In a real WKWebView** (GitHub run 46928001883, an iPhone 17 Simulator on
+  iOS 26.5, from PR #111's workflow, before this was live): the project
+  builds, the app opens on its landing, the page loads once, the live
+  catalog arrives, the phone keeps it, and with no signal the wall opens
+  from the bundled copy. Its two server calls failed, as they must until
+  the server change here is live; the run after the merge is their proof.
+  What that first run taught: Xcode refuses a comment before a storyboard's
+  root element, and the app's file server fails a request for a file it does
+  not have where a web server answers 404.
+- **Tidied.** NOW.md (it still said v118 and carried the paste for the Mac
+  session); the three September season notes that lacked their superseded
+  banner; the plans index; a where-things-live table in the README.
+
 ## 2026-10-30 — v119: a researched festival has a door
 
 - **Why.** Adding Freaky Deaky through v118's research worked end to end

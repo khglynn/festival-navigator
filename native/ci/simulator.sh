@@ -1,0 +1,137 @@
+#!/bin/bash
+# Build the app for the iOS Simulator, run it, let it check itself, and take
+# its picture. Needs a Mac with Xcode: one of GitHub's macOS runners
+# (native/README.md, "On GitHub's macOS runners") or any other.
+#
+#   npm ci && (cd native && npm ci) && native/ci/simulator.sh [out-dir]
+#
+# What it proves that no test outside a WKWebView can: the bundle boots
+# inside the app, server calls reach the site from the app's origin, and with
+# no signal the wall opens from the copy that shipped. The self-check page
+# (native/selfcheck.html) says so on the app's console, one FN-CHECK line a
+# check and an FN-SELFCHECK total, which this script reads. It only reads
+# from the server; it never writes, and a test build sends no reports.
+#
+# FN_HOME=https://host sends the test build's server calls to another host.
+# Exit 0 only when every check passed and every picture was taken.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+NATIVE="$(dirname "$HERE")"
+OUT="${1:-$NATIVE/ci-out}"
+BUILD="$NATIVE/ci-build"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)" # absolute, before the cd below: a relative one would land under native/
+cd "$NATIVE"
+
+BUNDLE_ID="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("capacitor.config.json","utf8")).appId)')"
+echo "== $(xcodebuild -version | tr '\n' ' ')"
+
+echo "== the web bundle (a test build: the self-check page, the fixture gallery, no reports)"
+if [ -n "${FN_HOME:-}" ]; then node build-www.mjs --selfcheck --home "$FN_HOME"; else node build-www.mjs --selfcheck; fi
+npx cap sync ios
+
+echo "== a Simulator to run on"
+# The newest iOS runtime's plain iPhone (the size most of the crew carries),
+# else its Pro, else any iPhone.
+UDID="$(xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+runtimes = json.load(sys.stdin)["devices"]
+def version(name):
+    m = re.search(r"iOS-(\d+)-(\d+)", name)
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+for runtime in sorted((r for r in runtimes if "iOS" in r), key=version, reverse=True):
+    phones = [d for d in runtimes[runtime] if d["name"].startswith("iPhone")]
+    for pattern in (r"^iPhone \d+$", r"^iPhone \d+ Pro$", r"^iPhone"):
+        for d in phones:
+            if re.search(pattern, d["name"]):
+                sys.stderr.write("   %s on %s\n" % (d["name"], runtime.rsplit(".", 1)[-1]))
+                print(d["udid"])
+                sys.exit(0)
+sys.exit("no iPhone Simulator is installed on this Mac")
+')"
+
+echo "== build"
+xcodebuild -list -project ios/App/App.xcodeproj
+set +e
+xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+  -sdk iphonesimulator -destination "platform=iOS Simulator,id=$UDID" \
+  -derivedDataPath "$BUILD" CODE_SIGNING_ALLOWED=NO > "$OUT/xcodebuild.log" 2>&1
+BUILT=$?
+set -e
+tail -n 25 "$OUT/xcodebuild.log"
+if [ "$BUILT" -ne 0 ]; then
+  grep -n "error:" "$OUT/xcodebuild.log" | head -n 40 || true
+  echo "simulator.sh: the build failed (the whole log is in $OUT/xcodebuild.log)"
+  exit 1
+fi
+APP="$BUILD/Build/Products/Debug-iphonesimulator/App.app"
+test -d "$APP" || { echo "simulator.sh: no app at $APP"; exit 1; }
+
+echo "== boot"
+xcrun simctl boot "$UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$UDID" -b
+xcrun simctl ui "$UDID" appearance dark || true
+xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+
+# Open the app on one page of its bundle, wait, and take its picture. The page
+# is chosen in the built app's own config (Capacitor's server.appStartPath),
+# so one build serves every picture. $3 is a line to wait for on the app's
+# console (up to $4 seconds); without one, a fixed wait.
+shoot() {
+  local name="$1" page="$2" until="${3:-}" wait="${4:-15}"
+  node -e '
+    const fs = require("fs");
+    const [file, page] = process.argv.slice(1);
+    const c = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (page) c.server = { ...(c.server || {}), appStartPath: page }; else if (c.server) delete c.server.appStartPath;
+    fs.writeFileSync(file, JSON.stringify(c, null, 2));
+  ' "$APP/capacitor.config.json" "$page"
+  xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+  xcrun simctl install "$UDID" "$APP"
+  xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > "$OUT/$name.console.log" 2>&1 &
+  local console=$!
+  local waited=0
+  while [ "$waited" -lt "$wait" ]; do
+    sleep 1
+    waited=$((waited + 1))
+    if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
+  done
+  xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
+  kill "$console" 2>/dev/null || true
+  xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+}
+
+echo "== the self-check, inside the app"
+shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
+echo "== the app as a new person opens it"
+shoot first-open "" "" 20
+echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
+shoot gallery gallery.html "" 20
+
+echo "== result"
+grep -a "FN-CHECK" "$OUT/selfcheck.console.log" | sed 's/^.*FN-CHECK /   /' || true
+TOTAL="$(grep -a -o 'FN-SELFCHECK {.*}' "$OUT/selfcheck.console.log" | tail -n 1 | sed 's/^FN-SELFCHECK //')" || true
+if [ -z "$TOTAL" ]; then
+  echo "simulator.sh: the self-check never finished (its console is in $OUT/selfcheck.console.log)"
+  tail -n 30 "$OUT/selfcheck.console.log" || true
+  exit 1
+fi
+echo "$TOTAL" > "$OUT/selfcheck.json"
+# One page, once: the scene's storyboard and SceneDelegate.swift both name the
+# app's view controller, and two web views would run the app (and sync) twice.
+LOADS="$(grep -a -c "Loading app at" "$OUT/selfcheck.console.log" || true)"
+echo "   the app loaded its page ${LOADS:-0} time(s) at launch"
+if [ "${LOADS:-0}" -gt 1 ]; then
+  echo "simulator.sh: the app loaded its page $LOADS times at launch; it must be once"
+  exit 1
+fi
+FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
+for picture in selfcheck first-open gallery; do
+  test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
+done
+if [ "$FAILED" != "0" ]; then
+  echo "simulator.sh: $FAILED self-check(s) failed: $TOTAL"
+  exit 1
+fi
+echo "simulator.sh: every check passed; pictures in $OUT"
