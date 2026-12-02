@@ -97,10 +97,15 @@ see is `1.<web build>` (1.121 is v121's code); the build number is the run's.
 ## On GitHub's macOS runners
 
 An iOS app only builds on a Mac, and on a public repo GitHub's cost nothing,
-so both scripts are meant to run there. The two workflow files that run them
-are not in the repo yet: they are a pull request of their own (#111), because
-a workflow file waits for Kevin's OK. Until it merges, the scripts need a Mac
-with Xcode.
+so both scripts run there:
+
+- `.github/workflows/ios.yml` ("iOS app") runs `ci/simulator.sh` whenever the
+  native project, `index.html`, `service-worker.js` or the brand script
+  changes, and by hand. Its pictures and logs are the run's `ios-simulator`
+  artifact.
+- `.github/workflows/ios-testflight.yml` ("iOS TestFlight") runs
+  `ci/testflight.sh`, by hand only and from main only: Actions, "iOS
+  TestFlight", Run workflow.
 
 ## After a web release
 

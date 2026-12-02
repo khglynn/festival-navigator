@@ -56,11 +56,10 @@ Built 2026-12-02: today's app as a Capacitor iOS app, in `native/`
 `claude-plans/2026-09-29-native-apps-stack.md`). The web code ships inside
 the app; a small script stands in for the service worker
 (`native/shell.js`), and the server lets the app's one origin in
-(`api/_lib/guard.mjs`). It is made to build on GitHub's macOS runners, never
-a Mac of Kevin's: `native/ci/simulator.sh` runs it in the Simulator and
-takes its picture, `native/ci/testflight.sh` sends a build to TestFlight.
-The two workflow files that run those are PR #111, apart because workflow
-files wait for his OK; until it merges the scripts need a Mac with Xcode.
+(`api/_lib/guard.mjs`). It builds on GitHub's macOS runners, never a Mac of
+Kevin's: `native/ci/simulator.sh` runs it in the Simulator and takes its
+picture, `native/ci/testflight.sh` sends a build to TestFlight (the two
+workflows that run them: `native/README.md`).
 
 - **Proposed, his to veto:** app ID `com.kevinhg.festival`, name "Festival".
 - **Waits on Kevin:** the app's record in App Store Connect and an API key
