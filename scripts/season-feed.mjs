@@ -2,7 +2,7 @@
 // The Austin season feed (v0, 2026-09-25): reads Do512, JamBase and
 // Ticketmaster, merges them, and writes one festival file per season
 // (data/festivals/austin-<fall|winter|spring|summer>-<year>.json), their
-// index rows and their frozen names (claude-plans/2026-11-29-season-2027/PLAN.md; history in claude-plans/2026-09-25-season-v0/PLAN.md,
+// index rows and, the week a season is born, their frozen names (claude-plans/2026-11-29-season-2027/PLAN.md; history in claude-plans/2026-09-25-season-v0/PLAN.md,
 // UX.md "Seasons"). Run by hand for now:
 //
 //   set -a; source ~/.env; set +a        # JAMBASE_API_KEY, TICKETMASTER_API_KEY
@@ -464,6 +464,40 @@ const SEASONS = {
   fall: { name: 'Fall', first: 9, accent: '240, 146, 76' },
 };
 export const monthOf = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
+
+// What a run may do to the pick keys, and to the freeze
+// (tests/fixtures/live-pick-keys.json). Two guards, both before anything is
+// written: no name or month label a season file already held, and none its
+// freeze holds, may be missing from the run's version of that file. The
+// first is the one that matters week to week; the second is CI's copy.
+//
+// The freeze moves only when a season is born (a run makes a file the freeze
+// has never seen), and then every season of the run catches up to its names.
+// A routine week leaves it alone, so the weekly PR is data and nothing else,
+// which the merge gate's data lane takes without an AI review (.gabby/
+// data-folders, 2026-12-02); the week a season is born is reviewed anyway,
+// since a new index row needs its preview image (tests/brand-assets.test.mjs).
+// The validator agrees: a season name its freeze doesn't hold yet only warns
+// (scripts/validate-festivals.mjs); a frozen one that goes missing fails.
+// `festivals` is the fixture's map; returns { errors, festivals } where
+// `festivals` is the next map, or null when the freeze stays as it is.
+export function freezeUpdate(festivals, files, prevById, today) {
+  const errors = [];
+  const keys = (f) => freezeFestival(f, today);
+  const missing = (had, next) => had.filter((n) => !next.includes(n));
+  for (const f of files) {
+    const next = keys(f);
+    for (const [why, held] of [['held by its file before this run', prevById.get(f.id) && keys(prevById.get(f.id))], ['frozen', festivals[f.id]]]) {
+      if (!held) continue;
+      const gone = [...missing(held.names, next.names), ...missing(held.days, next.days)];
+      if (gone.length) errors.push(`${f.id}: names or months ${why} are missing from this run: ${gone.slice(0, 5).join(', ')}`);
+    }
+  }
+  if (!files.some((f) => !festivals[f.id])) return { errors, festivals: null };
+  const out = { ...festivals };
+  for (const f of files) out[f.id] = festivals[f.id] ? { ...keys(f), frozenAt: festivals[f.id].frozenAt } : keys(f);
+  return { errors, festivals: out };
+}
 const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); // m is 1-based
 export function seasonOf(iso) {
   const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7));
@@ -627,14 +661,10 @@ async function main() {
   }
   const report = { counts, upcoming: future.length, next90: next90.length, seasons: Object.fromEntries(files.map((f) => [f.id, f.artists.length])), problems, range, errors: errors.slice(0, 10), warnings: warnings.length };
   console.log(JSON.stringify(report, null, 1));
-  // Names only grow: a season whose frozen names this run no longer has
-  // stops the run before anything is written.
-  const nextFreeze = new Map(files.map((f) => [f.id, freezeFestival(f, today)]));
-  for (const [id, next] of TRIAL ? [] : nextFreeze) {
-    const old = fixture.festivals[id];
-    const gone = old ? old.names.filter((n) => !next.names.includes(n)) : [];
-    if (gone.length) errors.push(`${id}: frozen names missing from this run: ${gone.slice(0, 5).join(', ')}`);
-  }
+  // Names only grow: a season missing a name it held, or one its freeze
+  // holds, stops the run before anything is written (freezeUpdate).
+  const freeze = freezeUpdate(TRIAL ? {} : fixture.festivals, files, prevById, today);
+  errors.push(...freeze.errors);
   if (errors.length || range.length) { console.error('not written: fix the errors or range problems above'); process.exit(1); }
   if (DRY) { console.log('dry run: nothing written'); return; }
 
@@ -652,14 +682,10 @@ async function main() {
     const insertAt = at >= 0 ? at : Math.max(0, rest.findIndex((r) => r.status === 'archived'));
     rest.splice(insertAt, 0, ...rows);
     writeFileSync(join(FEST_DIR, 'index.json'), JSON.stringify(rest, null, 2) + '\n');
-    // A season is in the freeze from its first run: every name only ever
-    // grows (the freeze refuses a drop), and CI wants every listed season frozen.
-    for (const f of files) {
-      const next = nextFreeze.get(f.id);
-      const old = fixture.festivals[f.id];
-      fixture.festivals[f.id] = old ? { ...next, frozenAt: old.frozenAt } : next;
-    }
-    writeFileSync(FREEZE, JSON.stringify(fixture, null, 2) + '\n');
+    // A season is in the freeze from its first run (CI wants every listed
+    // season frozen); after that the freeze moves only when another season
+    // is born (freezeUpdate says why).
+    if (freeze.festivals) writeFileSync(FREEZE, JSON.stringify({ ...fixture, festivals: freeze.festivals }, null, 2) + '\n');
   }
   mkdirSync(dirname(REGISTRY), { recursive: true });
   registry.note = 'Canonical Austin season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.';

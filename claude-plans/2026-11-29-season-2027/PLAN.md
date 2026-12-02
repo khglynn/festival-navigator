@@ -77,7 +77,11 @@ schedule, no model in the loop, alerts as posts.
 
 1. **City refresh, weekly:** the feed for each city, opening a data-only PR
    the desk merges under the standing data OK. Precondition: a data change
-   must not be a release (below).
+   must not be a release (below). Data-only is literal (2026-12-02): the
+   gate's data lane takes a PR whose files all sit under `.gabby/data-folders`
+   (`data/festivals`, `data/seasons`), so the feed leaves the freeze in
+   `tests/fixtures/` alone except the week a season is born, and refuses
+   itself any run that drops a name its files held.
 2. **Your-artist alert, same run:** a new show by an artist in Kevin's
    Spotify (top, followed, or 3+ liked songs) posts once to Slack with Tix /
    Info / Add to calendar (the September digest's design).
