@@ -37,9 +37,15 @@ const clocked = (f) => {
   const file = JSON.parse(fs.readFileSync(path.join(ROOT, `data/festivals/${f.id}.json`), 'utf8'));
   return !!(file.days && Object.keys(file.days).length && file.timezone);
 };
-const SCHEDULED = INDEX.filter((f) => f.status === 'scheduled').map((f) => f.id);
+// A city season is not one of them (review of #108): its wall has no clock
+// to move under, and a season inside its window but past its last listed show
+// rightly draws "Nothing on the calendar yet", so a smoke that demands cards
+// would go red on a date (Winter '27's Feb 28) with nothing broken. Seasons
+// are covered on pinned clocks in tests/browser/season-contract.test.mjs.
+const FESTIVALS = INDEX.filter((f) => f.kind !== 'season');
+const SCHEDULED = FESTIVALS.filter((f) => f.status === 'scheduled').map((f) => f.id);
 const LIVE = SCHEDULED.length ? SCHEDULED
-  : INDEX.filter((f) => f.status === 'archived' && clocked(f)).slice(0, 2).map((f) => f.id);
+  : FESTIVALS.filter((f) => f.status === 'archived' && clocked(f)).slice(0, 2).map((f) => f.id);
 const server = await serveStatic(ROOT);
 const chromium = await launchBrowser();
 const webkit = await launchWebkit();
@@ -98,6 +104,15 @@ function holdsAtAnyHour({ seen, errors }, what) {
   assert.equal(seen.lit.length, 1, `${said}: exactly one day tab is lit`);
   assert.ok(seen.tabs.includes(seen.lit[0]) && seen.blocks.includes(seen.lit[0]), `${said}: the lit tab is a day on the wall`);
 }
+
+// What the smoke boots is festivals on a clock, never a city season, whatever
+// the catalog holds that day (no browser needed to check it).
+test('the smoke boots festivals with a timetable, never a city season', () => {
+  const kinds = new Map(INDEX.map((f) => [f.id, f.kind]));
+  assert.ok(LIVE.length > 0, 'something to boot');
+  assert.deepEqual(LIVE.filter((id) => kinds.get(id) === 'season'), [], 'no season in the smoke');
+  if (!SCHEDULED.length) assert.ok(LIVE.every((id) => clocked({ id })), 'the fallback festivals carry a timetable and its zone');
+});
 
 for (const [name, browser] of [['Chromium', chromium], ['WebKit', webkit]]) {
   test(`${name}: every live festival boots TODAY, on the machine's clock — no page error, cards on the wall, one lit tab that is a day on it`, { skip: browser ? false : NO_BROWSER }, async () => {

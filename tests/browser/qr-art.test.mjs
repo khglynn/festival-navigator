@@ -46,6 +46,7 @@ function longestShow() {
   for (const { id } of index.festivals || index) {
     let fest;
     try { fest = readJson(`data/festivals/${id}.json`); } catch { continue; }
+    if (fest.kind === 'season') continue; // a season's locations never ride a link (app.js wallUrl; tests/qr.test.mjs)
     const slugs = roomsOf(fest, { people: {}, selections: {}, meName: null, fid: id }).map(roomSlug).filter(Boolean);
     if (slugs.length < 2) continue;
     const show = [...slugs].sort((a, b) => a.length - b.length).slice(1);
