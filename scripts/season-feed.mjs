@@ -477,6 +477,8 @@ export const monthOf = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
 // which the merge gate's data lane takes without an AI review (.gabby/
 // data-folders, 2026-12-02); the week a season is born is reviewed anyway,
 // since a new index row needs its preview image (tests/brand-assets.test.mjs).
+// The validator agrees: a season name its freeze doesn't hold yet only warns
+// (scripts/validate-festivals.mjs); a frozen one that goes missing fails.
 // `festivals` is the fixture's map; returns { errors, festivals } where
 // `festivals` is the next map, or null when the freeze stays as it is.
 export function freezeUpdate(festivals, files, prevById, today) {
