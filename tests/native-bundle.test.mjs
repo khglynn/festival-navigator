@@ -104,6 +104,12 @@ test('the iOS project asks for what the app uses, in words a person reads', () =
 
 test('nothing binary is checked in for the app: the launch screen is a colour and the icon is drawn at build time', async () => {
   const launch = read('native/ios/App/App/Base.lproj/LaunchScreen.storyboard');
+  // Xcode tells a storyboard by its first lines: a comment before the root
+  // element failed the first build on the Mac runner ("Interface Builder
+  // can't determine the type", 2026-12-02).
+  for (const board of [launch, read('native/ios/App/App/Base.lproj/Main.storyboard')]) {
+    assert.match(board, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<document type="com\.apple\.InterfaceBuilder3\.CocoaTouch\.Storyboard\.XIB" /);
+  }
   assert.doesNotMatch(launch, /<image[ V]/, 'no picture on the launch screen');
   assert.match(launch, /red="0\.0470\d*" green="0\.0392\d*" blue="0\.0784\d*"/, '--page, #0C0A14');
   assert.match(read('assets/v3-tokens.css'), /--page: #0C0A14;/, 'the token the launch screen copies');

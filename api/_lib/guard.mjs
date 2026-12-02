@@ -22,7 +22,9 @@ export function rateLimited(req, bucket, max, windowMs) {
 // cross-origin caller let through, and vercel.json's /api headers answer its
 // CORS preflight with the same string (tests/native-server.test.mjs holds the
 // two together). Letting it in opens nothing: every endpoint is guarded by the
-// token in the request, never a cookie, and no web page can claim this origin.
+// token in the request, never a cookie. No web page can claim this origin, but
+// every Capacitor app on a phone sends it, so it identifies nobody: the day an
+// endpoint trusts a cookie or the Origin itself, this line has to go.
 export const APP_ORIGIN = 'capacitor://localhost';
 
 // Browser cross-site JS is refused; requests without an Origin header (curl,

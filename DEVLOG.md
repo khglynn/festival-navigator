@@ -9,8 +9,9 @@ Newest first. One entry per meaningful unit of work.
   stuff" (2026-10-28). The stack was decided in September
   (`claude-plans/2026-09-29-native-apps-stack.md`); the Mac session that was
   to build it never ran, and the only Mac to hand has no Xcode.
-- **What.** `native/`: a Capacitor 8 project around today's app, built on
-  GitHub's macOS runners. The web code ships inside the app. Three things
+- **What.** `native/`: a Capacitor 8 project around today's app, made to
+  build on GitHub's macOS runners (the workflow files that do it are their
+  own PR, #111). The web code ships inside the app. Three things
   differ from the web and each has one home: `native/shell.js` stands in for
   the service worker; the server lets the app's origin in
   (`api/_lib/guard.mjs` APP_ORIGIN, vercel.json's `/api` headers); and

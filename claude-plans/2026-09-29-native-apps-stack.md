@@ -2,8 +2,8 @@
 
 **Status, 2026-12-02: the iOS foundation is built.** Today's app runs as a
 Capacitor iOS app from `native/` (how it works, and what is not in the app
-yet: `native/README.md`), built on GitHub's macOS runners rather than a Mac
-of Kevin's. Everything below is the September research and its decisions,
+yet: `native/README.md`), made to build on GitHub's macOS runners rather
+than a Mac of Kevin's. Everything below is the September research and its decisions,
 which still stand; its dates and its "Thursday on the Mac" runbook describe
 a session that never ran. Built so far from its list: the bundled app with
 server calls sent home, and festival data live-first with a bundled copy.

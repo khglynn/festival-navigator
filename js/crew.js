@@ -287,9 +287,18 @@ const PERSON_KEY = 'fn_person_v1'; // {token, id, name, crews:{<crewToken>:{name
 export function myPerson() { return loadJSON(PERSON_KEY, null); }
 export function setMyPerson(p) { saveLS(PERSON_KEY, JSON.stringify(p)); }
 
+// Where a link that names THIS page points: the page's own origin, as ever,
+// except in the iOS app, whose origin (capacitor://localhost) opens nothing in
+// a browser or on another phone. There it is the canonical host. For a link a
+// person reads, copies or carries to a new phone, never for history (which
+// refuses another origin).
+export function pageOrigin() {
+  return hostKind() === 'app' ? shareOrigin() : location.origin;
+}
+
 export function meLink() {
   const p = myPerson();
-  return p ? `${location.origin}/#p=${p.token}` : null;
+  return p ? `${pageOrigin()}/#p=${p.token}` : null;
 }
 
 // The person token riding in the URL hash (#p=...), i.e. an opened me link.

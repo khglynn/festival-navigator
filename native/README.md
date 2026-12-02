@@ -17,10 +17,10 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file, the shell script first in the page, and the app icon drawn by `scripts/brand-assets.mjs`. |
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath. |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode; `.github/workflows/ios.yml` runs it on GitHub's. |
-| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (`.github/workflows/ios-testflight.yml`, by hand, from main). Not yet run: see TestFlight below. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode. |
+| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight. Not yet run: see TestFlight below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version. Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with four hand changes: a plain dark launch screen, the icon slot, the permission wording and dark style in `Info.plist`, and the Back swipe in `SceneDelegate.swift`. |
+| `ios/` | The Xcode project Capacitor generated, with four hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, and the Back swipe in `SceneDelegate.swift`. |
 
 ## How the app differs from the web, and where each difference lives
 
@@ -91,8 +91,16 @@ needs, once:
    Admin, which Xcode's own signing needs), saved as three repo secrets:
    `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
 
-Then Actions, "iOS TestFlight", Run workflow. The version people see is
-`1.<web build>` (1.121 is v121's code); the build number is the run's.
+Then the TestFlight workflow, run by hand (next section). The version people
+see is `1.<web build>` (1.121 is v121's code); the build number is the run's.
+
+## On GitHub's macOS runners
+
+An iOS app only builds on a Mac, and on a public repo GitHub's cost nothing,
+so both scripts are meant to run there. The two workflow files that run them
+are not in the repo yet: they are a pull request of their own (#111), because
+a workflow file waits for Kevin's OK. Until it merges, the scripts need a Mac
+with Xcode.
 
 ## After a web release
 
