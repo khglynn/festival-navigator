@@ -238,7 +238,11 @@ export async function loadCustomFestivals(token) {
 export function defaultFestivalId() {
   // A city season is never the default: it is not a festival a crew was made
   // for, and a rolling one would otherwise win the moment it led the list.
-  const active = FESTIVAL_INDEX.find((f) => f.status !== 'archived' && f.kind !== 'season')
+  // Nor is a festival still waiting on its lineup (v121) while one with a
+  // lineup is coming: a newcomer should land on artists, not an empty wall.
+  const live = (f) => f.status !== 'archived' && f.kind !== 'season';
+  const active = FESTIVAL_INDEX.find((f) => live(f) && !f.waiting)
+    || FESTIVAL_INDEX.find(live)
     || FESTIVAL_INDEX.find((f) => f.status !== 'archived');
   return (active || FESTIVAL_INDEX[0]).id;
 }

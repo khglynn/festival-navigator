@@ -1,0 +1,26 @@
+{
+  "id": "edc-las-vegas-2027",
+  "name": "EDC Las Vegas",
+  "year": "'27",
+  "subtitle": "Las Vegas Motor Speedway",
+  "location": "Las Vegas, NV",
+  "locationUrl": "https://maps.google.com/?q=Las+Vegas+Motor+Speedway,+7000+N+Las+Vegas+Blvd,+Las+Vegas",
+  "dates": "May 14–16 & 21–23, 2027 (EDC Dusk & EDC Dawn weekends)",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://lasvegas.edc.com/",
+      "https://press.insomniac.com/blog/edc-las-vegas-introduces-new-dusk-till-dawn-2027-12-day-festival-concept-spanning-two-consecutive-weekends",
+      "https://magneticmag.com/2026/10/edc-las-vegas-2027/",
+      "https://edmidentity.com/2025/02/13/edc-las-vegas-2025-lineup",
+      "https://press.insomniac.com/blog/edc-las-vegas-2026-drops-200-artist-lineup-for-30th-anniversary-this-may"
+    ],
+    "note": "Official site title (read 2026-12-02): 'EDC Las Vegas | May 14-16 & 21-23, 2027 | Las Vegas Motor Speedway'. New 'Dusk Till Dawn' format: two separate weekends (EDC Dusk May 14–16, EDC Dawn May 21–23) inside a 12-day citywide program; passes per weekend, so the two weekends likely carry different lineups — an open modeling question for the app. No lineup yet; Insomniac says lineups and programming come closer to May. History: lineup revealed via a 'music through music' stream on Feb 12/13 2025 and Feb 11/12 2026. Expect around Thu Feb 11 2027, possibly later or in two parts given the new two-weekend format. The old lasvegas.electricdaisycarnival.com redirects to lasvegas.edc.com."
+  },
+  "accent": "251, 146, 60",
+  "timezone": "America/Los_Angeles",
+  "dayMeta": {}
+}

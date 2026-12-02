@@ -1,0 +1,28 @@
+{
+  "id": "electric-forest-2027",
+  "name": "Electric Forest",
+  "year": "'27",
+  "subtitle": "Double JJ Resort",
+  "location": "Rothbury, MI",
+  "locationUrl": "https://maps.google.com/?q=Double+JJ+Resort,+5900+S+Water+Rd,+Rothbury",
+  "dates": "June 24–27, 2027",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.electricforestfestival.com/",
+      "https://www.electricforestfestival.com/lineup",
+      "https://edmidentity.com/2026/11/25/electric-forest-2027-dates/",
+      "https://www.woodtv.com/news/oceana-county/electric-forest-sets-dates-for-2027-music-festival/",
+      "https://www.jambase.com/festival/electric-forest-2027",
+      "https://music.mxdwn.com/2025/12/08/news/electric-forest-announces-2026-lineup-featuring-kaskade-passion-pit-illenium-more/",
+      "https://oceanacountypress.com/2024/12/03/ef-unveils-initial-lineup-for-2025-festival"
+    ],
+    "note": "Checked 2026-12-02: NOT dropped yet. The official site (read live) shows 'Electric Forest Returns June 24 - 27, 2027' and '2027 Loyalty Lookup & Recognition Open Now'; the lineup slot is a placeholder image (content/electric-forest/2027/fpo.jpg) and the /lineup page carries no names. 15th edition, Double JJ Resort. Drop history for the initial lineup: Tue Dec 5 2023 (for 2024), Tue Dec 3 2024 (for 2025), Mon Dec 8 2025 (for 2026; loyalty presale Dec 9, on-sale Fri Dec 12). The loyalty-recognition deadline was Nov 30 2026 and no presale/on-sale date has been announced yet, which fits the same early-December pattern, so expect the initial lineup around Tue Dec 8 2026 (any day Dec 3–10 is plausible). The initial lineup is partial (about 100 names in 2025); more names follow in later waves."
+  },
+  "accent": "16, 185, 129",
+  "timezone": "America/Detroit",
+  "dayMeta": {}
+}

@@ -737,6 +737,25 @@ export function seasonLine(meta, now = new Date()) {
   if (!meta) return '';
   return [meta.dates, seasonUpdated(meta, now)].filter(Boolean).join(' · ');
 }
+// ---- a festival whose lineup is not out yet (v121) ------------------------------------
+// A waiting row (index.json `waiting`, festival-rules indexWatchProblems)
+// says when its lineup is expected: "lineup ~Dec 8", the tilde because the
+// date is our read of past years, not the festival's word. Once that day has
+// passed without the lineup reaching the catalog, or with no date at all, it
+// says "lineup soon". Read in the festival's own zone when it has one.
+export function lineupDue(meta, now = new Date()) {
+  if (!meta || !meta.waiting) return '';
+  const iso = meta.expectLineup;
+  if (typeof iso !== 'string' || !ISO_RE.test(iso) || iso < festivalClockDay(now, meta.timezone || null)) return 'lineup soon';
+  return `lineup ~${shortDate(iso)}`;
+}
+// What a list row says under a festival's name: its dates, and for a waiting
+// one when its lineup is due. A season says its own line.
+export function festWhenLine(meta, now = new Date()) {
+  if (!meta) return '';
+  if (meta.kind === 'season') return seasonLine(meta, now);
+  return [meta.dates, lineupDue(meta, now)].filter(Boolean).join(' · ');
+}
 // ---- which seasons a list shows (Kevin, 2026-09-25) ----------------------------------
 // "we can show in the app just the next two seasons - we can have the others
 // tucked away." A city is a run of seasons (austin-fall-2026, -winter-2027 …),

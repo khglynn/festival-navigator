@@ -1,0 +1,25 @@
+{
+  "id": "holiday-hootenanny-2027",
+  "name": "Holiday Hootenanny",
+  "year": "'27",
+  "subtitle": "Radio/East",
+  "location": "Austin, TX",
+  "locationUrl": "https://maps.google.com/?q=Radio/East,+3504+Montopolis+Dr,+Austin",
+  "dates": "Dec 10–11, 2027 (expected; dates not announced)",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://resoundpresents.com/holidayhootenanny/",
+      "https://austin.culturemap.com/news/entertainment/holiday-hootenanny-2026-lineup/",
+      "https://austin.culturemap.com/news/entertainment/radio-east-holiday-hootenanny-2025",
+      "https://www.austinchronicle.com/columns/2024-12-20/the-off-beat-resounds-winter-formal-levels-up-to-a-holiday-hootenanny"
+    ],
+    "note": "Austin's Resound Presents holiday mini-festival at Radio/East (started 2024; Dec 13 2025 one day; Dec 11–12 2026 two days with Thundercat and Magdalena Bay — that 2026 edition is already in austin-winter-2027.json). Nothing announced for 2027. The dates and startsOn are a guess: the second Friday–Saturday of December, Dec 10–11, 2027. Lineup history: the 2025 edition was announced Aug 28 2025; the 2026 lineup (18 acts) dropped Jul 13 2026. Expect mid-July 2027 (best guess Jul 13). The Resound page currently serves the 2026 show, so it will change again after Dec 12 2026 before any 2027 news."
+  },
+  "accent": "244, 114, 182",
+  "timezone": "America/Chicago",
+  "dayMeta": {}
+}

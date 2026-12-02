@@ -6,7 +6,41 @@ people say, never the poster's title (below). 2026-09-25 — a section can read 
 cancelled act keeps its entry and says so (`cancelled`, below). 2026-09-16 — MODEL-V4: a section entry says `night` or
 `date`; one rule for guessed times; doors go in `doors`.*
 
-Two files, one command:
+## The one command (v121, 2026-12-02)
+
+```
+node scripts/add-festival.mjs "Electric Forest 2027"      # researches it (GEMINI_API_KEY)
+node scripts/add-festival.mjs --from candidate.json        # or a candidate researched another way
+  [--watch https://…/lineup] [--expect 2026-12-08] [--dry]
+```
+
+It writes the file and its `index.json` row in date order, freezes the pick
+keys, runs the validator, and puts everything back if the validator says
+no. Then `npm test` and a data PR — **no restamp, no new build**: the catalog
+left the cached app shell in v121, so the festival reaches an online phone on
+its next open with no reload strip. That is the whole cost of a festival.
+
+- **No lineup yet? It becomes a waiting row**: the file with `"artists": []`
+  and an index row with `"waiting": true`, `watchUrl` (the page the lineup
+  will be posted on; required) and `expectLineup` (when it is expected, our
+  read of past years). The lists say "lineup ~Dec 8", its wall says when to
+  expect it, and the daily lineup watch reads `watchUrl` off the index. The
+  validator holds `waiting` to exactly the festivals with an empty lineup.
+- **The lineup drops, or a next wave does:** run the same command for the
+  same id. Names are only ever added; the row stops waiting; `watchUrl`
+  stays unless you pass another, `expectLineup` goes unless you pass one (a
+  partial lineup keeps both for its next wave).
+- **Set times are not an add:** a festival with a grid takes the set-times
+  drop below (`docs/fest-update-runbook.md`).
+- **The candidate's `name` must already be short and tight** (below), and it
+  needs a first day: `startsOn`, or dated `dayMeta`.
+
+The rest of this page is what the command writes, for reading a file or
+fixing one by hand.
+
+## By hand
+
+Two files:
 
 1. **Create `data/festivals/<id>.json`** — id is a lowercase slug like
    `acl-2026`. Minimum viable (lineup announced, no set times yet):
@@ -78,7 +112,9 @@ Two files, one command:
         under the festival's own room; a dated one takes a tab of its own
         after the days. Anything the festival bills with no set on the grid
         stays on its day too, as a stack rather than a column.
-     5. Validate, `npm test`, bump `CACHE_VERSION`, eyeball a real browser.
+     5. Validate, `npm test`, eyeball a real browser. No `CACHE_VERSION`
+        bump: festival files and the catalog are data, outside the stamped
+        shell (v121).
         Festival JSONs are fetched network-first by the service worker (a
         bounded wait, cache as the offline fallback), so a data drop reaches
         an online phone on its first open — not the one after.
@@ -135,13 +171,15 @@ Two files, one command:
 3. **Validate:** `node scripts/validate-festivals.mjs` — errors block CI.
    `scripts/import-festival.mjs` helps convert pasted lineup text.
 
-4. **Render its link preview:** `npm run brand`. It writes
-   `assets/og/<id>.jpg` — the card people see when the crew link is pasted into
-   iMessage or Slack — from the name, accent, location and `startsOn` you just
-   added, and regenerates the app icons from `assets/mark.svg` while it is
-   there. Commit the new `.jpg`. Skip this and the festival's link unfurls as a
-   blank grey card with no error anywhere; `tests/brand-assets.test.mjs` fails
-   the build instead, which is the only reason anyone would ever find out.
+4. **Its link preview comes with a release, not the add:** `npm run brand`
+   writes `assets/og/<id>.jpg` — the card people see when the crew link is
+   pasted into iMessage or Slack — from the name, accent, location and
+   `startsOn`, and regenerates the app icons from `assets/mark.svg` while it
+   is there. A JPEG in a data PR would send it to a person's review (no
+   reviewer reads a binary), so a festival added as data has none at first:
+   its links unfurl with its own title over the default card
+   (`api/share.js` hasPreview), never a blank one. Run `npm run brand` in the
+   next release and commit the new `.jpg`s there.
 
 Picks are keyed by artist name, and lookups are EXACT — case included
 (`picksFor`/`noteCount` do no folding; only the Spotify affinity map is

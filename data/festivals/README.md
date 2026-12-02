@@ -41,6 +41,8 @@ If you truly must rename a string, delete it from the fixture by hand in the
 same change — that edit is the decision, visible in the diff — and know that
 the picks under the old string are gone for good.
 
-Adding a festival: `docs/add-a-festival.md`. Set-times drop recipe: same doc,
+Adding a festival, or filling one whose lineup just dropped:
+`node scripts/add-festival.mjs` (it freezes and validates for you; a data
+push, no restamp) — `docs/add-a-festival.md`. Set-times drop recipe: same doc,
 "Set-times drop, in order". Worked example with afters sections:
 `portola-2026.json`.

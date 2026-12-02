@@ -218,7 +218,8 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   `checks` and `browser` jobs are green (the shared automerge in
   `.github/workflows/dependabot-automerge.yml`; `browser` required since
   2026-10-19), with no independent review.
-- Adding a festival: `docs/add-a-festival.md`. Validate with
+- Adding a festival: `node scripts/add-festival.mjs`, a data push with no
+  restamp (v121); `docs/add-a-festival.md`. Validate with
   `node scripts/validate-festivals.mjs` before committing — CI enforces it.
 - **Artist names in a live festival file are pick keys, and there is no
   rename path.** `tests/fixtures/live-pick-keys.json` freezes them

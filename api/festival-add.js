@@ -14,33 +14,15 @@
 //       -> this crew's custom festivals (loader merges with the static catalog).
 //
 // Custom festivals are PRIVATE to the crew (no moderation surface); the repo's
-// data/festivals/*.json stays canonical for shared festivals.
+// data/festivals/*.json stays canonical for shared festivals, and
+// scripts/add-festival.mjs adds one there from the same research prompt.
 import { neon } from '@neondatabase/serverless';
 import { rateLimited, crossSite, callGemini, GEMINI_MODEL } from './_lib/guard.mjs';
 import { TOKEN_RE, LIMITS } from './_lib/crew-shared.mjs';
 import { validateFestivalDoc, SLUG_RE } from './_lib/festival-rules.mjs';
-import { researchPrompt, settleGrid } from './_lib/festival-research.mjs';
+import { researchPrompt, settleGrid, extractJson } from './_lib/festival-research.mjs';
 
 const NAME_RE = /^[^\x00-\x1f<>"'`\\]{2,80}$/;
-
-// Extract the first top-level JSON object from grounded (prose-capable) output.
-function extractJson(text) {
-  const start = text.indexOf('{');
-  if (start === -1) return null;
-  let depth = 0;
-  let inStr = false;
-  let esc = false;
-  for (let i = start; i < text.length; i++) {
-    const ch = text[i];
-    if (esc) { esc = false; continue; }
-    if (ch === '\\') { esc = inStr; continue; }
-    if (ch === '"') inStr = !inStr;
-    if (inStr) continue;
-    if (ch === '{') depth++;
-    else if (ch === '}') { depth--; if (depth === 0) { try { return JSON.parse(text.slice(start, i + 1)); } catch { return null; } } }
-  }
-  return null;
-}
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
