@@ -92,15 +92,15 @@ test('the README does not re-state the festival list — index.json is the only 
   const index = JSON.parse(read('data/festivals/index.json'));
   const readme = read('README.md');
 
-  // The count may be quoted (it is a fact about the app worth stating), but it
-  // has to be RIGHT. Names must not be enumerated: a hand-kept list is a second
-  // source of truth and it always rots. `data/festivals/index.json` is the one.
-  const claim = readme.match(/\*\*Festivals loaded:\*\*\s*(\d+)/);
-  assert.ok(claim, 'README should state the festival count in the form "**Festivals loaded:** N"');
-  assert.equal(
-    Number(claim[1]), index.length,
-    `README says ${claim[1]} festivals; data/festivals/index.json has ${index.length}`,
-  );
+  // Neither the names nor the count: a hand-kept list is a second source of
+  // truth and it always rots, and since v121 a festival is added as a data
+  // push (scripts/add-festival.mjs) — a count here would make every add a
+  // README edit. `data/festivals/index.json` is the one source.
+  assert.ok(readme.includes('data/festivals/index.json'), 'README should point at the festival list');
+  assert.doesNotMatch(readme, /Festivals loaded:\*\*\s*\d+/, 'README quotes a festival count; point at index.json instead');
+  const upcoming = index.filter((f) => f.status !== 'archived' && f.kind !== 'season').map((f) => f.name);
+  const named = upcoming.filter((n) => n.length > 4 && readme.includes(n));
+  assert.ok(named.length < 3, `README enumerates festivals (${named.join(', ')}); index.json is the list`);
 });
 
 test('the README uses the real pick vocabulary', () => {

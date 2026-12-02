@@ -8,10 +8,9 @@
 //   set -a; source ~/.env; set +a        # JAMBASE_API_KEY, TICKETMASTER_API_KEY
 //   node scripts/season-feed.mjs [--dry] [--fresh] [--no-jambase] [--no-ticketmaster]
 //
-// A run is a release: it rewrites index.json, which is part of the cached app
-// shell, so follow it with `node scripts/sw-stamp.mjs`, the tests and a PR,
-// and never on a festival weekend (a new build puts the reload strip in front
-// of everyone at the festival).
+// A run is a data push, not a release (v121: index.json left the cached app
+// shell): follow it with the tests and a data PR. No restamp, no new build,
+// no reload strip on anyone's phone.
 //
 // Why these three (the sources study, claude-plans/2026-09-24-city-seasons/STUDY.md):
 // Do512 had 84% of the shows at our venues and was wrong twice, and its buy
@@ -667,7 +666,7 @@ async function main() {
   for (const e of entries) registry.names[e.name] ||= [];
   writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n');
   console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY}`);
-  if (!TRIAL) console.log('next: node scripts/sw-stamp.mjs && npm test, then a PR (index.json is in the cached app shell); never on a festival weekend');
+  if (!TRIAL) console.log('next: node scripts/validate-festivals.mjs && npm test, then a data PR (no restamp: the catalog is data since v121)');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });
