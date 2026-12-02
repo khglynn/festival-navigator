@@ -20,7 +20,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode; `.github/workflows/ios.yml` runs it on GitHub's. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (`.github/workflows/ios-testflight.yml`, by hand, from main). Not yet run: see TestFlight below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version. Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with four hand changes: a plain dark launch screen, the icon slot, the permission wording and dark style in `Info.plist`, and the Back swipe in `SceneDelegate.swift`. |
+| `ios/` | The Xcode project Capacitor generated, with four hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, and the Back swipe in `SceneDelegate.swift`. |
 
 ## How the app differs from the web, and where each difference lives
 
