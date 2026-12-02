@@ -1,5 +1,10 @@
 # Season view — builder's notes (2026-09-25)
 
+> **Superseded (2026-11-30):** the seasons went onto main in PR #108; where
+> things stand and what comes next is `claude-plans/2026-11-29-season-2027/PLAN.md`.
+> This file is the September build's history: its branch, preview and
+> "production is untouched" lines describe September, not now.
+
 Branch `seasons/view` (worktree `.claude/worktrees/season-view`), cut from
 `seasons/austin-v0` at 4c4f7f1, with the live data merged in (4eb0ce8,
 97b8e1c, 527b0e2 — the data files take that branch's side). Brief:
