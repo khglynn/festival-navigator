@@ -2761,7 +2761,7 @@ export function seasonPlanOf(fest, ctx) {
   // still running or still ahead is from today on — a future one (Winter, on
   // Sep 25) is then all of itself, from its first month.
   const over = seasonIsOver(fest, today);
-  const plan = { ...seasonModelOf(fest, { today: over ? '' : today, isYours: over ? null : isYours, only, hidden }), isYours, query: q, hidden, over };
+  const plan = { ...seasonModelOf(fest, { today: over ? '' : today, year: today.slice(0, 4), isYours: over ? null : isYours, only, hidden }), isYours, query: q, hidden, over };
   seasonMemo = { fest, doc: state.crewDoc, picks: ctx.picks, affinity: ctx.affinity, key, plan };
   return plan;
 }
@@ -2947,7 +2947,9 @@ function renderWallInner(root, ctx) {
   const fest = state.fest();
   // A city season is its own shape (events.js seasonModelOf): months of
   // cards in date order, a search included. Festivals never get here.
-  if (isSeason(fest)) { renderSeason(root, ctx, fest); return; }
+  // It has no List: a festival's List marker left on the root would squeeze
+  // its cards into the reading column and turn a highlight into a filter (r4.1).
+  if (isSeason(fest)) { delete root.dataset.view; renderSeason(root, ctx, fest); return; }
   const scheduled = fest.days && Object.keys(fest.days).length;
   // Which view this wall is (Phase 1): v3.css draws the List's one reading
   // column from it. A search is a list of answers either way.

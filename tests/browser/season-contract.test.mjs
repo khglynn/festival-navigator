@@ -7,11 +7,11 @@
 // YOURS exists only for someone with Spotify, and the zoom — by hover and by a
 // held finger — says where, the bill and the ticket doors.
 //
-// The season is built around the REAL today in Austin (tests/helpers/
-// season-shape.mjs, the live feed's shape: ~890 shows, an October of ~400).
-// A pinned page clock would starve requestAnimationFrame, and the scrollspy
-// runs on it (found building this, 2026-09-25) — so the data moves with the
-// clock instead, and every assertion is a rule, never a date.
+// The season is built around the harness's today, TEST_CLOCK in Austin
+// (tests/helpers/season-shape.mjs, the live feed's shape: ~890 shows, an
+// October of ~400), so the data moves with the clock and every assertion is a
+// rule, never a date. A test that needs another moment pins the page clock
+// (page.clock.setFixedTime) for that test alone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

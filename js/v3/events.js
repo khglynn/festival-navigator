@@ -854,7 +854,7 @@ export function seasonWhen(e) {
 //           show last in its week (as it is last in any list);
 //   yours   the shows by an artist that is yours, soonest first — never a
 //           cancelled one (YOURS is what you can go to) — or null.
-export function seasonModelOf(fest, { today, isYours = null, only = null, hidden = null } = {}) {
+export function seasonModelOf(fest, { today, year = String(today).slice(0, 4), isYours = null, only = null, hidden = null } = {}) {
   const on = [];
   ((fest && fest.artists) || []).forEach((e, i) => {
     const iso = dateOf(e);
@@ -869,7 +869,10 @@ export function seasonModelOf(fest, { today, isYours = null, only = null, hidden
   on.sort(byTime);
   const thisMonday = mondayOf(today);
   const nextMonday = thisMonday ? isoPlusDays(thisMonday, 7) : null;
-  const todayYear = String(today).slice(0, 4);
+  // The year a month tab leaves unmarked: the reader's, which is today's —
+  // and still the reader's for a season that is over, whose `today` is ''
+  // so it reads from its first week (a blank year marked every tab, r4.3).
+  const todayYear = String(year);
   const months = new Map();
   for (const s of on) {
     // The month label the file wrote is the tab (and the section key a note
