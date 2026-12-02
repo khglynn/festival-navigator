@@ -167,8 +167,27 @@ read a crew you're not in? Please report it privately
 
 ## Project structure
 
-Full paths, one per line. `tests/docs-truth.test.mjs` checks that every one
-still exists, so this list can't quietly rot.
+Four files say where things stand: [`NOW.md`](NOW.md) (what is live and what
+is next, on one screen), [`AGENTS.md`](AGENTS.md) (the rules),
+[`claude-plans/README.md`](claude-plans/README.md) (every spec and plan,
+indexed) and [`BACKLOG.md`](BACKLOG.md) (the list for later).
+
+| Where | What is there |
+|---|---|
+| the repo root | The web app's pages and icons. They sit in the root, not a folder, because the site is served from the repo as it is: there is no build step, so a file's path is its address. |
+| `js/`, `assets/`, `vendor/` | The app: its code (`js/v3/` is the interface), its styles and fonts, and two small libraries kept in the repo. |
+| `data/` | What the app knows: festivals, city seasons and the venue registry, as JSON. |
+| `api/`, `db/` | The server: six small functions on Vercel, and the database schema. |
+| `native/` | The iOS app, a shell around the web app. |
+| `scripts/` | Commands run by hand or by CI: validate the data, stamp a release, draw the brand art. |
+| `tests/` | The suites, and `tests/browser/` for the ones that need a real browser. |
+| `ops/` | Watching production: the smoke check and the alert definitions. |
+| `docs/` | How-tos: adding a festival, updating one, forking. |
+| `claude-plans/` | Specs, build logs and reviews; most of it is history. |
+
+The files worth knowing by name, full paths, one per line.
+`tests/docs-truth.test.mjs` checks that every one still exists, so this list
+can't quietly rot.
 
 ```
 index.html                    app shell: every screen lives here
@@ -211,6 +230,11 @@ data/venues/index.json        the venue registry: each room's usual doors, close
 scripts/validate-festivals.mjs  run before committing festival data; CI enforces it
 scripts/guess-run-times.mjs   a night's set-time guesses (club or concert) from the venue registry, as a reviewable diff
 scripts/brand-assets.mjs      npm run brand: regenerates the icons and every link preview
+native/                       the iOS app: a Capacitor shell around this web app (native/README.md)
+native/shell.js               the app's stand-in for the service worker: server calls go home, festival data live-first
+native/build-www.mjs          builds the app's web bundle from the service worker's own file list
+native/ios/                   the Xcode project
+native/ci/                    builds the app, runs it in the Simulator, sends it to TestFlight (needs a Mac with Xcode)
 tests/                        node --test suites (npm test); every test runs on a pinned clock (tests/README.md)
 tests/browser/                real-input contracts in Chromium and WebKit (npm run test:browser)
 docs/user-flows.md            what every screen is supposed to do

@@ -70,8 +70,10 @@ DEVLOG.
    PR #108 (2026-11-29), theatre included; the 2027 plan that adds
    Dallas–Fort Worth and the upkeep is
    `claude-plans/2026-11-29-season-2027/PLAN.md`.
-3. The iOS and Android app: `claude-plans/2026-09-29-native-apps-stack.md`
-   (NOW.md has the next step).
+3. The iOS and Android app: `claude-plans/2026-09-29-native-apps-stack.md`.
+   The iOS foundation is in `native/` (2026-12-02); NOW.md has what it
+   waits on and `native/README.md` what is not in the app yet. Android has
+   not started.
 4. Add a show the festival file doesn't know
    (`claude-plans/2026-09-02-add-a-show.md`); the merged wall for two crews
    at one festival.

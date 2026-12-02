@@ -1,0 +1,21 @@
+{
+  "name": "festival-navigator-native",
+  "private": true,
+  "description": "The iOS app: a Capacitor shell around the web app in the repo root. See native/README.md.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "www": "node build-www.mjs",
+    "sync": "node build-www.mjs && cap sync ios"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

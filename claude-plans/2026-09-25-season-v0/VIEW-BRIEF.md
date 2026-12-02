@@ -1,5 +1,10 @@
 # Brief: the Austin season view (2026-09-25)
 
+> **Superseded (2026-11-30):** the seasons went onto main in PR #108; where
+> things stand and what comes next is `claude-plans/2026-11-29-season-2027/PLAN.md`.
+> This file is the September build's history: its branch, preview and
+> "production is untouched" lines describe September, not now.
+
 You're building how the app draws a city season, so Kevin can show it off
 this week from a preview link. Read this, then `PLAN.md` beside it (the data
 contract and the safety rules), then CLAUDE.md's laws. The city-seasons

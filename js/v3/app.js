@@ -6124,7 +6124,7 @@ function renderBadLink(token, { gone, malformed }) {
         ? 'The crew service hit an error — it’s not you, and your link is probably fine. Try again in a minute.'
         : 'You’re offline and this crew isn’t saved on this device yet. Reconnect, then open the link again.');
   if (gone) crew.forgetCrew(token); // dead crews don't haunt the landing list
-  else if (!malformed) $('badlink-input').value = crew.crewLink(token);
+  else if (!malformed) $('badlink-input').value = crew.crewLink(token, null, null, null, null, { origin: crew.pageOrigin() }); // a link a person reads: never the iOS app's own origin
   else $('badlink-input').value = ''; // nothing worth pre-filling from a broken link
   $('badlink-status').textContent = '';
   $('badlink-open').onclick = () => {
