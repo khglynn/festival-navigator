@@ -1,0 +1,118 @@
+// The iOS app's bundle in a real engine: the files native/build-www.mjs ships,
+// served from an origin that is not the site, with no service worker — the
+// app's own situation, minus the phone. tests/native-shell.test.mjs proves
+// native/shell.js's logic with a fake page; this proves the real page boots on
+// it: the catalog from the copy in the bundle when there is no signal, the
+// live copy kept for the next open, and server calls arriving at the
+// canonical host as they were sent. WebKit too: an iOS app IS WebKit.
+//
+// What this cannot show is a WKWebView on capacitor://localhost itself (the
+// custom scheme, the real CORS answer from production). native/ci/simulator.sh
+// and its self-check page do that, on a Mac.
+//
+// No request leaves the machine: every call to the canonical host is answered
+// or refused by a route here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { serveStatic } from '../helpers/static-server.mjs';
+import { launchBrowser, launchWebkit, waitForAsync, NO_BROWSER } from '../helpers/browser.mjs';
+import { buildWww } from '../../native/build-www.mjs';
+
+const HOME = 'https://fest.kevinhg.com';
+const dir = mkdtempSync(join(tmpdir(), 'fn-native-www-'));
+buildWww({ out: dir });
+const server = await serveStatic(dir);
+const engines = [['Chromium', await launchBrowser()], ['WebKit', await launchWebkit()]];
+test.after(async () => {
+  for (const [, browser] of engines) if (browser) await browser.close();
+  await server.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-person-token, x-crew-token', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const bundledIndex = JSON.parse(readFileSync(join(dir, 'data/festivals/index.json'), 'utf8'));
+const LIVE_ONLY = { ...bundledIndex[0], id: 'zz-live-only-2027', name: 'Live Only' };
+
+async function open(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
+  const seen = [];
+  // A phone with no signal, until a test says otherwise: every call home fails.
+  await ctx.route(`${HOME}/**`, (route) => { seen.push(route.request().url()); return route.abort('internetdisconnected'); });
+  const page = await ctx.newPage();
+  return { ctx, page, seen };
+}
+
+const catalog = (page) => page.evaluate(() => import('/js/festivals.js').then((m) => m.FESTIVAL_INDEX.map((f) => f.id)));
+const appRan = (page) => page.waitForFunction(() => window.__fnAppRan === true || window.__fnAppLoaded === true, null, { timeout: 20000 });
+
+for (const [name, browser] of engines) {
+  const skip = browser ? false : (name === 'WebKit' ? 'WebKit is not installed (npx playwright install webkit)' : NO_BROWSER);
+
+  test(`${name}: with no signal and nothing fetched yet, the app opens on the catalog that shipped in it`, { skip }, async () => {
+    const { ctx, page, seen } = await open(browser);
+    try {
+      await page.goto(`${server.origin}/`, { waitUntil: 'load' });
+      await appRan(page);
+      assert.equal(await page.evaluate(() => typeof window.__fnNative), 'object', 'the shell is installed in the bundled page');
+      assert.deepEqual(await catalog(page), bundledIndex.map((f) => f.id));
+      assert.ok(seen.some((u) => u === `${HOME}/data/festivals/index.json`), `the live catalog was asked for first: ${seen}`);
+      // A festival's own file, the same way: live refused, the bundled copy answers.
+      const fid = bundledIndex.find((f) => f.kind !== 'season').id;
+      const got = await page.evaluate((id) => import('/js/festivals.js').then((m) => m.loadFestival(id)).then((f) => f.id), fid);
+      assert.equal(got, fid);
+    } finally { await ctx.close(); }
+  });
+
+  test(`${name}: online, the live catalog wins and the phone keeps it — it is still the answer when the signal goes`, { skip }, async () => {
+    const { ctx, page } = await open(browser);
+    try {
+      let online = true;
+      await ctx.route(`${HOME}/data/festivals/index.json`, (route) => (online
+        ? route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify([LIVE_ONLY, ...bundledIndex]) })
+        : route.abort('internetdisconnected')));
+      await page.goto(`${server.origin}/`, { waitUntil: 'load' });
+      await appRan(page);
+      assert.ok((await catalog(page)).includes(LIVE_ONLY.id), 'the live copy, not the bundled one');
+      await waitForAsync(page, async () => {
+        const text = await window.__fnNative.held('/data/festivals/index.json');
+        return typeof text === 'string' && text.includes('zz-live-only-2027');
+      }, null, { what: 'the phone keeping the live catalog' });
+      online = false;
+      await page.reload({ waitUntil: 'load' });
+      await appRan(page);
+      assert.ok((await catalog(page)).includes(LIVE_ONLY.id), 'no signal: the copy this phone fetched, which is newer than the one in the app');
+    } finally { await ctx.close(); }
+  });
+
+  test(`${name}: a server call from the page arrives at the canonical host as it was sent, and so does a hide-time beacon`, { skip }, async () => {
+    const { ctx, page } = await open(browser);
+    try {
+      const calls = [];
+      await ctx.route(`${HOME}/api/**`, (route) => {
+        const req = route.request();
+        if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+        calls.push({ url: req.url(), method: req.method(), body: req.postData(), person: req.headers()['x-person-token'] || null });
+        return route.fulfill({ contentType: 'application/json', headers: CORS, body: '{"ok":true}' });
+      });
+      await page.goto(`${server.origin}/`, { waitUntil: 'load' });
+      await appRan(page);
+      const answer = await page.evaluate(() => fetch('/api/person', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Person-Token': 'not-a-real-token' }, body: '{"data":{}}',
+      }).then((r) => r.json()));
+      assert.deepEqual(answer, { ok: true });
+      assert.deepEqual(calls, [{ url: `${HOME}/api/person`, method: 'POST', body: '{"data":{}}', person: 'not-a-real-token' }]);
+      const queued = await page.evaluate(() => navigator.sendBeacon('/api/crew?t=beacon', new Blob(['{"sv":4}'], { type: 'application/json' })));
+      assert.equal(queued, true);
+      await assert.doesNotReject(async () => {
+        for (let i = 0; i < 50 && calls.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
+      });
+      assert.equal(calls.length, 2, 'the beacon arrived');
+      assert.equal(calls[1].url, `${HOME}/api/crew?t=beacon`);
+      assert.equal(calls[1].method, 'POST');
+      assert.equal(calls[1].body, '{"sv":4}');
+    } finally { await ctx.close(); }
+  });
+}
