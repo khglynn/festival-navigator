@@ -101,8 +101,11 @@
     var t0 = Date.now();
     var live = await fetch('/data/festivals/index.json');
     var n = count(await live.text());
-    check(live.ok && n > 0, 'The festival catalog through the shell (live first)', n + ' festivals in ' + (Date.now() - t0) + ' ms');
-  } catch (e) { check(false, 'The festival catalog through the shell', String(e && e.message || e)); }
+    // Where the answer came from: the live site's response carries its
+    // address; anything else is a copy (the phone's, or the app's).
+    var fromLive = String(live.url || '').indexOf(native.home()) === 0;
+    check(live.ok && n > 0 && fromLive, 'The festival catalog came from the live site', n + ' festivals in ' + (Date.now() - t0) + ' ms, from ' + (fromLive ? 'the live site' : 'a copy on the phone: the live site did not answer the app'));
+  } catch (e) { check(false, 'The festival catalog came from the live site', String(e && e.message || e)); }
 
   // 5. No signal: a second shell whose host cannot answer falls back to a copy.
   try {
