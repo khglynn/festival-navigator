@@ -10,7 +10,12 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v118 from `main` on all three hosts, checked 2026-10-30.
+- **Live:** v120 from `main` on all three hosts, checked 2026-12-02
+  (`node ops/prod-smoke.mjs`, asset stamp 9f63b9c2).
+- **v120** (PR #108, 2026-12-02): the Austin seasons, Fall '26 to Fall
+  '27, theatre included (item 9 below).
+- **No build** (2026-11-27, PR #107): the unit suite runs in about half
+  the time, and `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your
   festivals, and saving one makes it current.
 - **v118** (PR #102, 2026-10-30): the Settings research add brings back
@@ -114,9 +119,8 @@ Each has a default; "3: yes" is enough.
    under MIT.
 9. **The 2027 season** (2026-11-29): his Go, on the look page's six picks
    ("Didn't change any of your picks"), plus theatre.
-   v120 (branch `gabby/festival-2027-season`) brings the Austin seasons
-   onto main, Fall '26 to Fall '27, theatre included; its PR waits for his
-   Approve (public repo). Next PRs, in order: the festival index out of the
+   v120 (#108) brought the Austin seasons onto main and is live, Fall '26
+   to Fall '27, theatre included. Next PRs, in order: the festival index out of the
    app shell (a festival becomes data, not a release), the festivals whose
    2027 lineups are out plus waiting rows, Dallas–Fort Worth, and the
    weekly feed and lineup watch on the Air posting to #gaberts. The plan:
