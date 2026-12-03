@@ -916,7 +916,7 @@ export const USAGE = {
   app_open: { path: PATHS, page_load: B, build_changed: B }, // page_load false: a retry or crew switch in an open page
   warm_open: { result: ['hit', 'miss'], miss_reason: ['no_member', 'no_cached_doc', 'no_saved_fest', 'no_cached_catalog', 'no_cached_fest_file'] },
   first_paint: { ms_to_wall: MS, nav_ms: MS, path: ['warm', 'cold'] },
-  fest_view: { via: ['boot', 'link', 'switch', 'stand_in'] },
+  fest_view: { via: ['boot', 'link', 'switch', 'season_step', 'stand_in'] },
   day_view: { via: ['tap', 'boot'], day_kind: DAY_KINDS, is_today: B },
   view_switch: { to: ['board', 'list'] },
   pick: { from: N, to: N, via: ['click', 'key', 'step', 'waiting'], surface: ['card', 'row', 'zoom'] },

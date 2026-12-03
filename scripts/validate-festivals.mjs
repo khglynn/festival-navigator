@@ -57,6 +57,13 @@ for (const file of files) {
     if (listed.status !== fest.status) errors.push(`${file}: status ${JSON.stringify(fest.status)} but index.json says ${JSON.stringify(listed.status)} — the landing reads index.json; change both`);
     if (listed.name !== fest.name) errors.push(`${file}: name ${JSON.stringify(fest.name)} but index.json says ${JSON.stringify(listed.name)} — the landing reads index.json, the wall the file; change both`);
     if (listed.accent !== fest.accent) warnings.push(`${file}: accent ${JSON.stringify(fest.accent)} but index.json says ${JSON.stringify(listed.accent)}`);
+    // A season's row is behaviour too: the lists pick the season in progress
+    // and the next one from these fields, in the season's own time zone.
+    if (fest.kind === 'season' || listed.kind === 'season') {
+      for (const k of ['kind', 'startsOn', 'endsOn', 'timezone']) {
+        if (listed[k] !== fest[k]) errors.push(`${file}: ${k} ${JSON.stringify(fest[k])} but index.json says ${JSON.stringify(listed[k])} — the lists read index.json; change both`);
+      }
+    }
   }
   const entry = frozen.festivals && frozen.festivals[fest.id];
   if (entry) {

@@ -2,7 +2,7 @@
 
 Newest first. One entry per meaningful unit of work.
 
-## 2026-11-27 — v120: the suite in half the time, and a cheaper festival clock
+## 2026-11-27 — the suite in half the time (no build: tests and tooling)
 
 - **Why.** Gabby's nightly Map reads how much of the month's changed code the
   tests ran, from a coverage run on Kevin's Air capped at 8 minutes. On the
@@ -20,7 +20,9 @@ Newest first. One entry per meaningful unit of work.
 - **What.** The Share sweep keys on the shelf's own repaint signature
   (`rowsKey` and the peek's row, as plan-stop-ends already did); both sweeps
   draw through the night they read (`tests/helpers/plan-through.mjs`); the
-  clock keeps one formatter per zone (phones ask it every tick); the repair
+  clock keeps one formatter per zone, which v120 (#108, the Austin seasons)
+  shipped on its own while this waited, so this PR merged into it and
+  changes no app file and takes no stamp; the repair
   tests about the answer keep the worker's real clock, and the mid-writes one
   holds its writes instead of racing them. `npm run coverage` is new: the
   same suite on the same pin, Node's coverage into `coverage/lcov.info`.

@@ -237,7 +237,12 @@
                move between days"): it scrolls with the days, and it is hidden
                while nothing is live. app.js rebuilds only the day tabs after
                it. The dock's row below is the same. -->
+          <!-- A city season's previous / next season (2026-09-25, app.js
+               paintSeasonSteps): chevrons at the ends of the months, outside
+               the row that scrolls. Festivals never show them. -->
+          <button class="season-step prev" id="rail-season-prev" type="button" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg></button>
           <span class="rail-days" id="rail-days"><button class="now-tab" id="rail-now" type="button" aria-label="Jump to what is playing now" hidden><span class="live" aria-hidden="true"></span><span class="word">NOW</span></button></span>
+          <button class="season-step next" id="rail-season-next" type="button" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></button>
           <!-- The fest name is the show menu's door (MODEL-V4 §3.1) — app.js
                hangs the popover in this wrap when the fest has more than one
                room, and the tap goes straight to Settings when it has one. -->
@@ -258,7 +263,9 @@
         <span class="sort-wrap you-wrap" id="dock-you-wrap"><!-- the people menu's door (see the rail's) -->
           <button class="avatar you you-avatar" id="dock-you" aria-label="Highlight people’s picks" aria-haspopup="listbox" aria-expanded="false"></button>
         </span>
+        <button class="season-step prev" id="dock-season-prev" type="button" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg></button>
         <span class="days" id="dock-days"><button class="now-tab" id="dock-now" type="button" aria-label="Jump to what is playing now" hidden><span class="live" aria-hidden="true"></span><span class="word">NOW</span></button></span>
+        <button class="season-step next" id="dock-season-next" type="button" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg></button>
         <span class="sort-wrap" id="dock-fest-wrap" style="flex: none;">
           <button class="fest-link" id="dock-fest-link" aria-label="Open settings">
             <span class="sync-dot"></span>

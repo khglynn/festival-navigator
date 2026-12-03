@@ -1,18 +1,21 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-10-28 · mode: off-season, iced** (Portola and ACL are
-done, and Kevin is pausing the project; the next festivals friends have crews
-for are EDC Orlando, Nov 6–8, and Seismic, Nov 13–15: full by-day lineups,
-no set times as of Oct 28)
+**last-updated: 2026-11-29 · mode: off-season, building 2027** (the 2026
+season is over: EDC Orlando and Seismic 9 ran in November on their by-day
+lineups, and their set times never went in. Kevin said Go on the 2027 plan
+on Nov 29, item 9 under Open with Kevin)
 
 Where things stand, on one screen. Change stale lines in place; the story of
 how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v118 from `main` on all three hosts, checked 2026-10-30.
-- **v120** (2026-11-27): the festival clock keeps one time-zone formatter;
-  the unit suite runs in about half the time, and `npm run coverage` is new.
+- **Live:** v120 from `main` on all three hosts, checked 2026-12-02
+  (`node ops/prod-smoke.mjs`, asset stamp 9f63b9c2).
+- **v120** (PR #108, 2026-12-02): the Austin seasons, Fall '26 to Fall
+  '27, theatre included (item 9 below).
+- **No build** (2026-11-27, PR #107): the unit suite runs in about half
+  the time, and `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your
   festivals, and saving one makes it current.
 - **v118** (PR #102, 2026-10-30): the Settings research add brings back
@@ -41,12 +44,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Off-season: what still moves
 
-- **Set-time drops.** EDC Orlando (not out on Oct 28; FestiPlannr guessed
-  around Oct 30) and Seismic (around Nov 9) have crews with picks. When a
-  festival posts its times, it is a data-only push under the standing OK
-  (validator + freeze + tests): `docs/fest-update-runbook.md`. Nothing
-  watches for the drop, so while the project is iced a drop waits for Kevin
-  to open a session and say "EDC set times are out"; a phone left open
+- **Set-time drops.** When a festival posts its times, it is a data-only
+  push under the standing OK (validator + freeze + tests):
+  `docs/fest-update-runbook.md`. Nothing watches for the drop yet (the 2027
+  plan's lineup watch would), so a drop waits for Kevin to open a session
+  and say "the set times are out"; a phone left open
   picks the data up when it comes back to the app (v116).
 - **ACL's weekend 2** ran on the Aug 27 posters; it was never re-read. It
   is history now.
@@ -115,6 +117,14 @@ Each has a default; "3: yes" is enough.
 8. **Ray's fork (raypp2)**: before any of his code comes over, say in one
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.
+9. **The 2027 season** (2026-11-29): his Go, on the look page's six picks
+   ("Didn't change any of your picks"), plus theatre.
+   v120 (#108) brought the Austin seasons onto main and is live, Fall '26
+   to Fall '27, theatre included. Next PRs, in order: the festival index out of the
+   app shell (a festival becomes data, not a release), the festivals whose
+   2027 lineups are out plus waiting rows, Dallas–Fort Worth, and the
+   weekly feed and lineup watch on the Air posting to #gaberts. The plan:
+   `claude-plans/2026-11-29-season-2027/PLAN.md`.
 
 ## Next, when there is time
 

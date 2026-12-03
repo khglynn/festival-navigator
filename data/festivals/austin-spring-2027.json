@@ -1,0 +1,2309 @@
+{
+  "id": "austin-spring-2027",
+  "kind": "season",
+  "name": "Austin Spring",
+  "year": "'27",
+  "location": "Austin, TX",
+  "dates": "Mar – May 2027",
+  "startsOn": "2027-03-01",
+  "endsOn": "2027-05-31",
+  "updated": "2026-11-30",
+  "status": "scheduled",
+  "timezone": "America/Chicago",
+  "accent": "244, 114, 182",
+  "artists": [
+    {
+      "name": "The Man In Black",
+      "day": "March",
+      "date": "2027-03-04",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "The Man In Black - A Tribute to Johnny Cash",
+      "page": {
+        "url": "https://do512.com/events/2027/3/4/the-man-in-black-a-tribute-to-johnny-cash-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17975222"
+      }
+    },
+    {
+      "name": "Queen Symphony Sensation",
+      "day": "March",
+      "date": "2027-03-04",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/4/queen-symphony-sensation-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17843628"
+      }
+    },
+    {
+      "name": "76TH STREET",
+      "day": "March",
+      "date": "2027-03-04",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/4/76th-street-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088275"
+      }
+    },
+    {
+      "name": "Wheeler Walker Jr.",
+      "day": "March",
+      "date": "2027-03-04",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Wheeler Walker Jr. - Pullin’ Out: The Farewell Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/4/wheeler-walker-jr-pullin-out-the-farewell-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1479213/wheeler-walker-jr-tickets?skin=acllive&_gl=1*ny4pwb*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3ODA5MzkzMTIkbzQzOCRnMSR0MTc4MDkzOTQ4NiRqNTAkbDAkaDA.*_ga_WE38K849S4*czE3ODA5Mzk",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17460905"
+      }
+    },
+    {
+      "name": "Tiffany Day",
+      "day": "March",
+      "date": "2027-03-04",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "billedAs": "Tiffany Day at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/3/4/tiffany-day-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Tiffany-Day-at-The-Concourse-Project/710991?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18072480"
+      }
+    },
+    {
+      "name": "New Order",
+      "day": "March",
+      "date": "2027-03-05",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "Future Islands"
+      ],
+      "billedAs": "New Order W/ Future Islands",
+      "page": {
+        "url": "https://do512.com/events/2027/3/5/new-order-w-future-islands-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A006564CC3F9F9F%3Futm_campaign%3DAdv-3777705%26utm_source%3Ddo512.com%26utm_medium%3Dother_med_ln_digital",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18060742"
+      }
+    },
+    {
+      "name": "Anna Shoemaker",
+      "day": "March",
+      "date": "2027-03-05",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Anna Shoemaker - The Back to Pennsylvania Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/5/anna-shoemaker-the-back-to-pennsylvania-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1608445/anna-shoemaker-tickets?skin=3ten&_gl=1*1tj2sk5*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17851458"
+      }
+    },
+    {
+      "name": "Blackberry Smoke",
+      "day": "March",
+      "date": "2027-03-05",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Blackberry Smoke - All Over The Road Tour 2027",
+      "page": {
+        "url": "https://do512.com/events/2027/3/5/blackberry-smoke-all-over-the-road-tour-2027-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18090557"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "March",
+      "date": "2027-03-05",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Daphnis & Gloria",
+      "page": {
+        "url": "https://do512.com/events/2027/3/5/daphnis-gloria-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087893"
+      }
+    },
+    {
+      "name": "The Strike",
+      "day": "March",
+      "date": "2027-03-06",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "billedAs": "The Strike - All or Nothing Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/6/the-strike-all-or-nothing-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fthe-strike-austin-texas-03-06-2027%2Fevent%2F3A00656CCD185D9B%3Futm_medium%3Daffiliate%26fbclid%3DIwY2xjawVphjxleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlYM0IwbTFab2Z0TEIyUjVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfU3h-EXAJU2F00lXG5nhDrpClrP9-APlNBv",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18090621"
+      }
+    },
+    {
+      "name": "Mamma Mania",
+      "day": "March",
+      "date": "2027-03-06",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "billedAs": "Mamma Mania! The American Tribute to ABBA",
+      "page": {
+        "url": "https://do512.com/events/2027/3/6/mamma-mania-the-american-tribute-to-abba-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17704760"
+      }
+    },
+    {
+      "name": "Radio Free Alice",
+      "day": "March",
+      "date": "2027-03-06",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/6/radio-free-alice-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18069531"
+      }
+    },
+    {
+      "name": "Games We Play",
+      "day": "March",
+      "date": "2027-03-06",
+      "venue": "Antone's",
+      "time": "8 PM",
+      "billedAs": "Games We Play - \"I Wish I Never Quit\" US Tour",
+      "page": {
+        "url": "https://www.jambase.com/show/games-we-play-antones-20270306",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/games-we-play-i-wish-i-austin-texas-03-06-2027/event/3A006530CC202599",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-09-25T14:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-09-21T15:00:00Z"
+        },
+        {
+          "name": "VIP Package Presale",
+          "start": "2026-09-21T15:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "G5dIZ_KdGFep_",
+        "jambase": "jambase:17075085"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "March",
+      "date": "2027-03-06",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Daphnis & Gloria",
+      "page": {
+        "url": "https://do512.com/events/2027/3/6/daphnis-gloria-1794848680",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087894"
+      }
+    },
+    {
+      "name": "LIQUID STRANGER",
+      "day": "March",
+      "date": "2027-03-06",
+      "venue": "Concourse Project",
+      "time": "9 PM",
+      "with": [
+        "Sully",
+        "Chozen"
+      ],
+      "billedAs": "Liquid Stranger pres Electric Helix at The Concourse Project",
+      "page": {
+        "url": "https://do512.com/events/2027/3/6/liquid-stranger-at-the-concourse-project-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Liquid-Stranger-at-The-Concourse-Project/709773?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18033336"
+      }
+    },
+    {
+      "name": "Nile",
+      "day": "March",
+      "date": "2027-03-07",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "billedAs": "Nile at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/nile-come-and-take-it-live-20270307",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/31043395/nile-coroner-austin-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17057664"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Don Omar",
+      "day": "March",
+      "date": "2027-03-07",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Don Omar - The Last King",
+      "page": {
+        "url": "https://do512.com/events/2027/3/7/don-omar-the-last-king-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A0064D4B74DB03F?CAMEFROM=CFC_MOODY_CENTER_WEB_MOODYSITE_DONOMAR",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17516338"
+      }
+    },
+    {
+      "name": "Ruby Waters",
+      "day": "March",
+      "date": "2027-03-08",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Ruby Waters - Suppre$$ions North America Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/8/ruby-waters-suppreions-north-america-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1662602/ruby-waters-tickets?skin=3ten&_gl=1*14wa8x9*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17971947"
+      }
+    },
+    {
+      "name": "Sylvan Esso",
+      "day": "March",
+      "date": "2027-03-08",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/8/sylvan-esso-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1478071/sylvan-esso-tickets?skin=acllive&_gl=1*veewgy*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3ODExMTg3MTYkbzQ0MSRnMCR0MTc4MTExODczMiRqNDQkbDAkaDA.*_ga_WE38K849S4*czE3ODExMTg3MTYkb",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17469170"
+      }
+    },
+    {
+      "name": "brakence",
+      "day": "March",
+      "date": "2027-03-09",
+      "venue": "Scoot Inn",
+      "time": "5 PM",
+      "billedAs": "brakence: the marroW tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/9/brakence-the-marrow-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/brakence-the-marrow-tour-austin-texas-03-09-2027/event/3A006554A7028EA0?utm_medium=affiliate&fbclid=IwY2xjawVNvjVleHRuA2FlbQIxMABwZG9mBWJyaWQRMUNXcGJlaEtvWE9kN3dlTWVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEek5OoRyaRyN3i3bR91pxg",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18001589"
+      }
+    },
+    {
+      "name": "Eluveitie",
+      "day": "March",
+      "date": "2027-03-09",
+      "venue": "Come and Take It Live",
+      "time": "7 PM",
+      "with": [
+        "NiNi",
+        "Illumishade"
+      ],
+      "billedAs": "Eluveitie at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/eluveitie-come-and-take-it-live-20270309",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/41452018/eluveitie-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17057186"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Winyah",
+      "day": "March",
+      "date": "2027-03-11",
+      "venue": "Scoot Inn",
+      "time": "5 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/11/winyah-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fwinyah-austin-texas-03-11-2027%2Fevent%2F3A0065779D60577C%3Futm_medium%3Daffiliate%26fbclid%3DIwY2xjawVytQtleHRuA2FlbQIxMABwZG9mBWJyaWQRMXY2SGdHM21nSXBDSmNXeXhzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfAnNS_kTfk1fofzzgaJpQqxbOsSfycdtwbdsT2Z",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18120403"
+      }
+    },
+    {
+      "name": "TobyMac",
+      "day": "March",
+      "date": "2027-03-11",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "Jeremy Camp",
+        "Seph Schlueter",
+        "Katy Nichole"
+      ],
+      "billedAs": "TobyMac - Hits Deep Tour 2027",
+      "page": {
+        "url": "https://do512.com/events/2027/3/11/tobymac-hits-deep-tour-2027-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A006519DF89EF83",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17780090"
+      }
+    },
+    {
+      "name": "Vacations",
+      "day": "March",
+      "date": "2027-03-12",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "with": [
+        "Twen"
+      ],
+      "billedAs": "Vacations - Pursuit of Anything Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/12/vacations-pursuit-of-anything-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/vacations-pursuit-of-anything-tour-austin-texas-03-12-2027/event/3A00653DFCC07F64?utm_medium=affiliate&fbclid=IwY2xjawUyFOdleHRuA2FlbQIxMABwZG9mBWJyaWQRMWNaelNXd1ExbHRLSEhJVzNzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeXiMmVQKdwK",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17929027"
+      }
+    },
+    {
+      "name": "Dancing with Stars: Live!",
+      "day": "March",
+      "date": "2027-03-12",
+      "venue": "Moody Center",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/12/dancing-with-stars-live-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A006538C5B915A0?utm_source=moodysite&utm_medium=web&utm_campaign=dancing-with-the-stars&utm_content=ticketing-link",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17932790"
+      }
+    },
+    {
+      "name": "Pat Barrett",
+      "day": "March",
+      "date": "2027-03-13",
+      "venue": "LifeFamily Austin",
+      "time": "7 PM",
+      "billedAs": "I’ve Got A Fire Tour with Pat Barrett - Austin, TX",
+      "page": {
+        "url": "https://www.jambase.com/show/pat-barrett-lifefamily-austin-20270313",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://www.ticketweb.com/event/ive-got-a-fire-tour-lifefamily-austin-tickets/14927213",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-05-29T15:00:00Z",
+      "sources": {
+        "ticketmaster": "rZ7HnEZ1Af0EFK",
+        "jambase": "jambase:16355165"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Twin Temple",
+      "day": "March",
+      "date": "2027-03-14",
+      "venue": "Mohawk",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/14/twin-temple-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F35731558%2Ftwin-temple-doomed-lovers-tour-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17959051"
+      }
+    },
+    {
+      "name": "Dan Reeder",
+      "day": "March",
+      "date": "2027-03-16",
+      "venue": "Sagebrush",
+      "time": "7 PM",
+      "billedAs": "Dan Reeder at Sagebrush",
+      "page": {
+        "url": "https://www.jambase.com/show/dan-reeder-sagebrush-20270316",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://link.dice.fm/g649e1f9462b?utm_source=jambase",
+        "at": "DICE"
+      },
+      "sources": {
+        "jambase": "jambase:16729293"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "VNV Nation",
+      "day": "March",
+      "date": "2027-03-16",
+      "venue": "Radio/East",
+      "time": "8 PM",
+      "billedAs": "VNV Nation at Radio/East",
+      "page": {
+        "url": "https://www.jambase.com/show/vnv-nation-radio-east-20270316",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://prod-nts-api.seeticketsusa.us/v1.0.0/promote/YWZmOlNUVVMtNjk3NDQwOjE4/clickthru?utm_source=jambase",
+        "at": "See Tickets"
+      },
+      "sources": {
+        "jambase": "jambase:16644845"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Armored Saint",
+      "day": "March",
+      "date": "2027-03-19",
+      "venue": "Come and Take It Live",
+      "time": "7 PM",
+      "with": [
+        "Metal Church"
+      ],
+      "billedAs": "Armored Saint at Come and Take It Live",
+      "page": {
+        "url": "https://www.jambase.com/show/armored-saint-come-and-take-it-live-20270319",
+        "at": "JamBase"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1101lGKCg/destination:https://www.etix.com/ticket/p/35751448/metal-church-and-armored-saintthe-metal-saint-tour-austin-come-and-take-it-live?utm_source=jambase",
+        "at": "Etix"
+      },
+      "sources": {
+        "jambase": "jambase:17100736"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Beetlejuice",
+      "day": "March",
+      "date": "2027-03-19",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/3/19/beetlejuice-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106788"
+      }
+    },
+    {
+      "name": "Frank Turner & the Sleeping Souls",
+      "day": "March",
+      "date": "2027-03-22",
+      "venue": "Stubb's",
+      "time": "6 PM",
+      "with": [
+        "Skinny Lister",
+        "Beans on Toast"
+      ],
+      "billedAs": "Frank Turner & The Sleeping Souls: Last Evenings World Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/22/frank-turner-the-sleeping-souls-last-evenings-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/frank-turner-the-sleeping-souls-last-austin-texas-03-22-2027/event/3A00654F0BAB2CB9?utm_medium=affiliate&fbclid=IwY2xjawVNvGxleHRuA2FlbQIxMABwZG9mBWJyaWQRMUNXcGJlaEtvWE9kN3dlTWVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEegaqc1Kcx",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18001576"
+      }
+    },
+    {
+      "name": "The Interrupters",
+      "day": "March",
+      "date": "2027-03-22",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "with": [
+        "The Aquabats",
+        "The Mainliners"
+      ],
+      "billedAs": "The Interrupters w/ The Aquabats! & The Mainliners",
+      "page": {
+        "url": "https://do512.com/events/2027/3/22/the-interrupters-w-the-aquabats-the-mainliners-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17873532"
+      }
+    },
+    {
+      "name": "Clutch",
+      "day": "March",
+      "date": "2027-03-23",
+      "venue": "Stubb's",
+      "time": "5 PM",
+      "with": [
+        "Corrosion of Conformity",
+        "Agnostic Front",
+        "Chuck Ragan"
+      ],
+      "billedAs": "CLUTCH: Give the People What They Want!",
+      "page": {
+        "url": "https://do512.com/events/2027/3/23/clutch-give-the-people-what-they-want-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/clutch-give-the-people-what-they-austin-texas-03-23-2027/event/3A00656396CF5148?utm_medium=affiliate&fbclid=IwY2xjawVgQ7NleHRuA2FlbQIxMABwZG9mBWJyaWQRMUoyNnJCWFR6aDBvWGZUTFRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfZ8R_-eNpoqtM",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18064308"
+      }
+    },
+    {
+      "name": "Limón Dance Company",
+      "day": "March",
+      "date": "2027-03-24",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/24/limon-dance-company-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17434841"
+      }
+    },
+    {
+      "name": "Tori Kelly",
+      "day": "March",
+      "date": "2027-03-24",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Tori Kelly - God Must Really Love Me World Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/24/tori-kelly-god-must-really-love-me-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1704193/tori-kelly-tickets?skin=acllive&_gl=1*585xrx*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OT",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "18088272"
+      }
+    },
+    {
+      "name": "Gus Dapperton",
+      "day": "March",
+      "date": "2027-03-25",
+      "venue": "Scoot Inn",
+      "time": "5 PM",
+      "billedAs": "Gus Dapperton: 4 Dear Life Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/25/gus-dapperton-4-dear-life-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fgus-dapperton-4-dear-life-tour-austin-texas-03-25-2027%2Fevent%2F3A006555AB5AB3DE%3Futm_medium%3Daffiliate%26fbclid%3DIwY2xjawVMfNVleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlvZndESVNCNFNkQ2NkV3ZzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeTmkySaSgNKtzxN",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17998234"
+      }
+    },
+    {
+      "name": "The Psychedelic Furs",
+      "day": "March",
+      "date": "2027-03-25",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Living Colour"
+      ],
+      "billedAs": "The Psychedelic Furs w/ Living Colour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/25/the-psychedelic-furs-w-living-colour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1608388/the-psychedelic-furs-tickets?skin=acllive&_gl=1*v91eb4*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NM",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17847278"
+      }
+    },
+    {
+      "name": "Bluey's Big Play",
+      "day": "March",
+      "date": "2027-03-26",
+      "venue": "Bass Concert Hall",
+      "time": "6 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/26/blueys-big-play-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17686691"
+      }
+    },
+    {
+      "name": "Bo Staloch",
+      "day": "March",
+      "date": "2027-03-26",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "with": [
+        "Ryman"
+      ],
+      "billedAs": "Bo Staloch - The 'Too Big, Too Big' Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/26/bo-staloch-the-too-big-too-big-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fbo-staloch-the-too-big-too-austin-texas-03-26-2027%2Fevent%2F3A006530B545D8FA%3Futm_medium%3Daffiliate%26fbclid%3DIwY2xjawUfuNpwZG9mBWV4dG4DYWVtAjEwAGJyaWQRMWgwQzdRUUtGeFRBUGllOHlzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeB1hW5P0nnvVIDj0zm8",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17873541"
+      }
+    },
+    {
+      "name": "Cursive",
+      "day": "March",
+      "date": "2027-03-26",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "with": [
+        "Smidley"
+      ],
+      "billedAs": "Cursive w/ Smidley",
+      "page": {
+        "url": "https://do512.com/events/2027/3/26/cursive-w-smidley-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F51517177%2Fcursive-happy-hollow-20th-anniversary-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "18117488"
+      }
+    },
+    {
+      "name": "Feid",
+      "day": "March",
+      "date": "2027-03-26",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "FEID - THE GREEN STAR Tour 2027",
+      "page": {
+        "url": "https://do512.com/events/2027/3/26/feid-the-green-star-tour-2027-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A006564EF1BCEC3?utm_source=moodysite&utm_medium=web&utm_campaign=feid&utm_content=event-details-page&_gl=1*j2atwt*_ga*MTY4MTI4Njk1My4xNzg2NTY2ODk0*_ga_VSC89FKEZX*czE3OTQzMzkyMDUkbzI1JGcxJHQxNzk0MzQwNTcxJGo1MSRsMCRoMA..",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18064525"
+      }
+    },
+    {
+      "name": "Julieta Venegas",
+      "day": "March",
+      "date": "2027-03-26",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Julieta Venegas - Norteña US Tour 2027",
+      "page": {
+        "url": "https://do512.com/events/2027/3/26/julieta-venegas-nortena-us-tour-2027-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1647425/julieta-venegas-tickets?skin=acllive&_gl=1*pp9mrm*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3O",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17949512"
+      }
+    },
+    {
+      "name": "Noah Rinker",
+      "day": "March",
+      "date": "2027-03-27",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "billedAs": "Noah Rinker - Until the Sun Burns Out",
+      "page": {
+        "url": "https://do512.com/events/2027/3/27/noah-rinker-until-the-sun-burns-out-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/noah-rinker-austin-texas-03-27-2027/event/3A006566AC42A1F6?utm_medium=affiliate&fbclid=IwY2xjawVgRH9leHRuA2FlbQIxMABwZG9mBWJyaWQRMUoyNnJCWFR6aDBvWGZUTFRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfFg_3RcEFxik2B2zCqGI7qHo2x_HtlsKdM",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18064311"
+      }
+    },
+    {
+      "name": "Alexisonfire",
+      "day": "March",
+      "date": "2027-03-27",
+      "venue": "Stubb's",
+      "time": "6 PM",
+      "with": [
+        "Poison The Well",
+        "Touché Amoré"
+      ],
+      "billedAs": "ALEXISONFIRE & POISON THE WELL",
+      "page": {
+        "url": "https://do512.com/events/2027/3/27/alexisonfire-poison-the-well-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/alexisonfire-poison-the-well-austin-texas-03-27-2027/event/3A00655BE95D25EE?utm_medium=affiliate&fbclid=IwY2xjawVXBelleHRuA2FlbQIxMABwZG9mBWJyaWQRMVVaZVN4WVY1TlNxYjBBMmRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfbc6m-go2eIZFajCc",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18033349"
+      }
+    },
+    {
+      "name": "Durand Jones & The Indications",
+      "day": "March",
+      "date": "2027-03-27",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Durand Jones & The Indications - Cruisin’ To The Park 2027 Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/27/durand-jones-the-indications-cruisin-to-the-park-2027-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1663526/durand-jones-the-indications-tickets?skin=acllive&_gl=1*8xml6b*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17975198"
+      }
+    },
+    {
+      "name": "BigXthaPlug",
+      "day": "March",
+      "date": "2027-03-28",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "billedAs": "BigXThaPlug - Better Over Time Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/3/28/bigxthaplug-better-over-time-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/bigxthaplug-better-over-time-tour-austin-texas-03-28-2027/event/3A00656393604BC0?utm_medium=affiliate&fbclid=IwY2xjawVoQOxleHRuA2FlbQIxMABwZG9mBWJyaWQRMVBoR1BUdnRxbDVQZUhuTEtzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfpf7HUX0jWcX",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18088281"
+      }
+    },
+    {
+      "name": "40 Fingers",
+      "day": "March",
+      "date": "2027-03-29",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/3/29/40-fingers-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17873555"
+      }
+    },
+    {
+      "name": "Twilight In Concert",
+      "day": "April",
+      "date": "2027-04-01",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvx4O",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-09-10T17:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAvx4O"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "The Growlers",
+      "day": "April",
+      "date": "2027-04-02",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "billedAs": "The Growlers - City Club Live",
+      "page": {
+        "url": "https://do512.com/events/2027/4/2/the-growlers-city-club-live-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-growlers-city-club-live-austin-texas-04-02-2027/event/3A00654FB51ECB80?utm_medium=affiliate&fbclid=IwY2xjawVEgYhleHRuA2FlbQIxMABwZG9mBWJyaWQRMXQ5REtDTDdYWlpKcFh6cGtzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeRFdeM5uclsC8Mz1NC",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17975208"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "April",
+      "date": "2027-04-02",
+      "venue": "Long Center",
+      "time": "7:30 PM",
+      "billedAs": "Jurassic Park in Concert",
+      "page": {
+        "url": "https://do512.com/events/2027/4/2/jurassic-park-in-concert-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087896"
+      }
+    },
+    {
+      "name": "Swan Lake by International Ballet Stars",
+      "day": "April",
+      "date": "2027-04-03",
+      "venue": "Bass Concert Hall",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/3/swan-lake-by-international-ballet-stars-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17342693"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "April",
+      "date": "2027-04-03",
+      "venue": "Long Center",
+      "time": "7:30 PM",
+      "billedAs": "Jurassic Park in Concert",
+      "page": {
+        "url": "https://do512.com/events/2027/4/3/jurassic-park-in-concert-1794848839",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087897"
+      }
+    },
+    {
+      "name": "Travis Garland",
+      "day": "April",
+      "date": "2027-04-03",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/3/travis-garland-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18028469"
+      }
+    },
+    {
+      "name": "Lucky Daye",
+      "day": "April",
+      "date": "2027-04-03",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Lucky Daye - The ALOUD! Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/3/lucky-daye-the-aloud-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1664464/lucky-daye-tickets?skin=acllive&_gl=1*1ynidgv*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1O",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17975203"
+      }
+    },
+    {
+      "name": "Cirque Kalabanté",
+      "day": "April",
+      "date": "2027-04-04",
+      "venue": "Bass Concert Hall",
+      "time": "7 PM",
+      "billedAs": "Cirque Kalabanté WOW: World of Words",
+      "page": {
+        "url": "https://do512.com/events/2027/4/4/cirque-kalabante-wow-world-of-words-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17434847"
+      }
+    },
+    {
+      "name": "We Three",
+      "day": "April",
+      "date": "2027-04-06",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "We Three - She Left for America Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/6/we-three-she-left-for-america-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1644919/we-three-tickets?skin=3ten&_gl=1*11dxhts*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3NT",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17952169"
+      }
+    },
+    {
+      "name": "Water for Elephants",
+      "day": "April",
+      "date": "2027-04-06",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/4/6/water-for-elephants-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106845"
+      }
+    },
+    {
+      "name": "Ricky Montgomery",
+      "day": "April",
+      "date": "2027-04-07",
+      "venue": "Scoot Inn",
+      "time": "5:30 PM",
+      "billedAs": "Ricky Montgomery: The Monty Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/7/ricky-montgomery-the-monty-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/ricky-montgomery-the-monty-tour-austin-texas-04-07-2027/event/3A00655AF09D54B1?utm_medium=affiliate&fbclid=IwY2xjawVjFclleHRuA2FlbQIxMABwZG9mBWJyaWQRMWZhVzJVbGxScXJrRjJyQzlzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfNieFCm2qQfPco",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18074181"
+      }
+    },
+    {
+      "name": "Rio Romeo",
+      "day": "April",
+      "date": "2027-04-07",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Rio Romeo - Personal Slot Machine Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/7/rio-romeo-personal-slot-machine-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088278"
+      }
+    },
+    {
+      "name": "Dogpark",
+      "day": "April",
+      "date": "2027-04-09",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "with": [
+        "Rose Hips"
+      ],
+      "billedAs": "Dogpark w/ The Rose Hips",
+      "page": {
+        "url": "https://do512.com/events/2027/4/9/dogpark-w-the-rose-hips-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/dogpark-austin-texas-04-09-2027/event/3A006555B1BFC4F3?utm_medium=affiliate&fbclid=IwY2xjawVMfW5leHRuA2FlbQIxMABwZG9mBWJyaWQRMWlvZndESVNCNFNkQ2NkV3ZzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEe7kuF5DEhW8L9wRkovYkc_NszxyPBvSf-nj4t-",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17998247"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "April",
+      "date": "2027-04-09",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Mahler's 9th",
+      "page": {
+        "url": "https://do512.com/events/2027/4/9/mahlers-9th-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087902"
+      }
+    },
+    {
+      "name": "Julian Lage Quartet",
+      "day": "April",
+      "date": "2027-04-10",
+      "venue": "Paramount Theatre",
+      "time": "5:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/10/julian-lage-quartet-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17952225"
+      }
+    },
+    {
+      "name": "Missio",
+      "day": "April",
+      "date": "2027-04-10",
+      "venue": "Come and Take It Live",
+      "time": "6 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZIvt",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-08-14T14:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAZIvt"
+      },
+      "unlisted": "2026-11-29"
+    },
+    {
+      "name": "Clap Your Hands Say Yeah",
+      "day": "April",
+      "date": "2027-04-10",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/10/clap-your-hands-say-yeah-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F74237521%2Fclap-your-hands-say-yeah-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "18120923"
+      }
+    },
+    {
+      "name": "CHVRCHES",
+      "day": "April",
+      "date": "2027-04-10",
+      "venue": "Moody Amphitheater",
+      "time": "7 PM",
+      "billedAs": "CHVRCHES LIVE 2027",
+      "page": {
+        "url": "https://do512.com/events/2027/4/10/chvrches-live-2027-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/chvrches-live-2027-austin-texas-04-10-2027/event/3A006570E17E961D?utm_medium=affiliate&fbclid=IwY2xjawVpiLRleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlYM0IwbTFab2Z0TEIyUjVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfHDGxuG6irnqghM4qecyVWhyVhp",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18090654"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "April",
+      "date": "2027-04-10",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Mahler's 9th",
+      "page": {
+        "url": "https://do512.com/events/2027/4/10/mahler-s-9th-1794849097",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087903"
+      }
+    },
+    {
+      "name": "Julian Lage Quartet",
+      "day": "April",
+      "date": "2027-04-10",
+      "venue": "Paramount Theatre",
+      "time": "9 PM",
+      "billedAs": "Julian Lage Quartet (Late Show)",
+      "page": {
+        "url": "https://do512.com/events/2027/4/10/julian-lage-quartet-late-show-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17952230"
+      }
+    },
+    {
+      "name": "Bryce Crawford",
+      "day": "April",
+      "date": "2027-04-12",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "billedAs": "Bryce Crawford - Not Your Average Jesus Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/12/bryce-crawford-not-your-average-jesus-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18064231"
+      }
+    },
+    {
+      "name": "Getdown Services",
+      "day": "April",
+      "date": "2027-04-13",
+      "venue": "Antone's",
+      "time": "7 PM",
+      "with": [
+        "Antony Szmierek"
+      ],
+      "billedAs": "Getdown Services w/ Antony Szmierek",
+      "page": {
+        "url": "https://do512.com/events/2027/4/13/getdown-services-w-antony-szmierek-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fgetdown-services-w-antony-szmierek-austin-texas-04-13-2027%2Fevent%2F3A006566994C7C58%3F",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18133393"
+      }
+    },
+    {
+      "name": "Def Leppard",
+      "day": "April",
+      "date": "2027-04-13",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "Goo Goo Dolls",
+        "The Struts"
+      ],
+      "billedAs": "Def Leppard & Goo Goo Dolls",
+      "page": {
+        "url": "https://do512.com/events/2027/4/13/def-leppard-goo-goo-dolls-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A00654299C4A3DB?utm_source=moodysite&utm_medium=web&utm_campaign=def-leppard-%26-goo-goo-dolls-&utm_content=event-details-page",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17936511"
+      }
+    },
+    {
+      "name": "Matt Mathews",
+      "day": "April",
+      "date": "2027-04-15",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "billedAs": "Matt Mathews - Not What I Ordered World Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/15/matt-mathews-not-what-i-ordered-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1445965/matt-mathews-tickets?skin=acllive&_gl=1*117ul5q*_gcl_au*MTMzNjQ3NDU0NS4xNzcyNDc0Nzg1*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3NzkxMjQ4ODMkbzQyNSRnMSR0MTc3OTEyNTIyNSRqMTkkbDAkaDA.*_ga_WE38K849S4*czE3NzkxMjQ4ODM?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17369535"
+      }
+    },
+    {
+      "name": "Tinashe",
+      "day": "April",
+      "date": "2027-04-15",
+      "venue": "Moody Amphitheater",
+      "time": "7 PM",
+      "billedAs": "TINASHE - THE SHOW MUST GO ON",
+      "page": {
+        "url": "https://do512.com/events/2027/4/15/tinashe-the-show-must-go-on-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Ftinashe-the-show-must-go-on-austin-texas-04-15-2027%2Fevent%2F3A006550880268B8%3Futm_medium%3Daffiliate%26fbclid%3DIwY2xjawVDLfRleHRuA2FlbQIxMABwZG9mBWJyaWQRMTRiYUQ4bGJXWVM1Y1BqZkhzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEe-1FtUcdI2-pJXYoxt",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17971949"
+      }
+    },
+    {
+      "name": "Matt Mathews",
+      "day": "April",
+      "date": "2027-04-15",
+      "venue": "ACL Live",
+      "time": "10:15 PM",
+      "billedAs": "Matt Mathews - Not What I Ordered World Tour (Late Show)",
+      "page": {
+        "url": "https://do512.com/events/2027/4/15/matt-mathews-not-what-i-ordered-world-tour-late-show-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1454992/matt-mathews-tickets?skin=acllive&_gl=1*1s6l24q*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3ODUyNTk0MjgkbzQ3NSRnMCR0MTc4NTI1OTQ0MyRqNDUkbDAkaDA.?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17661691"
+      }
+    },
+    {
+      "name": "DJ Shadow",
+      "day": "April",
+      "date": "2027-04-16",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "DJ Shadow Celebrates 30 Years of Endtroducing",
+      "page": {
+        "url": "https://do512.com/events/2027/4/16/dj-shadow-celebrates-30-years-of-endtroducing-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1704188/dj-shadow-tickets?skin=acllive&_gl=1*1nbtj2y*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OT",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "18088274"
+      }
+    },
+    {
+      "name": "Sasha Keable",
+      "day": "April",
+      "date": "2027-04-17",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "billedAs": "Sasha Keable - Act Right Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/17/sasha-keable-act-right-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/sasha-keable-act-right-tour-austin-texas-04-17-2027/event/3A00656CC7E14D6A?utm_medium=affiliate&fbclid=IwY2xjawVphb5leHRuA2FlbQIxMABwZG9mBWJyaWQRMWlYM0IwbTFab2Z0TEIyUjVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfmWyD77gXO_hIj5GvY",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18090620"
+      }
+    },
+    {
+      "name": "Mei Semones",
+      "day": "April",
+      "date": "2027-04-17",
+      "venue": "Mohawk",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/17/mei-semones-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F72355610%2Fmei-semones-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17950207"
+      }
+    },
+    {
+      "name": "Babes In Canyon",
+      "day": "April",
+      "date": "2027-04-17",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Babes In Canyon - Whispers & Echoes Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/17/babes-in-canyon-whispers-echoes-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18069540"
+      }
+    },
+    {
+      "name": "Noga Erez",
+      "day": "April",
+      "date": "2027-04-18",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "billedAs": "Noga Erez - Duck Season Tour 2027",
+      "page": {
+        "url": "https://do512.com/events/2027/4/18/noga-erez-duck-season-tour-2027-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/noga-erez-duck-season-tour-2027-austin-texas-04-18-2027/event/3A00656AABFFB3FE?utm_medium=affiliate&fbclid=IwY2xjawVkMWVleHRuA2FlbQIxMABwZG9mBWJyaWQRMUpjeHkzUTUzZXBMYlBMbGFzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfoFyDVXUh-94rl",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18078461"
+      }
+    },
+    {
+      "name": "Bonnie ‘Prince' Billy",
+      "day": "April",
+      "date": "2027-04-19",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/19/bonnie-prince-billy-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17884893"
+      }
+    },
+    {
+      "name": "Bonnie ‘Prince' Billy",
+      "day": "April",
+      "date": "2027-04-20",
+      "venue": "Paramount Theatre",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/20/bonnie-prince-billy-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17884907"
+      }
+    },
+    {
+      "name": "Saint Levant",
+      "day": "April",
+      "date": "2027-04-20",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/20/saint-levant-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/saint-levant-afandi-world-tour-austin-texas-04-20-2027/event/3A0064E88E004B8E?utm_medium=affiliate&fbclid=IwY2xjawUD9GFwZG9mBWV4dG4DYWVtAjEwAGJyaWQRMWlYQjRaaXVSM3VTYkxHMVFzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEefbau-Nui0rDaA8",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17794669"
+      }
+    },
+    {
+      "name": "Ben Folds",
+      "day": "April",
+      "date": "2027-04-20",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Ben Folds Five On Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/20/ben-folds-five-on-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1666236/ben-folds-five-on-tour-tickets?skin=acllive&_gl=1*1tzstec*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17979114"
+      }
+    },
+    {
+      "name": "Jhené Aiko",
+      "day": "April",
+      "date": "2027-04-22",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "with": [
+        "H.E.R.",
+        "Swae Lee",
+        "Karri"
+      ],
+      "billedAs": "Jhené Aiko - Ark to Agartha",
+      "page": {
+        "url": "https://do512.com/events/2027/4/22/jhene-aiko-ark-to-agartha-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A00656D1B7EC8F7?utm_source=sfmc&utm_medium=email&utm_campaign=jhen%C3%A9-aiko&utm_content=venue-presale&_gl=1*1vwxsey*_ga*MTY4MTI4Njk1My4xNzg2NTY2ODk0*_ga_VSC89FKEZX*czE3OTQ5NDM1NTQkbzI3JGcxJHQxNzk0OTQzNTU3JGo2MCRsMCRoM",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18090675"
+      }
+    },
+    {
+      "name": "Paloma Morphy",
+      "day": "April",
+      "date": "2027-04-22",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "with": [
+        "LUEME"
+      ],
+      "billedAs": "Paloma Morphy w/ LUEME",
+      "page": {
+        "url": "https://do512.com/events/2027/4/22/paloma-morphy-w-lueme-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1566212/paloma-morphy-tickets?skin=3ten?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17739240"
+      }
+    },
+    {
+      "name": "Shygirl",
+      "day": "April",
+      "date": "2027-04-23",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "billedAs": "Shygirl - SWALLOW! Live",
+      "page": {
+        "url": "https://do512.com/events/2027/4/23/shygirl-swallow-live-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/shygirl-swallow-live-austin-texas-04-23-2027/event/3A006549B0F4256E?utm_medium=affiliate&fbclid=IwY2xjawU7aflleHRuA2FlbQIxMABwZG9mBWJyaWQRMU9UNzQ2UFA1Y0ZPdkxoT1lzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeDejuOMMFTNnaPW3W4LCmJx76",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17952193"
+      }
+    },
+    {
+      "name": "Monkeys On A String",
+      "day": "April",
+      "date": "2027-04-23",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/23/monkeys-on-a-string-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1633331/monkeys-on-a-string-tickets?skin=3ten&_gl=1*1vy40a0*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17900607"
+      }
+    },
+    {
+      "name": "Wilco",
+      "day": "April",
+      "date": "2027-04-24",
+      "venue": "Moody Amphitheater",
+      "time": "6 PM",
+      "billedAs": "An Evening with Wilco",
+      "page": {
+        "url": "https://do512.com/events/2027/4/24/an-evening-with-wilco-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A006576E5A8D6F8%3Futm_campaign%3DAdv-3790893%26utm_source%3Ddo512.com%26utm_medium%3Dother_med_ln_digital",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18116854"
+      }
+    },
+    {
+      "name": "Midnight Generation",
+      "day": "April",
+      "date": "2027-04-24",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "billedAs": "Midnight Generation - Rooted Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/24/midnight-generation-rooted-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/midnight-generation-rooted-tour-2027-austin-texas-04-24-2027/event/3A00656201D5F224?utm_medium=affiliate&fbclid=IwY2xjawVgV_pleHRuA2FlbQIxMABwZG9mBWJyaWQRMThlZmF4V3dLRzBnTUhRNFhzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfFDhDzDV1",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18064537"
+      }
+    },
+    {
+      "name": "Alaska Thunderf**k",
+      "day": "April",
+      "date": "2027-04-24",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Alaska Thunderfuck - The Revolution Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/24/alaska-thunderfuck-the-revolution-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1608421/alaska-thunderfuck-tickets?skin=3ten&_gl=1*1sgluq4*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3?cid=usaffdostuff",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17847288"
+      }
+    },
+    {
+      "name": "Trampled by Turtles",
+      "day": "April",
+      "date": "2027-04-24",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/24/trampled-by-turtles-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18064254"
+      }
+    },
+    {
+      "name": "Calvin Harris",
+      "day": "April",
+      "date": "2027-04-25",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Calvin Harris North America 2027 Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/25/calvin-harris-north-america-2027-tour-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17952281"
+      }
+    },
+    {
+      "name": "Terrian",
+      "day": "April",
+      "date": "2027-04-25",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Terrian - Big Mad World Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/25/terrian-big-mad-world-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1621791/terrian-tickets?skin=3ten&_gl=1*1rupeq7*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm40QWFBcHNURUFMd193Y0I.*_gcl_dc*R0NMLjE3ODc1OTI3NTg",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17877242"
+      }
+    },
+    {
+      "name": "Brooke Alexx",
+      "day": "April",
+      "date": "2027-04-27",
+      "venue": "Mohawk",
+      "time": "5:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/27/brooke-alexx-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F55415672%2Fbrooke-alexxdream-girl-tour-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17884547"
+      }
+    },
+    {
+      "name": "DIIV",
+      "day": "April",
+      "date": "2027-04-27",
+      "venue": "Mohawk",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/4/27/diiv-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F41149707%2Fdiiv-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "18131528"
+      }
+    },
+    {
+      "name": "Jesse & Joy",
+      "day": "April",
+      "date": "2027-04-27",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Jesse & Joy - El Amor De Mexico",
+      "page": {
+        "url": "https://do512.com/events/2027/4/27/jesse-joy-el-amor-de-mexico-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "17998201"
+      }
+    },
+    {
+      "name": "Death Becomes Her",
+      "day": "April",
+      "date": "2027-04-27",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/4/27/death-becomes-her-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106903"
+      }
+    },
+    {
+      "name": "Goldie Boutilier",
+      "day": "April",
+      "date": "2027-04-29",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "with": [
+        "Cailin Russo"
+      ],
+      "billedAs": "Goldie Boutilier - The Godmother Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/4/29/goldie-boutilier-the-godmother-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/goldie-boutilier-the-godmother-tour-austin-texas-04-29-2027/event/3A006564AADE6AEF?utm_campaign=Adv-3755801&utm_source=do512.com&utm_medium=other_med_ln_digital",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18078477"
+      }
+    },
+    {
+      "name": "Pokey LaFarge",
+      "day": "May",
+      "date": "2027-05-02",
+      "venue": "Mohawk",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/5/2/pokey-lafarge-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F72977656%2Fpokey-lafarge-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "18008566"
+      }
+    },
+    {
+      "name": "Michael Shannon",
+      "day": "May",
+      "date": "2027-05-03",
+      "venue": "ACL Live",
+      "time": "7 PM",
+      "with": [
+        "Jason Narducy"
+      ],
+      "billedAs": "Michael Shannon & Jason Narducy play R.E.M's Document",
+      "page": {
+        "url": "https://do512.com/events/2027/5/3/michael-shannon-jason-narducy-play-rems-document-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1629569/michael-shannon-jason-narducy-and-friends-play-rems-document-tickets?skin=acllive&_gl=1*ffgli9*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17900588"
+      }
+    },
+    {
+      "name": "Mass of the Fermenting Dregs",
+      "day": "May",
+      "date": "2027-05-05",
+      "venue": "Mohawk",
+      "time": "6:30 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/5/5/mass-of-the-fermenting-dregs-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://etix.prf.hn/click/camref:1011l3GdWo/pubref:dostuff/destination:https%3A%2F%2Fwww.etix.com%2Fticket%2Fp%2F79441060%2Fmass-of-the-fermenting-dregs-iwaouthe-tour-austin-resound-presents",
+        "at": "Etix"
+      },
+      "sources": {
+        "do512": "17724305"
+      }
+    },
+    {
+      "name": "Remi Wolf",
+      "day": "May",
+      "date": "2027-05-06",
+      "venue": "Moody Amphitheater",
+      "time": "7 PM",
+      "with": [
+        "Annabelle Dinda"
+      ],
+      "billedAs": "Remi Wolf: The Mud Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/5/6/remi-wolf-the-mud-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/remi-wolf-the-mud-tour-austin-texas-05-06-2027/event/3A006548ED31C5A0?utm_medium=affiliate&fbclid=IwY2xjawU5_PpleHRuA2FlbQIxMABwZG9mBWJyaWQRMUw4VHFseTlUeFBvV3VicXdzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEekLnNeAI6ZbtReTy6T_UrGw",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17949521"
+      }
+    },
+    {
+      "name": "49 Winchester",
+      "day": "May",
+      "date": "2027-05-06",
+      "venue": "Stubb's",
+      "time": "7 PM",
+      "billedAs": "49 Winchester: Chnge of Plans Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/5/6/49-winchester-chnge-of-plans-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/49-winchester-change-of-plans-tour-austin-texas-05-06-2027/event/3A00654FA923A900?utm_medium=affiliate&fbclid=IwY2xjawVEghtleHRuA2FlbQIxMABwZG9mBWJyaWQRMXQ5REtDTDdYWlpKcFh6cGtzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEekaKXjU6L0Q",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17975210"
+      }
+    },
+    {
+      "name": "The Wombats",
+      "day": "May",
+      "date": "2027-05-07",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/5/7/the-wombats-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-wombats-a-guide-to-love-austin-texas-05-07-2027/event/3A00654FEC098749?utm_medium=affiliate&fbclid=IwY2xjawVDLq1leHRuA2FlbQIxMABwZG9mBWJyaWQRMTRiYUQ4bGJXWVM1Y1BqZkhzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeViY2jTWHTlPu13yv3",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17971952"
+      }
+    },
+    {
+      "name": "Carly Rae Jepsen",
+      "day": "May",
+      "date": "2027-05-07",
+      "venue": "Moody Amphitheater",
+      "time": "7:30 PM",
+      "with": [
+        "Sarah Kinsley"
+      ],
+      "billedAs": "Carly Rae Jepsen: Day and Night Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/5/7/carly-rae-jepsen-day-and-night-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/carly-rae-jepsen-day-and-night-austin-texas-05-07-2027/event/3A00653EBB77F9AC?utm_medium=affiliate&fbclid=IwY2xjawUre9BleHRuA2FlbQIxMABwZG9mBWJyaWQRMXg5TVNjbXlNQ081NVdHdUdzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEeoFWz3UCBMIeegi",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17910377"
+      }
+    },
+    {
+      "name": "BUNT.",
+      "day": "May",
+      "date": "2027-05-07",
+      "venue": "Concourse Project",
+      "time": "8 PM",
+      "billedAs": "BUNT. at The Concourse Project (Outdoors)",
+      "page": {
+        "url": "https://do512.com/events/2027/5/7/bunt-at-the-concourse-project-outdoors-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/BUNT-at-The-Concourse-Project-Outdoors/709312?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "17997816"
+      }
+    },
+    {
+      "name": "David Foster",
+      "day": "May",
+      "date": "2027-05-08",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "with": [
+        "Katharine McPhee"
+      ],
+      "billedAs": "An Intimate Evening with David Foster & Katharine McPhee",
+      "page": {
+        "url": "https://do512.com/events/2027/5/8/an-intimate-evening-with-david-foster-katharine-mcphee-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.axs.com/events/1635053/an-intimate-evening-with-david-foster-katharine-mcphee-tickets?skin=acllive&_gl=1*1ey4g6r*_gcl_aw*R0NMLjE3ODc1OTI3NTguQ2owS0NRancxNl9VQmhDcUFSSXNBSWRPYVh4QnNlMmd5Vjd5NUZFWVRNcWVfQTdPMWlyRDhfd1VXb0RUZUUwUDNCVjdaMklNT2p5Rm",
+        "at": "AXS"
+      },
+      "sources": {
+        "do512": "17905363"
+      }
+    },
+    {
+      "name": "Chris Mitchell",
+      "day": "May",
+      "date": "2027-05-09",
+      "venue": "Scoot Inn",
+      "time": "5 PM",
+      "billedAs": "Chris Mitchell: Begging For Sax II",
+      "page": {
+        "url": "https://do512.com/events/2027/5/9/chris-mitchell-begging-for-sax-ii-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/chris-mitchell-begging-for-sax-ii-austin-texas-05-09-2027/event/3A0064DEA6A397B8?utm_medium=affiliate&fbclid=IwY2xjawVppNdleHRuA2FlbQIxMABwZG9mBWJyaWQRMWFVSW9LZnN2WTFkekNaQXBzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEffsgAF9-J67K",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18091217"
+      }
+    },
+    {
+      "name": "The Chats",
+      "day": "May",
+      "date": "2027-05-11",
+      "venue": "Scoot Inn",
+      "time": "5 PM",
+      "with": [
+        "Chain Whip",
+        "GYMSHORTS"
+      ],
+      "billedAs": "The Chats w/ Chain Whip & Gymshorts",
+      "page": {
+        "url": "https://do512.com/events/2027/5/11/the-chats-w-chain-whip-gymshorts-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-chats-us-tour-2027-austin-texas-05-11-2027/event/3A00655AE5D7391C?utm_medium=affiliate&fbclid=IwY2xjawVYVf5leHRuA2FlbQIxMABwZG9mBWJyaWQRMWIyTkRBb29HUnd6THJ0V1FzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfVmBWR1LC8-5TP2pVFJgp9Z",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18038394"
+      }
+    },
+    {
+      "name": "Angine de Poitrine",
+      "day": "May",
+      "date": "2027-05-11",
+      "venue": "Moody Amphitheater",
+      "time": "8 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/5/11/angine-de-poitrine-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/angine-de-poitrine-austin-texas-05-11-2027/event/3A006554D81D2F63?utm_medium=affiliate&fbclid=IwY2xjawVF0xBleHRuA2FlbQIxMABwZG9mBWJyaWQRMWtQb2NIcHpXNmlhSElFT1dzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEezfQ7T-ZXJxk8tf0dfghucoK5Eg",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17979131"
+      }
+    },
+    {
+      "name": "Dylan Gossett",
+      "day": "May",
+      "date": "2027-05-13",
+      "venue": "Moody Amphitheater",
+      "time": "8 PM",
+      "billedAs": "Dylan Gossett - The Ramblin Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/5/13/dylan-gossett-the-ramblin-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fdylan-gossett-the-ramblin-tour-2027-austin-texas-05-13-2027%2Fevent%2F3A006541BB741D0D%3Futm_medium%3Daffiliate%26fbclid%3DIwY2xjawUswLJleHRuA2FlbQIxMABwZG9mBWJyaWQRMW5PbFlvd3NRN2t2UVFjS0lzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEejsrUAZ_KL",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17915361"
+      }
+    },
+    {
+      "name": "Niall Horan",
+      "day": "May",
+      "date": "2027-05-14",
+      "venue": "Moody Center",
+      "time": "7 PM",
+      "billedAs": "Niall Horan - Dinner Party Live on Tour",
+      "page": {
+        "url": "https://do512.com/events/2027/5/14/niall-horan-dinner-party-live-on-tour-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/3A0064A7E5175AFD?CAMEFROM=CFC_MOODY_CENTER_WEB_MOODYSITE_NIALLHORAN",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17339117"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "May",
+      "date": "2027-05-14",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Ode to Joy",
+      "page": {
+        "url": "https://do512.com/events/2027/5/14/ode-to-joy-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087951"
+      }
+    },
+    {
+      "name": "Mau P (Extended Set)",
+      "day": "May",
+      "date": "2027-05-15",
+      "venue": "Concourse Project",
+      "time": "8 PM",
+      "billedAs": "Mau P (Extended Set) at The Concourse Project (Outdoors)",
+      "page": {
+        "url": "https://do512.com/events/2027/5/15/mau-p-extended-set-at-the-concourse-project-outdoors-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://wl.eventim.us/event/Mau-P-Extended-Set-at-The-Concourse-Project-Outdoors/709719?afflky=TheConcourseProject",
+        "at": "Eventim"
+      },
+      "sources": {
+        "do512": "18137948"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "May",
+      "date": "2027-05-15",
+      "venue": "Long Center",
+      "time": "8 PM",
+      "billedAs": "Ode to Joy",
+      "page": {
+        "url": "https://do512.com/events/2027/5/15/ode-to-joy-1794849914",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18087982"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "May",
+      "date": "2027-05-19",
+      "venue": "Bass Concert Hall",
+      "page": {
+        "url": "https://do512.com/events/2027/5/19/harry-potter-and-the-cursed-child-tickets",
+        "at": "Do512"
+      },
+      "genre": "theatre",
+      "sources": {
+        "do512": "17106931"
+      }
+    },
+    {
+      "name": "Marsh",
+      "day": "May",
+      "date": "2027-05-21",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/5/21/marsh-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/marsh-austin-texas-05-21-2027/event/3A00656DEC9BCB09?utm_medium=affiliate&fbclid=IwY2xjawVphutleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlYM0IwbTFab2Z0TEIyUjVzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfYNt73EHHxOA696fXDUbpiAPSTBoACforLe2YYUY",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "18090625"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "May",
+      "date": "2027-05-21",
+      "venue": "Long Center",
+      "time": "7:30 PM",
+      "billedAs": "Star Wars: the Force Awakens in Concert",
+      "page": {
+        "url": "https://do512.com/events/2027/5/21/star-wars-the-force-awakens-in-concert-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088009"
+      }
+    },
+    {
+      "name": "The Austin Symphony",
+      "day": "May",
+      "date": "2027-05-22",
+      "venue": "Long Center",
+      "time": "7:30 PM",
+      "billedAs": "Star Wars: the Force Awakens in Concert",
+      "page": {
+        "url": "https://do512.com/events/2027/5/22/star-wars-the-force-awakens-in-concert-1794850082",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088011"
+      }
+    },
+    {
+      "name": "Xana",
+      "day": "May",
+      "date": "2027-05-25",
+      "venue": "3TEN",
+      "time": "8 PM",
+      "billedAs": "Xana - Where Else Would I Go?",
+      "page": {
+        "url": "https://do512.com/events/2027/5/25/xana-where-else-would-i-go-tickets",
+        "at": "Do512"
+      },
+      "sources": {
+        "do512": "18088277"
+      }
+    },
+    {
+      "name": "Nsqk",
+      "day": "May",
+      "date": "2027-05-28",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "page": {
+        "url": "https://do512.com/events/2027/5/28/nsqk-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/nsqk-austin-texas-05-28-2027/event/3A006555F13B620A?utm_medium=affiliate&fbclid=IwY2xjawVMfcpleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlvZndESVNCNFNkQ2NkV3ZzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEe4IIqRvF1f6vISHOhSpWD0bs00wUJ1hab3ixRMALw",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17998249"
+      }
+    },
+    {
+      "name": "Israel Nash",
+      "day": "May",
+      "date": "2027-05-28",
+      "venue": "Antone's",
+      "time": "7 PM",
+      "billedAs": "RESCHEDULED - Israel Nash w/ Mid America",
+      "page": {
+        "url": "https://do512.com/events/2027/5/28/israel-nash-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fisrael-nash-austin-texas-11-14-2026%2Fevent%2F3A0064B3D945FC4A",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "do512": "17378362"
+      }
+    }
+  ],
+  "dayMeta": {
+    "March": {
+      "date": "Mar 2027"
+    },
+    "April": {
+      "date": "Apr 2027"
+    },
+    "May": {
+      "date": "May 2027"
+    }
+  },
+  "venues": {
+    "Paramount Theatre": "https://maps.google.com/?q=Paramount+Theatre,+713+Congress+Ave,+Austin",
+    "Bass Concert Hall": "https://maps.google.com/?q=Bass+Concert+Hall,+2350+Robert+Dedman+Dr,+Austin",
+    "3TEN": "https://maps.google.com/?q=3TEN+ACL+Live,+310+Willie+Nelson+Blvd,+Austin",
+    "ACL Live": "https://maps.google.com/?q=ACL+Live+at+the+Moody+Theater,+310+W+Willie+Nelson+Blvd,+Austin",
+    "Concourse Project": "https://maps.google.com/?q=The+Concourse+Project,+8509+Burleson+Rd,+Austin",
+    "Moody Center": "https://maps.google.com/?q=Moody+Center,+2001+Robert+Dedman+Dr,+Austin",
+    "Long Center": "https://maps.google.com/?q=Long+Center+for+the+Performing+Arts,+701+W+Riverside+Dr,+Austin",
+    "Scoot Inn": "https://maps.google.com/?q=Historic+Scoot+Inn,+1308+E+4th+St,+Austin",
+    "Antone's": "https://maps.google.com/?q=Antone's+Nightclub,+305+E+5th+St,+Austin",
+    "Come and Take It Live": "https://maps.google.com/?q=Come+and+Take+It+Live%2C+2015+E.+Riverside+Dr%2C+Austin%2C+TX",
+    "Stubb's": "https://maps.google.com/?q=Stubb's+Waller+Creek+Amphitheater,+801+Red+River+St,+Austin",
+    "LifeFamily Austin": "https://maps.google.com/?q=LifeFamily+Austin%2C+8901+State+Hwy+71%2C+Austin%2C+TX",
+    "Mohawk": "https://maps.google.com/?q=Mohawk+Austin,+912+Red+River+St,+Austin",
+    "Sagebrush": "https://maps.google.com/?q=Sagebrush%2C+5500+S+Congress+Ave%2C+Austin%2C+TX",
+    "Radio/East": "https://maps.google.com/?q=Radio%2FEast%2C+3504+Montopolis+Dr%2C+Austin%2C+TX",
+    "Moody Amphitheater": "https://maps.google.com/?q=Moody+Amphitheater+at+Waterloo+Park,+Austin"
+  },
+  "meta": {
+    "announcementStatus": "scheduled",
+    "researchedAt": "2026-11-30",
+    "sources": [
+      "https://do512.com/",
+      "https://data.jambase.com/",
+      "https://developer.ticketmaster.com/"
+    ],
+    "feed": {
+      "generatedAt": "2026-11-30T17:31:23.146Z",
+      "counts": {
+        "do512": 340,
+        "jambase": 0,
+        "ticketmaster": 0,
+        "jambaseCalls": 0,
+        "merged": 336,
+        "inAnotherFest": 1,
+        "movedPerJamBaseOnly": 0,
+        "keptFromBefore": 672,
+        "newlyUnlisted": 5
+      },
+      "problems": []
+    },
+    "note": "Generated by scripts/season-feed.mjs; do not hand-edit shows (a re-run keeps names, never overwrites a past show). Plan: claude-plans/2026-11-29-season-2027/PLAN.md."
+  },
+  "days": {}
+}

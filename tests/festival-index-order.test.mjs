@@ -12,11 +12,15 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const index = JSON.parse(readFileSync(join(ROOT, 'data/festivals/index.json'), 'utf8'));
+// City seasons (kind: "season") are not festivals in date order: the lists put
+// them after the festivals under their own head, and one is never the default
+// (claude-plans/2026-09-25-season-v0/UX.md, decision 9).
+const festivals = index.filter((f) => f.kind !== 'season');
 
 test('index.json: upcoming festivals first and soonest first, then archived ones, most recent first', () => {
-  const firstPast = index.findIndex((f) => f.status === 'archived');
-  const live = firstPast === -1 ? index : index.slice(0, firstPast);
-  const past = firstPast === -1 ? [] : index.slice(firstPast);
+  const firstPast = festivals.findIndex((f) => f.status === 'archived');
+  const live = firstPast === -1 ? festivals : festivals.slice(0, firstPast);
+  const past = firstPast === -1 ? [] : festivals.slice(firstPast);
   assert.ok(past.every((f) => f.status === 'archived'), `a live festival sits among the archived ones: ${past.filter((f) => f.status !== 'archived').map((f) => f.id).join(', ')}`);
   const asc = live.map((f) => f.startsOn);
   assert.deepEqual(asc, [...asc].sort(), 'upcoming festivals in date order');
@@ -29,6 +33,6 @@ test('the default festival is the soonest one that has not been archived', async
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => structuredClone(index) });
   const { loadFestivalIndex, defaultFestivalId } = await import('../js/festivals.js');
   try { await loadFestivalIndex(); } finally { globalThis.fetch = realFetch; }
-  const soonest = index.filter((f) => f.status !== 'archived').sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
+  const soonest = festivals.filter((f) => f.status !== 'archived').sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
   assert.equal(defaultFestivalId(), soonest.id);
 });

@@ -34,6 +34,13 @@ So **no test runs on the machine's clock by accident.**
    every kind of hour the live festivals have, so the smoke can't flake by the hour.
    When the smoke goes red, something really breaks at that hour.
 
+4. **A city season is made of dates, so its tests must pass on any date.** A season
+   helper that defaults to "now" (`seasonLine`, `festRow`, `festPlaceLine`,
+   `seasonLead`, `appendPairs`) gets its moment from the test, never the clock.
+   `tests/season-dates.test.mjs` holds it: it runs every test file that mentions a
+   season again at moments after the data's seasons have ended (the day after Winter
+   '27, and a year after the last), and each run must pass.
+
 `tests/test-clocks.test.mjs` keeps this true. It fails when the script loses the pin,
 when a CI step runs the unit suite around it, when a browser test launches its own
 browser, or when any file but the smoke takes the machine's clock.

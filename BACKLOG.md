@@ -66,8 +66,10 @@ DEVLOG.
    straight in, it is 1,300+ commits behind), Our picks, and a reference
    tab with the grounds, venue maps and everyone's notes (Kevin's Pen,
    2026-09-26).
-2. City seasons: a whole city's shows by season. Austin v0 lives on the
-   unmerged branch `seasons/austin-v0` (LEDGER 31).
+2. City seasons: a whole city's shows by season. Austin went onto main in
+   PR #108 (2026-11-29), theatre included; the 2027 plan that adds
+   Dallas–Fort Worth and the upkeep is
+   `claude-plans/2026-11-29-season-2027/PLAN.md`.
 3. The iOS and Android app: `claude-plans/2026-09-29-native-apps-stack.md`
    (NOW.md has the next step).
 4. Add a show the festival file doesn't know
