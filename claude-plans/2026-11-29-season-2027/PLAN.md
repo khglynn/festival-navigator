@@ -64,10 +64,16 @@ fall as tours announce.
   route; `do214.com/venues/<slug>/__data.json?page=N` works (devalue-encoded,
   10 a page, unofficial). **Its robots.txt disallows GPTBot and ClaudeBot and
   sets `ai-train=no`**, so whether to read it is one of Kevin's calls (pick:
-  not without DoStuff's OK; JamBase + Ticketmaster + Edmtrain instead).
+  not without DoStuff's OK; JamBase + Ticketmaster instead, and a note to
+  DoStuff for Kevin to send).
   Electronic rooms on Do214: Silo, It'll Do, Ctrl Room, Ductwork, AM/FM;
-  Edmtrain fills Sounders and the Green Elephant. Stereo Live Dallas lists
-  nothing anywhere (dormant?). Dickies Arena isn't on Do214.
+  Sounders and the Green Elephant were only on Edmtrain. With Do214 and
+  Edmtrain both out, check the first keyed run's room list for these small
+  clubs. Stereo Live Dallas lists nothing anywhere (dormant?). Dickies
+  Arena isn't on Do214.
+- **Not Edmtrain** (read 2026-12-02): its API terms forbid combining its
+  events with other sources in a discovery service, showing them more than
+  24 hours old, and storing past events, which is everything the feed does.
 - **Never:** Resident Advisor (robots.txt refuses Claude).
 
 ## Upkeep: three loops, AI only on a change
@@ -141,9 +147,11 @@ it needs, since lineups move.
 
 1. **Seasons onto main: done in PR #108** (2026-11-29): `seasons/austin-v0`
    merged onto main, theatre added, the Do512 feed run through Fall '27.
-   Still open from this step: generalise the feed to a city config (Austin,
-   DFW), take the index out of the app shell, and the keyed run (JamBase,
-   Ticketmaster), which goes with the scheduled job.
+   The feed takes a city since 2026-12-02 (`scripts/season-cities.mjs`:
+   Austin, and DFW on JamBase + Ticketmaster; `--city <id>`), and each city
+   leads its own two seasons in the lists. Still open from this step: take
+   the index out of the app shell, and the keyed run (JamBase, Ticketmaster),
+   which goes with the scheduled job and is what writes DFW's first seasons.
 2. **Festivals:** `add-festival`, waiting rows, and the festivals Kevin
    picks (default: every 2027 lineup that's out, plus waiting rows for the
    rest).

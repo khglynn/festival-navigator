@@ -21,7 +21,7 @@ import { onStorageWriteFail, saveLS, errorText, timeoutSignal } from '../util.js
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
 import { wireCardZoom, wireCardFocusZoom, zoomCard, unzoom, dismissZoom, zoomedCard, zoomContains, zoomSnapshot, refreshZoom, festPlaceLine, fingerHand, keyHand, focusQuietly } from './card-facts.js';
 import { hookGlobalErrors, configureReports, record, track } from '../errlog.js';
-import { isSeason, seasonLine, seasonLead, seasonIsOver, seasonNeighbours } from './events.js'; // a city season (2026-09-25)
+import { isSeason, seasonLine, seasonLead, seasonOrder, seasonIsOver, seasonNeighbours } from './events.js'; // a city season (2026-09-25)
 // The crash journal listens from the first module tick — an error during
 // boot is exactly the kind nobody can describe later (2026-08-31). index.html
 // hooks it earlier still, from a module script of its own; this second call
@@ -3682,13 +3682,14 @@ function renderCreate() {
   };
   // The upcoming festivals, then the city seasons under their own small head
   // (UX.md §9) — never in the index's order, which is by start date.
-  // Of the seasons, only the city's next two show; the rest wait in one
-  // "Later seasons" row (Kevin, 2026-09-25), soonest first. A season whose
-  // window is over is a past festival, even before the feed has marked it.
+  // Of the seasons, only each city's next two show; the rest wait in one
+  // "Later seasons" row (Kevin, 2026-09-25), city by city, soonest first. A
+  // season whose window is over is a past festival, even before the feed has
+  // marked it.
   const { today, lead } = seasonLead(FESTIVAL_INDEX);
   const isPast = (x) => x.status === 'archived' || seasonIsOver(x, today);
   const upcoming = FESTIVAL_INDEX.filter((x) => !isPast(x));
-  const seasons = upcoming.filter((x) => x.kind === 'season').sort((a, b) => String(a.startsOn).localeCompare(String(b.startsOn)));
+  const seasons = upcoming.filter((x) => x.kind === 'season').sort(seasonOrder(FESTIVAL_INDEX));
   const seasonRow = (f) => { const rowEl = festPickRow(f, { onPick: () => pick(f, rowEl) }); return rowEl; };
   for (const f of upcoming.filter((x) => x.kind !== 'season')) list.appendChild(seasonRow(f));
   if (seasons.length) list.appendChild(seasonsHead());
