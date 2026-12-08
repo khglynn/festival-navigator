@@ -753,8 +753,7 @@ async function main() {
   registry.note = `Canonical ${city.name} season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.`;
   registry.names = Object.fromEntries(Object.entries(registry.names).sort(([a], [b]) => a.localeCompare(b)));
   for (const e of entries) registry.names[e.name] ||= [];
-  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '
-');
+  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '\n');
   console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY_OUT}`);
   if (!TRIAL) console.log('next: node scripts/validate-festivals.mjs && npm test, then a data PR (no restamp: the catalog is data since v123)');
 }
