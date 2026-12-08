@@ -28,6 +28,11 @@ string disappears — the message says what to do. Every non-archived festival
 in `index.json` must have a freeze entry, and the validator also fails while
 a name or day label in the file is missing from it.
 
+City seasons are the exception: their freeze catches up only when a new
+season starts, so a name added since then only warns, and CI guards only
+the names frozen by then. Never hand-edit a season's shows; the weekly feed
+writes them and refuses a run that drops one.
+
 The routine for any data change:
 
 ```
