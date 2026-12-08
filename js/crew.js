@@ -154,7 +154,10 @@ const PLAN_NIGHT_RE = /^\d{4}-\d{2}-\d{2}$/;
 // handed to someone (shareLink): the address bar's own link (app.js wallUrl,
 // boot's replaceState) stays crewLink on this page's origin, because
 // history refuses a URL on another one.
-const PROD_HOSTS = ['fest', 'festival', 'crew']; // errlog.js hostKind's names for them
+// The iOS app is one of them: its own origin (capacitor://localhost) opens
+// nothing on anyone else's phone, so a link made there names the canonical
+// host as well.
+const PROD_HOSTS = ['fest', 'festival', 'crew', 'app']; // errlog.js hostKind's names for them
 const HOST_NAME_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 export function shareOrigin() {
   if (!PROD_HOSTS.includes(hostKind())) return location.origin;
@@ -284,9 +287,18 @@ const PERSON_KEY = 'fn_person_v1'; // {token, id, name, crews:{<crewToken>:{name
 export function myPerson() { return loadJSON(PERSON_KEY, null); }
 export function setMyPerson(p) { saveLS(PERSON_KEY, JSON.stringify(p)); }
 
+// Where a link that names THIS page points: the page's own origin, as ever,
+// except in the iOS app, whose origin (capacitor://localhost) opens nothing in
+// a browser or on another phone. There it is the canonical host. For a link a
+// person reads, copies or carries to a new phone, never for history (which
+// refuses another origin).
+export function pageOrigin() {
+  return hostKind() === 'app' ? shareOrigin() : location.origin;
+}
+
 export function meLink() {
   const p = myPerson();
-  return p ? `${location.origin}/#p=${p.token}` : null;
+  return p ? `${pageOrigin()}/#p=${p.token}` : null;
 }
 
 // The person token riding in the URL hash (#p=...), i.e. an opened me link.
