@@ -17,14 +17,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
-  cpSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, existsSync, symlinkSync, rmSync,
+  cpSync, mkdtempSync, readFileSync, writeFileSync, readdirSync, existsSync, symlinkSync, rmSync, statSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = new Set(['node_modules', '.git', '.claude', '.vercel', 'test-results', 'playwright-report']);
+// What the feed and the checks below read: these folders, and the files at
+// the root (the icons, index.html, vercel.json, .gitignore and the like),
+// never a key file. Not the whole tree: native builds, screenshots and
+// node_modules would make every run slow, and a .env has no business in tmp.
+const FOLDERS = ['api', 'assets', 'data', 'js', 'scripts', 'tests', 'vendor', '.gabby'];
+const KEY_FILE = /^\.env/;
 
 // A stand-in for Ticketmaster's Discovery API: two music shows a night at
 // three DFW rooms across whatever window the feed asks for, no theatre, one
@@ -70,7 +75,12 @@ const put = (p, v) => writeFileSync(p, JSON.stringify(v, null, 2) + '\n');
 
 function copyWithoutDfw() {
   const dir = mkdtempSync(join(tmpdir(), 'season-preview-'));
-  cpSync(ROOT, dir, { recursive: true, filter: (src) => !SKIP.has(src.slice(ROOT.length + 1).split(/[\\/]/)[0]) });
+  for (const name of readdirSync(ROOT)) {
+    const from = join(ROOT, name);
+    if (FOLDERS.includes(name) || (statSync(from).isFile() && !KEY_FILE.test(name))) {
+      cpSync(from, join(dir, name), { recursive: true, filter: (src) => !KEY_FILE.test(basename(src)) });
+    }
+  }
   symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
   const isDfw = (name) => name.startsWith('dfw-');
   const indexFile = join(dir, 'data/festivals/index.json');

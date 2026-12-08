@@ -724,8 +724,9 @@ async function main() {
   // that PR is reviewed and waits for Kevin's tap anyway, since the freeze
   // moves the week a season is born. A festival added as data waits for a
   // release's `npm run brand` instead (docs/add-a-festival.md, step 4).
-  // Drawn before anything is written: a run that cannot draw writes nothing
-  // and says why. A season that already has its picture is never redrawn,
+  // Drawn before anything is written, so no half-drawn set lands; a run that
+  // cannot draw still writes the week's data and warns, and the next run
+  // tries again. A season that already has its picture is never redrawn,
   // so a routine week's PR stays data only and takes the data lane.
   const unpictured = TRIAL ? [] : rows.filter((r) => !existsSync(join(ROOT, 'assets/og', `${r.id}.jpg`)));
   if (DRY) {
@@ -739,8 +740,10 @@ async function main() {
       const { renderPreviews } = await import('./brand-assets.mjs');
       pictures = await renderPreviews(unpictured);
     } catch (e) {
-      console.error(`not written: could not draw the preview picture for ${unpictured.map((r) => r.id).join(', ')} (${e.message}). The drawing needs the dev dependencies: npm ci`);
-      process.exit(1);
+      // The week's shows matter more than the picture, whose absence falls
+      // back to the default card: write the data, say so loudly, and the
+      // next run tries again (the season is still missing its picture).
+      console.error(`WARNING: no preview picture for ${unpictured.map((r) => r.id).join(', ')} this run (${e.message}); their links use the default card until a run or \`npm run brand\` draws them. The drawing needs the dev dependencies: npm ci`);
     }
   }
 

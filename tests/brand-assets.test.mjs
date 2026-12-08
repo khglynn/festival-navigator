@@ -94,8 +94,8 @@ test('assets/mark.svg is the committed vector source', () => {
 // its own until a release runs `npm run brand`: a JPEG in a data change would
 // send it to a person's review, since no reviewer reads a binary. Until then
 // its link unfurls with its own title and the default card (api/share.js
-// hasPreview), never a blank one. A city season gets its own the week it is
-// born: the season feed draws it (tests/season-preview.test.mjs).
+// hasPreview), never a blank one. (A city's new quarter gets its own picture
+// at once: the weekly city feed draws it.)
 test('every link-preview image that ships is 1200x630, the default included', () => {
   assert.ok(existsSync(path('assets/og/default.jpg')), 'assets/og/default.jpg is missing — run npm run brand');
   for (const fest of [{ id: 'default' }, ...index]) {
