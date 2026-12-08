@@ -81,7 +81,7 @@ Simulator, and opens the app three times: on the self-check, as a new person
 sees it, and on `gallery.html`. The self-check prints one `FN-CHECK` line a
 check on the app's console and the script fails unless all pass. Its server
 checks read the live site, so they pass only once the server change that
-lets the app's origin in is live (v121).
+lets the app's origin in is live (v122).
 
 ## TestFlight
 
@@ -96,7 +96,7 @@ needs, once:
    `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
 
 Then the TestFlight workflow, run by hand (next section). The version people
-see is `1.<web build>` (1.121 is v121's code); the build number is the run's.
+see is `1.<web build>` (1.122 is v122's code); the build number is the run's.
 
 ## On GitHub's macOS runners
 
