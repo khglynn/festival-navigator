@@ -1,0 +1,4 @@
+{
+  "note": "City-season names (pick keys) dropped on purpose, by season id: Kevin's call, never the feed's. tests/season-names-base.test.mjs lets a name listed here leave a season file that holds it on main. This file sits outside the merge gate's data lane, so the change that drops a name gets a review. An entry is spent once that change merges; clearing old ones is optional. Added 2026-12-08 (api/_lib/pick-keys.mjs seasonBaseProblems).",
+  "seasons": {}
+}

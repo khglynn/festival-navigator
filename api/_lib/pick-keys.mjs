@@ -37,6 +37,46 @@ export function freezeFestival(fest, frozenAt) {
   return { frozenAt, id: fest.id, names: artistNamesOf(fest), days: dayLabelsOf(fest) };
 }
 
+// City seasons (2026-12-08). A season's freeze catches up only the week a
+// season is born (scripts/season-feed.mjs freezeUpdate), so between those
+// weeks two more guards hold its names. The weekly feed's PR skips the AI
+// review (the merge gate's data lane), so these are what stands between a
+// hand edit and an orphaned pick. Dropping a season name for good is Kevin's
+// call, made in tests/fixtures/season-names-let-go.json: a file outside the
+// data lane, so that change gets a review.
+export const LET_GO_FILE = 'tests/fixtures/season-names-let-go.json';
+const listed = (names, max = 8) => names.slice(0, max).map((n) => JSON.stringify(n)).join(', ') + (names.length > max ? ` and ${names.length - max} more` : '');
+const PUT_BACK = `Season names are pick keys: put each show back as it was (git show origin/main:data/festivals/<season>.json). Shows are written by scripts/season-feed.mjs, never by hand; a show no source lists any more stays, marked \`unlisted\`. Dropping a name for good is Kevin's call: name it in ${LET_GO_FILE} in the same change`;
+
+// 1. The city's name list, data/seasons/<city>-artists.json. Only the feed
+// writes it and only ever adds to it, and every name it adds is a show it
+// wrote into one of the city's season files, which keep every show they ever
+// held. So a name on the list that no season file carries is a show that was
+// deleted or renamed by hand. It needs nothing but the tree, so the validator
+// runs it, offline included. Its gap: a name taken off the file AND the list.
+export function seasonListProblems(registry, seasons, { city, file }) {
+  const names = new Set(seasons.flatMap((f) => artistNamesOf(f)));
+  const lower = new Map([...names].map((n) => [n.toLowerCase(), n]));
+  const gone = Object.keys((registry && registry.names) || {}).filter((n) => !names.has(n));
+  if (!gone.length) return [];
+  const respelled = gone.filter((n) => lower.has(n.toLowerCase())).slice(0, 3)
+    .map((n) => `${JSON.stringify(n)} is now spelled ${JSON.stringify(lower.get(n.toLowerCase()))}`);
+  return [`${file}: ${gone.length} name(s) on it are in none of ${city}'s season files: ${listed(gone)}${respelled.length ? ` (${respelled.join('; ')})` : ''}. ${PUT_BACK}, and take it off ${file}`];
+}
+
+// 2. Against main: every name and month a season file on main carries is
+// still in this tree's copy, unless the let-go file names it. This closes the
+// list's gap. tests/season-names-base.test.mjs runs it with main from git.
+export function seasonBaseProblems(base, fest, letGo = {}) {
+  if (!fest) return [`${base.id}: this season file is on main but gone from this tree — its id, names and months are pick keys; restore it`];
+  const names = new Set(artistNamesOf(fest));
+  const days = new Set(dayLabelsOf(fest));
+  const released = new Set(letGo[base.id] || []);
+  const gone = [...artistNamesOf(base).filter((n) => !names.has(n)), ...dayLabelsOf(base).filter((d) => !days.has(d))]
+    .filter((k) => !released.has(k));
+  return gone.length ? [`${base.id}: ${gone.length} name(s) or month(s) on main are missing here: ${listed(gone)} — every crew's picks and notes under them would be orphaned. ${PUT_BACK}`] : [];
+}
+
 // Problems = frozen strings the candidate file no longer exposes. Each is a
 // full sentence that says what would break and what the sanctioned fix is,
 // because the reader is often a small model or a cloud run with no memory of

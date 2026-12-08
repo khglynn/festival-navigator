@@ -11,7 +11,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -220,6 +220,50 @@ test('a city season may hold names its freeze does not yet; a frozen one it lost
   const l = validateWith(lost);
   assert.equal(l.ok, false);
   assert.ok(lines(l.out, /❌.*FROZEN KEY/).length, l.out);
+});
+
+// …and between freezes, the city's name list holds the rest (2026-12-08):
+// every name on data/seasons/<city>-artists.json must still be a show in one
+// of the city's season files, because the feed only ever adds to both. Here a
+// feed week adds a show (it passes), then a hand edit takes it out again.
+function validateTree(edit) {
+  const dir = mkdtempSync(join(tmpdir(), 'fest-guards-'));
+  for (const d of ['data', 'scripts', 'api', 'js']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
+  cpSync(join(ROOT, 'tests', 'fixtures'), join(dir, 'tests', 'fixtures'), { recursive: true });
+  const json = (p, f) => { const doc = JSON.parse(readFileSync(join(dir, p), 'utf8')); f(doc); writeFileSync(join(dir, p), JSON.stringify(doc)); };
+  edit(json);
+  try {
+    return { ok: true, out: execFileSync(process.execPath, [join(dir, 'scripts/validate-festivals.mjs')], { encoding: 'utf8' }) };
+  } catch (e) {
+    return { ok: false, out: e.stdout || '' };
+  }
+}
+test('a city-season show deleted or renamed by hand fails CI though its freeze never held it; a feed week passes', () => {
+  const index = JSON.parse(readFileSync(join(ROOT, 'data/festivals/index.json'), 'utf8'));
+  const cities = readdirSync(join(ROOT, 'data/seasons')).filter((f) => f.endsWith('-artists.json')).map((f) => f.slice(0, -'-artists.json'.length));
+  const row = index.find((r) => r.kind === 'season' && cities.some((c) => r.id.startsWith(`${c}-`)));
+  assert.ok(row, 'a city season with a name list is in index.json');
+  const city = cities.find((c) => row.id.startsWith(`${c}-`));
+  const file = `data/festivals/${row.id}.json`;
+  const LIST = `data/seasons/${city}-artists.json`;
+  const feedWeek = (json) => {
+    json(file, (f) => f.artists.push({ name: 'Guard Act', day: f.artists[0].day, date: f.artists[0].date, venue: f.artists[0].venue }));
+    json(LIST, (r) => { r.names['Guard Act'] = []; });
+  };
+  const week = validateTree(feedWeek);
+  assert.ok(week.ok, week.out);
+  assert.ok(!/❌/.test(week.out), week.out);
+
+  const dropped = validateTree((json) => { feedWeek(json); json(file, (f) => { f.artists = f.artists.filter((a) => a.name !== 'Guard Act'); }); });
+  assert.equal(dropped.ok, false, dropped.out);
+  const [line] = dropped.out.split('\n').filter((l) => l.startsWith(`❌ ${LIST}`));
+  assert.ok(line, dropped.out);
+  assert.match(line, new RegExp(`1 name\\(s\\) on it are in none of ${city}'s season files: "Guard Act"`));
+  assert.match(line, /never by hand/);
+
+  const recased = validateTree((json) => { feedWeek(json); json(file, (f) => { f.artists.find((a) => a.name === 'Guard Act').name = 'GUARD ACT'; }); });
+  assert.equal(recased.ok, false, recased.out);
+  assert.match(recased.out, /"Guard Act" is now spelled "GUARD ACT"/);
 });
 
 test('index.json\'s status and name must match the file; a drifted accent only warns', () => {

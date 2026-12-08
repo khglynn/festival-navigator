@@ -39,11 +39,16 @@ import { CITIES } from './season-cities.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // SEASON_OUT_DIR / SEASON_REGISTRY point a trial run somewhere other than the
-// repo; a trial run leaves the index and the freeze alone.
+// repo; a trial run leaves the index, the freeze and the city's name list
+// alone. It reads the name list, so its spellings match, and writes its copy
+// beside its files: the repo's list may hold only names a season file here
+// carries (scripts/validate-festivals.mjs checks), and a trial once left two
+// that none did (2026-12-08).
 const FEST_DIR = join(ROOT, 'data/festivals');
 const OUT_DIR = process.env.SEASON_OUT_DIR || FEST_DIR;
 const TRIAL = OUT_DIR !== FEST_DIR;
 const registryOf = (city) => process.env.SEASON_REGISTRY || join(ROOT, `data/seasons/${city.id}-artists.json`);
+const registryOutOf = (city) => process.env.SEASON_REGISTRY || (TRIAL ? join(OUT_DIR, `${city.id}-artists.json`) : registryOf(city));
 const FREEZE = join(ROOT, 'tests/fixtures/live-pick-keys.json');
 const argv = process.argv.slice(2);
 const args = new Set(argv);
@@ -736,12 +741,13 @@ async function main() {
     // is born (freezeUpdate says why).
     if (freeze.festivals) writeFileSync(FREEZE, JSON.stringify({ ...fixture, festivals: freeze.festivals }, null, 2) + '\n');
   }
-  mkdirSync(dirname(REGISTRY), { recursive: true });
+  const REGISTRY_OUT = registryOutOf(city);
+  mkdirSync(dirname(REGISTRY_OUT), { recursive: true });
   registry.note = `Canonical ${city.name} season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.`;
   registry.names = Object.fromEntries(Object.entries(registry.names).sort(([a], [b]) => a.localeCompare(b)));
   for (const e of entries) registry.names[e.name] ||= [];
-  writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n');
-  console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY}`);
+  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '\n');
+  console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY_OUT}`);
   if (!TRIAL) console.log('next: node scripts/sw-stamp.mjs && npm test, then a PR (index.json is in the cached app shell); never on a festival weekend');
 }
 
