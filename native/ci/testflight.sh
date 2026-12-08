@@ -14,7 +14,7 @@
 #   ASC_KEY_P8      the .p8 file's contents
 #   BUILD_NUMBER    higher than the last upload's (the workflow's run number)
 #
-# The version people see in TestFlight is 1.<web build>: 1.121 is v121's code.
+# The version people see in TestFlight is 1.<web build>: 1.122 is v122's code.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
