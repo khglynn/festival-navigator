@@ -183,7 +183,12 @@ Two files:
    reviewer reads a binary), so a festival added as data has none at first:
    its links unfurl with its own title over the default card
    (`api/share.js` hasPreview), never a blank one. Run `npm run brand` in the
-   next release and commit the new `.jpg`s there.
+   next release, or on its own in a pictures-only PR (the 2027 festivals got
+   theirs that way, 2026-12-08), and commit the new `.jpg`s. The render is
+   deterministic: every card and icon already drawn comes out byte-identical,
+   so the diff is only the new festivals. A card shows the name, place and
+   month, never the lineup, so a lineup drop needs no redraw; a renamed
+   festival, or a guessed `~` date that moves to another month, does.
 
 Picks are keyed by artist name, and lookups are EXACT — case included
 (`picksFor`/`noteCount` do no folding; only the Spotify affinity map is
