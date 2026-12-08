@@ -20,7 +20,8 @@ Late nights section in `data/festivals/acl-2026.json`.
    label is frozen.
    City seasons (`kind: 'season'`) are the one exception to both: the weekly
    feed writes them, their freeze catches up only when a new season starts,
-   and a name added since only warns (`data/festivals/README.md`). Never
+   and a name added since only warns there; the city's name list and a
+   comparison with main hold it instead (`data/festivals/README.md`). Never
    hand-edit a season's shows.
 3. Grid names must match `artists[]` byte for byte; the validator makes a
    case-only mismatch an ERROR.
