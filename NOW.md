@@ -121,13 +121,16 @@ Each has a default; "3: yes" is enough.
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.
 9. **The 2027 season** (2026-11-29): his Go, on the look page's six picks
-   ("Didn't change any of your picks"), plus theatre.
-   v120 (branch `gabby/festival-2027-season`) brings the Austin seasons
-   onto main, Fall '26 to Fall '27, theatre included; its PR waits for his
-   Approve (public repo). Next PRs, in order: the festival index out of the
-   app shell (a festival becomes data, not a release), the festivals whose
-   2027 lineups are out plus waiting rows, Dallas–Fort Worth, and the
-   weekly feed and lineup watch on the Air posting to #gaberts. The plan:
+   ("Didn't change any of your picks"), plus theatre. v120 (PR #108,
+   merged 2026-12-02) put the Austin seasons live, Fall '26 to Fall '27.
+   v123 makes the festival list data, not a build: `node
+   scripts/add-festival.mjs` adds one as a data push (no restamp, no reload
+   strip), a festival whose lineup isn't out sits as a waiting row (dates,
+   `expectLineup`, `watchUrl`), and the 2027 festivals are in.
+   Dallas–Fort Worth is PR #110 (the feed on a city config; DFW's seasons
+   arrive with the first keyed run, waiting on Kevin's keys). Next: the
+   weekly feed and daily lineup watch on the Air (it will read `watchUrl`
+   from the index). The plan:
    `claude-plans/2026-11-29-season-2027/PLAN.md`.
 
 ## Next, when there is time

@@ -5,7 +5,7 @@ import * as model from './model.js';
 import { parseBulkLineV4, LEVEL_LABELS_V4 } from '../parse.js';
 import { renderCard, applyWeekend, wallPlanFor } from './wall.js';
 import { loadFolded } from './filters.js';
-import { approxMark, venueGroupsOf, shortDateLabel, isCancelled, occOf, seasonLine, seasonLead, shelfSeasons } from './events.js';
+import { approxMark, venueGroupsOf, shortDateLabel, isCancelled, occOf, seasonLead, shelfSeasons, festWhenLine } from './events.js';
 import { canAnimate, CASCADE_MS, STAGGER_MS, OUT_MS, EASE_ARRIVE, EASE_LEAVE } from './motion.js';
 import { BY_TIME, sectionLayoutOf, timeBandsOf } from './events.js'; // the list by time (v94)
 import { track } from '../errlog.js';
@@ -88,8 +88,9 @@ export function festRow(f, { muted = false, sub, chev = false, onPick, now = new
   const nm = el('span', `font-family: var(--font-display); letter-spacing: .04em; font-size: var(--fs-day); color: rgb(${f.accent || '237, 234, 244'}); white-space: nowrap;`, f.name.toUpperCase());
   nm.appendChild(el('span', 'font-size: .65em; opacity: .75;', ' ' + (f.year || '')));
   left.appendChild(nm);
-  // A city season's line says its window and when it was last updated.
-  const subEl = el('div', '', sub !== undefined ? sub : (f.kind === 'season' ? seasonLine(f, now) : (f.dates || '')));
+  // A city season's line says its window and when it was last updated; a
+  // festival whose lineup is not out says when it is due (events.js festWhenLine).
+  const subEl = el('div', '', sub !== undefined ? sub : festWhenLine(f, now));
   subEl.className = 'fest-dates';
   left.appendChild(subEl);
   row.appendChild(left);

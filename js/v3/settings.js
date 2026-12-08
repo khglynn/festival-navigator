@@ -17,7 +17,7 @@ import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, ope
 import { router } from './router.js';
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText } from '../util.js';
-import { cancelledNames, isSeason, seasonLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
+import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
 
 // {lowPower, stayOffline, crashReports}. The key's home is js/errlog.js: the
 // crash reporter reads Off and Stay offline before any other module runs.
@@ -207,7 +207,7 @@ function festivalsSection(ctx, actions) {
       muted: !!p.past,
       chev: true,
       sub: [
-        meta.kind === 'season' ? seasonLine(meta) : meta.dates,
+        festWhenLine(meta),
         sameCrew && picks ? `${picks} artist${picks === 1 ? '' : 's'} picked` : '',
         !sameCrew && names.length > 1 ? names.slice(0, 3).join(', ') : '',
       ].filter(Boolean).join(' · '),

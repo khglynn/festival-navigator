@@ -21,7 +21,7 @@ import { onStorageWriteFail, saveLS, errorText, timeoutSignal } from '../util.js
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
 import { wireCardZoom, wireCardFocusZoom, zoomCard, unzoom, dismissZoom, zoomedCard, zoomContains, zoomSnapshot, refreshZoom, festPlaceLine, fingerHand, keyHand, focusQuietly } from './card-facts.js';
 import { hookGlobalErrors, configureReports, record, track } from '../errlog.js';
-import { isSeason, seasonLine, seasonLead, seasonOrder, seasonIsOver, seasonNeighbours } from './events.js'; // a city season (2026-09-25)
+import { isSeason, seasonLine, seasonLead, seasonOrder, seasonIsOver, seasonNeighbours, lineupDue } from './events.js'; // a city season (2026-09-25); a waiting festival (v123)
 // The crash journal listens from the first module tick — an error during
 // boot is exactly the kind nobody can describe later (2026-08-31). index.html
 // hooks it earlier still, from a module script of its own; this second call
@@ -3691,7 +3691,13 @@ function renderCreate() {
   const upcoming = FESTIVAL_INDEX.filter((x) => !isPast(x));
   const seasons = upcoming.filter((x) => x.kind === 'season').sort(seasonOrder(FESTIVAL_INDEX));
   const seasonRow = (f) => { const rowEl = festPickRow(f, { onPick: () => pick(f, rowEl) }); return rowEl; };
-  for (const f of upcoming.filter((x) => x.kind !== 'season')) list.appendChild(seasonRow(f));
+  // The festivals whose lineup is not out yet wait in one row of their own,
+  // after the ones you can pick artists in today (v123): pickable all the
+  // same (notes work before a lineup), each saying when its lineup is due.
+  const fests = upcoming.filter((x) => x.kind !== 'season');
+  for (const f of fests.filter((x) => !x.waiting)) list.appendChild(seasonRow(f));
+  const waiting = fests.filter((x) => x.waiting);
+  if (waiting.length) list.appendChild(disclosureFold(`Lineups coming · ${waiting.length}`, (rows) => { for (const f of waiting) rows.appendChild(seasonRow(f)); }));
   if (seasons.length) list.appendChild(seasonsHead());
   for (const f of seasons.filter((x) => lead.has(x.id))) list.appendChild(seasonRow(f));
   const later = seasons.filter((x) => !lead.has(x.id));
@@ -5273,12 +5279,14 @@ function renderLanding() {
         : 'just you — add your people inside')
       : 'tap to open';
     // A city season says its window and when it was last updated, above the
-    // people (UX.md, 2026-09-25: the description line).
-    const seasonMeta = pair.fid ? FESTIVAL_INDEX.find((f) => f.id === pair.fid && f.kind === 'season') : null;
-    if (seasonMeta) {
+    // people (UX.md, 2026-09-25: the description line); a festival whose
+    // lineup is not out says when it is due (v123).
+    const meta = pair.fid ? FESTIVAL_INDEX.find((f) => f.id === pair.fid) : null;
+    const whenText = !meta ? '' : meta.kind === 'season' ? seasonLine(meta) : lineupDue(meta);
+    if (whenText) {
       const when = document.createElement('div');
       when.className = 'fest-dates';
-      when.textContent = seasonLine(seasonMeta);
+      when.textContent = whenText;
       left.appendChild(when);
     }
     left.appendChild(sub);

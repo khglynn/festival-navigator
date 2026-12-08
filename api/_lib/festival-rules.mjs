@@ -441,6 +441,29 @@ export function festNameProblems(name) {
   return problems;
 }
 
+// The lineup watch's fields on an index entry (v123, 2026-12-02). A festival
+// whose lineup is not out yet is a WAITING row: in the index with its dates,
+// `waiting: true`, the page its lineup will be posted on (`watchUrl`) and,
+// when known, the day it is expected (`expectLineup`). A partial lineup keeps
+// `watchUrl` and `expectLineup` for its next wave. The lists say "lineup
+// ~Dec 8" from them, and the daily lineup watch (on the Air, not built yet)
+// will read them there, so they live there once, not in the festival file.
+// Held by scripts/validate-festivals.mjs against each entry's file too
+// (waiting exactly when the lineup is empty); scripts/add-festival.mjs writes them.
+export function indexWatchProblems(entry) {
+  const problems = [];
+  if (entry.waiting !== undefined && entry.waiting !== true) problems.push('waiting is true or absent');
+  if (entry.expectLineup !== undefined && !realDate(entry.expectLineup)) problems.push('expectLineup must be a real YYYY-MM-DD date');
+  if (entry.watchUrl !== undefined) {
+    let ok = false;
+    try { ok = typeof entry.watchUrl === 'string' && new URL(entry.watchUrl).protocol === 'https:'; } catch { ok = false; }
+    if (!ok) problems.push('watchUrl must be an https URL');
+  }
+  if (entry.waiting && !entry.watchUrl) problems.push('a waiting festival needs a watchUrl — the page its lineup will be posted on');
+  if (entry.waiting && entry.status === 'archived') problems.push('an archived festival is not waiting for anything');
+  return problems;
+}
+
 // Validate one festival document. `filename` is optional (CI passes it to
 // enforce filename-matches-id; API candidates have no file).
 export function validateFestivalDoc(fest, { filename } = {}) {

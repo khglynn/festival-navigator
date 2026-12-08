@@ -23,6 +23,8 @@ import { isCancelled } from './events.js'; // a cancelled act (2026-09-23) — i
 import { isRunMember } from './events.js'; // the List (Phase 1): a run member's time line says its start
 import { searchFold } from '../fold.mjs'; // one fold for every search and the schedule import (2026-09-26)
 import { isSeason, seasonModelOf, seasonWhen, weekHeadOf, venueOf, seasonLocationsOf, seasonIsOver } from './events.js'; // a city season (2026-09-25)
+import { lineupDue } from './events.js'; // a festival whose lineup is not out (v123)
+import { FESTIVAL_INDEX } from '../festivals.js';
 
 // ---- person -> board color ---------------------------------------------------
 // v4 people carry colorIndex. Legacy people carry a "R, G, B" string from the
@@ -2761,7 +2763,7 @@ export function seasonPlanOf(fest, ctx) {
   // still running or still ahead is from today on — a future one (Winter, on
   // Sep 25) is then all of itself, from its first month.
   const over = seasonIsOver(fest, today);
-  const plan = { ...seasonModelOf(fest, { today: over ? '' : today, isYours: over ? null : isYours, only, hidden }), isYours, query: q, hidden, over };
+  const plan = { ...seasonModelOf(fest, { today: over ? '' : today, year: today.slice(0, 4), isYours: over ? null : isYours, only, hidden }), isYours, query: q, hidden, over };
   seasonMemo = { fest, doc: state.crewDoc, picks: ctx.picks, affinity: ctx.affinity, key, plan };
   return plan;
 }
@@ -2947,7 +2949,9 @@ function renderWallInner(root, ctx) {
   const fest = state.fest();
   // A city season is its own shape (events.js seasonModelOf): months of
   // cards in date order, a search included. Festivals never get here.
-  if (isSeason(fest)) { renderSeason(root, ctx, fest); return; }
+  // It has no List: a festival's List marker left on the root would squeeze
+  // its cards into the reading column and turn a highlight into a filter (r4.1).
+  if (isSeason(fest)) { delete root.dataset.view; renderSeason(root, ctx, fest); return; }
   const scheduled = fest.days && Object.keys(fest.days).length;
   // Which view this wall is (Phase 1): v3.css draws the List's one reading
   // column from it. A search is a list of answers either way.
@@ -3054,7 +3058,11 @@ function renderWallInner(root, ctx) {
   if (!artists.length) {
     const empty = document.createElement('div');
     empty.style.cssText = 'color: var(--text-tertiary); font-size: 12px; font-weight: 600; text-align: center; padding: 30px 0;';
-    empty.textContent = ctx.query ? 'No artists match — try fewer letters.' : 'Lineup coming soon — notes work now.';
+    // A waiting festival says when its lineup is due, as the lists do (v123).
+    const due = lineupDue(FESTIVAL_INDEX.find((f) => f.id === fest.id));
+    empty.textContent = ctx.query ? 'No artists match — try fewer letters.'
+      : due && due !== 'lineup soon' ? `Lineup expected around ${due.replace('lineup ~', '')} — notes work now.`
+        : 'Lineup coming soon — notes work now.';
     root.appendChild(empty);
     if (ctx.query) return;
     festNotesFoot(root, ctx, fest, { invite: true });

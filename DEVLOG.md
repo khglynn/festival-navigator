@@ -2,6 +2,17 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-08 — v123: festivals are data (#112)
+
+- **What.** Adding a festival is one command (`node scripts/add-festival.mjs`)
+  and a data PR, not an app release: `data/festivals/index.json` left the
+  stamped shell, so phones get a new festival on their next open with no
+  reload. Festivals whose lineup isn't out yet wait in their own "Lineups
+  coming" row, each saying when its lineup is due; the 2027 festivals are in.
+- **Why v123.** The branch was built as v121, but main shipped its own v121
+  (the season feed's cities, #110) and v122 (the iOS foundation, #111) while
+  it waited, so the merge took the next number and its notes say v123.
+
 ## 2026-12-07 — v122: the iOS app's foundation
 
 - **Why.** Kevin wants the festival app on his and his crew's home screens

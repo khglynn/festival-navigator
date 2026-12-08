@@ -155,3 +155,24 @@ export function settleGrid(candidate) {
   if (errors.length) return dropGrid(`did not check out (${errors[0]})`);
   return { gridNote: null, added };
 }
+
+// The first balanced JSON object in a model's answer (it may wrap one in
+// prose or a fence despite being asked not to); null when there is none.
+// Shared by api/festival-add.js and scripts/add-festival.mjs.
+export function extractJson(text) {
+  const start = text.indexOf('{');
+  if (start === -1) return null;
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (esc) { esc = false; continue; }
+    if (ch === '\\') { esc = inStr; continue; }
+    if (ch === '"') inStr = !inStr;
+    if (inStr) continue;
+    if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (depth === 0) { try { return JSON.parse(text.slice(start, i + 1)); } catch { return null; } } }
+  }
+  return null;
+}

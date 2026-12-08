@@ -9,15 +9,14 @@ one wall, live, and it still works in a field with one bar of signal.
 
 **Live:** v116, checked 2026-10-19.
 
-The 2026 season is over (Portola in September, ACL in October). Still in
-the catalog, with crews already picking: EDC Orlando (Nov 6–8) and Seismic
-(Nov 13–15), both lineups waiting on set times, and Tomorrowland Winter
-(March 2027). This is a personal project built by Kevin HG for his friends,
-in the open.
+The 2026 season is over; the 2027 festivals whose lineups are out are in,
+the rest wait for theirs, and Austin's shows run by season. This is a
+personal project built by Kevin HG for his friends, in the open.
 
-**Festivals loaded:** 15, five of them Austin seasons. The list lives in
+The festival list lives in
 [`data/festivals/index.json`](data/festivals/index.json), and only there.
-Adding one: [`docs/add-a-festival.md`](docs/add-a-festival.md).
+Adding one is one command and a data push, not a release:
+[`docs/add-a-festival.md`](docs/add-a-festival.md).
 
 ## How it works
 
@@ -224,7 +223,7 @@ db/schema.sql                 Neon Postgres schema incl. the atomic jsonb_deep_m
 assets/v3-tokens.css          design tokens: look values up here, never invent them
 assets/v3.css                 components; hand-written, no framework, no build step
 assets/mark.svg               the mark: one vector source for every icon and preview
-assets/og/                    pre-rendered link previews, one per festival
+assets/og/                    pre-rendered link previews (a festival without one uses default.jpg)
 data/festivals/index.json     the festival list (single source of truth)
 data/venues/index.json        the venue registry: each room's usual doors, close and set lengths, with sources
 scripts/validate-festivals.mjs  run before committing festival data; CI enforces it

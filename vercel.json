@@ -18,7 +18,7 @@
   ],
   "functions": {
     "api/share.js": {
-      "includeFiles": "{index.html,data/festivals/index.json}"
+      "includeFiles": "{index.html,data/festivals/index.json,assets/og/*.jpg}"
     }
   },
   "trailingSlash": false,

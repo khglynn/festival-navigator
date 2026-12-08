@@ -477,6 +477,24 @@ test('a season whose window is over shows all of its shows, with no THIS WEEK; a
   assert.equal(before.months.reduce((n, m) => n + m.weeks.reduce((k, w) => k + w.entries.length, 0), 0), SEASON.artists.length);
 });
 
+test('an over season marks a month with its year only when that year is not the reader\'s (#108 review r4.3)', () => {
+  state.setActiveFestivalId('season-test');
+  // Feb 2027: the season (Aug 2026 – Jan 2027) is over and reads from its
+  // first week, but the reader is still in 2027 — January is this year's.
+  const after = seasonPlanOf(SEASON, ctxFor('season-test', { now: new Date('2027-02-10T12:00:00-06:00') }));
+  assert.ok(after.over);
+  const long = Object.fromEntries(after.months.map((m) => [m.key, m.long]));
+  assert.equal(long.January, 'JANUARY', 'this year\'s month carries no year mark');
+  assert.equal(long.August, 'AUGUST ’26', 'last year\'s does');
+});
+
+test('a season never keeps a festival\'s List marker: its cards are not squeezed into the reading column (#108 review r4.1)', () => {
+  const root = document.getElementById('wall-root');
+  root.dataset.view = 'list'; // what a festival's List left on the root
+  render('season-test');
+  assert.equal(root.dataset.view, undefined);
+});
+
 // ---- round 4: previous / next season (Kevin, 2026-09-25) ---------------------------------
 test('a season’s neighbours: the city’s seasons in date order, every one; a gap is skipped, the ends have none, a festival has none', () => {
   const rows = [
