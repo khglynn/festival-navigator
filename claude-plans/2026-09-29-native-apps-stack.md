@@ -1,9 +1,15 @@
 # Native apps: the stack, and a path (2026-09-29)
 
-**Status, 2026-10-19: not started.** The Mac session planned for Thursday
-Oct 1 never ran, so the dates below have passed; the decisions and steps
-have not. Kevin's side is as of Sep 29 ("Before Thursday", below). The next
-step and its paste-ready kickoff are in the root `NOW.md`.
+**Status, 2026-12-02: the iOS foundation is built.** Today's app runs as a
+Capacitor iOS app from `native/` (how it works, and what is not in the app
+yet: `native/README.md`), made to build on GitHub's macOS runners rather
+than a Mac of Kevin's. Everything below is the September research and its decisions,
+which still stand; its dates and its "Thursday on the Mac" runbook describe
+a session that never ran. Built so far from its list: the bundled app with
+server calls sent home, and festival data live-first with a bundled copy.
+Not yet: Universal Links, the self-hosted updater, Spotify through the
+system sheet, the Keychain, alerts, the widget (still Kevin's open call),
+and all of Android.
 
 Kevin asked: if the festival app goes to the App Store (and Play), what
 should it be built with, which agent should drive it (Codex's computer use vs

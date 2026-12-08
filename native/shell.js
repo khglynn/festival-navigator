@@ -1,0 +1,247 @@
+// The native shell's network layer: what the service worker does on the web,
+// done in the page, because a WKWebView on capacitor://localhost has no
+// service worker. native/build-www.mjs puts this file first in the bundled
+// page's <head>, as a classic script, so it is in place before any module
+// asks for anything. It is never loaded on the web.
+//
+// Three jobs, and nothing else:
+//   1. Server calls go home. The app asks for `/api/…` and `/fn-i/…` on its
+//      own origin; inside the app that origin is the bundle, so those two
+//      prefixes are sent to the canonical host (index.html's
+//      fn-canonical-host). The server allows this one origin: api/_lib/guard.mjs
+//      APP_ORIGIN and vercel.json's /api headers.
+//   2. Festival data is network-first, exactly the worker's rule
+//      (service-worker.js dataNetworkFirst): the live file when it answers
+//      inside 4 s, else the last copy this phone fetched, else the copy that
+//      shipped in the app, else the network however long it takes. So a
+//      set-times drop reaches an online phone on its next open, and a phone
+//      in a field always has a wall. The same copies are handed to the app's
+//      warm open with no network in the way (window.__fnNative.copy, read by
+//      js/festivals.js), as the worker's caches are on the web: on a jammed
+//      network the wall paints at once and refreshes when the live file lands.
+//   3. sendBeacon for those server paths becomes a keepalive fetch without
+//      credentials: a beacon always sends credentials, and a credentialed
+//      cross-origin request needs a looser CORS answer than this API gives.
+//
+// Everything else (the app's own files, other hosts) passes through untouched.
+// tests/native-shell.test.mjs runs this file's own bytes.
+(function (root) {
+  'use strict';
+
+  var DATA_PREFIX = '/data/festivals/';
+  var HOME_PREFIXES = ['/api/', '/fn-i/'];
+  var DATA_BUDGET_MS = 4000; // service-worker.js gives the live file the same 4 s
+  var DB_NAME = 'fn_native_data_v1';
+  var STORE = 'files';
+  var HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
+
+  function make(env) {
+    var loc = env.location;
+    // Arrow-style wrappers, never the bare functions: a DOM global called off
+    // another object throws Illegal invocation (AGENTS.md, WebIDL receivers).
+    var realFetch = env.fetch;
+    var realBeacon = env.sendBeacon || null;
+    var later = env.setTimeout;
+    var db = null; // a promise for the open database, made on first use
+
+    // Where server calls go. A test build may name another host
+    // (window.__fnNativeHome, written by build-www.mjs --home); otherwise the
+    // page's canonical host, read when asked: this script runs before the
+    // <meta> below it has been parsed.
+    function home() {
+      if (typeof env.home === 'string' && /^https:\/\//.test(env.home)) return env.home.replace(/\/+$/, '');
+      var host = '';
+      try {
+        var m = env.document && env.document.querySelector('meta[name="fn-canonical-host"]');
+        host = String((m && m.content) || '').trim();
+      } catch (e) { host = ''; }
+      return 'https://' + (HOST_RE.test(host) ? host : 'fest.kevinhg.com');
+    }
+
+    // What a request is: 'home' (a server call), 'data' (a festival file) or
+    // 'pass'. Only requests to this page's own origin are ever rerouted.
+    // Scheme and host are compared, never `origin`: a URL on a custom scheme
+    // has the origin "null".
+    function route(input) {
+      var raw = typeof input === 'string' ? input : (input && typeof input.url === 'string' ? input.url : String(input));
+      var u;
+      try { u = new env.URL(raw, loc.href); } catch (e) { return { kind: 'pass' }; }
+      if (u.protocol !== loc.protocol || u.host !== loc.host) return { kind: 'pass' };
+      var rest = u.pathname + u.search;
+      for (var i = 0; i < HOME_PREFIXES.length; i++) {
+        if (u.pathname.indexOf(HOME_PREFIXES[i]) === 0) return { kind: 'home', url: home() + rest };
+      }
+      if (u.pathname.indexOf(DATA_PREFIX) === 0) return { kind: 'data', path: u.pathname, url: home() + rest };
+      return { kind: 'pass' };
+    }
+
+    function isRequest(input) {
+      return !!input && typeof input === 'object' && typeof input.url === 'string' && typeof input.method === 'string';
+    }
+
+    function methodOf(input, init) {
+      return String((init && init.method) || (isRequest(input) && input.method) || 'GET').toUpperCase();
+    }
+
+    // ---- the phone's own copies (IndexedDB; every failure is "no copy") ----
+    function open() {
+      if (db) return db;
+      db = new Promise(function (resolve) {
+        try {
+          var req = env.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function () { req.result.createObjectStore(STORE); };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { resolve(null); };
+          req.onblocked = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+      return db;
+    }
+
+    function held(path) {
+      return open().then(function (d) {
+        if (!d) return null;
+        return new Promise(function (resolve) {
+          try {
+            var req = d.transaction(STORE, 'readonly').objectStore(STORE).get(path);
+            req.onsuccess = function () { resolve(typeof req.result === 'string' ? req.result : null); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      });
+    }
+
+    // Kept only when it is JSON: a captive portal answers 200 with a login
+    // page, and that must never replace a festival this phone can open.
+    function keep(path, text) {
+      try { JSON.parse(text); } catch (e) { return Promise.resolve(false); }
+      return open().then(function (d) {
+        if (!d) return false;
+        return new Promise(function (resolve) {
+          try {
+            var tx = d.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(text, path);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+            tx.onabort = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      });
+    }
+
+    function fromText(text) {
+      return new env.Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+
+    // The copy that shipped in the app, as text; null when the app carries
+    // none (a festival newer than this build) or it is not JSON.
+    function shipped(path) {
+      return realFetch(path).then(function (res) {
+        return res && res.ok ? res.text() : null;
+      }).then(function (text) {
+        if (text === null) return null;
+        try { JSON.parse(text); return text; } catch (e) { return null; }
+      }, function () { return null; });
+    }
+
+    // What this phone holds of a festival file, with no network in the way:
+    // the copy it fetched last, else the one that shipped. The web app's warm
+    // open reads the worker's caches for its first paint (js/festivals.js
+    // cachedJSON); in the app it reads this. Never rejects.
+    function copy(path) {
+      if (typeof path !== 'string' || path.indexOf(DATA_PREFIX) !== 0) return Promise.resolve(null);
+      return held(path).then(function (text) { return text !== null ? text : shipped(path); });
+    }
+
+    // The value of `p` if it settles inside `ms`, else null. Never rejects.
+    function inTime(p, ms) {
+      return new Promise(function (resolve) {
+        var done = false;
+        var t = later(function () { if (!done) { done = true; resolve(null); } }, ms);
+        p.then(function (v) {
+          if (done) return;
+          done = true;
+          try { env.clearTimeout(t); } catch (e) { /* no timer to clear */ }
+          resolve(v);
+        }, function () {
+          if (done) return;
+          done = true;
+          try { env.clearTimeout(t); } catch (e) { /* no timer to clear */ }
+          resolve(null);
+        });
+      });
+    }
+
+    function festivalData(path, liveUrl) {
+      // The download is never cut off: a slow file still lands in the phone's
+      // copy for the next open, as the worker's does under waitUntil.
+      var live = realFetch(liveUrl, { cache: 'no-cache', credentials: 'omit' }).then(function (res) {
+        if (res && res.ok) {
+          try { res.clone().text().then(function (text) { return keep(path, text); }).catch(function () {}); } catch (e) { /* an answer that cannot be cloned is still an answer */ }
+        }
+        return res;
+      });
+      live.catch(function () { /* the race below reads it; the loser must not surface as unhandled */ });
+      return inTime(live, DATA_BUDGET_MS).then(function (res) {
+        if (res && res.ok) return res;
+        return held(path).then(function (text) {
+          if (text !== null) return fromText(text);
+          // The copy that shipped in the app. A festival newer than this
+          // build has none; then the network's own answer, however long.
+          return realFetch(path).then(function (bundled) {
+            return bundled && bundled.ok ? bundled : live;
+          }, function () { return live; });
+        });
+      });
+    }
+
+    function shellFetch(input, init) {
+      var r = route(input);
+      if (r.kind === 'home') return realFetch(isRequest(input) ? new env.Request(r.url, input) : r.url, init);
+      if (r.kind === 'data' && methodOf(input, init) === 'GET') return festivalData(r.path, r.url);
+      return realFetch(input, init);
+    }
+
+    function shellBeacon(url, data) {
+      var r = route(url);
+      if (r.kind !== 'home') return realBeacon ? realBeacon(url, data) : false;
+      try {
+        realFetch(r.url, { method: 'POST', body: data, keepalive: true, credentials: 'omit', cache: 'no-store' })
+          .catch(function () { /* a beacon never reports back */ });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    return { fetch: shellFetch, sendBeacon: shellBeacon, route: route, home: home, held: held, keep: keep, copy: copy };
+  }
+
+  // The tests take the factory; the page installs it.
+  root.__fnNativeShell = make;
+  if (!root.document || !root.location || typeof root.fetch !== 'function') return;
+
+  var nativeFetch = root.fetch;
+  var nav = root.navigator;
+  var nativeBeacon = nav && typeof nav.sendBeacon === 'function' ? nav.sendBeacon : null;
+  var idb = null;
+  try { idb = root.indexedDB || null; } catch (e) { idb = null; } // a storage getter can throw
+  var shell = make({
+    location: root.location,
+    document: root.document,
+    home: root.__fnNativeHome,
+    URL: root.URL,
+    Request: root.Request,
+    Response: root.Response,
+    indexedDB: idb,
+    fetch: function (input, init) { return nativeFetch.call(root, input, init); },
+    sendBeacon: nativeBeacon ? function (url, data) { return nativeBeacon.call(nav, url, data); } : null,
+    setTimeout: function (fn, ms) { return root.setTimeout(fn, ms); },
+    clearTimeout: function (t) { return root.clearTimeout(t); },
+  });
+  root.fetch = shell.fetch;
+  if (nativeBeacon) {
+    try {
+      Object.defineProperty(nav, 'sendBeacon', { value: shell.sendBeacon, configurable: true, writable: true });
+    } catch (e) { /* then a hide-time beacon goes nowhere; the edits stay pending and ride the next sync (js/sync.js flushOnHide) */ }
+  }
+  root.__fnNative = { home: shell.home, route: shell.route, held: shell.held, copy: shell.copy };
+})(typeof window !== 'undefined' ? window : globalThis);

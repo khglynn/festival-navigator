@@ -1,0 +1,329 @@
+{
+  "id": "sxsw-2027",
+  "name": "SXSW",
+  "year": "'27",
+  "subtitle": "Downtown Austin",
+  "location": "Austin, TX",
+  "locationUrl": "https://maps.google.com/?q=Red+River+Cultural+District+Austin+TX",
+  "dates": "March 15–21, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "Abrildefresa"
+    },
+    {
+      "name": "Amelia's Best Friend"
+    },
+    {
+      "name": "ANASOF"
+    },
+    {
+      "name": "AtticOmatic"
+    },
+    {
+      "name": "Awning"
+    },
+    {
+      "name": "Baby Berserk"
+    },
+    {
+      "name": "BARDO"
+    },
+    {
+      "name": "Bathing Suits"
+    },
+    {
+      "name": "bed"
+    },
+    {
+      "name": "Billy Lockett"
+    },
+    {
+      "name": "Black Nylon."
+    },
+    {
+      "name": "Blood Dealer"
+    },
+    {
+      "name": "Boko Yout"
+    },
+    {
+      "name": "Buddy Red"
+    },
+    {
+      "name": "Buzzed Lightbeer"
+    },
+    {
+      "name": "cacomixtle"
+    },
+    {
+      "name": "CDSM"
+    },
+    {
+      "name": "Chelsea Days"
+    },
+    {
+      "name": "Children of Zeus"
+    },
+    {
+      "name": "The Citie"
+    },
+    {
+      "name": "COMPOST COMPOST COMPOST"
+    },
+    {
+      "name": "CorMae"
+    },
+    {
+      "name": "Cowboy Hunters"
+    },
+    {
+      "name": "Curiosity Shop"
+    },
+    {
+      "name": "Dabda"
+    },
+    {
+      "name": "DANXGEROUS"
+    },
+    {
+      "name": "Dari Bay"
+    },
+    {
+      "name": "DARĀGE"
+    },
+    {
+      "name": "Daytime TV"
+    },
+    {
+      "name": "DOGBITE"
+    },
+    {
+      "name": "Dolphin Love"
+    },
+    {
+      "name": "Family Stereo"
+    },
+    {
+      "name": "FERRAZ"
+    },
+    {
+      "name": "Flora From Kansas"
+    },
+    {
+      "name": "Formal Sppeedwear"
+    },
+    {
+      "name": "Francely Abreuu"
+    },
+    {
+      "name": "Freddie Halkon"
+    },
+    {
+      "name": "GANNA"
+    },
+    {
+      "name": "gash"
+    },
+    {
+      "name": "Girl in the Year Above"
+    },
+    {
+      "name": "Godcaster"
+    },
+    {
+      "name": "Hot Garbage"
+    },
+    {
+      "name": "Inspector Spacetime"
+    },
+    {
+      "name": "Jack Freeman"
+    },
+    {
+      "name": "Joe Harvey-Whyte & Bobby Lee"
+    },
+    {
+      "name": "John Gorbus"
+    },
+    {
+      "name": "Julie Nolen"
+    },
+    {
+      "name": "The Kairos"
+    },
+    {
+      "name": "Kisser"
+    },
+    {
+      "name": "KOIKOI"
+    },
+    {
+      "name": "Kuhsigh"
+    },
+    {
+      "name": "KUINA"
+    },
+    {
+      "name": "La Fiera de Ojinaga"
+    },
+    {
+      "name": "La Reezy"
+    },
+    {
+      "name": "La Texana"
+    },
+    {
+      "name": "Little Grandad"
+    },
+    {
+      "name": "Los Blenders"
+    },
+    {
+      "name": "lots of hands"
+    },
+    {
+      "name": "LYNN"
+    },
+    {
+      "name": "MAQUINA"
+    },
+    {
+      "name": "MARCO PLUS"
+    },
+    {
+      "name": "mercury"
+    },
+    {
+      "name": "midori jaeger"
+    },
+    {
+      "name": "Mouth Ulcers"
+    },
+    {
+      "name": "M¥SS KETA"
+    },
+    {
+      "name": "OnlyHeaven"
+    },
+    {
+      "name": "Orca"
+    },
+    {
+      "name": "Oscar Lindsey"
+    },
+    {
+      "name": "Pedal Steel Noah"
+    },
+    {
+      "name": "Poppy Daniels"
+    },
+    {
+      "name": "Queenie"
+    },
+    {
+      "name": "Quiet Money Dot"
+    },
+    {
+      "name": "RNB.FOEMOB"
+    },
+    {
+      "name": "Rome Streetz"
+    },
+    {
+      "name": "SAAR"
+    },
+    {
+      "name": "Saburnia"
+    },
+    {
+      "name": "SamWoy"
+    },
+    {
+      "name": "Semisoft"
+    },
+    {
+      "name": "Shaking Hand"
+    },
+    {
+      "name": "Silicone Valley"
+    },
+    {
+      "name": "Snorkeler"
+    },
+    {
+      "name": "South Summit"
+    },
+    {
+      "name": "Still Depths"
+    },
+    {
+      "name": "Stimpies"
+    },
+    {
+      "name": "STRANGE LOT"
+    },
+    {
+      "name": "Swartzheim"
+    },
+    {
+      "name": "Te vi en un planetario"
+    },
+    {
+      "name": "Team Trust"
+    },
+    {
+      "name": "Toast Club"
+    },
+    {
+      "name": "Tsatsamis"
+    },
+    {
+      "name": "ttbby"
+    },
+    {
+      "name": "Ultra Lights"
+    },
+    {
+      "name": "Vanishing Muffins"
+    },
+    {
+      "name": "virgin orchestra"
+    },
+    {
+      "name": "Water Damage"
+    },
+    {
+      "name": "Whisper Doll"
+    },
+    {
+      "name": "Wild Pink"
+    },
+    {
+      "name": "World News"
+    },
+    {
+      "name": "YOYOKA and Ai Furusato"
+    },
+    {
+      "name": "Zookraught"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "partial-lineup",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://sxsw.com/2026/first-wave-of-100-artists-announced-for-sxsw-2027-music-festival/",
+      "https://sxsw.com/wp-content/uploads/sites/2/2026/11/SXSW-Music-Festival-Press-Release_Tuesday-11.17.26.pdf",
+      "https://schedule.sxsw.com/2027/artists",
+      "https://schedule.sxsw.com/2027/artists?page=2",
+      "https://schedule.sxsw.com/2027/artists?page=3",
+      "https://sxsw.com/music-festival/",
+      "https://news.pollstar.com/2026/11/17/south-by-southwest-announces-first-wave-of-artists-for-2027-festival/"
+    ],
+    "note": "First wave of 100 Showcasing Artists, announced 17 Nov 2026. Names copied from the official SXSW 2027 schedule's artist pages (two pages, exactly 100 entries; page 3 repeats page 2). Spellings are the schedule's own and include deliberate oddities that are real (Formal Sppeedwear and Francely Abreuu are the acts' own spellings; Black Nylon. with its period; DARĀGE with a macron; M¥SS KETA with a yen sign). Showcases have no days or venues yet. SXSW announces in waves; in the 2026 cycle the second wave (300+ acts) landed 13 Jan, so the next 2027 wave is estimated for mid-January. Expect several hundred more names before March."
+  },
+  "accent": "34, 211, 238",
+  "timezone": "America/Chicago",
+  "dayMeta": {}
+}

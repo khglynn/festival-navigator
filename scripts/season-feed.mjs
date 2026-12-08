@@ -11,10 +11,9 @@
 //   # JAMBASE_API_KEY and TICKETMASTER_API_KEY in the environment
 //   node scripts/season-feed.mjs --city <austin|dfw> [--dry] [--fresh] [--no-jambase] [--no-ticketmaster]
 //
-// A run is a release: it rewrites index.json, which is part of the cached app
-// shell, so follow it with `node scripts/sw-stamp.mjs`, the tests and a PR,
-// and never on a festival weekend (a new build puts the reload strip in front
-// of everyone at the festival).
+// A run is a data push, not a release (v123: index.json left the cached app
+// shell): follow it with the tests and a data PR. No restamp, no new build,
+// no reload strip on anyone's phone.
 //
 // Why these three (the sources study, claude-plans/2026-09-24-city-seasons/STUDY.md):
 // Do512 had 84% of the shows at our venues and was wrong twice, and its buy
@@ -754,9 +753,10 @@ async function main() {
   registry.note = `Canonical ${city.name} season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.`;
   registry.names = Object.fromEntries(Object.entries(registry.names).sort(([a], [b]) => a.localeCompare(b)));
   for (const e of entries) registry.names[e.name] ||= [];
-  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '\n');
+  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '
+');
   console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY_OUT}`);
-  if (!TRIAL) console.log('next: node scripts/sw-stamp.mjs && npm test, then a PR (index.json is in the cached app shell); never on a festival weekend');
+  if (!TRIAL) console.log('next: node scripts/validate-festivals.mjs && npm test, then a data PR (no restamp: the catalog is data since v123)');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });

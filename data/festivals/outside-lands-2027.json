@@ -1,0 +1,26 @@
+{
+  "id": "outside-lands-2027",
+  "name": "Outside Lands",
+  "year": "'27",
+  "subtitle": "Golden Gate Park",
+  "location": "San Francisco, CA",
+  "locationUrl": "https://maps.google.com/?q=Golden+Gate+Park,+San+Francisco",
+  "dates": "August 6–8, 2027",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://sfoutsidelands.com/",
+      "https://sfoutsidelands.com/news/eager-beaver-presale-is-back",
+      "https://gvwire.com/2026/08/12/already-miss-outside-lands-2027-eager-beaver-presale-starts-next-week/",
+      "https://www.kalw.org/2026-03-04/outside-lands-announces-2026-lineup-with-charli-xcx-rufus-du-sol-and-the-strokes-to-headline",
+      "https://www.rollingstone.com/music/music-news/outside-lands-2025-lineup-tyler-the-creator-hozier-doja-cat-1235302970/"
+    ],
+    "note": "Official site (read 2026-12-02) gives August 6–8, 2027; Eager Beaver presale already happened (Aug 2026), no lineup. History: lineup Tue Mar 25 2025, Tue Mar 3 2026 (full lineup in one drop, presale the same day). Expect a Tuesday in March 2027; best guess Tue Mar 9. There is no /lineup page right now (404), so watch the homepage."
+  },
+  "accent": "244, 114, 182",
+  "timezone": "America/Los_Angeles",
+  "dayMeta": {}
+}

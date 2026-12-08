@@ -1,0 +1,10 @@
+{
+  "appId": "com.kevinhg.festival",
+  "appName": "Festival",
+  "webDir": "www",
+  "backgroundColor": "#0C0A14",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0C0A14"
+  }
+}

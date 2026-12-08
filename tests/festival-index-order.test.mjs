@@ -28,11 +28,11 @@ test('index.json: upcoming festivals first and soonest first, then archived ones
   assert.deepEqual(desc, [...desc].sort().reverse(), 'archived festivals most recent first');
 });
 
-test('the default festival is the soonest one that has not been archived', async () => {
+test('the default festival is the soonest one that has not been archived and is not waiting on its lineup', async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => structuredClone(index) });
   const { loadFestivalIndex, defaultFestivalId } = await import('../js/festivals.js');
   try { await loadFestivalIndex(); } finally { globalThis.fetch = realFetch; }
-  const soonest = festivals.filter((f) => f.status !== 'archived').sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
+  const soonest = festivals.filter((f) => f.status !== 'archived' && !f.waiting).sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
   assert.equal(defaultFestivalId(), soonest.id);
 });

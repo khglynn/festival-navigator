@@ -8,7 +8,7 @@ import * as state from './state.js';
 import * as crewStore from './crew.js';
 import { loadJSON as loadJSONShared, saveLS, removeLS } from './util.js';
 import { loadFestival, FESTIVALS } from './festivals.js';
-import { track } from './errlog.js';
+import { track, hostKind } from './errlog.js';
 
 const LS_AUTH = 'fn_spotify_auth_v1';       // {clientId, access_token, refresh_token, expires_at}
 const LS_LIBMAP = 'fn_spotify_libmap_v1';   // {clientId, userId, fetchedAt, artists: {lowerName: {songs, followed}}}
@@ -79,7 +79,15 @@ export function disconnectLibrary() { removeLS(LS_LIBMAP); }
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+// Not in the iOS app yet (native/README.md, "Not in the app yet"): Spotify
+// sends the browser back to a web address it has on file, and a page inside
+// the app has none; the app needs the system sign-in sheet and a redirect of
+// its own. Until then Settings does not offer Spotify there, and connect()
+// says so rather than send anyone to a page that cannot come back.
+export const availableHere = () => hostKind() !== 'app';
+
 export async function connect() {
+  if (!availableHere()) throw new Error('Spotify sign-in is not in the app yet. It works at ' + CANONICAL_HOST + '.');
   track('spotify', { action: 'connect_start' });
   const clientId = state.spotifyClientId();
   if (!clientId) throw new Error('This crew has no Spotify Client ID set yet.');

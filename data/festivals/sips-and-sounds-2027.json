@@ -1,0 +1,103 @@
+{
+  "id": "sips-and-sounds-2027",
+  "name": "Sips & Sounds",
+  "year": "'27",
+  "subtitle": "Auditorium Shores",
+  "location": "Austin, TX",
+  "locationUrl": "https://maps.google.com/?q=Auditorium+Shores,+900+W+Riverside+Dr,+Austin,+TX",
+  "dates": "March 5–6, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "Cage The Elephant",
+      "day": "Friday"
+    },
+    {
+      "name": "5 Seconds of Summer",
+      "day": "Friday"
+    },
+    {
+      "name": "The Beaches",
+      "day": "Friday"
+    },
+    {
+      "name": "Rebecca Black",
+      "day": "Friday"
+    },
+    {
+      "name": "Aly & AJ",
+      "day": "Friday"
+    },
+    {
+      "name": "Niko Rubio",
+      "day": "Friday"
+    },
+    {
+      "name": "Sofia Camara",
+      "day": "Friday"
+    },
+    {
+      "name": "Quentin",
+      "day": "Friday"
+    },
+    {
+      "name": "Gwen Stefani",
+      "day": "Saturday"
+    },
+    {
+      "name": "The Kid LAROI",
+      "day": "Saturday"
+    },
+    {
+      "name": "Saint Motel",
+      "day": "Saturday"
+    },
+    {
+      "name": "Artemas",
+      "day": "Saturday"
+    },
+    {
+      "name": "Temper City",
+      "day": "Saturday"
+    },
+    {
+      "name": "Susannah Joffe",
+      "day": "Saturday"
+    },
+    {
+      "name": "MEEK",
+      "day": "Saturday"
+    },
+    {
+      "name": "francene rouelle",
+      "day": "Saturday"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "lineup-with-days",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.sipssoundsfest.com/lineup",
+      "https://www.sipssoundsfest.com/",
+      "https://www.stagerightsecrets.com/wp-content/uploads/2026/11/COKE27-Admat-11.6-4x5-1.png",
+      "https://www.stagerightsecrets.com/cage-the-elephant-gwen-stefani-to-headline-sips-sounds-music-festival-2027-in-austin/",
+      "https://www.statesman.com/entertainment/music/article/gwen-stefani-sips-and-sounds-austin-22535311.php",
+      "https://www.austinchronicle.com/music/cage-the-elephant-gwen-stefani-to-headline-sips-sounds-2027/"
+    ],
+    "note": "Full lineup with days, announced Nov 17, 2026. The official lineup page is only an image (the 'COKE27 Admat'); I read the same admat from Stage Right Secrets' copy: Friday Mar 5 headlined by Cage The Elephant, Saturday Mar 6 by Gwen Stefani, 8 acts each, 16 total, matching the site's 'Two days, two stages, 16 unforgettable performances'. Statesman and Austin Chronicle agree on the day split. The poster is all caps, so case follows the festival's own posts and the artists' styling: 'Cage The Elephant' as Sips & Sounds writes it (this app's ACL and Lolla files have 'Cage the Elephant'), 'The Kid LAROI', 'MEEK', and 'francene rouelle' (lowercase on her Spotify and in the Austin Chronicle). Statesman's 'Susannah Joffee' is a typo; the poster says JOFFE. No stages or set times yet."
+  },
+  "accent": "250, 204, 21",
+  "timezone": "America/Chicago",
+  "dayMeta": {
+    "Friday": {
+      "wd": "Fri",
+      "date": "Mar 5",
+      "iso": "2027-03-05"
+    },
+    "Saturday": {
+      "wd": "Sat",
+      "date": "Mar 6",
+      "iso": "2027-03-06"
+    }
+  }
+}

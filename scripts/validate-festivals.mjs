@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateFestivalDoc, festNameProblems } from '../api/_lib/festival-rules.mjs';
+import { validateFestivalDoc, festNameProblems, indexWatchProblems } from '../api/_lib/festival-rules.mjs';
 import { frozenKeyProblems, artistNamesOf, dayLabelsOf, seasonListProblems } from '../api/_lib/pick-keys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,6 +62,14 @@ for (const file of files) {
     if (listed.accent !== fest.accent) warnings.push(`${file}: accent ${JSON.stringify(fest.accent)} but index.json says ${JSON.stringify(listed.accent)}`);
     // A season's row is behaviour too: the lists pick the season in progress
     // and the next one from these fields, in the season's own time zone.
+    // A waiting row is a festival whose lineup is not out: exactly the ones
+    // with an empty lineup, so the lists and the lineup watch can read it off
+    // the index without opening every file (festival-rules indexWatchProblems).
+    if (fest.kind !== 'season' && fest.status !== 'archived') {
+      const empty = Array.isArray(fest.artists) && !fest.artists.length;
+      if (empty && !listed.waiting) errors.push(`${file}: no lineup yet, but index.json does not say waiting — give its entry "waiting": true and a watchUrl (scripts/add-festival.mjs does)`);
+      if (!empty && listed.waiting) errors.push(`${file}: has a lineup, but index.json still says waiting — drop "waiting" from its entry`);
+    }
     if (fest.kind === 'season' || listed.kind === 'season') {
       for (const k of ['kind', 'startsOn', 'endsOn', 'timezone']) {
         if (listed[k] !== fest[k]) errors.push(`${file}: ${k} ${JSON.stringify(fest[k])} but index.json says ${JSON.stringify(listed[k])} — the lists read index.json; change both`);
@@ -109,6 +117,7 @@ for (const entry of index) {
   // Short, tight names (api/_lib/festival-rules.mjs festNameProblems): held
   // here once, on the index — each file's name must equal its entry's (above).
   errors.push(...festNameProblems(entry.name).map((m) => `index.json: ${entry.id || '?'}: ${m}`));
+  errors.push(...indexWatchProblems(entry).map((m) => `index.json: ${entry.id || '?'}: ${m}`));
   // startsOn drives the landing's date sort and its "Sep '26" labels —
   // free-text `dates` can't be sorted, so the ISO key is required, and it
   // must be a REAL calendar date (2026-99-99 sorts lexically and months

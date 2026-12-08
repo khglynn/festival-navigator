@@ -1,0 +1,664 @@
+{
+  "id": "primavera-sound-2027",
+  "name": "Primavera Sound",
+  "year": "'27",
+  "subtitle": "Parc del Fòrum",
+  "location": "Barcelona, Spain",
+  "locationUrl": "https://maps.google.com/?q=Parc+del+F%C3%B2rum+Barcelona",
+  "dates": "June 2–6, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "CHVRCHES",
+      "day": "Wednesday"
+    },
+    {
+      "name": "FADES",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Mushka",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Underworld",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Alemeda",
+      "day": "Thursday"
+    },
+    {
+      "name": "aLex vs aLex",
+      "day": "Thursday"
+    },
+    {
+      "name": "Al·lèrgiques al pol·len",
+      "day": "Thursday"
+    },
+    {
+      "name": "Atlas Sound",
+      "day": "Thursday"
+    },
+    {
+      "name": "Axolotes Mexicanos",
+      "day": "Thursday"
+    },
+    {
+      "name": "Bad Gyal",
+      "day": "Thursday"
+    },
+    {
+      "name": "Blackhaine",
+      "day": "Thursday"
+    },
+    {
+      "name": "BLAYA",
+      "day": "Thursday"
+    },
+    {
+      "name": "Brutalismus 3000 b2b ISOxo",
+      "day": "Thursday"
+    },
+    {
+      "name": "Carmen Villain",
+      "day": "Thursday"
+    },
+    {
+      "name": "Castle Rat",
+      "day": "Thursday"
+    },
+    {
+      "name": "Dame Area",
+      "day": "Thursday"
+    },
+    {
+      "name": "Decoder",
+      "day": "Thursday"
+    },
+    {
+      "name": "DJ Fra",
+      "day": "Thursday"
+    },
+    {
+      "name": "DJ Stingray 313",
+      "day": "Thursday"
+    },
+    {
+      "name": "ear",
+      "day": "Thursday"
+    },
+    {
+      "name": "Eden Aurelius",
+      "day": "Thursday"
+    },
+    {
+      "name": "Fontaines D.C.",
+      "day": "Thursday"
+    },
+    {
+      "name": "Friko",
+      "day": "Thursday"
+    },
+    {
+      "name": "Gilla Band",
+      "day": "Thursday"
+    },
+    {
+      "name": "Greg Freeman",
+      "day": "Thursday"
+    },
+    {
+      "name": "Guillem Gisbert",
+      "day": "Thursday"
+    },
+    {
+      "name": "Haute & Freddy",
+      "day": "Thursday"
+    },
+    {
+      "name": "Headache",
+      "day": "Thursday"
+    },
+    {
+      "name": "Ibrahim Alfa Jnr",
+      "day": "Thursday"
+    },
+    {
+      "name": "Jersey",
+      "day": "Thursday"
+    },
+    {
+      "name": "Joy Orbison",
+      "day": "Thursday"
+    },
+    {
+      "name": "Juana Molina",
+      "day": "Thursday"
+    },
+    {
+      "name": "Kim Petras",
+      "day": "Thursday"
+    },
+    {
+      "name": "Madra Salach",
+      "day": "Thursday"
+    },
+    {
+      "name": "Massive Attack",
+      "day": "Thursday"
+    },
+    {
+      "name": "Metrika",
+      "day": "Thursday"
+    },
+    {
+      "name": "Metronomy",
+      "day": "Thursday"
+    },
+    {
+      "name": "NAPA",
+      "day": "Thursday"
+    },
+    {
+      "name": "Pavement",
+      "day": "Thursday"
+    },
+    {
+      "name": "Pole 1 2 3",
+      "day": "Thursday"
+    },
+    {
+      "name": "Robyn",
+      "day": "Thursday"
+    },
+    {
+      "name": "Snow Strippers",
+      "day": "Thursday"
+    },
+    {
+      "name": "Sophia Stel",
+      "day": "Thursday"
+    },
+    {
+      "name": "Tatyana Jane",
+      "day": "Thursday"
+    },
+    {
+      "name": "Tracey",
+      "day": "Thursday"
+    },
+    {
+      "name": "trickpony",
+      "day": "Thursday"
+    },
+    {
+      "name": "TRISTÁN!",
+      "day": "Thursday"
+    },
+    {
+      "name": "TTSSFU",
+      "day": "Thursday"
+    },
+    {
+      "name": "Turnstile",
+      "day": "Thursday"
+    },
+    {
+      "name": "underscores",
+      "day": "Thursday"
+    },
+    {
+      "name": "Verushka b2b Acidheaven",
+      "day": "Thursday"
+    },
+    {
+      "name": "Viva Belgrado",
+      "day": "Thursday"
+    },
+    {
+      "name": "Wallows",
+      "day": "Thursday"
+    },
+    {
+      "name": "Westside Cowboy",
+      "day": "Thursday"
+    },
+    {
+      "name": "Aeronave Adolescente",
+      "day": "Friday"
+    },
+    {
+      "name": "AKRIILA",
+      "day": "Friday"
+    },
+    {
+      "name": "Angine de Poitrine",
+      "day": "Friday"
+    },
+    {
+      "name": "ANOHNI",
+      "day": "Friday"
+    },
+    {
+      "name": "@",
+      "day": "Friday"
+    },
+    {
+      "name": "BICEP",
+      "day": "Friday"
+    },
+    {
+      "name": "Bleachers",
+      "day": "Friday"
+    },
+    {
+      "name": "Boy Harsher",
+      "day": "Friday"
+    },
+    {
+      "name": "Carlos de Jacoba & Ciutat",
+      "day": "Friday"
+    },
+    {
+      "name": "Carré",
+      "day": "Friday"
+    },
+    {
+      "name": "Converge",
+      "day": "Friday"
+    },
+    {
+      "name": "Don Caballero",
+      "day": "Friday"
+    },
+    {
+      "name": "El Buen Hijo",
+      "day": "Friday"
+    },
+    {
+      "name": "English Teacher",
+      "day": "Friday"
+    },
+    {
+      "name": "FKA twigs",
+      "day": "Friday"
+    },
+    {
+      "name": "Full Of Hell",
+      "day": "Friday"
+    },
+    {
+      "name": "Have A Nice Life",
+      "day": "Friday"
+    },
+    {
+      "name": "Irenegarry",
+      "day": "Friday"
+    },
+    {
+      "name": "Isaiah Rashad",
+      "day": "Friday"
+    },
+    {
+      "name": "John Talabot",
+      "day": "Friday"
+    },
+    {
+      "name": "JT",
+      "day": "Friday"
+    },
+    {
+      "name": "Julien Baker",
+      "day": "Friday"
+    },
+    {
+      "name": "Kelsey Lu",
+      "day": "Friday"
+    },
+    {
+      "name": "Klara Lewis",
+      "day": "Friday"
+    },
+    {
+      "name": "Lip Critic",
+      "day": "Friday"
+    },
+    {
+      "name": "Los Punsetes",
+      "day": "Friday"
+    },
+    {
+      "name": "Lux Lisbon",
+      "day": "Friday"
+    },
+    {
+      "name": "Mabe Fratti",
+      "day": "Friday"
+    },
+    {
+      "name": "mad miran b2b DJ Zero",
+      "day": "Friday"
+    },
+    {
+      "name": "Malibu",
+      "day": "Friday"
+    },
+    {
+      "name": "Mark Fell and RP Boo",
+      "day": "Friday"
+    },
+    {
+      "name": "Memory Palace",
+      "day": "Friday"
+    },
+    {
+      "name": "Mishima",
+      "day": "Friday"
+    },
+    {
+      "name": "Naone",
+      "day": "Friday"
+    },
+    {
+      "name": "Oceanic",
+      "day": "Friday"
+    },
+    {
+      "name": "pablopablo",
+      "day": "Friday"
+    },
+    {
+      "name": "Perfecto Miserable",
+      "day": "Friday"
+    },
+    {
+      "name": "Phoebe Bridgers",
+      "day": "Friday"
+    },
+    {
+      "name": "Picture",
+      "day": "Friday"
+    },
+    {
+      "name": "PISS",
+      "day": "Friday"
+    },
+    {
+      "name": "Polygonia",
+      "day": "Friday"
+    },
+    {
+      "name": "Racing Mount Pleasant",
+      "day": "Friday"
+    },
+    {
+      "name": "Roly Porter",
+      "day": "Friday"
+    },
+    {
+      "name": "S.A.S.S",
+      "day": "Friday"
+    },
+    {
+      "name": "Sky H1",
+      "day": "Friday"
+    },
+    {
+      "name": "The Chemical Brothers",
+      "day": "Friday"
+    },
+    {
+      "name": "Tinashe",
+      "day": "Friday"
+    },
+    {
+      "name": "Vashti Bunyan",
+      "day": "Friday"
+    },
+    {
+      "name": "Weyes Blood",
+      "day": "Friday"
+    },
+    {
+      "name": "ABHIR",
+      "day": "Saturday"
+    },
+    {
+      "name": "ADÉLA",
+      "day": "Saturday"
+    },
+    {
+      "name": "Alcalá Norte",
+      "day": "Saturday"
+    },
+    {
+      "name": "Andy Stott",
+      "day": "Saturday"
+    },
+    {
+      "name": "Arca",
+      "day": "Saturday"
+    },
+    {
+      "name": "B0YG1RL",
+      "day": "Saturday"
+    },
+    {
+      "name": "BAE BAE",
+      "day": "Saturday"
+    },
+    {
+      "name": "BASHKKA b2b Mike Servito",
+      "day": "Saturday"
+    },
+    {
+      "name": "Blanco Palamera",
+      "day": "Saturday"
+    },
+    {
+      "name": "Bonnie \"Prince\" Billy",
+      "day": "Saturday"
+    },
+    {
+      "name": "Caroline Polachek",
+      "day": "Saturday"
+    },
+    {
+      "name": "dani dicostas",
+      "day": "Saturday"
+    },
+    {
+      "name": "DIIV",
+      "day": "Saturday"
+    },
+    {
+      "name": "Dinosaur Jr.",
+      "day": "Saturday"
+    },
+    {
+      "name": "DJ /rupture",
+      "day": "Saturday"
+    },
+    {
+      "name": "Doechii",
+      "day": "Saturday"
+    },
+    {
+      "name": "Dove Ellis",
+      "day": "Saturday"
+    },
+    {
+      "name": "Dulce",
+      "day": "Saturday"
+    },
+    {
+      "name": "Erin LeCount",
+      "day": "Saturday"
+    },
+    {
+      "name": "EsDeeKid",
+      "day": "Saturday"
+    },
+    {
+      "name": "Gazella",
+      "day": "Saturday"
+    },
+    {
+      "name": "Hayley Williams",
+      "day": "Saturday"
+    },
+    {
+      "name": "Hearts2Hearts",
+      "day": "Saturday"
+    },
+    {
+      "name": "Jesu",
+      "day": "Saturday"
+    },
+    {
+      "name": "Jump Source",
+      "day": "Saturday"
+    },
+    {
+      "name": "King Gizzard & The Lizard Wizard",
+      "day": "Saturday"
+    },
+    {
+      "name": "Livwutang b2b Konduku",
+      "day": "Saturday"
+    },
+    {
+      "name": "Lola Young",
+      "day": "Saturday"
+    },
+    {
+      "name": "Loradeniz",
+      "day": "Saturday"
+    },
+    {
+      "name": "Marta Salogni",
+      "day": "Saturday"
+    },
+    {
+      "name": "mori",
+      "day": "Saturday"
+    },
+    {
+      "name": "MUNA",
+      "day": "Saturday"
+    },
+    {
+      "name": "PLO Man",
+      "day": "Saturday"
+    },
+    {
+      "name": "Prospa",
+      "day": "Saturday"
+    },
+    {
+      "name": "Prostitute",
+      "day": "Saturday"
+    },
+    {
+      "name": "Rebe",
+      "day": "Saturday"
+    },
+    {
+      "name": "Santiago Motorizado",
+      "day": "Saturday"
+    },
+    {
+      "name": "Shygirl",
+      "day": "Saturday"
+    },
+    {
+      "name": "Simian Mobile Disco",
+      "day": "Saturday"
+    },
+    {
+      "name": "Skrillex b2b Ninajirachi",
+      "day": "Saturday"
+    },
+    {
+      "name": "Sonido Underground: DNGDNGDNG & Phran",
+      "day": "Saturday"
+    },
+    {
+      "name": "DJ Stingray 313",
+      "day": "Saturday"
+    },
+    {
+      "name": "Theodora",
+      "day": "Saturday"
+    },
+    {
+      "name": "Tirzah",
+      "day": "Saturday"
+    },
+    {
+      "name": "Twisted Teens",
+      "day": "Saturday"
+    },
+    {
+      "name": "Victoryland",
+      "day": "Saturday"
+    },
+    {
+      "name": "Warning",
+      "day": "Saturday"
+    },
+    {
+      "name": "Dixon",
+      "day": "Sunday"
+    },
+    {
+      "name": "Four Tet",
+      "day": "Sunday"
+    },
+    {
+      "name": "Richie Hawtin",
+      "day": "Sunday"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "lineup-with-days",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.primaverasound.com/en/home",
+      "https://www.primaverasound.com/en/barcelona/lineup",
+      "https://www.primaverasound.com/en/artist/at?e=primavera-sound-2027-barcelona",
+      "https://www.musicfestivalwizard.com/festivals/primavera-sound-barcelona-2027/"
+    ],
+    "note": "Lineup announced in autumn 2026 (reported as Oct 6; I did not confirm the exact day); the official Barcelona lineup page now lists it day by day. All names are copied from primaverasound.com/en/barcelona/lineup: 153 entries (152 distinct acts; DJ Stingray 313 plays Thursday and Saturday). Wednesday Jun 2 is the Opening Day (Underworld, CHVRCHES, FADES, Mushka); Thursday to Saturday are at Parc del Fòrum; Sunday Jun 6 is Primavera Bits with only Dixon, Four Tet and Richie Hawtin so far, so more Sunday names may come. Billing extras removed from names: 'Carmen Villain live' → 'Carmen Villain'; 'DJ Stingray 313 live' → 'DJ Stingray 313'; 'Pole 1 2 3 live' → 'Pole 1 2 3'; 'BICEP live' → 'BICEP'; 'Oceanic live A/V' → 'Oceanic'; 'Picture live' → 'Picture'; 'Polygonia live' → 'Polygonia'; 'S.A.S.S (Saoirse, Moxie, Peach, Shanti Celeste)' → 'S.A.S.S'; 'Sky H1 live' → 'Sky H1'; 'Jump Source live' → 'Jump Source'; 'Marta Salogni live' → 'Marta Salogni'. S.A.S.S is billed with its members '(Saoirse, Moxie, Peach, Shanti Celeste)'; the members are not separate entries. '@' is a real act (a Philadelphia duo on 4AD; the festival's artist page is /artist/at). B2B sets are kept exactly as billed (e.g. 'Skrillex b2b Ninajirachi', 'Brutalismus 3000 b2b ISOxo'), as are 'Mark Fell and RP Boo' and 'Sonido Underground: DNGDNGDNG & Phran'. Cross-checked against Music Festival Wizard's list: every official act is there except '@' (it also splits some B2Bs and re-cases names, e.g. 'Abhir', 'Erin Lecount', 'TissFu', 'Boyg1rl' for the official 'B0YG1RL' with a zero); the official spelling is kept here. Stages and set times are still TBD. Dates 2–6 Jun 2027 are from the official site."
+  },
+  "accent": "167, 139, 250",
+  "timezone": "Europe/Madrid",
+  "dayMeta": {
+    "Wednesday": {
+      "wd": "Wed",
+      "date": "Jun 2",
+      "iso": "2027-06-02"
+    },
+    "Thursday": {
+      "wd": "Thu",
+      "date": "Jun 3",
+      "iso": "2027-06-03"
+    },
+    "Friday": {
+      "wd": "Fri",
+      "date": "Jun 4",
+      "iso": "2027-06-04"
+    },
+    "Saturday": {
+      "wd": "Sat",
+      "date": "Jun 5",
+      "iso": "2027-06-05"
+    },
+    "Sunday": {
+      "wd": "Sun",
+      "date": "Jun 6",
+      "iso": "2027-06-06"
+    }
+  }
+}

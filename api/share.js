@@ -22,7 +22,10 @@
 //
 // What it does: serve index.html with the <!-- OG:BEGIN --> … <!-- OG:END -->
 // block swapped for that festival's tags. Nothing renders at request time —
-// og:image points at a PNG/JPEG `npm run brand` produced ahead of time.
+// og:image points at a JPEG `npm run brand` produced ahead of time, or at the
+// default card when this festival has none yet (v123: a festival is added as
+// data, and a JPEG in that change would send it to a person's review, since
+// no reviewer reads a binary; the next release renders the missing ones).
 //
 // What it trusts: nothing from the request. `?f=` selects a festival by exact
 // id match against data/festivals/index.json and is NEVER echoed into the
@@ -36,7 +39,7 @@
 // on a URL REAL PEOPLE open, not just crawlers, and a broken invite link is a
 // far worse outcome than a generic preview. The fragment survives a redirect,
 // so the app still reads `&f=` from the hash and lands on the right festival.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ORIGIN = 'https://fest.kevinhg.com';
@@ -78,6 +81,18 @@ function loadOnce(rel) {
   return null;
 }
 
+// Whether this festival's own preview shipped. vercel.json includes
+// assets/og/*.jpg in this function for exactly this check; if that ever stops
+// being true, every link falls back to the default card, never a blank one.
+const previews = new Map();
+export function hasPreview(id) {
+  if (!previews.has(id)) {
+    const rel = `assets/og/${id}.jpg`;
+    previews.set(id, [join(process.cwd(), rel), new URL(`../${rel}`, import.meta.url).pathname].some((p) => existsSync(p)));
+  }
+  return previews.get(id);
+}
+
 function shell() {
   if (shellCache === undefined) shellCache = loadOnce('index.html');
   return shellCache;
@@ -99,9 +114,9 @@ export function festivalFor(query, list) {
   return (list || []).find((f) => f.id === raw) || null;
 }
 
-export function tagsFor(fest) {
+export function tagsFor(fest, { preview = fest ? hasPreview(fest.id) : false } = {}) {
   const title = fest ? `${fest.name} ${fest.year || ''}`.trim() : 'Festival Navigator';
-  const image = `${ORIGIN}/assets/og/${fest ? fest.id : 'default'}.jpg`;
+  const image = `${ORIGIN}/assets/og/${fest && preview ? fest.id : 'default'}.jpg`;
   const url = fest ? `${ORIGIN}${SHARE_PATH}/${fest.id}` : `${ORIGIN}/`;
   // Where and when, then the promise. The short date is derived from the
   // validated `startsOn`, NOT from `dates` — that field is prose written for

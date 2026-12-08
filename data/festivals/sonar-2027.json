@@ -1,0 +1,115 @@
+{
+  "id": "sonar-2027",
+  "name": "Sónar",
+  "year": "'27",
+  "subtitle": "Sónar by Day & Fira Gran Via",
+  "location": "Barcelona, Spain",
+  "locationUrl": "https://maps.google.com/?q=Fira+Gran+Via+Av.+Joan+Carles+I+64+L%27Hospitalet+de+Llobregat",
+  "dates": "June 17–19, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "Adriana Lopez"
+    },
+    {
+      "name": "Aurora Halal"
+    },
+    {
+      "name": "Bonobo"
+    },
+    {
+      "name": "Busy P b2b Girl Ultra"
+    },
+    {
+      "name": "Carl Cox"
+    },
+    {
+      "name": "Collabs3000 (Chris Liebing & Speedy J)"
+    },
+    {
+      "name": "Cornelius"
+    },
+    {
+      "name": "Disobey Sound System"
+    },
+    {
+      "name": "Donato Dozzy & Batu"
+    },
+    {
+      "name": "Drizzyclare"
+    },
+    {
+      "name": "Ehua & Flore"
+    },
+    {
+      "name": "Frost Children"
+    },
+    {
+      "name": "Funk Assault"
+    },
+    {
+      "name": "Goldie"
+    },
+    {
+      "name": "Honey Dijon"
+    },
+    {
+      "name": "Jessie Ware"
+    },
+    {
+      "name": "Job Jobse"
+    },
+    {
+      "name": "Kaitlyn Aurelia Smith"
+    },
+    {
+      "name": "KI/KI"
+    },
+    {
+      "name": "Kristina"
+    },
+    {
+      "name": "Opal Sunn"
+    },
+    {
+      "name": "Oscar Mulero"
+    },
+    {
+      "name": "Peggy Gou"
+    },
+    {
+      "name": "Romy"
+    },
+    {
+      "name": "SALOME"
+    },
+    {
+      "name": "Tash LC"
+    },
+    {
+      "name": "TK MAMI"
+    },
+    {
+      "name": "Tokischa"
+    },
+    {
+      "name": "Yu Su"
+    },
+    {
+      "name": "Yung Lean"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "partial-lineup",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://sonar.es/en",
+      "https://sonar.es/en/programme/line-up",
+      "https://sonar.es/en/news/viva-sonar-primeros-30-nombres-vuelta-sonar-de-dia"
+    ],
+    "note": "First 30 artists, announced 3 Nov 2026 on sonar.es; the line-up page lists the same 30. The festival says the final line-up will have over 80 acts and activities, 'more artists to be announced soon'. No days yet: Sónar by Day runs 17-19 June in central Barcelona (venue not yet named), Sónar by Night 18-19 June at Fira Gran Via. Format and show extras dropped from keys: billed 'Aurora Halal live', 'Goldie live', 'Romy DJ set', 'Honey Dijon presents Sinister' (her techno project) and 'Adriana Lopez presents Suut' (her old drum'n'bass alias). 'Collabs3000 (Chris Liebing & Speedy J)' keeps its parenthetical because it names the duo, and the b2b and '&' pairings are kept as billed. Next-wave date is an estimate."
+  },
+  "accent": "56, 189, 248",
+  "timezone": "Europe/Madrid",
+  "dayMeta": {}
+}

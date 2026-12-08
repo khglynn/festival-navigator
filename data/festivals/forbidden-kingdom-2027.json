@@ -1,0 +1,414 @@
+{
+  "id": "forbidden-kingdom-2027",
+  "name": "Forbidden Kingdom",
+  "year": "'27",
+  "subtitle": "Central Florida Fairgrounds",
+  "location": "Orlando, FL",
+  "locationUrl": "https://maps.google.com/?q=Central+Florida+Fairgrounds,+4603+W+Colonial+Dr,+Orlando,+FL",
+  "dates": "April 23–25, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "2DY4"
+    },
+    {
+      "name": "9B49"
+    },
+    {
+      "name": "A Hundred Drums B2B Zen Selekta"
+    },
+    {
+      "name": "Advptive B2B Dubba D"
+    },
+    {
+      "name": "ÆON:MODE"
+    },
+    {
+      "name": "AG"
+    },
+    {
+      "name": "All The Reason"
+    },
+    {
+      "name": "ALLEYCVT"
+    },
+    {
+      "name": "Alpha:Omega (AC13 & Reaper)"
+    },
+    {
+      "name": "Arcando"
+    },
+    {
+      "name": "ATLiens"
+    },
+    {
+      "name": "AUDIA B2B MADB"
+    },
+    {
+      "name": "AVELLO"
+    },
+    {
+      "name": "B-ROD B2B XYTRON"
+    },
+    {
+      "name": "Bagha"
+    },
+    {
+      "name": "BARROWZ"
+    },
+    {
+      "name": "beastboi."
+    },
+    {
+      "name": "Big Florida"
+    },
+    {
+      "name": "Black Tiger Sex Machine"
+    },
+    {
+      "name": "Bloom"
+    },
+    {
+      "name": "Blossom"
+    },
+    {
+      "name": "Bonker"
+    },
+    {
+      "name": "Bonkers"
+    },
+    {
+      "name": "Bynz B2B Inqu"
+    },
+    {
+      "name": "Casey Club"
+    },
+    {
+      "name": "CELO"
+    },
+    {
+      "name": "Chassi"
+    },
+    {
+      "name": "CHOZEN"
+    },
+    {
+      "name": "Codd Dubz"
+    },
+    {
+      "name": "Costa"
+    },
+    {
+      "name": "Crankdat"
+    },
+    {
+      "name": "Crizzly"
+    },
+    {
+      "name": "Cyclops"
+    },
+    {
+      "name": "Debbie Check"
+    },
+    {
+      "name": "Discovery Project"
+    },
+    {
+      "name": "DJ Kang"
+    },
+    {
+      "name": "DPMO Presents: beastboi. B2B FuntCase B2B Versa"
+    },
+    {
+      "name": "Excision"
+    },
+    {
+      "name": "Fieldz B2B Ophion"
+    },
+    {
+      "name": "Finnuh"
+    },
+    {
+      "name": "Flozone B2B STVSH"
+    },
+    {
+      "name": "FRIZN B2B PERSÈ"
+    },
+    {
+      "name": "GAMMA"
+    },
+    {
+      "name": "Ghengar"
+    },
+    {
+      "name": "GorillaT"
+    },
+    {
+      "name": "Grabbitz"
+    },
+    {
+      "name": "Hades x Persephone"
+    },
+    {
+      "name": "Hekler"
+    },
+    {
+      "name": "HerShe"
+    },
+    {
+      "name": "HEXX"
+    },
+    {
+      "name": "HOL!"
+    },
+    {
+      "name": "Hostage Situation"
+    },
+    {
+      "name": "Hurtbox"
+    },
+    {
+      "name": "Inaktiv"
+    },
+    {
+      "name": "INFEKT"
+    },
+    {
+      "name": "Izzy Vadim B2B Warlord"
+    },
+    {
+      "name": "Jessica Audiffred"
+    },
+    {
+      "name": "Jkyl & Hyde"
+    },
+    {
+      "name": "JOUST"
+    },
+    {
+      "name": "Justin Hawkes"
+    },
+    {
+      "name": "Kai Wachi"
+    },
+    {
+      "name": "Klo"
+    },
+    {
+      "name": "Lagrimas"
+    },
+    {
+      "name": "LAYZ"
+    },
+    {
+      "name": "Level Up"
+    },
+    {
+      "name": "Levity"
+    },
+    {
+      "name": "Lucas Larvenz"
+    },
+    {
+      "name": "Mad Dubz"
+    },
+    {
+      "name": "MALFUNKTION"
+    },
+    {
+      "name": "MAYLAY B2B Natty Lou"
+    },
+    {
+      "name": "MEADOH"
+    },
+    {
+      "name": "Mile32"
+    },
+    {
+      "name": "MOCEANS"
+    },
+    {
+      "name": "MODAL NODES"
+    },
+    {
+      "name": "Mvrda"
+    },
+    {
+      "name": "MVTR"
+    },
+    {
+      "name": "Mythm"
+    },
+    {
+      "name": "Neotek"
+    },
+    {
+      "name": "Novuh B2B Wohlsy"
+    },
+    {
+      "name": "Onaroi* (Onara B2B roi*)"
+    },
+    {
+      "name": "Otsukare"
+    },
+    {
+      "name": "OURBOROS"
+    },
+    {
+      "name": "OZZTIN"
+    },
+    {
+      "name": "P Money x Whiney"
+    },
+    {
+      "name": "papajay"
+    },
+    {
+      "name": "Perry Wayne"
+    },
+    {
+      "name": "PJG"
+    },
+    {
+      "name": "PNTHER"
+    },
+    {
+      "name": "Port Zero presents: INFEKT B2B MODAL NODES B2B roi*"
+    },
+    {
+      "name": "Pretty Sweet"
+    },
+    {
+      "name": "Primate"
+    },
+    {
+      "name": "PUFFIN"
+    },
+    {
+      "name": "Raaket"
+    },
+    {
+      "name": "Ray Volpe"
+    },
+    {
+      "name": "REV3NGE"
+    },
+    {
+      "name": "Richard Finger"
+    },
+    {
+      "name": "RIOT"
+    },
+    {
+      "name": "Riot Ten"
+    },
+    {
+      "name": "RUVLO"
+    },
+    {
+      "name": "S.Y.N (Svdden Death, yvm3, NIMDA)"
+    },
+    {
+      "name": "Samplifire"
+    },
+    {
+      "name": "SANDO"
+    },
+    {
+      "name": "Seeing Dubble"
+    },
+    {
+      "name": "sfam"
+    },
+    {
+      "name": "Shinobi"
+    },
+    {
+      "name": "Shiverz"
+    },
+    {
+      "name": "Shosh"
+    },
+    {
+      "name": "Sloth"
+    },
+    {
+      "name": "Spoone"
+    },
+    {
+      "name": "Sqishi"
+    },
+    {
+      "name": "STAYNS"
+    },
+    {
+      "name": "Steller"
+    },
+    {
+      "name": "sumthin sumthin"
+    },
+    {
+      "name": "The Masquerade"
+    },
+    {
+      "name": "The Resistance"
+    },
+    {
+      "name": "Three Pux"
+    },
+    {
+      "name": "Tynan"
+    },
+    {
+      "name": "Usaybflow"
+    },
+    {
+      "name": "Vanirz B2B Yaki"
+    },
+    {
+      "name": "Vicky B"
+    },
+    {
+      "name": "Vipete"
+    },
+    {
+      "name": "Vyhara"
+    },
+    {
+      "name": "Wolfie"
+    },
+    {
+      "name": "Wook Appruvd"
+    },
+    {
+      "name": "Wooli"
+    },
+    {
+      "name": "Xò (Jackie Boi B2B Xclvsiv)"
+    },
+    {
+      "name": "YDG"
+    },
+    {
+      "name": "Zoey808"
+    },
+    {
+      "name": "Zouth"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "full-lineup",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.forbiddenkingdomfestival.com/lineup/",
+      "https://d3vhc53cl8e8km.cloudfront.net/hello-staging/wp-content/uploads/sites/84/2026/11/09084350/fk_2027_mk_lu_full_soc_no_cta_1080x1350_r01.png",
+      "https://press.insomniac.com/blog/forbidden-kingdom-reveals-100-artist-lineup-for-2027-edition-april-23---25",
+      "https://www.festivaldust.com/festivals/forbidden-kingdom-2027-orlandofl/lineup",
+      "https://edmidentity.com/2026/11/09/forbidden-kingdom-2027-lineup/"
+    ],
+    "note": "Insomniac/Bassrush announced the full lineup Nov 9, 2026: ninth edition, Central Florida Fairgrounds, Fri-Sun Apr 23-25, 18+. 129 acts, read off the official poster (matches EDM Identity's '129 acts'). No days yet; Insomniac has posted Forbidden Kingdom's lineup by day in late March or early April in past years. Case comes from the official lineup page's text list, which has 118 of the 129. The other 11 appear only on the poster and in the all-caps press release, so they keep the poster's caps: AUDIA B2B MADB, B-ROD B2B XYTRON, FRIZN B2B PERSÈ, MALFUNKTION, MEADOH, OURBOROS, PJG, PNTHER, PUFFIN, REV3NGE, RIOT. Odd spots: the poster prints 'ADVPTIVE B2B DUBBA' but the site writes 'Dubba D', which is the artist's real name, so I used the site's version. 'Xò' has a grave accent on the poster and in the press release, but an acute accent on the site; I followed the poster. 'Discovery Project' is a billed slot for an Insomniac contest winner, not one artist. Group sets keep their member credits as billed: Alpha:Omega, S.Y.N, Onaroi*, Xò, plus the two 'Presents:' sets. GorillaT is billed as a sunset set, which is left out of the name. The festival's old domain forbiddenkingdomfest.com is now a spam site. Use forbiddenkingdomfestival.com."
+  },
+  "accent": "163, 230, 53",
+  "timezone": "America/New_York",
+  "dayMeta": {}
+}
