@@ -375,6 +375,23 @@ function defaultOg(files) {
         fill-opacity="0.9">${xml(PROMISE)}</text>`, { accent: T.brand });
 }
 
+// ---- previews for other scripts ----------------------------------------------------
+// The link-preview pictures for some index rows, rendered in memory and not
+// written: [{ path, bytes }], path relative to the repo root. The season feed
+// (scripts/season-feed.mjs) calls this the week a city season is born, so the
+// new row and its picture land in one PR, and it renders before it writes
+// anything, so a run that cannot draw leaves the tree as it was. Same
+// fonts, same font check, same card as `npm run brand`.
+export async function renderPreviews(rows) {
+  const { dir, files } = await loadFonts();
+  try {
+    assertFontsLoaded(files);
+    return rows.map((row) => ({ path: `assets/og/${row.id}.jpg`, bytes: renderJpeg(festOg(row, files), files) }));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // ---- main --------------------------------------------------------------------------
 async function main() {
   const { dir, files } = await loadFonts();
