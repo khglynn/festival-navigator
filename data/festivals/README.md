@@ -42,9 +42,12 @@ checks hold those names, and both fail CI:
   a name taken off the season file and the list together.
 
 Never hand-edit a season's shows; the weekly feed writes them and refuses a
-run that drops one. Dropping a name for good is Kevin's call: name it under
-its season in `tests/fixtures/season-names-let-go.json`, which sends the
-change to review.
+run that drops one. A new spelling of an act is an alias on the city's list,
+never a rename. Dropping a name for good is Kevin's call: record his yes
+under its season in `tests/fixtures/season-names-let-go.json` (the file's
+note gives the shape), take it off the city's list, and off the freeze if
+it is frozen there. That file sends the change to review, and the feed
+skips the name from then on, even while a source still prints it.
 
 The routine for any data change:
 

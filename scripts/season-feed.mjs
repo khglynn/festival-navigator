@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateFestivalDoc } from '../api/_lib/festival-rules.mjs';
-import { freezeFestival } from '../api/_lib/pick-keys.mjs';
+import { freezeFestival, isLetGo, LET_GO_FILE } from '../api/_lib/pick-keys.mjs';
 import { CITIES } from './season-cities.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -565,6 +565,11 @@ async function main() {
   const index = JSON.parse(readFileSync(join(FEST_DIR, 'index.json'), 'utf8'));
   const isCitySeason = (row) => row.kind === 'season' && row.id.startsWith(`${city.id}-`);
   const fixture = JSON.parse(readFileSync(FREEZE, 'utf8'));
+  // Season names Kevin dropped for good stay dropped, even while a source
+  // still prints them (api/_lib/pick-keys.mjs, "City seasons").
+  const letGoPath = join(ROOT, LET_GO_FILE);
+  const letGo = existsSync(letGoPath) ? JSON.parse(readFileSync(letGoPath, 'utf8')).seasons || {} : {};
+  let letGoSkipped = 0;
   // --fresh drops every name a season file holds, so it is refused once any
   // season is frozen: taking a season out of the freeze by hand is the
   // decision to orphan its picks, and this script never makes it.
@@ -623,6 +628,7 @@ async function main() {
     const spelled = clampName(spellingOf(s));
     let name = aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
+    if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }
     const aliases = (registry.names[name] ||= []);
     for (const a of [s.headliner, s.tmName]) if (a && a !== name && !aliases.includes(a)) aliases.push(a);
     const e = { name, day: monthOf(s.date), date: s.date, venue: s.venue };
@@ -655,7 +661,7 @@ async function main() {
   }
   entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (minutes(a.time) ?? 1440) - (minutes(b.time) ?? 1440) || a.venue.localeCompare(b.venue)));
 
-  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted };
+  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted, letGoSkipped };
   // Where a room is, as a source printed it: its street and its town (a
   // DFW room can be in Irving or Grand Prairie, never "Dallas–Fort Worth").
   // The fullest a source printed wins: a street and a town over a town alone.

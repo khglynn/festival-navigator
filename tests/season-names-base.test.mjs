@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { seasonBaseProblems, LET_GO_FILE } from '../api/_lib/pick-keys.mjs';
+import { seasonBaseProblems, isLetGo, letGoProblems, LET_GO_FILE } from '../api/_lib/pick-keys.mjs';
 import { findBase, seasonBaseCheck } from './helpers/season-base.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,17 +50,24 @@ test('a season name or month main held fails when it goes missing, and the messa
   assert.match(seasonBaseProblems(was, null)[0], /on main but gone from this tree/);
 });
 
+const yes = 'Kevin, 2026-12-10: "drop it, it was a karaoke night"';
+
 test('a name the let-go file names for that season may leave; the same name in another season may not', () => {
   const was = season([show('Kept'), show('Dropped')]);
   const now = season([show('Kept')]);
-  assert.deepEqual(seasonBaseProblems(was, now, { 'town-winter-2027': ['Dropped'] }), []);
-  assert.equal(seasonBaseProblems(was, now, { 'town-spring-2027': ['Dropped'] }).length, 1);
+  assert.deepEqual(seasonBaseProblems(was, now, { 'town-winter-2027': { Dropped: yes } }), []);
+  assert.equal(seasonBaseProblems(was, now, { 'town-spring-2027': { Dropped: yes } }).length, 1);
+  assert.ok(isLetGo({ 'town-winter-2027': { Dropped: yes } }, 'town-winter-2027', 'Dropped'), 'the feed asks the same question');
+  assert.ok(!isLetGo({ 'town-winter-2027': { Dropped: yes } }, 'town-winter-2027', 'toString'), 'only names written there count');
 });
 
-test('the let-go file starts empty and parses', () => {
+test('a let-go entry is Kevin\'s yes, so it must say his words and the date; the file itself is well formed', () => {
+  assert.deepEqual(letGoProblems({ 'town-winter-2027': { Dropped: yes } }), []);
+  assert.match(letGoProblems({ 'town-winter-2027': { Dropped: 'ok' } })[0], /needs Kevin's yes as "Kevin, YYYY-MM-DD/);
+  assert.match(letGoProblems({ 'town-winter-2027': ['Dropped'] })[0], /give an object/);
   const letGo = JSON.parse(readFileSync(join(ROOT, LET_GO_FILE), 'utf8'));
   assert.equal(typeof letGo.note, 'string');
-  assert.equal(typeof letGo.seasons, 'object');
+  assert.deepEqual(letGoProblems(letGo.seasons), []);
 });
 
 // ---- finding the base, in a throwaway repo -----------------------------------------
