@@ -2,7 +2,8 @@
 // The city season feed (v0 for Austin 2026-09-25; one feed for every city
 // since 2026-12-02): reads a city's sources, merges them, and writes one
 // festival file per season (data/festivals/<city>-<fall|winter|spring|summer>-<year>.json),
-// their index rows and, the week a season is born, their frozen names. A city is an entry in
+// their index rows and, the week a season is born, their frozen names and
+// link-preview pictures (assets/og/<id>.jpg). A city is an entry in
 // scripts/season-cities.mjs (Austin: Do512, JamBase, Ticketmaster; DFW:
 // JamBase, Ticketmaster). Plan: claude-plans/2026-11-29-season-2027/PLAN.md;
 // history in claude-plans/2026-09-25-season-v0/PLAN.md, UX.md "Seasons".
@@ -497,8 +498,8 @@ export const monthOf = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
 // has never seen), and then every season of the run catches up to its names.
 // A routine week leaves it alone, so the weekly PR is data and nothing else,
 // which the merge gate's data lane takes without an AI review (.gabby/
-// data-folders, 2026-12-02); the week a season is born is reviewed anyway,
-// since a new index row needs its preview image (tests/brand-assets.test.mjs).
+// data-folders, 2026-12-02); the week a season is born is reviewed anyway:
+// the freeze moves, and main draws the new season's preview picture.
 // The validator agrees: a season name its freeze doesn't hold yet only warns
 // (scripts/validate-festivals.mjs); a frozen one that goes missing fails.
 // `festivals` is the fixture's map; returns { errors, festivals } where
@@ -710,17 +711,45 @@ async function main() {
   const freeze = freezeUpdate(TRIAL ? {} : fixture.festivals, files, prevById, today);
   errors.push(...freeze.errors);
   if (errors.length || range.length) { console.error('not written: fix the errors or range problems above'); process.exit(1); }
-  if (DRY) { console.log('dry run: nothing written'); return; }
+  // The index lists each season like a festival: its window, its status
+  // (archived once over, as festivals are) and the day the feed last ran.
+  const rows = files.map((f) => ({
+    id: f.id, kind: 'season', name: f.name, year: f.year, startsOn: f.startsOn, endsOn: f.endsOn,
+    status: f.status, dates: f.dates, updated: f.updated, location: f.location, timezone: f.timezone, accent: f.accent,
+  }));
+  // A season's shared link should unfurl with its own card from its first
+  // week, not the default one (api/share.js falls back to that when
+  // assets/og/<id>.jpg is missing). So a season this run gives a row, or one
+  // whose picture is missing, gets it drawn here, in the same PR as its row:
+  // that PR is reviewed and waits for Kevin's tap anyway, since the freeze
+  // moves the week a season is born. A festival added as data waits for a
+  // release's `npm run brand` instead (docs/add-a-festival.md, step 4).
+  // Drawn before anything is written, so no half-drawn set lands; a run that
+  // cannot draw still writes the week's data and warns, and the next run
+  // tries again. A season that already has its picture is never redrawn,
+  // so a routine week's PR stays data only and takes the data lane.
+  const unpictured = TRIAL ? [] : rows.filter((r) => !existsSync(join(ROOT, 'assets/og', `${r.id}.jpg`)));
+  if (DRY) {
+    if (unpictured.length) console.log(`would draw ${unpictured.map((r) => `assets/og/${r.id}.jpg`).join(', ')}`);
+    console.log('dry run: nothing written');
+    return;
+  }
+  let pictures = [];
+  if (unpictured.length) {
+    try {
+      const { renderPreviews } = await import('./brand-assets.mjs');
+      pictures = await renderPreviews(unpictured);
+    } catch (e) {
+      // The week's shows matter more than the picture, whose absence falls
+      // back to the default card: write the data, say so loudly, and the
+      // next run tries again (the season is still missing its picture).
+      console.error(`WARNING: no preview picture for ${unpictured.map((r) => r.id).join(', ')} this run (${e.message}); their links use the default card until a run or \`npm run brand\` draws them. The drawing needs the dev dependencies: npm ci`);
+    }
+  }
 
   mkdirSync(OUT_DIR, { recursive: true });
   for (const f of files) writeFileSync(join(OUT_DIR, `${f.id}.json`), JSON.stringify(f, null, 2) + '\n');
   if (!TRIAL) {
-    // The index lists each season like a festival: its window, its status
-    // (archived once over, as festivals are) and the day the feed last ran.
-    const rows = files.map((f) => ({
-      id: f.id, kind: 'season', name: f.name, year: f.year, startsOn: f.startsOn, endsOn: f.endsOn,
-      status: f.status, dates: f.dates, updated: f.updated, location: f.location, timezone: f.timezone, accent: f.accent,
-    }));
     // A city's seasons stay together: where they were, or, the first time,
     // after the last live season of another city (else before the archive).
     const at = index.findIndex(isCitySeason);
@@ -734,6 +763,8 @@ async function main() {
     // season frozen); after that the freeze moves only when another season
     // is born (freezeUpdate says why).
     if (freeze.festivals) writeFileSync(FREEZE, JSON.stringify({ ...fixture, festivals: freeze.festivals }, null, 2) + '\n');
+    mkdirSync(join(ROOT, 'assets/og'), { recursive: true });
+    for (const p of pictures) { writeFileSync(join(ROOT, p.path), p.bytes); console.log(`drew ${p.path}`); }
   }
   mkdirSync(dirname(REGISTRY), { recursive: true });
   registry.note = `Canonical ${city.name} season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.`;

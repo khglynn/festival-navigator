@@ -22,9 +22,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HELPER = './tests/helpers/night-clock.mjs';
 const SELF = path.basename(fileURLToPath(import.meta.url));
 
-// Every unit test file that mentions a season, this one excepted.
+// Every unit test file that mentions a season, this one excepted, and the
+// season feed's end-to-end run (season-preview), which runs the feed on the
+// machine's own date whatever the pinned clock says, so a rerun here would
+// only repeat its 20-odd seconds.
+const NOT_DATED = new Set([SELF, 'season-preview.test.mjs']);
 const SEASON_FILES = fs.readdirSync(path.join(ROOT, 'tests'))
-  .filter((f) => f.endsWith('.test.mjs') && f !== SELF)
+  .filter((f) => f.endsWith('.test.mjs') && !NOT_DATED.has(f))
   .filter((f) => /season/i.test(fs.readFileSync(path.join(ROOT, 'tests', f), 'utf8')))
   .sort();
 
