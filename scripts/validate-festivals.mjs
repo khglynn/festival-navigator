@@ -74,7 +74,13 @@ for (const file of files) {
     const names = new Set(entry.names || []);
     const days = new Set(entry.days || []);
     const fresh = [...artistNamesOf(fest).filter((n) => !names.has(n)), ...dayLabelsOf(fest).filter((d) => !days.has(d))];
-    if (fresh.length) errors.push(`${file}: not frozen yet: ${fresh.map((k) => JSON.stringify(k)).join(', ')} — crews can pick ${fresh.length === 1 ? 'it' : 'them'} now, so a rename would go unnoticed; run node scripts/freeze-pick-keys.mjs ${fest.id}`);
+    // A city season is the exception (2026-12-02): its writer is the weekly
+    // feed, whose PR must be data alone to take the merge gate's data lane, so
+    // its freeze catches up only the week a season is born, and between those
+    // the feed itself refuses any run that drops a name its file held
+    // (scripts/season-feed.mjs freezeUpdate). What IS frozen still holds above.
+    if (fresh.length && fest.kind === 'season') warnings.push(`${file}: ${fresh.length} name(s) or month(s) added since its freeze; a season's freeze catches up the week the next season is born`);
+    else if (fresh.length) errors.push(`${file}: not frozen yet: ${fresh.map((k) => JSON.stringify(k)).join(', ')} — crews can pick ${fresh.length === 1 ? 'it' : 'them'} now, so a rename would go unnoticed; run node scripts/freeze-pick-keys.mjs ${fest.id}`);
   } else if (fest.status !== 'archived') {
     errors.push(`${file}: live festival has no pick-key freeze — real people may be picking in it. Run: node scripts/freeze-pick-keys.mjs ${fest.id}`);
   }

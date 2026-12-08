@@ -172,3 +172,31 @@ test('a Do512 bill: the act the title names headlines, else the first act (revie
   assert.equal(feed.billOf('Big Sapphire Night', ['Sap', 'Lone Star']).headliner, 'Sap', 'a short name never matches inside a word (nothing named: the first act)');
   assert.equal(feed.billOf('Big Sapphire Night', ['Lone Star', 'Sap']).headliner, 'Lone Star');
 });
+
+// The freeze moves only when a season is born, so a routine week's PR is data
+// alone and takes the merge gate's data lane (.gabby/data-folders, 2026-12-02).
+const seasonFile = (id, names) => ({ id, artists: names.map(([name, date]) => ({ name, date, day: monthOf(date) })) });
+test('a routine week leaves the freeze alone; a season born moves it, and every season catches up', () => {
+  const was = seasonFile('austin-winter-2027', [['Ada', '2026-12-04']]);
+  const now = seasonFile('austin-winter-2027', [['Ada', '2026-12-04'], ['Bo', '2027-01-09']]);
+  const frozen = { 'austin-winter-2027': { frozenAt: '2026-12-01', id: 'austin-winter-2027', names: ['Ada'], days: ['December'] } };
+  const routine = feed.freezeUpdate(frozen, [now], new Map([[was.id, was]]), '2026-12-03');
+  assert.deepEqual(routine, { errors: [], festivals: null });
+
+  const born = seasonFile('austin-spring-2027', [['Cy', '2027-03-02']]);
+  const grown = feed.freezeUpdate(frozen, [now, born], new Map([[was.id, was]]), '2026-12-10');
+  assert.deepEqual(grown.errors, []);
+  assert.deepEqual(grown.festivals['austin-winter-2027'], { frozenAt: '2026-12-01', id: 'austin-winter-2027', names: ['Ada', 'Bo'], days: ['December', 'January'] });
+  assert.equal(grown.festivals['austin-spring-2027'].frozenAt, '2026-12-10');
+});
+
+test('a run missing a name its file held stops, frozen or not (names are pick keys)', () => {
+  const was = seasonFile('austin-winter-2027', [['Ada', '2026-12-04'], ['Bo', '2027-01-09']]);
+  const now = seasonFile('austin-winter-2027', [['Ada', '2026-12-04']]);
+  const frozen = { 'austin-winter-2027': { frozenAt: '2026-12-01', id: 'austin-winter-2027', names: ['Ada'], days: ['December'] } };
+  const out = feed.freezeUpdate(frozen, [now], new Map([[was.id, was]]), '2026-12-10');
+  assert.equal(out.errors.length, 1);
+  assert.match(out.errors[0], /held by its file before this run.*Bo.*January/);
+  const lostFrozen = feed.freezeUpdate(frozen, [seasonFile('austin-winter-2027', [['Bo', '2027-01-09']])], new Map(), '2026-12-10');
+  assert.match(lostFrozen.errors[0], /frozen.*Ada, December/);
+});
