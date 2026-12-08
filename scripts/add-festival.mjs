@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Add a festival to the shared catalog in one command (v121, 2026-12-02;
+// Add a festival to the shared catalog in one command (v123, 2026-12-02;
 // claude-plans/2026-11-29-season-2027/PLAN.md, "What adding a festival costs").
 //
 //   node scripts/add-festival.mjs "Electric Forest 2027"   research it (Gemini, GEMINI_API_KEY)
@@ -18,7 +18,7 @@
 // freezes its pick keys, and runs the validator — and puts every file back
 // the way it was if the validator says no. Then you commit it and open a data
 // PR. That is all a festival costs now: the catalog left the cached app shell
-// in v121, so there is no restamp, no new build and no reload strip on anyone's
+// in v123, so there is no restamp, no new build and no reload strip on anyone's
 // phone; an online phone sees the festival on its next open.
 //
 // A festival whose lineup is not out yet is a WAITING row: a candidate with no
@@ -288,7 +288,7 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
     if (change.held.length) out.push(`  HELD for a person (an act already on another day): ${change.held.join('; ')}`);
   }
   if (already.size) out.push(`(the catalog already had ${already.size} validator error${already.size === 1 ? '' : 's'}, not this add's — node scripts/validate-festivals.mjs)`);
-  out.push(`next: npm test, then commit data/festivals/${fest.id}.json, data/festivals/index.json and tests/fixtures/live-pick-keys.json as a data PR. No restamp: the catalog is data since v121.`);
+  out.push(`next: npm test, then commit data/festivals/${fest.id}.json, data/festivals/index.json and tests/fixtures/live-pick-keys.json as a data PR. No restamp: the catalog is data since v123.`);
   return { code: 0, out: out.join('\n') };
 }
 

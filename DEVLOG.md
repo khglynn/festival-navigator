@@ -2,6 +2,92 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-08 — v123: festivals are data (#112)
+
+- **What.** Adding a festival is one command (`node scripts/add-festival.mjs`)
+  and a data PR, not an app release: `data/festivals/index.json` left the
+  stamped shell, so phones get a new festival on their next open with no
+  reload. Festivals whose lineup isn't out yet wait in their own "Lineups
+  coming" row, each saying when its lineup is due; the 2027 festivals are in.
+- **Why v123.** The branch was built as v121, but main shipped its own v121
+  (the season feed's cities, #110) and v122 (the iOS foundation, #111) while
+  it waited, so the merge took the next number and its notes say v123.
+
+## 2026-12-07 — v122: the iOS app's foundation
+
+- **Why.** Kevin wants the festival app on his and his crew's home screens
+  as a real app, "mainly for home screen widgets, notifications, native
+  stuff" (2026-10-28). The stack was decided in September
+  (`claude-plans/2026-09-29-native-apps-stack.md`); the Mac session that was
+  to build it never ran, and the only Mac to hand has no Xcode.
+- **What.** `native/`: a Capacitor 8 project around today's app, made to
+  build on GitHub's macOS runners (the workflow files that do it are their
+  own PR, #111). The web code ships inside the app. Three things
+  differ from the web and each has one home: `native/shell.js` stands in for
+  the service worker; the server lets the app's origin in
+  (`api/_lib/guard.mjs` APP_ORIGIN, vercel.json's `/api` headers); and
+  `hostKind()` answers `'app'`, so crash reports say so, handed-out links
+  name fest.kevinhg.com, and Spotify steps aside until sign-in can come back
+  to the app. The web app's behaviour is unchanged; v122 is a stamp because
+  four shell files gained those lines.
+- **Calls.** Capacitor 8.6.2, not 9.0.0: 9 was two days old and the repo
+  waits seven. Swift Package Manager, no CocoaPods. Nothing binary checked
+  in: the launch screen is the page colour and the icon is drawn at build
+  time by the brand script (as an RGB PNG; App Store Connect refuses alpha).
+  No plugins yet: the page's own requests with CORS, not Capacitor's native
+  HTTP, so `AbortSignal`, `keepalive` and the app's own timeouts behave as
+  they do in Safari.
+- **Found on the way.** A branch preview answers 302 to Vercel's login, so
+  the app cannot be pointed at one: its server checks pass only against
+  production, after the merge. `native/build-www.mjs --home` stays for a
+  host that is open.
+- **Proof.** `tests/native-shell.test.mjs` runs shell.js's own bytes (the
+  4 s budget, each fallback, receiver-strict globals);
+  `tests/native-bundle.test.mjs`, `tests/native-server.test.mjs` and
+  `tests/native-host.test.mjs` hold the bundle, the CORS pair and the host
+  kind; `tests/browser/native-bundle.test.mjs` boots the real page from the
+  bundle in Chromium and WebKit with no worker and no signal.
+- **In a real WKWebView** (GitHub run 46928001883, an iPhone 17 Simulator on
+  iOS 26.5, from PR #111's workflow, before this was live): the project
+  builds, the app opens on its landing, the page loads once, the live
+  catalog arrives, the phone keeps it, and with no signal the wall opens
+  from the bundled copy. Its two server calls failed, as they must until
+  the server change here is live; the run after the merge is their proof.
+  What that first run taught: Xcode refuses a comment before a storyboard's
+  root element, and the app's file server fails a request for a file it does
+  not have where a web server answers 404.
+- **Tidied.** NOW.md (it still said v118 and carried the paste for the Mac
+  session); the three September season notes that lacked their superseded
+  banner; the plans index; a where-things-live table in the README.
+
+## 2026-12-02 — v121: the season feed takes a city, and Dallas–Fort Worth is the second
+
+- **Why.** Kevin, 2026-11-29: "I'd also do events and festivals that are in
+  Dallas", and adding a festival or a city should be cheap. The feed was
+  Austin through and through (its rooms, its center, its season ids, its
+  registry), so a second city would have been a fork of the script.
+- **What.** `scripts/season-cities.mjs` holds each city: rooms and their
+  spellings, map links, center and radius, sources, expected ranges.
+  `season-feed.mjs` and `season-alert.mjs` take `--city`. DFW reads JamBase
+  and Ticketmaster within 32 miles of the midpoint of the two downtowns;
+  never Do214 (robots.txt, ai-train=no) or Edmtrain (its API terms forbid
+  combining, keeping past events and showing data a day old). Ticketmaster
+  is now asked a month at a time, music and theatre each, because one
+  search stops at 1,000 results and a big city's year is more. In the app,
+  each city leads its own two seasons and a list reads a city's run, then
+  the next; the chevrons already stayed within a city.
+- **Not yet.** DFW's seasons are written by the first keyed run (JamBase
+  and Ticketmaster keys), which no worker could make; until then the city
+  is config only.
+- **Measured.** Spotify matches cost a crew file about 45 bytes per matched
+  artist per person, against a 256 KB cap: Austin's biggest season (574
+  names) is 25 KB a person if every name matched. A DFW season of ~2,000
+  names would be ~18 KB a person at a heavy listener's 20%; fine for a
+  small crew, the ceiling to watch past about ten heavy listeners.
+- **Proof.** `tests/season-cities.test.mjs` (every city's rules, DFW's room
+  spellings, both keyed sources' listings as DFW shows, the per-city lead
+  and order); an Austin dry run from Do512 still finds 364 shows.
+
 ## 2026-10-30 — v119: a researched festival has a door
 
 - **Why.** Adding Freaky Deaky through v118's research worked end to end

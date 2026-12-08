@@ -77,7 +77,7 @@ function bootWorker({ cached = {}, shell = {}, older = null, fetchImpl, putDelay
     bucket(path.startsWith('/data/festivals/') ? DATA : CURRENT).store.set(ORIGIN + path, body);
   }
   // `shell`: this worker's version cache exactly as its install left it
-  // (since v121 the install puts the catalog in the data cache, not here).
+  // (since v123 the install puts the catalog in the data cache, not here).
   for (const [path, body] of Object.entries(shell)) bucket(CURRENT).store.set(ORIGIN + path, body);
   const ctx = {
     self: { addEventListener: (name, fn) => { handlers[name] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} }, registration },
@@ -236,7 +236,7 @@ test('shell assets: a miss on an install-list file is served from the network an
   assert.equal(w.cachedBody(CURRENT, '/js/v3/wall.js'), undefined);
 });
 
-test('install seeds the festival catalog into the data cache, never into the stamped shell (v121)', async () => {
+test('install seeds the festival catalog into the data cache, never into the stamped shell (v123)', async () => {
   // The catalog is data: a festival added to it is a data push, not a build.
   // It still has to be on every phone this worker controls, or a first
   // offline open after install has no list to boot from.

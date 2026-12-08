@@ -1,0 +1,64 @@
+name: iOS app
+
+# The iOS app (native/) built and run in the Simulator, on GitHub's macOS
+# runners: an iOS app only builds on a Mac, and on a public repo these cost
+# nothing. Everything it does is in native/ci/simulator.sh, which runs the
+# same on any Mac with Xcode; this file only says when, and keeps the
+# pictures. It reads from the live site and never writes to it.
+#
+# It runs when something the app is built from changes: the native project,
+# the page the shell is added to, the service worker's file list (the
+# bundle's list) or the brand script (the icon). And by hand, from the
+# Actions tab.
+
+on:
+  pull_request:
+    paths:
+      - 'native/**'
+      - 'index.html'
+      - 'service-worker.js'
+      - 'scripts/brand-assets.mjs'
+      - '.github/workflows/ios.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'native/**'
+      - 'index.html'
+      - 'service-worker.js'
+      - 'scripts/brand-assets.mjs'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    # Pinned, not macos-latest: Capacitor 8 needs Xcode 26, and a label that
+    # moves would change the Xcode under the build without a commit.
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            native/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: native
+      - run: native/ci/simulator.sh "$RUNNER_TEMP/ios-out"
+      # Always: a failed run's pictures and logs are the ones worth reading.
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator
+          path: ${{ runner.temp }}/ios-out
+          if-no-files-found: warn

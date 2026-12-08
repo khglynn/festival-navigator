@@ -23,7 +23,7 @@ import { isCancelled } from './events.js'; // a cancelled act (2026-09-23) — i
 import { isRunMember } from './events.js'; // the List (Phase 1): a run member's time line says its start
 import { searchFold } from '../fold.mjs'; // one fold for every search and the schedule import (2026-09-26)
 import { isSeason, seasonModelOf, seasonWhen, weekHeadOf, venueOf, seasonLocationsOf, seasonIsOver } from './events.js'; // a city season (2026-09-25)
-import { lineupDue } from './events.js'; // a festival whose lineup is not out (v121)
+import { lineupDue } from './events.js'; // a festival whose lineup is not out (v123)
 import { FESTIVAL_INDEX } from '../festivals.js';
 
 // ---- person -> board color ---------------------------------------------------
@@ -3058,7 +3058,7 @@ function renderWallInner(root, ctx) {
   if (!artists.length) {
     const empty = document.createElement('div');
     empty.style.cssText = 'color: var(--text-tertiary); font-size: 12px; font-weight: 600; text-align: center; padding: 30px 0;';
-    // A waiting festival says when its lineup is due, as the lists do (v121).
+    // A waiting festival says when its lineup is due, as the lists do (v123).
     const due = lineupDue(FESTIVAL_INDEX.find((f) => f.id === fest.id));
     empty.textContent = ctx.query ? 'No artists match — try fewer letters.'
       : due && due !== 'lineup soon' ? `Lineup expected around ${due.replace('lineup ~', '')} — notes work now.`

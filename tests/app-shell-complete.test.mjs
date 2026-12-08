@@ -48,7 +48,7 @@ test('every module reachable from js/v3/app.js by static import is in the servic
   assert.deepEqual(missing, [], `add to APP_CORE in service-worker.js (and bump CACHE_VERSION): ${missing.join(', ')}`);
 });
 
-test('the festival catalog is data, never shell: adding a festival is not a build (v121)', () => {
+test('the festival catalog is data, never shell: adding a festival is not a build (v123)', () => {
   // In APP_CORE the catalog was hashed into ASSET_STAMP, so every festival
   // added to the list needed a restamp and put a reload strip on every phone.
   // The install seeds it into the data cache instead (service-worker.js CATALOG).

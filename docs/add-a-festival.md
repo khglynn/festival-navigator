@@ -6,7 +6,7 @@ people say, never the poster's title (below). 2026-09-25 — a section can read 
 cancelled act keeps its entry and says so (`cancelled`, below). 2026-09-16 — MODEL-V4: a section entry says `night` or
 `date`; one rule for guessed times; doors go in `doors`.*
 
-## The one command (v121, 2026-12-02)
+## The one command (v123, 2026-12-02)
 
 ```
 node scripts/add-festival.mjs "Electric Forest 2027"      # researches it (GEMINI_API_KEY)
@@ -17,7 +17,7 @@ node scripts/add-festival.mjs --from candidate.json        # or a candidate rese
 It writes the file and its `index.json` row in date order, freezes the pick
 keys, runs the validator, and puts everything back if the validator says
 no. Then `npm test` and a data PR — **no restamp, no new build**: the catalog
-left the cached app shell in v121, so the festival reaches an online phone on
+left the cached app shell in v123, so the festival reaches an online phone on
 its next open with no reload strip. That is the whole cost of a festival.
 
 - **No lineup yet? It becomes a waiting row**: the file with `"artists": []`
@@ -117,7 +117,7 @@ Two files:
         stays on its day too, as a stack rather than a column.
      5. Validate, `npm test`, eyeball a real browser. No `CACHE_VERSION`
         bump: festival files and the catalog are data, outside the stamped
-        shell (v121).
+        shell (v123).
         Festival JSONs are fetched network-first by the service worker (a
         bounded wait, cache as the offline fallback), so a data drop reaches
         an online phone on its first open — not the one after.

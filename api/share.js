@@ -23,7 +23,7 @@
 // What it does: serve index.html with the <!-- OG:BEGIN --> … <!-- OG:END -->
 // block swapped for that festival's tags. Nothing renders at request time —
 // og:image points at a JPEG `npm run brand` produced ahead of time, or at the
-// default card when this festival has none yet (v121: a festival is added as
+// default card when this festival has none yet (v123: a festival is added as
 // data, and a JPEG in that change would send it to a person's review, since
 // no reviewer reads a binary; the next release renders the missing ones).
 //

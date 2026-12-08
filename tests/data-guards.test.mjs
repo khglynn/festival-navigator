@@ -194,6 +194,34 @@ test('a name or day label a crew can pick that the freeze does not hold fails CI
   assert.match(line, /run node scripts\/freeze-pick-keys\.mjs guard-fest/);
 });
 
+// A city season's freeze moves only the week a season is born, so the weekly
+// feed's PR stays data alone (scripts/season-feed.mjs freezeUpdate): a name
+// added since only warns, and a frozen one that goes missing still fails.
+test('a city season may hold names its freeze does not yet; a frozen one it lost still fails CI', () => {
+  const season = (g) => {
+    for (const o of [g.file, g.index]) Object.assign(o, { kind: 'season', startsOn: '2027-01-01', endsOn: '2027-02-28', timezone: 'America/Chicago' });
+    g.file.artists = [
+      { name: 'Frozen', day: 'January', date: '2027-01-08', venue: 'Mohawk' },
+      { name: 'Fresh', day: 'February', date: '2027-02-05', venue: 'Mohawk' },
+    ];
+    g.frozen.days = ['February', 'January'];
+    return g;
+  };
+  const g = season(guardFest());
+  g.frozen.names = ['Frozen'];
+  g.frozen.days = ['January'];
+  const r = validateWith(g);
+  assert.ok(r.ok, r.out);
+  assert.deepEqual(lines(r.out, /❌/), []);
+  assert.ok(lines(r.out, /⚠️.*2 name\(s\) or month\(s\) added since its freeze/).length, r.out);
+
+  const lost = season(guardFest());
+  lost.file.artists = lost.file.artists.slice(1);
+  const l = validateWith(lost);
+  assert.equal(l.ok, false);
+  assert.ok(lines(l.out, /❌.*FROZEN KEY/).length, l.out);
+});
+
 test('index.json\'s status and name must match the file; a drifted accent only warns', () => {
   const g = guardFest();
   g.index.status = 'scheduled';

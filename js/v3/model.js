@@ -16,7 +16,7 @@
 // migrated doc in the migrate-race window, and reading it as 0 would eat
 // the pick.
 
-import { seasonIsOver, cityToday } from './events.js'; // city seasons (2026-09-25)
+import { seasonIsOver, cityToday, seasonCityRank } from './events.js'; // city seasons (2026-09-25)
 
 const LEGACY_MAP = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 4 };
 
@@ -338,11 +338,14 @@ export function landingPairs(crews, docFor, festIndex, { now = new Date() } = {}
   const meta = new Map(festIndex.map((f) => [f.id, f]));
   const today = cityToday(festIndex, now);
   const isPast = (m) => m.status === 'archived' || seasonIsOver(m, today);
+  // Seasons city by city, each city's in date order (events.js seasonOrder),
+  // as the add list reads them: Austin's run, then DFW's, never interleaved.
+  const cityRank = seasonCityRank(festIndex);
   const sortKey = (fid) => {
     const m = fid ? meta.get(fid) : null;
     if (!m || !m.startsOn) return { past: 3, key: '' };           // uncached / custom: last
     if (isPast(m)) return { past: 2, key: m.startsOn };            // past, recent first
-    if (m.kind === 'season') return { past: 1, key: m.startsOn }; // seasons, after the festivals
+    if (m.kind === 'season') return { past: 1, key: `${String(cityRank(m)).padStart(3, '0')}|${m.startsOn}` }; // seasons, after the festivals
     return { past: 0, key: m.startsOn };                          // upcoming, soonest first
   };
   const pairs = [];

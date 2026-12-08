@@ -2,8 +2,8 @@
 // Bump CACHE_VERSION whenever you change cached static assets — `node
 // scripts/sw-stamp.mjs` does the bump and re-stamps; the suite fails when the
 // stamp is stale, so a silent asset change can never ship under an old version.
-const CACHE_VERSION = 'festival-nav-v121'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
-const ASSET_STAMP = 'a9cca7e9'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
+const CACHE_VERSION = 'festival-nav-v123'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
+const ASSET_STAMP = 'a578cd7a'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
 
 // Festival JSONs live in their OWN cache, outside the version-keyed shell
 // cache — because activate deletes every old version cache wholesale, and
@@ -391,7 +391,7 @@ function inTime(response, ms = NETWORK_MS) {
 }
 
 // Live copy if the network answers in time; otherwise the cached copy (any
-// bucket — a shell from before v121 still holds its own index.json), and if there is no
+// bucket — a shell from before v123 still holds its own index.json), and if there is no
 // cached copy at all, the network request however long it takes. A late
 // network success still refreshes the data cache — and that write is held
 // open by waitUntil, so a phone that got the cached copy at the 4 s mark and

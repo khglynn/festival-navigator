@@ -888,8 +888,9 @@ export function renderSettings(root, ctx, actions) {
   const openSub = (key) => { openSubviewByKey(key, ctx, actions); router.push(key); };
   sp.addEventListener('click', () => openSub('sub:spotify'));
   // Spotify badges YOUR picks and records the crew's Spotify app on first
-  // connect — nothing a guest has, nothing a guest writes (v92).
-  if (ctx.meName) main.appendChild(sp);
+  // connect — nothing a guest has, nothing a guest writes (v92). And not in
+  // the iOS app until sign-in can come back to it (spotify.js availableHere).
+  if (ctx.meName && spotify.availableHere()) main.appendChild(sp);
 
   main.appendChild(microLabel('App'));
   const list = el('div'); list.className = 'settings-list';

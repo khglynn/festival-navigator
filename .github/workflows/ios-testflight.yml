@@ -1,0 +1,46 @@
+name: iOS TestFlight
+
+# Build the iOS app from main, sign it and send it to TestFlight. By hand
+# only (Actions tab, "Run workflow"), and only from main: a build the crew
+# installs is always the code that is live. Everything it does is in
+# native/ci/testflight.sh.
+#
+# It needs three repo secrets, an App Store Connect API key Kevin creates
+# (native/README.md, "TestFlight"): ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8.
+# Without them it stops before building and says which is missing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            native/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: native
+      - run: native/ci/testflight.sh
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          # Every upload needs a build number higher than the last; the run's
+          # own number is one.
+          BUILD_NUMBER: ${{ github.run_number }}

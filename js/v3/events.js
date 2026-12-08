@@ -737,7 +737,7 @@ export function seasonLine(meta, now = new Date()) {
   if (!meta) return '';
   return [meta.dates, seasonUpdated(meta, now)].filter(Boolean).join(' · ');
 }
-// ---- a festival whose lineup is not out yet (v121) ------------------------------------
+// ---- a festival whose lineup is not out yet (v123) ------------------------------------
 // A waiting row (index.json `waiting`, festival-rules indexWatchProblems)
 // says when its lineup is expected: "lineup ~Dec 8", the tilde because the
 // date is our read of past years, not the festival's word. Once that day has
@@ -761,9 +761,9 @@ export function festWhenLine(meta, now = new Date()) {
 // tucked away." A city is a run of seasons (austin-fall-2026, -winter-2027 …),
 // each a festival entry with a window. A season whose window is over is past,
 // like a festival that happened — archived by the feed, or over by the
-// calendar before the feed has run. Of the rest, the two soonest (the one in
-// progress and the one after it: Fall and Winter on Sep 25, Winter and Spring
-// from Dec 1) lead; the others are tucked behind one quiet row — except one a
+// calendar before the feed has run. Of the rest, each city's two soonest (the
+// one in progress and the one after it: Fall and Winter on Sep 25, Winter and
+// Spring from Dec 1) lead; the others are tucked behind one quiet row — except one a
 // crew already has something in, which a renderer keeps out (it is theirs).
 // Read off each row's window against the city's today, never off its id.
 export const seasonIsOver = (row, today) => !!row && row.kind === 'season'
@@ -772,25 +772,45 @@ export function cityToday(rows, now = new Date()) {
   const tz = ((rows || []).find((r) => r && r.kind === 'season' && r.timezone) || {}).timezone || null;
   return festivalClockDay(now, tz);
 }
+// The two lead PER CITY (2026-12-02, Dallas–Fort Worth joining Austin): a
+// second city's Winter must not push the first city's Spring behind the
+// fold. Each city's own clock says what is over in it.
+// The city is the row's `location` ("Austin, TX"); a row without one falls
+// back to its id's first word.
+const cityOf = (r) => (r && (r.location || String(r.id || '').split('-')[0])) || '';
+const byStart = (a, b) => String(a.startsOn || '').localeCompare(String(b.startsOn || '')) || String(a.id).localeCompare(String(b.id));
 export function seasonLead(rows, now = new Date()) {
   const today = cityToday(rows, now);
-  const live = (rows || []).filter((r) => r && r.kind === 'season' && !seasonIsOver(r, today))
-    .sort((a, b) => String(a.startsOn || '').localeCompare(String(b.startsOn || '')) || String(a.id).localeCompare(String(b.id)));
-  return { today, lead: new Set(live.slice(0, 2).map((r) => r.id)) };
+  const seasons = (rows || []).filter((r) => r && r.kind === 'season');
+  const lead = new Set();
+  for (const city of new Set(seasons.map(cityOf))) {
+    const mine = seasons.filter((r) => cityOf(r) === city);
+    const here = cityToday(mine, now);
+    for (const r of mine.filter((x) => !seasonIsOver(x, here)).sort(byStart).slice(0, 2)) lead.add(r.id);
+  }
+  return { today, lead };
+}
+// Seasons in a list: city by city (the first city the index names first),
+// each city's in date order, so Austin's run reads as one and DFW's as
+// another rather than interleaved by start date.
+export function seasonCityRank(rows) {
+  const cities = [...new Set((rows || []).filter((r) => r && r.kind === 'season').map(cityOf))];
+  return (r) => cities.indexOf(cityOf(r));
+}
+export function seasonOrder(rows) {
+  const rank = seasonCityRank(rows);
+  return (a, b) => rank(a) - rank(b) || byStart(a, b);
 }
 // A season's neighbours, for the chevrons beside its months (Kevin,
 // 2026-09-25: "a next season, previous season thing … little arrows on the
 // left or right of the months"). The city's seasons in date order — every one,
 // tucked or over: the tuck is for the lists, not for travel — read off the
 // index rows (kind season, the same city, startsOn order), never by building
-// an id. The city is the row's `location` ("Austin, TX"); a row without one
-// falls back to its id's first word. A festival has no neighbours.
-const cityOf = (r) => (r && (r.location || String(r.id || '').split('-')[0])) || '';
+// an id. A festival has no neighbours.
 export function seasonNeighbours(rows, fid) {
   const me = (rows || []).find((r) => r && r.id === fid);
   if (!me || me.kind !== 'season') return { prev: null, next: null };
-  const run = rows.filter((r) => r && r.kind === 'season' && cityOf(r) === cityOf(me))
-    .sort((a, b) => String(a.startsOn || '').localeCompare(String(b.startsOn || '')) || String(a.id).localeCompare(String(b.id)));
+  const run = rows.filter((r) => r && r.kind === 'season' && cityOf(r) === cityOf(me)).sort(byStart);
   const i = run.indexOf(me);
   return { prev: run[i - 1] || null, next: run[i + 1] || null };
 }

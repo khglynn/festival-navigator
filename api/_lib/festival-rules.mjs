@@ -441,7 +441,7 @@ export function festNameProblems(name) {
   return problems;
 }
 
-// The lineup watch's fields on an index entry (v121, 2026-12-02). A festival
+// The lineup watch's fields on an index entry (v123, 2026-12-02). A festival
 // whose lineup is not out yet is a WAITING row: in the index with its dates,
 // `waiting: true`, the page its lineup will be posted on (`watchUrl`) and,
 // when known, the day it is expected (`expectLineup`). A partial lineup keeps

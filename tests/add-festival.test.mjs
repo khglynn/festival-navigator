@@ -1,6 +1,6 @@
 // scripts/add-festival.mjs, run end to end against a copy of the repo's
 // rules in a scratch folder: one command writes the file and its index row,
-// freezes the pick keys and validates — or changes nothing (v121).
+// freezes the pick keys and validates — or changes nothing (v123).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';

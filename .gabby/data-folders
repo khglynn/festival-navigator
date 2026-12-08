@@ -1,0 +1,13 @@
+# Folders Gabby's merge gate counts as data (its data lane, khglynn/gabby
+# claude-plans/gabby-build/decisions/2026-11-11-the-data-lane.md): a PR whose
+# every file sits under one of these, in a plain data format, gets a scripted
+# check (secret scan, JSON parses) and CI instead of an AI review.
+#
+# These two are exactly what the weekly season feed writes
+# (scripts/season-feed.mjs, run Thursdays by gabby-fest-upkeep): the season
+# files and their index rows, and the city's name registry. What still gets
+# a review: a new festival (its index row needs assets/og/<id>.jpg, outside
+# this list), and any change to the pick-key freeze in tests/fixtures/ (a
+# rename or a dropped name always shows up there). Added 2026-12-02.
+data/festivals
+data/seasons

@@ -93,7 +93,7 @@ test('the README does not re-state the festival list — index.json is the only 
   const readme = read('README.md');
 
   // Neither the names nor the count: a hand-kept list is a second source of
-  // truth and it always rots, and since v121 a festival is added as a data
+  // truth and it always rots, and since v123 a festival is added as a data
   // push (scripts/add-festival.mjs) — a count here would make every add a
   // README edit. `data/festivals/index.json` is the one source.
   assert.ok(readme.includes('data/festivals/index.json'), 'README should point at the festival list');
