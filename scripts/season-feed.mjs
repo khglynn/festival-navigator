@@ -506,7 +506,9 @@ export const monthOf = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
 // data-folders, 2026-12-02); the week a season is born is reviewed anyway,
 // since a new index row needs its preview image (tests/brand-assets.test.mjs).
 // The validator agrees: a season name its freeze doesn't hold yet only warns
-// (scripts/validate-festivals.mjs); a frozen one that goes missing fails.
+// (scripts/validate-festivals.mjs); a frozen one that goes missing fails, and
+// so does one that leaves a file by hand between freezes (the city's name
+// list, and tests/season-names-base.test.mjs against main).
 // `festivals` is the fixture's map; returns { errors, festivals } where
 // `festivals` is the next map, or null when the freeze stays as it is.
 export function freezeUpdate(festivals, files, prevById, today) {

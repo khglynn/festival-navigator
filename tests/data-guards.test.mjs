@@ -7,7 +7,9 @@
 //     day rule shows one date, the now line keys on the other);
 //   · a name crews can already pick that the pick-key freeze does not hold,
 //     so a later rename would pass CI (Buck Wilson, 2026-09-01);
-//   · index.json's copy of a festival's status drifting from the file's.
+//   · index.json's copy of a festival's status drifting from the file's;
+//   · a city-season show deleted or renamed by hand between freezes
+//     (2026-12-08; its other half is tests/season-names-base.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

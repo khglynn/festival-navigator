@@ -224,9 +224,9 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   rename path.** `tests/fixtures/live-pick-keys.json` freezes them
   (`node scripts/freeze-pick-keys.mjs <id>` — run it the day real people
   start picking in a fest, and before any set-times edit); a name that
-  disappears fails CI. City seasons are the exception: their freeze
-  catches up only when a new season starts, so CI guards only names frozen
-  by then; never hand-edit a season's shows. Grid names must match `artists[]` byte for byte —
+  disappears fails CI. City seasons freeze only when a season is born; two
+  other checks fail CI on a name dropped in between (`data/festivals/README.md`).
+  Never hand-edit a season's shows. Grid names must match `artists[]` byte for byte —
   the validator makes a case-only match an ERROR because it would split
   the crew's picks between two spellings forever. A cancelled act keeps its
   name the same way: its set comes off the grid and its `artists[]` entry

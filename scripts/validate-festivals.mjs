@@ -97,7 +97,7 @@ if (existsSync(SEASONS)) {
     let registry;
     try { registry = JSON.parse(readFileSync(join(SEASONS, f), 'utf8')); }
     catch (e) { errors.push(`data/seasons/${f}: invalid JSON: ${e.message}`); continue; }
-    errors.push(...seasonListProblems(registry, seasons.filter((s) => s.id.startsWith(`${city}-`)), { city, file: `data/seasons/${f}` }));
+    errors.push(...seasonListProblems(registry, seasons.filter((s) => String(s.id).startsWith(`${city}-`)), { city, file: `data/seasons/${f}` }));
   }
 }
 for (const id of Object.keys((frozen.festivals) || {})) {
