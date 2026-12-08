@@ -36,7 +36,7 @@ if (!ids.length) {
 
 let fixture;
 try { fixture = JSON.parse(readFileSync(FIXTURE, 'utf8')); } catch { fixture = { festivals: {} } }
-fixture._readme = 'Frozen pick keys per live festival: the id, every artist name, every day label. Each must still exist in data/festivals/<id>.json byte-for-byte, or the validator and tests/live-pick-keys.test.mjs fail. Every non-archived festival in index.json must have an entry. Regenerate with `node scripts/freeze-pick-keys.mjs <id>` (or --all-live); removing a string by hand is a deliberate decision to orphan the picks/notes under it.';
+fixture._readme = 'Frozen pick keys per live festival: the id, every artist name, every day label. Each must still exist in data/festivals/<id>.json byte-for-byte, or the validator and tests/live-pick-keys.test.mjs fail. Every non-archived festival in index.json must have an entry. City seasons are the exception: their freeze catches up only when a new season starts, so only names frozen by then are guarded. Regenerate with `node scripts/freeze-pick-keys.mjs <id>` (or --all-live); removing a string by hand is a deliberate decision to orphan the picks/notes under it.';
 fixture.festivals = fixture.festivals || {};
 
 const today = new Date().toISOString().slice(0, 10);
