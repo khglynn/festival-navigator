@@ -12,10 +12,9 @@
 //   # JAMBASE_API_KEY and TICKETMASTER_API_KEY in the environment
 //   node scripts/season-feed.mjs --city <austin|dfw> [--dry] [--fresh] [--no-jambase] [--no-ticketmaster]
 //
-// A run is a release: it rewrites index.json, which is part of the cached app
-// shell, so follow it with `node scripts/sw-stamp.mjs`, the tests and a PR,
-// and never on a festival weekend (a new build puts the reload strip in front
-// of everyone at the festival).
+// A run is a data push, not a release (v123: index.json left the cached app
+// shell): follow it with the tests and a data PR. No restamp, no new build,
+// no reload strip on anyone's phone.
 //
 // Why these three (the sources study, claude-plans/2026-09-24-city-seasons/STUDY.md):
 // Do512 had 84% of the shows at our venues and was wrong twice, and its buy
@@ -718,12 +717,16 @@ async function main() {
     id: f.id, kind: 'season', name: f.name, year: f.year, startsOn: f.startsOn, endsOn: f.endsOn,
     status: f.status, dates: f.dates, updated: f.updated, location: f.location, timezone: f.timezone, accent: f.accent,
   }));
-  // Every index row needs its link-preview picture (tests/brand-assets.test.mjs),
-  // so a season this run gives a row, or one whose picture is missing, gets
-  // it drawn here, in the same PR as its row. Drawn before anything is
-  // written: a run that cannot draw writes nothing and says why. A season
-  // that already has its picture is never redrawn, so a routine week's PR
-  // stays data only (an image would hold it for Kevin's OK).
+  // A season's shared link should unfurl with its own card from its first
+  // week, not the default one (api/share.js falls back to that when
+  // assets/og/<id>.jpg is missing). So a season this run gives a row, or one
+  // whose picture is missing, gets it drawn here, in the same PR as its row:
+  // that PR is reviewed and waits for Kevin's tap anyway, since the freeze
+  // moves the week a season is born. A festival added as data waits for a
+  // release's `npm run brand` instead (docs/add-a-festival.md, step 4).
+  // Drawn before anything is written: a run that cannot draw writes nothing
+  // and says why. A season that already has its picture is never redrawn,
+  // so a routine week's PR stays data only and takes the data lane.
   const unpictured = TRIAL ? [] : rows.filter((r) => !existsSync(join(ROOT, 'assets/og', `${r.id}.jpg`)));
   if (DRY) {
     if (unpictured.length) console.log(`would draw ${unpictured.map((r) => `assets/og/${r.id}.jpg`).join(', ')}`);
@@ -766,7 +769,7 @@ async function main() {
   for (const e of entries) registry.names[e.name] ||= [];
   writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n');
   console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY}`);
-  if (!TRIAL) console.log('next: node scripts/sw-stamp.mjs && npm test, then a PR (index.json is in the cached app shell); never on a festival weekend');
+  if (!TRIAL) console.log('next: node scripts/validate-festivals.mjs && npm test, then a data PR (no restamp: the catalog is data since v123)');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,5 +1,10 @@
 # The season slide — storyboard (2026-09-25)
 
+> **Superseded (2026-11-30):** the seasons went onto main in PR #108; where
+> things stand and what comes next is `claude-plans/2026-11-29-season-2027/PLAN.md`.
+> This file is the September build's history: its branch, preview and
+> "production is untouched" lines describe September, not now.
+
 Kevin: "little chevron style to the left and right of our months list … And
 then we can just slide over into the next season. That would be sick with a
 nice little transition." A page turn: what you are reading leaves the way it

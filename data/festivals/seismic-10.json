@@ -1,0 +1,26 @@
+{
+  "id": "seismic-10",
+  "name": "Seismic",
+  "year": "'27",
+  "subtitle": "The Concourse Project",
+  "location": "Austin, TX",
+  "locationUrl": "https://maps.google.com/?q=The+Concourse+Project,+8509+Burleson+Rd,+Austin",
+  "dates": "November 12–14, 2027",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.seismicdanceevent.com/",
+      "https://www.seismicdanceevent.com/seismic-10-0-dates-announced/",
+      "https://festivalpro.com/festival-management/5566/news/2026/5/27/Seismic-Dance-Event-United-States-Announces-Line-up-for-November-2026.html",
+      "https://edmidentity.com/2025/09/22/seismic-dance-event-8-phase-2-lineup/",
+      "https://music.mxdwn.com/2025/06/24/news/seismic-dance-event-announces-2025-lineup-featuring-underworld-four-tet-gorgon-city-more/"
+    ],
+    "note": "Official homepage (read 2026-12-02): 'SEISMIC DANCE EVENT 10.0', 11.12 | 11.13 | 11.14 (2027), The Concourse Project; loyalty presale ran Nov 30 and general on-sale Dec 1 2026. No artists yet. Lineup comes in phases: 8.0 phase 1 Jun 24 2025 (phase 2 Sep 18); 9.0 phase 1 around May 27 2026 (phase 2 September, phase 3 November, by-day split and timeslots in November). Expect phase 1 late May to late June 2027 (best guess Jun 1). Lineups are posted as news posts on the homepage; /lineup/ is a 404 between editions. Note: the final day of 9.0 was cancelled for site conditions (Nov 15 2026), which doesn't change the 10.0 plan."
+  },
+  "accent": "167, 139, 250",
+  "timezone": "America/Chicago",
+  "dayMeta": {}
+}

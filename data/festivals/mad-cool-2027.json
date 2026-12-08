@@ -1,0 +1,332 @@
+{
+  "id": "mad-cool-2027",
+  "name": "Mad Cool",
+  "year": "'27",
+  "subtitle": "Iberdrola Music",
+  "location": "Madrid, Spain",
+  "locationUrl": "https://maps.google.com/?q=Iberdrola+Music+Villaverde+Madrid",
+  "dates": "July 7–10, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "Faith No More",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Placebo",
+      "day": "Wednesday"
+    },
+    {
+      "name": "IDLES",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Kneecap",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Primus",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Nothing But Thieves",
+      "day": "Wednesday"
+    },
+    {
+      "name": "The Mars Volta",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Ecca Vandal",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Lambrini Girls",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Perturbator",
+      "day": "Wednesday"
+    },
+    {
+      "name": "The Struts",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Getdown Services",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Tame Impala",
+      "day": "Thursday"
+    },
+    {
+      "name": "RAYE",
+      "day": "Thursday"
+    },
+    {
+      "name": "Sombr",
+      "day": "Thursday"
+    },
+    {
+      "name": "Daniel Caesar",
+      "day": "Thursday"
+    },
+    {
+      "name": "5 Seconds of Summer",
+      "day": "Thursday"
+    },
+    {
+      "name": "Leon Bridges",
+      "day": "Thursday"
+    },
+    {
+      "name": "James Blake",
+      "day": "Thursday"
+    },
+    {
+      "name": "Spoon",
+      "day": "Thursday"
+    },
+    {
+      "name": "Alyssa Grace",
+      "day": "Thursday"
+    },
+    {
+      "name": "Mike D 5D",
+      "day": "Thursday"
+    },
+    {
+      "name": "Violet Grohl",
+      "day": "Thursday"
+    },
+    {
+      "name": "Gang of Youths",
+      "day": "Thursday"
+    },
+    {
+      "name": "Cure for Paranoia",
+      "day": "Thursday"
+    },
+    {
+      "name": "Rosa Linn",
+      "day": "Thursday"
+    },
+    {
+      "name": "Elle Coves",
+      "day": "Thursday"
+    },
+    {
+      "name": "Pond",
+      "day": "Thursday"
+    },
+    {
+      "name": "Girl in the Year Above",
+      "day": "Thursday"
+    },
+    {
+      "name": "Sofia and the Antoinettes",
+      "day": "Thursday"
+    },
+    {
+      "name": "Bees & Honey",
+      "day": "Thursday"
+    },
+    {
+      "name": "Fantastic Negrito",
+      "day": "Thursday"
+    },
+    {
+      "name": "Kerala Dust",
+      "day": "Thursday"
+    },
+    {
+      "name": "ENHYPEN",
+      "day": "Friday"
+    },
+    {
+      "name": "The Neighbourhood",
+      "day": "Friday"
+    },
+    {
+      "name": "Jungle",
+      "day": "Friday"
+    },
+    {
+      "name": "Alex Warren",
+      "day": "Friday"
+    },
+    {
+      "name": "Kehlani",
+      "day": "Friday"
+    },
+    {
+      "name": "Foals",
+      "day": "Friday"
+    },
+    {
+      "name": "Myles Smith",
+      "day": "Friday"
+    },
+    {
+      "name": "Hot Chip",
+      "day": "Friday"
+    },
+    {
+      "name": "Angèle",
+      "day": "Friday"
+    },
+    {
+      "name": "Paris Paloma",
+      "day": "Friday"
+    },
+    {
+      "name": "Noga Erez",
+      "day": "Friday"
+    },
+    {
+      "name": "BETWEEN FRIENDS",
+      "day": "Friday"
+    },
+    {
+      "name": "Maddie Ashman",
+      "day": "Friday"
+    },
+    {
+      "name": "Declan McKenna",
+      "day": "Friday"
+    },
+    {
+      "name": "Gurriers",
+      "day": "Friday"
+    },
+    {
+      "name": "Chloe Qisha",
+      "day": "Friday"
+    },
+    {
+      "name": "corto.alto",
+      "day": "Friday"
+    },
+    {
+      "name": "MICO",
+      "day": "Friday"
+    },
+    {
+      "name": "Dermot Henry",
+      "day": "Friday"
+    },
+    {
+      "name": "Janus Lester",
+      "day": "Friday"
+    },
+    {
+      "name": "The Strokes",
+      "day": "Saturday"
+    },
+    {
+      "name": "The xx",
+      "day": "Saturday"
+    },
+    {
+      "name": "Jack Johnson",
+      "day": "Saturday"
+    },
+    {
+      "name": "Tom Misch",
+      "day": "Saturday"
+    },
+    {
+      "name": "Ezra Collective",
+      "day": "Saturday"
+    },
+    {
+      "name": "Christine and the Queens",
+      "day": "Saturday"
+    },
+    {
+      "name": "Biffy Clyro",
+      "day": "Saturday"
+    },
+    {
+      "name": "Slowdive",
+      "day": "Saturday"
+    },
+    {
+      "name": "The Avalanches",
+      "day": "Saturday"
+    },
+    {
+      "name": "Balu Brigada",
+      "day": "Saturday"
+    },
+    {
+      "name": "Florence Road",
+      "day": "Saturday"
+    },
+    {
+      "name": "Keo",
+      "day": "Saturday"
+    },
+    {
+      "name": "Rikas",
+      "day": "Saturday"
+    },
+    {
+      "name": "The Royston Club",
+      "day": "Saturday"
+    },
+    {
+      "name": "The Lathums",
+      "day": "Saturday"
+    },
+    {
+      "name": "The North",
+      "day": "Saturday"
+    },
+    {
+      "name": "Brigitte Calls Me Baby",
+      "day": "Saturday"
+    },
+    {
+      "name": "Garage Flower",
+      "day": "Saturday"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "partial-lineup",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://madcoolfestival.es/noticia/line-up-mad-cool-by-zurich-2027",
+      "https://madcoolfestival.es/line-up",
+      "https://madcoolfestival.es/2023-app/public/uploads/poster/b9d4ef3bb9245df1.jpg",
+      "https://cureforparanoia.com/en-usd/",
+      "https://en.wikipedia.org/wiki/Girl_in_the_Year_Above"
+    ],
+    "note": "Officially 'Mad Cool by Zurich' from 2027. Lineup announced Nov 30, 2026: 71 artists, which the festival calls the first wave, so more names are likely. Days are from the official poster and the festival's announcement, which agree: Wednesday Jul 7 is a standalone Opening Day with its own tickets (Faith No More, Placebo, IDLES, Kneecap...); the three-day pass covers Thursday to Saturday. The festival's lineup page and poster print every name in capitals, so the case here comes from the festival's own announcement text, which writes the names in mixed case, checked against the poster's spelling. Three exceptions: 'Sofia and the Antoinettes' follows the poster and lineup page (the announcement misspells it 'Antoniettes'); 'Cure for Paranoia' and 'Girl in the Year Above' follow the artists' own site / Wikipedia rather than the announcement's 'Cure For Paranoia' and 'Girl in The Year Above'. 'Sombr' is as the announcement writes it (the artist often styles it 'sombr'). The Avalanches are billed '(Live)'; Placebo play 'Placebo RE:CREATED', a reworking of their debut album; both are kept as the plain act name. No stages or set times yet. expectLineup is a guess, not an announced date: Mad Cool usually adds names over the winter."
+  },
+  "accent": "163, 230, 53",
+  "timezone": "Europe/Madrid",
+  "dayMeta": {
+    "Wednesday": {
+      "wd": "Wed",
+      "date": "Jul 7",
+      "iso": "2027-07-07"
+    },
+    "Thursday": {
+      "wd": "Thu",
+      "date": "Jul 8",
+      "iso": "2027-07-08"
+    },
+    "Friday": {
+      "wd": "Fri",
+      "date": "Jul 9",
+      "iso": "2027-07-09"
+    },
+    "Saturday": {
+      "wd": "Sat",
+      "date": "Jul 10",
+      "iso": "2027-07-10"
+    }
+  }
+}

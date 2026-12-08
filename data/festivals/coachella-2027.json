@@ -1,0 +1,687 @@
+{
+  "id": "coachella-2027",
+  "name": "Coachella",
+  "year": "'27",
+  "subtitle": "Empire Polo Club",
+  "location": "Indio, CA",
+  "locationUrl": "https://maps.google.com/?q=Empire+Polo+Club+81800+Avenue+51+Indio+CA",
+  "dates": "April 9–11 & 16–18, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "Dua Lipa",
+      "day": "Friday"
+    },
+    {
+      "name": "Madonna",
+      "day": "Friday"
+    },
+    {
+      "name": "Zara Larsson",
+      "day": "Friday"
+    },
+    {
+      "name": "Steve Lacy",
+      "day": "Friday"
+    },
+    {
+      "name": "JISOO",
+      "day": "Friday"
+    },
+    {
+      "name": "Diljit Dosanjh",
+      "day": "Friday"
+    },
+    {
+      "name": "Peggy Gou",
+      "day": "Friday"
+    },
+    {
+      "name": "Kehlani",
+      "day": "Friday"
+    },
+    {
+      "name": "Solid Grooves",
+      "day": "Friday"
+    },
+    {
+      "name": "Giorgio Moroder",
+      "day": "Friday"
+    },
+    {
+      "name": "Social Distortion",
+      "day": "Friday"
+    },
+    {
+      "name": "Pinegrove",
+      "day": "Friday"
+    },
+    {
+      "name": "Angine De Poitrine",
+      "day": "Friday"
+    },
+    {
+      "name": "Leon Thomas",
+      "day": "Friday"
+    },
+    {
+      "name": "Drain Gang",
+      "day": "Friday"
+    },
+    {
+      "name": "Snow Strippers",
+      "day": "Friday"
+    },
+    {
+      "name": "Mike D 5D",
+      "day": "Friday"
+    },
+    {
+      "name": "CHRIS STASSY presents LINGER AV",
+      "day": "Friday"
+    },
+    {
+      "name": "Milo J",
+      "day": "Friday"
+    },
+    {
+      "name": "SG Lewis",
+      "day": "Friday"
+    },
+    {
+      "name": "Kelela",
+      "day": "Friday"
+    },
+    {
+      "name": "Franky Rizardo",
+      "day": "Friday"
+    },
+    {
+      "name": "Fetty Wap",
+      "day": "Friday"
+    },
+    {
+      "name": "Vintage Culture",
+      "day": "Friday"
+    },
+    {
+      "name": "The Damned",
+      "day": "Friday"
+    },
+    {
+      "name": "ATARASHII GAKKO!",
+      "day": "Friday"
+    },
+    {
+      "name": "Nettspend",
+      "day": "Friday"
+    },
+    {
+      "name": "American Football",
+      "day": "Friday"
+    },
+    {
+      "name": "xaviersobased",
+      "day": "Friday"
+    },
+    {
+      "name": "La Dispute",
+      "day": "Friday"
+    },
+    {
+      "name": "Haute & Freddy",
+      "day": "Friday"
+    },
+    {
+      "name": "The Hellp",
+      "day": "Friday"
+    },
+    {
+      "name": "Disco Dom",
+      "day": "Friday"
+    },
+    {
+      "name": "MPH",
+      "day": "Friday"
+    },
+    {
+      "name": "Bella Kay",
+      "day": "Friday"
+    },
+    {
+      "name": "This Is Lorelei",
+      "day": "Friday"
+    },
+    {
+      "name": "The Womack Sisters",
+      "day": "Friday"
+    },
+    {
+      "name": "mary in the junkyard",
+      "day": "Friday"
+    },
+    {
+      "name": "Close Friends Only",
+      "day": "Friday"
+    },
+    {
+      "name": "Obskür",
+      "day": "Friday"
+    },
+    {
+      "name": "Jacob Lusk",
+      "day": "Friday"
+    },
+    {
+      "name": "LEENALCHI",
+      "day": "Friday"
+    },
+    {
+      "name": "Bea Miller",
+      "day": "Friday"
+    },
+    {
+      "name": "Gang of Youths",
+      "day": "Friday"
+    },
+    {
+      "name": "Love Spells",
+      "day": "Friday"
+    },
+    {
+      "name": "Rafael",
+      "day": "Friday"
+    },
+    {
+      "name": "Nirosta Steel",
+      "day": "Friday"
+    },
+    {
+      "name": "Ragie Ban",
+      "day": "Friday"
+    },
+    {
+      "name": "Eli",
+      "day": "Friday"
+    },
+    {
+      "name": "Las Petunias",
+      "day": "Friday"
+    },
+    {
+      "name": "Violet Grohl",
+      "day": "Friday"
+    },
+    {
+      "name": "Jackie Hollander",
+      "day": "Friday"
+    },
+    {
+      "name": "Jamback x Marsolo",
+      "day": "Friday"
+    },
+    {
+      "name": "Anni Noya",
+      "day": "Friday"
+    },
+    {
+      "name": "Tame Impala",
+      "day": "Saturday"
+    },
+    {
+      "name": "Phoebe Bridgers",
+      "day": "Saturday"
+    },
+    {
+      "name": "Weezer",
+      "day": "Saturday"
+    },
+    {
+      "name": "Tiësto",
+      "day": "Saturday"
+    },
+    {
+      "name": "Martin Garrix",
+      "day": "Saturday"
+    },
+    {
+      "name": "Robyn",
+      "day": "Saturday"
+    },
+    {
+      "name": "Role Model",
+      "day": "Saturday"
+    },
+    {
+      "name": "ADÉLA",
+      "day": "Saturday"
+    },
+    {
+      "name": "Måneskin",
+      "day": "Saturday"
+    },
+    {
+      "name": "Solomun",
+      "day": "Saturday"
+    },
+    {
+      "name": "NCT",
+      "day": "Saturday"
+    },
+    {
+      "name": "Enigma",
+      "day": "Saturday"
+    },
+    {
+      "name": "Underworld",
+      "day": "Saturday"
+    },
+    {
+      "name": "Charlotte de Witte",
+      "day": "Saturday"
+    },
+    {
+      "name": "Leon Bridges",
+      "day": "Saturday"
+    },
+    {
+      "name": "Cloonee",
+      "day": "Saturday"
+    },
+    {
+      "name": "Magdalena Bay",
+      "day": "Saturday"
+    },
+    {
+      "name": "Barry Can't Swim",
+      "day": "Saturday"
+    },
+    {
+      "name": "Boy Harsher",
+      "day": "Saturday"
+    },
+    {
+      "name": "KI/KI",
+      "day": "Saturday"
+    },
+    {
+      "name": "Mariah the Scientist",
+      "day": "Saturday"
+    },
+    {
+      "name": "Bad Gyal",
+      "day": "Saturday"
+    },
+    {
+      "name": "Basement",
+      "day": "Saturday"
+    },
+    {
+      "name": "Brutalismus 3000",
+      "day": "Saturday"
+    },
+    {
+      "name": "Beltran",
+      "day": "Saturday"
+    },
+    {
+      "name": "underscores",
+      "day": "Saturday"
+    },
+    {
+      "name": "SB19",
+      "day": "Saturday"
+    },
+    {
+      "name": "Twin Tribes",
+      "day": "Saturday"
+    },
+    {
+      "name": "Odeal",
+      "day": "Saturday"
+    },
+    {
+      "name": "Bassvictim",
+      "day": "Saturday"
+    },
+    {
+      "name": "Los Pibes Chorros",
+      "day": "Saturday"
+    },
+    {
+      "name": "Tiffany Day",
+      "day": "Saturday"
+    },
+    {
+      "name": "no na",
+      "day": "Saturday"
+    },
+    {
+      "name": "Mathame",
+      "day": "Saturday"
+    },
+    {
+      "name": "ear",
+      "day": "Saturday"
+    },
+    {
+      "name": "Vandelux",
+      "day": "Saturday"
+    },
+    {
+      "name": "rommulas",
+      "day": "Saturday"
+    },
+    {
+      "name": "Apollonia",
+      "day": "Saturday"
+    },
+    {
+      "name": "Getdown Services",
+      "day": "Saturday"
+    },
+    {
+      "name": "Good Neighbours",
+      "day": "Saturday"
+    },
+    {
+      "name": "First Day Back",
+      "day": "Saturday"
+    },
+    {
+      "name": "Jimi Jules",
+      "day": "Saturday"
+    },
+    {
+      "name": "Twisted Teens",
+      "day": "Saturday"
+    },
+    {
+      "name": "Murda Beatz",
+      "day": "Saturday"
+    },
+    {
+      "name": "Villanelle",
+      "day": "Saturday"
+    },
+    {
+      "name": "Kolter x Sidney Charles",
+      "day": "Saturday"
+    },
+    {
+      "name": "La Texana",
+      "day": "Saturday"
+    },
+    {
+      "name": "OMRI.",
+      "day": "Saturday"
+    },
+    {
+      "name": "Volkoder",
+      "day": "Saturday"
+    },
+    {
+      "name": "Zimmer90",
+      "day": "Saturday"
+    },
+    {
+      "name": "LuSiD",
+      "day": "Saturday"
+    },
+    {
+      "name": "Dream Boat",
+      "day": "Saturday"
+    },
+    {
+      "name": "SZA",
+      "day": "Sunday"
+    },
+    {
+      "name": "Don Toliver",
+      "day": "Sunday"
+    },
+    {
+      "name": "DOM DOLLA",
+      "day": "Sunday"
+    },
+    {
+      "name": "Kygo",
+      "day": "Sunday"
+    },
+    {
+      "name": "Empire of the Sun",
+      "day": "Sunday"
+    },
+    {
+      "name": "Four Tet",
+      "day": "Sunday"
+    },
+    {
+      "name": "The Neighbourhood",
+      "day": "Sunday"
+    },
+    {
+      "name": "Becky G",
+      "day": "Sunday"
+    },
+    {
+      "name": "BABYMONSTER",
+      "day": "Sunday"
+    },
+    {
+      "name": "Amelie Lens x Sara Landry",
+      "day": "Sunday"
+    },
+    {
+      "name": "Remi Wolf",
+      "day": "Sunday"
+    },
+    {
+      "name": "Tove Lo",
+      "day": "Sunday"
+    },
+    {
+      "name": "Victoria Monét",
+      "day": "Sunday"
+    },
+    {
+      "name": "EsDeeKid",
+      "day": "Sunday"
+    },
+    {
+      "name": "Caroline Polachek",
+      "day": "Sunday"
+    },
+    {
+      "name": "Chase & Status",
+      "day": "Sunday"
+    },
+    {
+      "name": "MUNA",
+      "day": "Sunday"
+    },
+    {
+      "name": "Boris Brejcha",
+      "day": "Sunday"
+    },
+    {
+      "name": "Jorja Smith",
+      "day": "Sunday"
+    },
+    {
+      "name": "The Avalanches",
+      "day": "Sunday"
+    },
+    {
+      "name": "BOLO",
+      "day": "Sunday"
+    },
+    {
+      "name": "Pennywise",
+      "day": "Sunday"
+    },
+    {
+      "name": "Freddie Gibbs",
+      "day": "Sunday"
+    },
+    {
+      "name": "Shygirl",
+      "day": "Sunday"
+    },
+    {
+      "name": "Julia Wolf",
+      "day": "Sunday"
+    },
+    {
+      "name": "Odd Mob",
+      "day": "Sunday"
+    },
+    {
+      "name": "Ayra Starr",
+      "day": "Sunday"
+    },
+    {
+      "name": "Lambrini Girls",
+      "day": "Sunday"
+    },
+    {
+      "name": "AKRIILA",
+      "day": "Sunday"
+    },
+    {
+      "name": "Dinner Party",
+      "day": "Sunday"
+    },
+    {
+      "name": "Silva Bumpa",
+      "day": "Sunday"
+    },
+    {
+      "name": "DJ Habibeats",
+      "day": "Sunday"
+    },
+    {
+      "name": "Chanel Beads",
+      "day": "Sunday"
+    },
+    {
+      "name": "Adam Ten",
+      "day": "Sunday"
+    },
+    {
+      "name": "After",
+      "day": "Sunday"
+    },
+    {
+      "name": "Zack Fox",
+      "day": "Sunday"
+    },
+    {
+      "name": "Fat Dog",
+      "day": "Sunday"
+    },
+    {
+      "name": "Omar+",
+      "day": "Sunday"
+    },
+    {
+      "name": "Genesis Owusu",
+      "day": "Sunday"
+    },
+    {
+      "name": "Joshua Slone",
+      "day": "Sunday"
+    },
+    {
+      "name": "The Mainliners",
+      "day": "Sunday"
+    },
+    {
+      "name": "Marten Lou x Alex Wann",
+      "day": "Sunday"
+    },
+    {
+      "name": "ChaseWest",
+      "day": "Sunday"
+    },
+    {
+      "name": "Florence Road",
+      "day": "Sunday"
+    },
+    {
+      "name": "Jazzy",
+      "day": "Sunday"
+    },
+    {
+      "name": "TUL8TE",
+      "day": "Sunday"
+    },
+    {
+      "name": "Jakob Nowell and THE CASTLE",
+      "day": "Sunday"
+    },
+    {
+      "name": "Talón",
+      "day": "Sunday"
+    },
+    {
+      "name": "Klave Efectiva",
+      "day": "Sunday"
+    },
+    {
+      "name": "Daddy Yankee"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "lineup-with-days",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.coachella.com/lineup",
+      "https://www.desertluxuryestates.com/articles/coachella-2027",
+      "https://seatgeek.com/blog/coachella-2027-lineup-announced-dua-lipa-tame-impala-sza-madonna-and-rest-of-performers",
+      "https://palmspringslimousineservices.com/coachella-2027-lineup/",
+      "https://www.billboard.com/music/music-news/coachella-2027-lineup-1236376135/"
+    ],
+    "note": "Full lineup announced Nov 10, 2026 (PT; Nov 11 in most outlets); passes sold out Nov 13. Names are the official coachella.com lineup (the A-Z list, read from the lineup widget's own artists.json): 156 acts, spelled exactly as Coachella prints them. Days: coachella.com has no by-day data yet (its shows.json is empty), and I could not open the official poster image, so days come from a full by-day transcription of the poster at desertluxuryestates.com; it accounts for 155 of the 156 official names one-to-one, and the headliners and roughly 40 top names per day match SeatGeek and a second local guide. Dua Lipa headlines Friday, Tame Impala Saturday, SZA Sunday; the lineup is the same both weekends and no act is marked as one-weekend-only. Daddy Yankee is billed 'in the desert' with no day, so he has none here. Madonna is billed 'in the Dance Tent' (Friday). The poster also closes with 'The Bunker Debut of Justice — Blinded by the Lights'; Justice is not in the official artist list, so it is left out until Coachella lists it. Three names differ from the transcription and follow coachella.com: 'Anni Noya' (transcribed 'NOYA'), 'CHRIS STASSY presents LINGER AV' (transcribed 'CHRIS STASSY'), and 'Angine De Poitrine' (capital De, as coachella.com prints it; Primavera prints 'Angine de Poitrine'). Stages and set times are expected closer to April."
+  },
+  "accent": "34, 211, 238",
+  "timezone": "America/Los_Angeles",
+  "dayMeta": {
+    "Friday": {
+      "wd": "Fri",
+      "date": "Apr 9 & 16",
+      "dates": {
+        "W1": "Apr 9",
+        "W2": "Apr 16"
+      },
+      "isos": {
+        "W1": "2027-04-09",
+        "W2": "2027-04-16"
+      }
+    },
+    "Saturday": {
+      "wd": "Sat",
+      "date": "Apr 10 & 17",
+      "dates": {
+        "W1": "Apr 10",
+        "W2": "Apr 17"
+      },
+      "isos": {
+        "W1": "2027-04-10",
+        "W2": "2027-04-17"
+      }
+    },
+    "Sunday": {
+      "wd": "Sun",
+      "date": "Apr 11 & 18",
+      "dates": {
+        "W1": "Apr 11",
+        "W2": "Apr 18"
+      },
+      "isos": {
+        "W1": "2027-04-11",
+        "W2": "2027-04-18"
+      }
+    }
+  }
+}

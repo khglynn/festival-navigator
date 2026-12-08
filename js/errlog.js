@@ -221,7 +221,9 @@ function where(loc, known) {
   if (loc === '[native code]' || loc === '<anonymous>') return { filename: loc, inApp: false };
   try {
     const u = new URL(loc);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return { filename: u.protocol, inApp: false };
+    // The iOS app's own files are on its scheme; without it every frame of
+    // a crash there would read "capacitor:" and nothing else.
+    if (u.protocol !== 'http:' && u.protocol !== 'https:' && u.protocol !== APP_SCHEME) return { filename: u.protocol, inApp: false };
     const path = scrubText(u.pathname, known);
     let here = '';
     try { here = window.location.host; } catch { here = ''; }
@@ -350,10 +352,15 @@ function syncNow() {
 
 // Which deployment the page is on, so Kevin's own testing can be filtered.
 // crew.js shareOrigin asks it too: the three production hosts are named
-// here, once.
+// here, once. 'app' is the iOS app (native/): its page is the bundled copy,
+// on capacitor://localhost, and the scheme is the only thing that tells it
+// from a developer's localhost.
+export const APP_SCHEME = 'capacitor:';
 export function hostKind() {
   let h = '';
-  try { h = window.location.hostname; } catch { h = ''; }
+  let scheme = '';
+  try { h = window.location.hostname; scheme = window.location.protocol; } catch { h = ''; }
+  if (scheme === APP_SCHEME) return 'app';
   if (h === 'fest.kevinhg.com' || h === 'festival.kevinhg.com' || h === 'crew.kevinhg.com') return h.split('.')[0];
   if (/(^|\.)stage\.fest\.kevinhg\.com$/.test(h)) return 'stage';
   if (/\.vercel\.app$/.test(h)) return 'preview';

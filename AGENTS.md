@@ -207,6 +207,14 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   ("Send crash reports and usage to Kevin"); Off and Stay offline are read
   inside errlog.js, so they hold even when app.js never loaded. Why each
   rule: `claude-plans/2026-09-24-analytics/BUILD.md`.
+- **The iOS app (`native/`) is the web app copied into a Capacitor shell,
+  never a second app** (2026-12-02; `native/README.md`). Its page runs on
+  `capacitor://localhost` with no service worker: `native/shell.js` does the
+  worker's two jobs, and the API lets that one origin in (`api/_lib/guard.mjs`
+  APP_ORIGIN and vercel.json's `/api` headers: one string, two places, a
+  test between them). Code that asks where it runs asks `hostKind()`
+  (`'app'`), never `location.origin`. A branch preview sits behind Vercel's
+  login, so the app is only ever tried against production.
 - Deploy is gated: branch pushes = preview only. A release reaches
   production when CI is green on its PR head AND an independent review
   (Codex, or an Opus reviewer while Codex is out) has run on that head with
@@ -218,7 +226,8 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   `checks` and `browser` jobs are green (the shared automerge in
   `.github/workflows/dependabot-automerge.yml`; `browser` required since
   2026-10-19), with no independent review.
-- Adding a festival: `docs/add-a-festival.md`. Validate with
+- Adding a festival: `node scripts/add-festival.mjs`, a data push with no
+  restamp (v123); `docs/add-a-festival.md`. Validate with
   `node scripts/validate-festivals.mjs` before committing — CI enforces it.
 - **Artist names in a live festival file are pick keys, and there is no
   rename path.** `tests/fixtures/live-pick-keys.json` freezes them

@@ -89,9 +89,10 @@ schedule, no model in the loop, alerts as posts.
    `tests/fixtures/` alone except the week a season is born, and refuses
    itself any run that drops a name its files held. The week a season is
    born, the feed also draws its link-preview picture (`assets/og/<id>.jpg`,
-   2026-12-08), so that PR is green; it is reviewed anyway, for the freeze
-   and the image. `tests/season-preview.test.mjs` runs the feed end to end
-   to hold it.
+   2026-12-08), so the season's shared link has its own card from day one
+   rather than the default; that PR is reviewed and waits for Kevin's tap
+   anyway, for the freeze. `tests/season-preview.test.mjs` runs the feed end
+   to end to hold it.
 2. **Your-artist alert, same run:** a new show by an artist in Kevin's
    Spotify (top, followed, or 3+ liked songs) posts once to Slack with Tix /
    Info / Add to calendar (the September digest's design).

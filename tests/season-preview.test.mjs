@@ -2,16 +2,16 @@
 //
 // The weekly feed (scripts/season-feed.mjs, run Thursdays by Gabby's upkeep
 // job) adds a row to data/festivals/index.json the first time a season has a
-// show. tests/brand-assets.test.mjs wants assets/og/<id>.jpg for every row, so
-// until 2026-12-08 that week's PR went red and the show-list update stalled
-// until somebody ran `npm run brand` by hand — the one week a quarter nobody
-// was watching for it.
+// show. Nothing drew that season's assets/og/<id>.jpg: until v123 the brand
+// test went red that week, and since then (a missing picture falls back to
+// the default card) the season's shared link would have looked like no
+// season in particular until somebody remembered `npm run brand`.
 //
 // So this runs the real feed, end to end, in a copy of this tree: Dallas–Fort
 // Worth taken out (a city with no seasons yet), Ticketmaster answered by a
-// stub, and then the copy's own data and brand tests. A new season with no
-// picture, or a picture the brand test refuses, is a red build here rather
-// than a red Thursday. A second run is the routine week: it draws nothing and
+// stub, and then the copy's own validator and data, brand and season tests.
+// A new season with no picture of its own, or one the brand test refuses, is
+// a red build here. A second run is the routine week: it draws nothing and
 // leaves every picture's bytes alone, so the weekly PR stays data only.
 import test from 'node:test';
 import assert from 'node:assert/strict';

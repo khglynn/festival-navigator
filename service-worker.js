@@ -2,8 +2,8 @@
 // Bump CACHE_VERSION whenever you change cached static assets — `node
 // scripts/sw-stamp.mjs` does the bump and re-stamps; the suite fails when the
 // stamp is stale, so a silent asset change can never ship under an old version.
-const CACHE_VERSION = 'festival-nav-v121'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
-const ASSET_STAMP = 'd4c08579'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
+const CACHE_VERSION = 'festival-nav-v123'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
+const ASSET_STAMP = 'a578cd7a'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
 
 // Festival JSONs live in their OWN cache, outside the version-keyed shell
 // cache — because activate deletes every old version cache wholesale, and
@@ -72,8 +72,15 @@ const APP_CORE = [
   // and a phone whose install skipped it would have no QR in a field.
   '/js/v3/qr.js',
   '/vendor/uqr.mjs',
-  '/data/festivals/index.json',
 ];
+// The festival catalog is DATA, not shell (2026-12-02). It used to sit in
+// APP_CORE, so ASSET_STAMP hashed it and every festival added to the list was
+// a new build: a restamp, a reload strip on every phone. Now install seeds it
+// into the persistent data cache (required, as it was: a phone this worker
+// controls always has a catalog to boot from offline), it is served
+// network-first like every festival file, and adding a festival is a data
+// push. tests/app-shell-complete.test.mjs holds it out of this list.
+const CATALOG = '/data/festivals/index.json';
 // Every module app.js imports (transitively) must be listed above, or an
 // offline boot after an update fails on the first missing import — a v40
 // worker once cached app.js + wall.js without the two modules they had just
@@ -96,11 +103,14 @@ const APP_EXTRAS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) =>
-      // Atomic core (addAll fails install if ANY core asset fails), then
-      // best-effort extras.
-      cache.addAll(APP_CORE).then(() =>
-        Promise.all(APP_EXTRAS.map((url) => cache.add(new Request(url)).catch(() => {})))
-      )
+      // Atomic core (addAll fails install if ANY core asset fails), the
+      // catalog into the data cache (also required), then best-effort extras.
+      cache.addAll(APP_CORE)
+        .then(() => caches.open(DATA_CACHE))
+        .then((data) => data.add(CATALOG))
+        .then(() =>
+          Promise.all(APP_EXTRAS.map((url) => cache.add(new Request(url)).catch(() => {})))
+        )
     ).then(() => self.skipWaiting())
   );
 });
@@ -381,7 +391,7 @@ function inTime(response, ms = NETWORK_MS) {
 }
 
 // Live copy if the network answers in time; otherwise the cached copy (any
-// bucket — index.json is also precached in the shell), and if there is no
+// bucket — a shell from before v123 still holds its own index.json), and if there is no
 // cached copy at all, the network request however long it takes. A late
 // network success still refreshes the data cache — and that write is held
 // open by waitUntil, so a phone that got the cached copy at the 4 s mark and

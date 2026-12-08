@@ -1,15 +1,15 @@
 // The brand rasters and the link-preview wiring.
 //
-// The failure this exists to catch is quiet by nature: someone adds a
-// festival to data/festivals/index.json, never runs `npm run brand`, and the
-// new fest's crew link unfurls with a 404 image — a blank grey card in
-// iMessage, which is exactly the bug this whole piece of work was for. There
-// is no error anywhere; the page is fine, the app is fine, only the preview is
-// missing, and nobody sees a preview of their own link.
+// The failure this exists to catch is quiet by nature: a crew link that
+// unfurls with a 404 image — a blank grey card in iMessage, which is exactly
+// the bug this whole piece of work was for. There is no error anywhere; the
+// page is fine, the app is fine, only the preview is missing, and nobody sees
+// a preview of their own link.
 //
-// So: every festival in the index must have a preview file, the file must be
-// the right size and shape, and the tags api/share.js emits must point at
-// files that exist on disk.
+// So: every preview that ships is the right size and shape, the tags
+// api/share.js emits point at files that exist on disk, and a festival with
+// no preview of its own (added as data since v123, until a release runs
+// `npm run brand`) points at the default card, never at a missing file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -90,21 +90,33 @@ test('assets/mark.svg is the committed vector source', () => {
 });
 
 // ---- the link previews -------------------------------------------------------------
-test('every festival in the index has a link-preview image, at 1200x630', () => {
-  const missing = [];
+// A festival added as data (v123, scripts/add-festival.mjs) has no preview of
+// its own until a release runs `npm run brand`: a JPEG in a data change would
+// send it to a person's review, since no reviewer reads a binary. Until then
+// its link unfurls with its own title and the default card (api/share.js
+// hasPreview), never a blank one. A city season gets its own the week it is
+// born: the season feed draws it (tests/season-preview.test.mjs).
+test('every link-preview image that ships is 1200x630, the default included', () => {
+  assert.ok(existsSync(path('assets/og/default.jpg')), 'assets/og/default.jpg is missing — run npm run brand');
   for (const fest of [{ id: 'default' }, ...index]) {
     const file = `assets/og/${fest.id}.jpg`;
-    if (!existsSync(path(file))) { missing.push(file); continue; }
+    if (!existsSync(path(file))) continue;
     const { width, height } = jpegSize(read(file));
     assert.deepEqual(
       { width, height }, { width: 1200, height: 630 },
       `${file} is ${width}x${height}; every platform expects 1200x630`,
     );
   }
-  assert.deepEqual(
-    missing, [],
-    `add these with \`npm run brand\` — a festival with no preview unfurls as a blank card: ${missing.join(', ')}`,
-  );
+});
+
+test('a festival with no preview of its own unfurls with the default card, not a blank one', async () => {
+  const share = await import('../api/share.js');
+  const fest = { id: 'no-such-preview-2099', name: 'Nowhere', year: "'99", location: 'Austin, TX', startsOn: '2099-04-01' };
+  const tags = share.tagsFor(fest);
+  assert.match(tags, /og:image" content="https:\/\/fest\.kevinhg\.com\/assets\/og\/default\.jpg"/);
+  assert.match(tags, /og:title" content="Nowhere &#39;99"/, 'the title is still the festival\'s own');
+  const vercel = JSON.parse(read('vercel.json').toString('utf8'));
+  assert.match(vercel.functions['api/share.js'].includeFiles, /assets\/og\/\*\.jpg/, 'share.js can only see which previews shipped if they are bundled with it');
 });
 
 test('no preview is too heavy to be fetched', () => {

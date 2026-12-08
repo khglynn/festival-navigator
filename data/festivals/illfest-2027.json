@@ -1,0 +1,25 @@
+{
+  "id": "illfest-2027",
+  "name": "ILLfest",
+  "year": "'27",
+  "subtitle": "Travis County Expo Center",
+  "location": "Austin, TX",
+  "locationUrl": "https://maps.google.com/?q=Travis+County+Expo+Center,+7311+Decker+Ln,+Austin",
+  "dates": "June 4–6, 2027",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://www.illfest.com/",
+      "https://edmidentity.com/2025/12/04/illfest-2026-lineup/",
+      "https://thedailyfrequency.com/2025/02/05/illfest-2025-lineup",
+      "https://www.technoairlines.com/festival/illfest-austin-tx-united-states-2027"
+    ],
+    "note": "Official homepage (read 2026-12-02): '2027 Presale On Sale Now', 'June 4 - 6, 2027 in Austin, Texas'; the lineup section still shows the 2026 posters. The 2027 page does not name the venue: the subtitle is the 2025 and 2026 site (Travis County Expo Center), and the ILLVIP copy (indoor arena stage plus Sky Lounge) matches it, but confirm when the lineup drops. Drop history: 2025 lineup Feb 5 2025; 2026 phase 1 Dec 4 2025, phase 2 around February, phase 3 around April. Best guess for the first 2027 wave is early-to-mid December 2026 (2026-12-08); if it slips, the 2025 pattern says early February 2027. The site has no /lineup page (404), so watch the homepage."
+  },
+  "accent": "167, 139, 250",
+  "timezone": "America/Chicago",
+  "dayMeta": {}
+}

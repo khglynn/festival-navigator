@@ -6,9 +6,9 @@
 # These two are exactly what the weekly season feed writes
 # (scripts/season-feed.mjs, run Thursdays by gabby-fest-upkeep): the season
 # files and their index rows, and the city's name registry. What still gets
-# a review: a new festival or city season (its index row needs assets/og/<id>.jpg,
-# which the feed draws the week a season is born; outside
-# this list), and any change to the pick-key freeze in tests/fixtures/ (a
-# rename or a dropped name always shows up there). Added 2026-12-02.
+# a review: any change to the pick-key freeze in tests/fixtures/ (a rename or
+# a dropped name always shows up there, and it moves the week a festival is
+# added or a city season is born), and a link-preview picture under
+# assets/og/ (the feed draws a new season's that same week). Added 2026-12-02.
 data/festivals
 data/seasons

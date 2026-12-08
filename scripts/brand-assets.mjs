@@ -45,6 +45,7 @@ import { encode as encodeJpeg } from 'jpeg-js';
 import { decompress } from 'wawoff2';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { crc32, deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hslOf, strokeOf } from '../js/v3/palette.js';
@@ -390,6 +391,41 @@ export async function renderPreviews(rows) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+// ---- the iOS app's icon ------------------------------------------------------------
+// The same picture as apple-touch-icon.png (full-bleed, iOS rounds it), at the
+// 1024 the app's asset catalog wants. native/build-www.mjs writes it at build
+// time, so it is never checked in. Opaque on purpose: App Store Connect
+// refuses an icon whose PNG carries an alpha channel, even a fully opaque
+// one, and resvg only writes RGBA, so the rows are re-packed as RGB here.
+export function appIconPng(size = 1024) {
+  const img = raster(markSvg({ size, bleed: true }), []);
+  return opaquePng(Buffer.from(img.pixels), img.width, img.height);
+}
+
+function opaquePng(rgba, width, height) {
+  const rows = Buffer.alloc(height * (1 + width * 3));
+  for (let y = 0, at = 0; y < height; y++) {
+    rows[at++] = 0; // filter: none
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      rows[at++] = rgba[i]; rows[at++] = rgba[i + 1]; rows[at++] = rgba[i + 2];
+    }
+  }
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(width, 0); head.writeUInt32BE(height, 4);
+  head[8] = 8; head[9] = 2; // 8 bits a channel, colour type 2: RGB, no alpha
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+    chunk('IHDR', head), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', Buffer.alloc(0)),
+  ]);
 }
 
 // ---- main --------------------------------------------------------------------------
