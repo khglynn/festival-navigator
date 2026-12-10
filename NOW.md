@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-02 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-10 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -10,8 +10,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v120 from `main` on all three hosts, checked 2026-12-02 (PR
-  #108: the Austin seasons, Fall '26 to Fall '27, theatre included).
+- **Live:** v123 from `main` on all three hosts, checked 2026-12-10
+  (`node ops/prod-smoke.mjs`): festivals are data (#112), after v121's
+  city feed (#110) and v120's Austin seasons (#108), item 9 below.
+- **No build** (PR #107): the unit suite runs in about half the time, and
+  `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your
   festivals, and saving one makes it current.
 - **v118** (PR #102, 2026-10-30): the Settings research add brings back
@@ -127,7 +130,7 @@ Each has a default; "3: yes" is enough.
    scripts/add-festival.mjs` adds one as a data push (no restamp, no reload
    strip), a festival whose lineup isn't out sits as a waiting row (dates,
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
-   Dallas–Fort Worth is PR #110 (the feed on a city config; DFW's seasons
+   Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
    arrive with the first keyed run, waiting on Kevin's keys). Next: the
    weekly feed and daily lineup watch on the Air (it will read `watchUrl`
    from the index). The plan:
