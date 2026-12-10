@@ -7,7 +7,7 @@
   "dates": "Sep – Nov 2027",
   "startsOn": "2027-09-01",
   "endsOn": "2027-11-30",
-  "updated": "2026-11-30",
+  "updated": "2026-12-10",
   "status": "scheduled",
   "timezone": "America/Chicago",
   "accent": "240, 146, 76",
@@ -127,24 +127,25 @@
   },
   "meta": {
     "announcementStatus": "scheduled",
-    "researchedAt": "2026-11-30",
+    "researchedAt": "2026-12-10",
     "sources": [
       "https://do512.com/",
       "https://data.jambase.com/",
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-11-30T17:31:23.146Z",
+      "generatedAt": "2026-12-10T12:20:45.932Z",
       "counts": {
-        "do512": 340,
+        "do512": 381,
         "jambase": 0,
         "ticketmaster": 0,
         "jambaseCalls": 0,
-        "merged": 336,
+        "ticketmasterCalls": 0,
+        "merged": 377,
         "inAnotherFest": 1,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 672,
-        "newlyUnlisted": 5
+        "keptFromBefore": 720,
+        "newlyUnlisted": 2
       },
       "problems": []
     },
