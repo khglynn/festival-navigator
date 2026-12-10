@@ -28,6 +28,11 @@ string disappears — the message says what to do. Every non-archived festival
 in `index.json` must have a freeze entry, and the validator also fails while
 a name or day label in the file is missing from it.
 
+City seasons are the exception: their freeze catches up only when a new
+season starts, so a name added since then only warns, and CI guards only
+the names frozen by then. Never hand-edit a season's shows; the weekly feed
+writes them and refuses a run that drops one.
+
 The routine for any data change:
 
 ```
@@ -41,6 +46,8 @@ If you truly must rename a string, delete it from the fixture by hand in the
 same change — that edit is the decision, visible in the diff — and know that
 the picks under the old string are gone for good.
 
-Adding a festival: `docs/add-a-festival.md`. Set-times drop recipe: same doc,
+Adding a festival, or filling one whose lineup just dropped:
+`node scripts/add-festival.mjs` (it freezes and validates for you; a data
+push, no restamp) — `docs/add-a-festival.md`. Set-times drop recipe: same doc,
 "Set-times drop, in order". Worked example with afters sections:
 `portola-2026.json`.

@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateFestivalDoc, festNameProblems } from '../api/_lib/festival-rules.mjs';
+import { validateFestivalDoc, festNameProblems, indexWatchProblems } from '../api/_lib/festival-rules.mjs';
 import { frozenKeyProblems, artistNamesOf, dayLabelsOf } from '../api/_lib/pick-keys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,6 +59,14 @@ for (const file of files) {
     if (listed.accent !== fest.accent) warnings.push(`${file}: accent ${JSON.stringify(fest.accent)} but index.json says ${JSON.stringify(listed.accent)}`);
     // A season's row is behaviour too: the lists pick the season in progress
     // and the next one from these fields, in the season's own time zone.
+    // A waiting row is a festival whose lineup is not out: exactly the ones
+    // with an empty lineup, so the lists and the lineup watch can read it off
+    // the index without opening every file (festival-rules indexWatchProblems).
+    if (fest.kind !== 'season' && fest.status !== 'archived') {
+      const empty = Array.isArray(fest.artists) && !fest.artists.length;
+      if (empty && !listed.waiting) errors.push(`${file}: no lineup yet, but index.json does not say waiting — give its entry "waiting": true and a watchUrl (scripts/add-festival.mjs does)`);
+      if (!empty && listed.waiting) errors.push(`${file}: has a lineup, but index.json still says waiting — drop "waiting" from its entry`);
+    }
     if (fest.kind === 'season' || listed.kind === 'season') {
       for (const k of ['kind', 'startsOn', 'endsOn', 'timezone']) {
         if (listed[k] !== fest[k]) errors.push(`${file}: ${k} ${JSON.stringify(fest[k])} but index.json says ${JSON.stringify(listed[k])} — the lists read index.json; change both`);
@@ -74,7 +82,13 @@ for (const file of files) {
     const names = new Set(entry.names || []);
     const days = new Set(entry.days || []);
     const fresh = [...artistNamesOf(fest).filter((n) => !names.has(n)), ...dayLabelsOf(fest).filter((d) => !days.has(d))];
-    if (fresh.length) errors.push(`${file}: not frozen yet: ${fresh.map((k) => JSON.stringify(k)).join(', ')} — crews can pick ${fresh.length === 1 ? 'it' : 'them'} now, so a rename would go unnoticed; run node scripts/freeze-pick-keys.mjs ${fest.id}`);
+    // A city season is the exception (2026-12-02): its writer is the weekly
+    // feed, whose PR must be data alone to take the merge gate's data lane, so
+    // its freeze catches up only the week a season is born, and between those
+    // the feed itself refuses any run that drops a name its file held
+    // (scripts/season-feed.mjs freezeUpdate). What IS frozen still holds above.
+    if (fresh.length && fest.kind === 'season') warnings.push(`${file}: ${fresh.length} name(s) or month(s) added since its freeze; a season's freeze catches up the week the next season is born`);
+    else if (fresh.length) errors.push(`${file}: not frozen yet: ${fresh.map((k) => JSON.stringify(k)).join(', ')} — crews can pick ${fresh.length === 1 ? 'it' : 'them'} now, so a rename would go unnoticed; run node scripts/freeze-pick-keys.mjs ${fest.id}`);
   } else if (fest.status !== 'archived') {
     errors.push(`${file}: live festival has no pick-key freeze — real people may be picking in it. Run: node scripts/freeze-pick-keys.mjs ${fest.id}`);
   }
@@ -88,6 +102,7 @@ for (const entry of index) {
   // Short, tight names (api/_lib/festival-rules.mjs festNameProblems): held
   // here once, on the index — each file's name must equal its entry's (above).
   errors.push(...festNameProblems(entry.name).map((m) => `index.json: ${entry.id || '?'}: ${m}`));
+  errors.push(...indexWatchProblems(entry).map((m) => `index.json: ${entry.id || '?'}: ${m}`));
   // startsOn drives the landing's date sort and its "Sep '26" labels —
   // free-text `dates` can't be sorted, so the ISO key is required, and it
   // must be a REAL calendar date (2026-99-99 sorts lexically and months

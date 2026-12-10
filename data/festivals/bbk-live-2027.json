@@ -1,0 +1,164 @@
+{
+  "id": "bbk-live-2027",
+  "name": "Bilbao BBK Live",
+  "year": "'27",
+  "subtitle": "Kobetamendi",
+  "location": "Bilbao, Spain",
+  "locationUrl": "https://maps.google.com/?q=Kobetamendi+Bilbao+Spain",
+  "dates": "July 8–10, 2027",
+  "status": "lineup",
+  "artists": [
+    {
+      "name": "The xx"
+    },
+    {
+      "name": "Teddy Swims"
+    },
+    {
+      "name": "Pixies"
+    },
+    {
+      "name": "The War on Drugs"
+    },
+    {
+      "name": "Jack Johnson"
+    },
+    {
+      "name": "Amelie Lens"
+    },
+    {
+      "name": "Two Door Cinema Club"
+    },
+    {
+      "name": "Bonobo"
+    },
+    {
+      "name": "alt-J"
+    },
+    {
+      "name": "DJ Shadow"
+    },
+    {
+      "name": "Viva Suecia"
+    },
+    {
+      "name": "Alcalá Norte"
+    },
+    {
+      "name": "Barry B"
+    },
+    {
+      "name": "Antony Szmierek"
+    },
+    {
+      "name": "mustbejohn"
+    },
+    {
+      "name": "Fat Dog"
+    },
+    {
+      "name": "Frost Children"
+    },
+    {
+      "name": "Oxis"
+    },
+    {
+      "name": "KEO"
+    },
+    {
+      "name": "Violet Grohl"
+    },
+    {
+      "name": "paris jackson"
+    },
+    {
+      "name": "Sofia Isella"
+    },
+    {
+      "name": "Ari Abdul"
+    },
+    {
+      "name": "Sofia & The Antoinettes"
+    },
+    {
+      "name": "Genesis Owusu"
+    },
+    {
+      "name": "The Womack Sisters"
+    },
+    {
+      "name": "Saint Levant"
+    },
+    {
+      "name": "Los Bitchos"
+    },
+    {
+      "name": "Sexy Zebras"
+    },
+    {
+      "name": "MARTIN"
+    },
+    {
+      "name": "Mala Gestión"
+    },
+    {
+      "name": "LAAZA"
+    },
+    {
+      "name": "Merina Gris"
+    },
+    {
+      "name": "Nøgen"
+    },
+    {
+      "name": "SUA"
+    },
+    {
+      "name": "TOC"
+    },
+    {
+      "name": "Indabe"
+    },
+    {
+      "name": "Zeatikez"
+    },
+    {
+      "name": "Lykke Li"
+    },
+    {
+      "name": "Of Monsters and Men"
+    },
+    {
+      "name": "Vetusta Morla"
+    },
+    {
+      "name": "Sanguijuelas del Guadiana"
+    },
+    {
+      "name": "Triángulo de Amor Bizarro"
+    },
+    {
+      "name": "Club Romántico: Dngdngdng b2b Florentino"
+    },
+    {
+      "name": "1111"
+    },
+    {
+      "name": "Perfecto Miserable"
+    }
+  ],
+  "meta": {
+    "announcementStatus": "partial-lineup",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://bilbaobbklive.com/en/",
+      "https://bilbaobbklive.com/en/line_up/",
+      "https://bilbaobbklive.com/en/the-xx-pixies-teddy-swims-and-the-war-on-drugs-lead-the-first-lineup-announcement-for-bilbao-bbk-live-2027/",
+      "https://bilbaobbklive.com/en/lykke-li-of-monsters-and-men-vetusta-morla-and-more-join-the-bilbao-bbk-live-lineup/"
+    ],
+    "note": "Two official announcements: 38 names on 6 Nov 2026 (the press release's alphabetical list) and 8 more on 23 Nov 2026 (Lykke Li, Of Monsters and Men, Vetusta Morla, Sanguijuelas del Guadiana, Triángulo de Amor Bizarro, Club Romántico: Dngdngdng b2b Florentino, 1111, Perfecto Miserable) = 46, matching the 46 entries on the festival's line-up page. No days yet. The festival prints names inconsistently (all caps on the poster list, mixed case on artist pages), so case follows the press-release prose and the artists' own styling (alt-J, paris jackson, mustbejohn, KEO, MARTIN, LAAZA, SUA, TOC, Nøgen). Show titles dropped from keys: billed 'Amelie Lens presents AURA' and 'DJ Shadow Celebrates 30 Years Of Endtroducing.....'. The line-up page misspells 'Sofia & the Antoniettes'; the poster list and the band's own pages say Sofia & The Antoinettes (the prose also writes 'Sofía' with an accent; the band does not). The Basoa/Lasai electronic-stage names on the homepage belong to the 2026 edition and are excluded. More names promised 'in announcements coming soon'; the next-wave date is an estimate."
+  },
+  "accent": "250, 204, 21",
+  "timezone": "Europe/Madrid",
+  "dayMeta": {}
+}

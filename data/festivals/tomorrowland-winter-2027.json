@@ -5,20 +5,580 @@
   "subtitle": "Alpe d’Huez",
   "location": "Alpe d'Huez, France",
   "locationUrl": "https://maps.google.com/?q=Alpe+d'Huez,+70+Avenue+de+Brandes,+France",
-  "dates": "March 20–27, 2027 (8-day event, seventh edition)",
+  "dates": "March 20–27, 2027",
   "accent": "147, 197, 253",
   "status": "lineup",
-  "artists": [],
+  "artists": [
+    {
+      "name": "Afrojack",
+      "day": "Saturday"
+    },
+    {
+      "name": "Baron b2b Meloko",
+      "day": "Saturday"
+    },
+    {
+      "name": "Blasterjaxx",
+      "day": "Saturday"
+    },
+    {
+      "name": "Jelle DK",
+      "day": "Saturday"
+    },
+    {
+      "name": "Jeroen Visser",
+      "day": "Saturday"
+    },
+    {
+      "name": "Karakals",
+      "day": "Saturday"
+    },
+    {
+      "name": "Kölsch",
+      "day": "Saturday"
+    },
+    {
+      "name": "Korolova",
+      "day": "Saturday"
+    },
+    {
+      "name": "MORTEN",
+      "day": "Saturday"
+    },
+    {
+      "name": "Mosimann",
+      "day": "Saturday"
+    },
+    {
+      "name": "Oliver Heldens",
+      "day": "Saturday"
+    },
+    {
+      "name": "Sub Zero Project",
+      "day": "Saturday"
+    },
+    {
+      "name": "Benwal",
+      "day": "Sunday"
+    },
+    {
+      "name": "Hannah Laing",
+      "day": "Sunday"
+    },
+    {
+      "name": "Jelle DK",
+      "day": "Sunday"
+    },
+    {
+      "name": "Jeroen Visser",
+      "day": "Sunday"
+    },
+    {
+      "name": "Jerrooo",
+      "day": "Sunday"
+    },
+    {
+      "name": "Karakals",
+      "day": "Sunday"
+    },
+    {
+      "name": "Kungs",
+      "day": "Sunday"
+    },
+    {
+      "name": "Lennert Wolfs",
+      "day": "Sunday"
+    },
+    {
+      "name": "Marsolo",
+      "day": "Sunday"
+    },
+    {
+      "name": "MORTEN",
+      "day": "Sunday"
+    },
+    {
+      "name": "Natte Visstick",
+      "day": "Sunday"
+    },
+    {
+      "name": "Oliver Heldens b2b Tchami",
+      "day": "Sunday"
+    },
+    {
+      "name": "Sub Zero Project",
+      "day": "Sunday"
+    },
+    {
+      "name": "Yuuki Yoshiyama",
+      "day": "Sunday"
+    },
+    {
+      "name": "Yves V",
+      "day": "Sunday"
+    },
+    {
+      "name": "A-Trak",
+      "day": "Monday"
+    },
+    {
+      "name": "Afrojack",
+      "day": "Monday"
+    },
+    {
+      "name": "Benwal b2b Olive Anguz",
+      "day": "Monday"
+    },
+    {
+      "name": "Gregor Salto",
+      "day": "Monday"
+    },
+    {
+      "name": "Hannah Laing",
+      "day": "Monday"
+    },
+    {
+      "name": "Ian Asher",
+      "day": "Monday"
+    },
+    {
+      "name": "Jelle DK",
+      "day": "Monday"
+    },
+    {
+      "name": "Jerrooo",
+      "day": "Monday"
+    },
+    {
+      "name": "Joris Voorn b2b Kölsch",
+      "day": "Monday"
+    },
+    {
+      "name": "Korolova",
+      "day": "Monday"
+    },
+    {
+      "name": "Lisa Korver",
+      "day": "Monday"
+    },
+    {
+      "name": "Novah",
+      "day": "Monday"
+    },
+    {
+      "name": "Prosit",
+      "day": "Monday"
+    },
+    {
+      "name": "Space 92",
+      "day": "Monday"
+    },
+    {
+      "name": "Third Party",
+      "day": "Monday"
+    },
+    {
+      "name": "HALŌ",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Jelle DK",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Linska",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Massano",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Matisse & Sadko",
+      "day": "Tuesday"
+    },
+    {
+      "name": "MATTN",
+      "day": "Tuesday"
+    },
+    {
+      "name": "MC Stretch",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Meaghan",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Merow b2b Moksi",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Mila Journée",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Miss Monique",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Mosimann",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Nico Moreno",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Prosit",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Sara Landry",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Serafina",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Slander",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Steve Aoki",
+      "day": "Tuesday"
+    },
+    {
+      "name": "Alok",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Alt8 b2b Emilija",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Charlotte de Witte",
+      "day": "Wednesday"
+    },
+    {
+      "name": "David Latour",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Dubvision",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Effe Serieus",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Gravagerz",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Ian Asher",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Jelle DK",
+      "day": "Wednesday"
+    },
+    {
+      "name": "John Newman",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Kevin de Vries",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Koven",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Lost Frequencies",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Manuals",
+      "day": "Wednesday"
+    },
+    {
+      "name": "MC Stretch",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Meaghan",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Miss Monique",
+      "day": "Wednesday"
+    },
+    {
+      "name": "MR. E.",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Nico Moreno",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Prosit",
+      "day": "Wednesday"
+    },
+    {
+      "name": "ROW1",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Serafina",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Slander",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Timmy Trumpet",
+      "day": "Wednesday"
+    },
+    {
+      "name": "Amber Broos",
+      "day": "Thursday"
+    },
+    {
+      "name": "Argy",
+      "day": "Thursday"
+    },
+    {
+      "name": "Bhaskar b2b Brina Knauss",
+      "day": "Thursday"
+    },
+    {
+      "name": "Brian",
+      "day": "Thursday"
+    },
+    {
+      "name": "Dimitri Vegas",
+      "day": "Thursday"
+    },
+    {
+      "name": "ELFIGO",
+      "day": "Thursday"
+    },
+    {
+      "name": "Funkhauser",
+      "day": "Thursday"
+    },
+    {
+      "name": "Hansi",
+      "day": "Thursday"
+    },
+    {
+      "name": "Kevin de Vries",
+      "day": "Thursday"
+    },
+    {
+      "name": "Lennert Wolfs",
+      "day": "Thursday"
+    },
+    {
+      "name": "LNY TNZ",
+      "day": "Thursday"
+    },
+    {
+      "name": "Maceo Plex",
+      "day": "Thursday"
+    },
+    {
+      "name": "MATTN",
+      "day": "Thursday"
+    },
+    {
+      "name": "MC Stretch",
+      "day": "Thursday"
+    },
+    {
+      "name": "Miss Puss b2b Pat B",
+      "day": "Thursday"
+    },
+    {
+      "name": "MR. E.",
+      "day": "Thursday"
+    },
+    {
+      "name": "Novah",
+      "day": "Thursday"
+    },
+    {
+      "name": "Sound Rush",
+      "day": "Thursday"
+    },
+    {
+      "name": "Telykast",
+      "day": "Thursday"
+    },
+    {
+      "name": "The Saints",
+      "day": "Thursday"
+    },
+    {
+      "name": "Alok",
+      "day": "Friday"
+    },
+    {
+      "name": "Brian",
+      "day": "Friday"
+    },
+    {
+      "name": "Brina Knauss",
+      "day": "Friday"
+    },
+    {
+      "name": "Charlotte de Witte",
+      "day": "Friday"
+    },
+    {
+      "name": "Chuckie",
+      "day": "Friday"
+    },
+    {
+      "name": "Dannic b2b Dyro",
+      "day": "Friday"
+    },
+    {
+      "name": "David Latour",
+      "day": "Friday"
+    },
+    {
+      "name": "Dimitri Vegas & Like Mike",
+      "day": "Friday"
+    },
+    {
+      "name": "DJ Schnake",
+      "day": "Friday"
+    },
+    {
+      "name": "ELFIGO",
+      "day": "Friday"
+    },
+    {
+      "name": "Funkhauser",
+      "day": "Friday"
+    },
+    {
+      "name": "Jelle DK",
+      "day": "Friday"
+    },
+    {
+      "name": "John Newman",
+      "day": "Friday"
+    },
+    {
+      "name": "Joris Voorn",
+      "day": "Friday"
+    },
+    {
+      "name": "Lost Frequencies",
+      "day": "Friday"
+    },
+    {
+      "name": "Lucca van Damme",
+      "day": "Friday"
+    },
+    {
+      "name": "Mandy",
+      "day": "Friday"
+    },
+    {
+      "name": "Manuals",
+      "day": "Friday"
+    },
+    {
+      "name": "MC Stretch",
+      "day": "Friday"
+    },
+    {
+      "name": "Pat B",
+      "day": "Friday"
+    },
+    {
+      "name": "Quintino",
+      "day": "Friday"
+    },
+    {
+      "name": "Telykast",
+      "day": "Friday"
+    },
+    {
+      "name": "The Saints",
+      "day": "Friday"
+    },
+    {
+      "name": "Like Mike"
+    }
+  ],
   "meta": {
-    "announcementStatus": "not-announced",
-    "researchedAt": "2026-07-07",
+    "announcementStatus": "lineup-with-days",
+    "researchedAt": "2026-12-02",
     "sources": [
       "https://www.ravequarters.com/post/tomorrowland-winter-returns-to-alpe-d-huez-from-march-20-27-2027",
       "https://weraveyou.com/2026/06/tomorrowland-winter-2027-dates-pre-registration-alpe-dhuez",
       "https://faq.tomorrowlandwinter.com/hc/en-us/articles/360038498011-Where-and-when-is-Tomorrowland-Winter-2027",
       "https://www.edmtunes.com/2026/06/tomorrowland-winter-announces-2027-dates-and-pre-registration/",
-      "https://edmtrain.com/news/tomorrowland-winter-2027-reveals-dates-for-seventh-edition-in-alpe-dhuez-782"
+      "https://edmtrain.com/news/tomorrowland-winter-2027-reveals-dates-for-seventh-edition-in-alpe-dhuez-782",
+      "https://winter.tomorrowland.com/en/line-up/",
+      "https://winter.tomorrowland.com/en/line-up/?day=2027-03-21",
+      "https://winter.tomorrowland.com/en/line-up/?day=2027-03-22",
+      "https://winter.tomorrowland.com/en/line-up/?day=2027-03-23",
+      "https://winter.tomorrowland.com/en/line-up/?day=2027-03-24",
+      "https://winter.tomorrowland.com/en/line-up/?day=2027-03-25",
+      "https://winter.tomorrowland.com/en/line-up/?day=2027-03-26",
+      "https://winter.tomorrowland.com/en/line-up/?page=artists",
+      "https://www.tomorrowland.com/article/tomorrowland-winter-2027-line-up/",
+      "https://www.tomorrowland.com/home/media/JRmSpy2sjZAeK4Mx_TL27FR_LINEUP_PORTRAIT-1-.png"
     ],
-    "note": "No 2027 lineup has been announced by any source as of this research (2026-07-07/07-08). Only dates and pre-registration are confirmed. Coverage repeatedly cites the 2026 edition's artists (Mosimann, Ofenbach, Agoria, Malaa, Oden &amp; Fatzo, Axwell, Charlotte de Witte, Miss Monique, Steve Aoki) as historical context for what past editions looked like — these are NOT 2027 confirmations and are intentionally excluded from the artists list below."
-  }
+    "note": "Full line-up (Tomorrowland's own article: 'the full line-up for Tomorrowland Winter 2027 is here'). Names and days come from the official line-up page's day tabs, Sat 20 Mar to Fri 26 Mar (27 Mar is departure day, no sets listed); 87 distinct billings (matching the poster's 87), 127 day entries since many acts play more than one day. Spelling follows the day timetable, which is mixed case; the A-Z tab and the poster disagree only on case (ALOK, ALT8, EMILIJA, MANDY, MC STRETCH, NATTE VISSTICK, A-trak). One exception: MORTEN is written in caps because the A-Z tab, the article and the poster all bill it that way while the day tabs say 'Morten'. Back-to-backs are written with lowercase 'b2b' as the day tabs print them. 'Dimitri Vegas' (Thu, solo) and 'Dimitri Vegas & Like Mike' (Fri) are separate billings. 'Like Mike' (solo, Frozen Lotus per the article) is on the poster but on no day tab, so it has no day. The poster bills 'PAT B B2B MISS PUSS'; the Thursday tab says 'Miss Puss b2b Pat B', which is what I used. Stages (not recorded): Orbyz, Frozen Lotus and Life on the mountain; MainStage, Cage and Planaxis in the village. No set times yet."
+  },
+  "dayMeta": {
+    "Saturday": {
+      "wd": "Sat",
+      "date": "Mar 20",
+      "iso": "2027-03-20"
+    },
+    "Sunday": {
+      "wd": "Sun",
+      "date": "Mar 21",
+      "iso": "2027-03-21"
+    },
+    "Monday": {
+      "wd": "Mon",
+      "date": "Mar 22",
+      "iso": "2027-03-22"
+    },
+    "Tuesday": {
+      "wd": "Tue",
+      "date": "Mar 23",
+      "iso": "2027-03-23"
+    },
+    "Wednesday": {
+      "wd": "Wed",
+      "date": "Mar 24",
+      "iso": "2027-03-24"
+    },
+    "Thursday": {
+      "wd": "Thu",
+      "date": "Mar 25",
+      "iso": "2027-03-25"
+    },
+    "Friday": {
+      "wd": "Fri",
+      "date": "Mar 26",
+      "iso": "2027-03-26"
+    }
+  },
+  "timezone": "Europe/Paris"
 }

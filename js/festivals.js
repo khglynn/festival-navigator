@@ -158,16 +158,32 @@ export async function fetchCustomFestivals(token) {
 // site data blocked throws from the `caches` getter itself.
 //
 // The worker's persistent festival-data bucket, looked in first because every
-// fetch refreshes it; the shell's install snapshot (index.json) is the fallback.
+// fetch refreshes it (and since v123 the install seeds the catalog there); any
+// other cache is the fallback, which is where a pre-v123 shell kept index.json.
 // Must equal service-worker.js DATA_CACHE (tests/sw-data-network-first.test.mjs).
 export const DATA_CACHE_NAME = 'festival-nav-data-v1';
 
 async function cachedJSON(path) {
+  // The iOS app has no worker and no worker caches: its shell holds the
+  // copies (the one this phone fetched last, else the one that shipped in the
+  // app) and hands them over with no network in the way (native/shell.js).
+  const held = await nativeCopy(path);
+  if (held) return held;
   try {
     const store = caches;
     if (!store || typeof store.match !== 'function') return null;
     const hit = (await store.match(path, { cacheName: DATA_CACHE_NAME })) || (await store.match(path));
     return hit ? await hit.json() : null;
+  } catch { return null; }
+}
+
+// Null on the web (there is no shell), and on any failure.
+async function nativeCopy(path) {
+  try {
+    const shell = typeof window !== 'undefined' ? window.__fnNative : null;
+    if (!shell || typeof shell.copy !== 'function') return null;
+    const text = await shell.copy(path);
+    return typeof text === 'string' ? JSON.parse(text) : null;
   } catch { return null; }
 }
 
@@ -237,7 +253,11 @@ export async function loadCustomFestivals(token) {
 export function defaultFestivalId() {
   // A city season is never the default: it is not a festival a crew was made
   // for, and a rolling one would otherwise win the moment it led the list.
-  const active = FESTIVAL_INDEX.find((f) => f.status !== 'archived' && f.kind !== 'season')
+  // Nor is a festival still waiting on its lineup (v123) while one with a
+  // lineup is coming: a newcomer should land on artists, not an empty wall.
+  const live = (f) => f.status !== 'archived' && f.kind !== 'season';
+  const active = FESTIVAL_INDEX.find((f) => live(f) && !f.waiting)
+    || FESTIVAL_INDEX.find(live)
     || FESTIVAL_INDEX.find((f) => f.status !== 'archived');
   return (active || FESTIVAL_INDEX[0]).id;
 }

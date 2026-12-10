@@ -9,15 +9,14 @@ one wall, live, and it still works in a field with one bar of signal.
 
 **Live:** v116, checked 2026-10-19.
 
-The 2026 season is over (Portola in September, ACL in October). Still in
-the catalog, with crews already picking: EDC Orlando (Nov 6–8) and Seismic
-(Nov 13–15), both lineups waiting on set times, and Tomorrowland Winter
-(March 2027). This is a personal project built by Kevin HG for his friends,
-in the open.
+The 2026 season is over; the 2027 festivals whose lineups are out are in,
+the rest wait for theirs, and Austin's shows run by season. This is a
+personal project built by Kevin HG for his friends, in the open.
 
-**Festivals loaded:** 15, five of them Austin seasons. The list lives in
+The festival list lives in
 [`data/festivals/index.json`](data/festivals/index.json), and only there.
-Adding one: [`docs/add-a-festival.md`](docs/add-a-festival.md).
+Adding one is one command and a data push, not a release:
+[`docs/add-a-festival.md`](docs/add-a-festival.md).
 
 ## How it works
 
@@ -170,8 +169,27 @@ read a crew you're not in? Please report it privately
 
 ## Project structure
 
-Full paths, one per line. `tests/docs-truth.test.mjs` checks that every one
-still exists, so this list can't quietly rot.
+Four files say where things stand: [`NOW.md`](NOW.md) (what is live and what
+is next, on one screen), [`AGENTS.md`](AGENTS.md) (the rules),
+[`claude-plans/README.md`](claude-plans/README.md) (every spec and plan,
+indexed) and [`BACKLOG.md`](BACKLOG.md) (the list for later).
+
+| Where | What is there |
+|---|---|
+| the repo root | The web app's pages and icons. They sit in the root, not a folder, because the site is served from the repo as it is: there is no build step, so a file's path is its address. |
+| `js/`, `assets/`, `vendor/` | The app: its code (`js/v3/` is the interface), its styles and fonts, and two small libraries kept in the repo. |
+| `data/` | What the app knows: festivals, city seasons and the venue registry, as JSON. |
+| `api/`, `db/` | The server: six small functions on Vercel, and the database schema. |
+| `native/` | The iOS app, a shell around the web app. |
+| `scripts/` | Commands run by hand or by CI: validate the data, stamp a release, draw the brand art. |
+| `tests/` | The suites, and `tests/browser/` for the ones that need a real browser. |
+| `ops/` | Watching production: the smoke check and the alert definitions. |
+| `docs/` | How-tos: adding a festival, updating one, forking. |
+| `claude-plans/` | Specs, build logs and reviews; most of it is history. |
+
+The files worth knowing by name, full paths, one per line.
+`tests/docs-truth.test.mjs` checks that every one still exists, so this list
+can't quietly rot.
 
 ```
 index.html                    app shell: every screen lives here
@@ -208,12 +226,17 @@ db/schema.sql                 Neon Postgres schema incl. the atomic jsonb_deep_m
 assets/v3-tokens.css          design tokens: look values up here, never invent them
 assets/v3.css                 components; hand-written, no framework, no build step
 assets/mark.svg               the mark: one vector source for every icon and preview
-assets/og/                    pre-rendered link previews, one per festival
+assets/og/                    pre-rendered link previews (a festival without one uses default.jpg)
 data/festivals/index.json     the festival list (single source of truth)
 data/venues/index.json        the venue registry: each room's usual doors, close and set lengths, with sources
 scripts/validate-festivals.mjs  run before committing festival data; CI enforces it
 scripts/guess-run-times.mjs   a night's set-time guesses (club or concert) from the venue registry, as a reviewable diff
 scripts/brand-assets.mjs      npm run brand: regenerates the icons and every link preview
+native/                       the iOS app: a Capacitor shell around this web app (native/README.md)
+native/shell.js               the app's stand-in for the service worker: server calls go home, festival data live-first
+native/build-www.mjs          builds the app's web bundle from the service worker's own file list
+native/ios/                   the Xcode project
+native/ci/                    builds the app, runs it in the Simulator, sends it to TestFlight (needs a Mac with Xcode)
 tests/                        node --test suites (npm test); every test runs on a pinned clock (tests/README.md)
 tests/browser/                real-input contracts in Chromium and WebKit (npm run test:browser)
 docs/user-flows.md            what every screen is supposed to do

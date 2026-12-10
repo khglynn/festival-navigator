@@ -18,6 +18,10 @@ Late nights section in `data/festivals/acl-2026.json`.
    and again after adding a name — the validator fails with "not frozen yet
    … run node scripts/freeze-pick-keys.mjs <id>" until every name and day
    label is frozen.
+   City seasons (`kind: 'season'`) are the one exception to both: the weekly
+   feed writes them, their freeze catches up only when a new season starts,
+   and a name added since only warns (`data/festivals/README.md`). Never
+   hand-edit a season's shows.
 3. Grid names must match `artists[]` byte for byte; the validator makes a
    case-only mismatch an ERROR.
 

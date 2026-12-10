@@ -1,0 +1,25 @@
+{
+  "id": "levitation-2027",
+  "name": "Levitation",
+  "year": "'27",
+  "subtitle": "Venues across Austin",
+  "location": "Austin, TX",
+  "locationUrl": "https://maps.google.com/?q=Red+River+Cultural+District,+Austin,+TX",
+  "dates": "November 18–21, 2027",
+  "status": "lineup",
+  "artists": [],
+  "meta": {
+    "announcementStatus": "not-announced",
+    "researchedAt": "2026-12-02",
+    "sources": [
+      "https://levitation.fm/",
+      "https://www.brooklynvegan.com/levitation-2026-initial-lineup-angine-de-poitrine-die-spitz-gibby-haynes-peter-hook-the-light-more/",
+      "https://news.pollstar.com/2026/05/28/levitation-2026s-stacked-lineup-includes-american-football-bikini-kill-molchat-doma-and-angine-de-poitrine/",
+      "https://levitation.fm/pages/levitation2025/"
+    ],
+    "note": "Official homepage (read 2026-12-02): 'The next edition of LEVITATION takes place NOV 18–21, 2027 in Austin, Texas. We're moving a little later into the fall for cooler weather and to accommodate the schedules of our biggest headliners yet!' Thu–Sun, multi-venue (Red River District, East Side and others), so the map pin is the district, not one venue. No names yet. History: 2025 ran Sep 25–28; 2026 ran Sep 10–13 with the initial lineup May 15 2026 and headliners May 28 — about four months ahead. With the move to November, the same lead time points to mid-July 2027 (best guess Jul 15), but it is a guess; 'biggest headliners yet' could mean an earlier tease. One week after Seismic 10."
+  },
+  "accent": "250, 204, 21",
+  "timezone": "America/Chicago",
+  "dayMeta": {}
+}

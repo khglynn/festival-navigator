@@ -2,7 +2,7 @@
 
 Specs, build logs and review notes. Most of it is history. The specs that
 code, tests or AGENTS.md cite stay at this level; finished arcs move to
-`archive/`. Updated 2026-10-19, after the 2026 season.
+`archive/`. Updated 2026-12-02.
 
 ## Living specs
 
@@ -50,15 +50,15 @@ code, tests or AGENTS.md cite stay at this level; finished arcs move to
 ## Next and banked
 
 - `2026-09-29-native-apps-stack.md`: the iOS and Android app, Capacitor
-  around the web app. The next big arc; not started.
+  around the web app: why that stack, and the native pieces worth building.
+  The iOS foundation is built (`native/`, 2026-12-02; `native/README.md`
+  says how it works and what is not in the app yet). Android has not started.
 - `2026-10-02-find-your-crew.md`: finding your crew on a new phone. Slice 1
   (the Invite sheet's QR) shipped in v115; slice 2 (a home-screen row) and
   slice 3 (crew codes) wait on Kevin.
 - `2026-09-02-add-a-show.md`: adding a show the festival file doesn't know.
 - `2026-08-27-schedule-drop-watcher-future-build.md`: catching a set-times
   drop and turning it into a data PR.
-- City seasons (a whole city's shows by season, Austin v0) is not on main:
-  it lives on the unmerged branch `seasons/austin-v0`.
 - Discover, artist pages and players: Ray's (raypp2) fork is the source.
   It diverged in July and can't merge in directly; it is banked for the
   2027 tabs.

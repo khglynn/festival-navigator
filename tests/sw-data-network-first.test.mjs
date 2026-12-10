@@ -90,7 +90,7 @@ function bootWorker({ cached = {}, shell = {}, older = null, fetchImpl, putDelay
     bucket(path.startsWith('/data/festivals/') ? DATA : CURRENT).store.set(ORIGIN + path, body);
   }
   // `shell`: this worker's version cache exactly as its install left it
-  // (index.json included — the install precaches it there).
+  // (since v123 the install puts the catalog in the data cache, not here).
   for (const [path, body] of Object.entries(shell)) bucket(CURRENT).store.set(ORIGIN + path, body);
   const ctx = {
     self: { addEventListener: (name, fn) => { handlers[name] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} }, registration },
@@ -250,6 +250,31 @@ test('shell assets: a miss on an install-list file is served from the network an
   assert.equal(body, 'export const wall = "live";');
   assert.deepEqual(w.puts, [], 'nothing written');
   assert.equal(w.cachedBody(CURRENT, '/js/v3/wall.js'), undefined);
+});
+
+test('install seeds the festival catalog into the data cache, never into the stamped shell (v123)', async () => {
+  // The catalog is data: a festival added to it is a data push, not a build.
+  // It still has to be on every phone this worker controls, or a first
+  // offline open after install has no list to boot from.
+  const w = bootWorker({ fetchImpl: async () => new Response('[]') });
+  const wrote = [];
+  const open = w.ctx.caches.open;
+  const pathOf = (req) => (typeof req === 'string' ? req : new URL(req.url).pathname);
+  w.ctx.caches.open = async (name) => {
+    const b = await open(name);
+    return {
+      ...b,
+      addAll: async (list) => { for (const p of list) wrote.push(`${name} ${pathOf(p)}`); },
+      add: async (req) => { wrote.push(`${name} ${pathOf(req)}`); },
+    };
+  };
+  w.ctx.Request = class extends Request { constructor(input, init) { super(new URL(input, ORIGIN), init); } };
+  let done;
+  w.handlers.install({ waitUntil: (p) => { done = p; } });
+  await done;
+  assert.ok(wrote.includes(`${DATA} /data/festivals/index.json`), 'the catalog lands in the data cache');
+  assert.ok(!wrote.includes(`${CURRENT} /data/festivals/index.json`), 'and never in the version-keyed shell');
+  assert.ok(wrote.includes(`${CURRENT} /js/v3/app.js`), 'the shell itself still installs');
 });
 
 test('the platform\'s own scripts (/_vercel/) are never ours to cache — the browser fetches them untouched', async () => {
