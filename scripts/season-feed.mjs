@@ -33,16 +33,21 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateFestivalDoc } from '../api/_lib/festival-rules.mjs';
-import { freezeFestival } from '../api/_lib/pick-keys.mjs';
+import { freezeFestival, isLetGo, LET_GO_FILE } from '../api/_lib/pick-keys.mjs';
 import { CITIES } from './season-cities.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // SEASON_OUT_DIR / SEASON_REGISTRY point a trial run somewhere other than the
-// repo; a trial run leaves the index and the freeze alone.
+// repo; a trial run leaves the index, the freeze and the city's name list
+// alone. It reads the name list, so its spellings match, and writes its copy
+// beside its files: the repo's list may hold only names a season file here
+// carries (scripts/validate-festivals.mjs checks), and a trial once left two
+// that none did (2026-12-08).
 const FEST_DIR = join(ROOT, 'data/festivals');
 const OUT_DIR = process.env.SEASON_OUT_DIR || FEST_DIR;
 const TRIAL = OUT_DIR !== FEST_DIR;
 const registryOf = (city) => process.env.SEASON_REGISTRY || join(ROOT, `data/seasons/${city.id}-artists.json`);
+const registryOutOf = (city) => process.env.SEASON_REGISTRY || (TRIAL ? join(OUT_DIR, `${city.id}-artists.json`) : registryOf(city));
 const FREEZE = join(ROOT, 'tests/fixtures/live-pick-keys.json');
 const argv = process.argv.slice(2);
 const args = new Set(argv);
@@ -500,7 +505,9 @@ export const monthOf = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
 // data-folders, 2026-12-02); the week a season is born is reviewed anyway,
 // since a new index row needs its preview image (tests/brand-assets.test.mjs).
 // The validator agrees: a season name its freeze doesn't hold yet only warns
-// (scripts/validate-festivals.mjs); a frozen one that goes missing fails.
+// (scripts/validate-festivals.mjs); a frozen one that goes missing fails, and
+// so does one that leaves a file by hand between freezes (the city's name
+// list, and tests/season-names-base.test.mjs against main).
 // `festivals` is the fixture's map; returns { errors, festivals } where
 // `festivals` is the next map, or null when the freeze stays as it is.
 export function freezeUpdate(festivals, files, prevById, today) {
@@ -557,6 +564,11 @@ async function main() {
   const index = JSON.parse(readFileSync(join(FEST_DIR, 'index.json'), 'utf8'));
   const isCitySeason = (row) => row.kind === 'season' && row.id.startsWith(`${city.id}-`);
   const fixture = JSON.parse(readFileSync(FREEZE, 'utf8'));
+  // Season names Kevin dropped for good stay dropped, even while a source
+  // still prints them (api/_lib/pick-keys.mjs, "City seasons").
+  const letGoPath = join(ROOT, LET_GO_FILE);
+  const letGo = existsSync(letGoPath) ? JSON.parse(readFileSync(letGoPath, 'utf8')).seasons || {} : {};
+  let letGoSkipped = 0;
   // --fresh drops every name a season file holds, so it is refused once any
   // season is frozen: taking a season out of the freeze by hand is the
   // decision to orphan its picks, and this script never makes it.
@@ -615,6 +627,7 @@ async function main() {
     const spelled = clampName(spellingOf(s));
     let name = aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
+    if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }
     const aliases = (registry.names[name] ||= []);
     for (const a of [s.headliner, s.tmName]) if (a && a !== name && !aliases.includes(a)) aliases.push(a);
     const e = { name, day: monthOf(s.date), date: s.date, venue: s.venue };
@@ -647,7 +660,7 @@ async function main() {
   }
   entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (minutes(a.time) ?? 1440) - (minutes(b.time) ?? 1440) || a.venue.localeCompare(b.venue)));
 
-  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted };
+  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted, letGoSkipped };
   // Where a room is, as a source printed it: its street and its town (a
   // DFW room can be in Irving or Grand Prairie, never "Dallas–Fort Worth").
   // The fullest a source printed wins: a street and a town over a town alone.
@@ -735,12 +748,13 @@ async function main() {
     // is born (freezeUpdate says why).
     if (freeze.festivals) writeFileSync(FREEZE, JSON.stringify({ ...fixture, festivals: freeze.festivals }, null, 2) + '\n');
   }
-  mkdirSync(dirname(REGISTRY), { recursive: true });
+  const REGISTRY_OUT = registryOutOf(city);
+  mkdirSync(dirname(REGISTRY_OUT), { recursive: true });
   registry.note = `Canonical ${city.name} season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.`;
   registry.names = Object.fromEntries(Object.entries(registry.names).sort(([a], [b]) => a.localeCompare(b)));
   for (const e of entries) registry.names[e.name] ||= [];
-  writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n');
-  console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY}`);
+  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '\n');
+  console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY_OUT}`);
   if (!TRIAL) console.log('next: node scripts/validate-festivals.mjs && npm test, then a data PR (no restamp: the catalog is data since v123)');
 }
 

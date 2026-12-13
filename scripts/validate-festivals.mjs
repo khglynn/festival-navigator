@@ -8,10 +8,11 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateFestivalDoc, festNameProblems, indexWatchProblems } from '../api/_lib/festival-rules.mjs';
-import { frozenKeyProblems, artistNamesOf, dayLabelsOf } from '../api/_lib/pick-keys.mjs';
+import { frozenKeyProblems, artistNamesOf, dayLabelsOf, seasonListProblems } from '../api/_lib/pick-keys.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'data', 'festivals');
+const SEASONS = join(ROOT, 'data', 'seasons');
 const FIXTURE = join(ROOT, 'tests', 'fixtures', 'live-pick-keys.json');
 
 const errors = [];
@@ -36,10 +37,12 @@ let frozen = { festivals: {} };
 try { frozen = JSON.parse(readFileSync(FIXTURE, 'utf8')); }
 catch (e) { errors.push(`tests/fixtures/live-pick-keys.json unreadable: ${e.message}`); }
 
+const seasons = [];
 for (const file of files) {
   let fest;
   try { fest = JSON.parse(readFileSync(join(DIR, file), 'utf8')); }
   catch (e) { errors.push(`${file}: invalid JSON: ${e.message}`); continue; }
+  if (fest.kind === 'season') seasons.push(fest);
   const r = validateFestivalDoc(fest, { filename: file });
   errors.push(...r.errors.map((m) => `${file}: ${m}`));
   warnings.push(...r.warnings.map((m) => `${file}: ${m}`));
@@ -84,13 +87,25 @@ for (const file of files) {
     const fresh = [...artistNamesOf(fest).filter((n) => !names.has(n)), ...dayLabelsOf(fest).filter((d) => !days.has(d))];
     // A city season is the exception (2026-12-02): its writer is the weekly
     // feed, whose PR must be data alone to take the merge gate's data lane, so
-    // its freeze catches up only the week a season is born, and between those
-    // the feed itself refuses any run that drops a name its file held
-    // (scripts/season-feed.mjs freezeUpdate). What IS frozen still holds above.
+    // its freeze catches up only the week a season is born. What IS frozen
+    // still holds above; names added since are held by the city's name list
+    // (below) and by tests/season-names-base.test.mjs against main.
     if (fresh.length && fest.kind === 'season') warnings.push(`${file}: ${fresh.length} name(s) or month(s) added since its freeze; a season's freeze catches up the week the next season is born`);
     else if (fresh.length) errors.push(`${file}: not frozen yet: ${fresh.map((k) => JSON.stringify(k)).join(', ')} — crews can pick ${fresh.length === 1 ? 'it' : 'them'} now, so a rename would go unnoticed; run node scripts/freeze-pick-keys.mjs ${fest.id}`);
   } else if (fest.status !== 'archived') {
     errors.push(`${file}: live festival has no pick-key freeze — real people may be picking in it. Run: node scripts/freeze-pick-keys.mjs ${fest.id}`);
+  }
+}
+// Each city's name list must still find every name in one of the city's
+// season files (api/_lib/pick-keys.mjs seasonListProblems says why that
+// catches a show deleted or renamed by hand).
+if (existsSync(SEASONS)) {
+  for (const f of readdirSync(SEASONS).filter((x) => x.endsWith('-artists.json'))) {
+    const city = f.slice(0, -'-artists.json'.length);
+    let registry;
+    try { registry = JSON.parse(readFileSync(join(SEASONS, f), 'utf8')); }
+    catch (e) { errors.push(`data/seasons/${f}: invalid JSON: ${e.message}`); continue; }
+    errors.push(...seasonListProblems(registry, seasons.filter((s) => String(s.id).startsWith(`${city}-`)), { city, file: `data/seasons/${f}` }));
   }
 }
 for (const id of Object.keys((frozen.festivals) || {})) {

@@ -29,9 +29,25 @@ in `index.json` must have a freeze entry, and the validator also fails while
 a name or day label in the file is missing from it.
 
 City seasons are the exception: their freeze catches up only when a new
-season starts, so a name added since then only warns, and CI guards only
-the names frozen by then. Never hand-edit a season's shows; the weekly feed
-writes them and refuses a run that drops one.
+season starts, so a name added since then only warns there. Two other
+checks hold those names, and both fail CI:
+
+- `node scripts/validate-festivals.mjs`: every name on the city's list,
+  `data/seasons/<city>-artists.json`, must still be a show in one of the
+  city's season files. The feed only ever adds to both, so a show deleted
+  or renamed by hand fails here, offline.
+- `npm test` (`tests/season-names-base.test.mjs`): every name and month a
+  season file held where the change began (the pull request's base, or
+  where a local branch left `origin/main`) must still be there. This catches
+  a name taken off the season file and the list together.
+
+Never hand-edit a season's shows; the weekly feed writes them and refuses a
+run that drops one. A new spelling of an act is an alias on the city's list,
+never a rename. Dropping a name for good is Kevin's call: record his yes
+under its season in `tests/fixtures/season-names-let-go.json` (the file's
+note gives the shape), take it off the city's list, and off the freeze if
+it is frozen there. That file sends the change to review, and the feed
+skips the name from then on, even while a source still prints it.
 
 The routine for any data change:
 

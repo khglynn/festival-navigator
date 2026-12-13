@@ -7,7 +7,10 @@
 # (scripts/season-feed.mjs, run Thursdays by gabby-fest-upkeep): the season
 # files and their index rows, and the city's name registry. What still gets
 # a review: a new festival (its index row needs assets/og/<id>.jpg, outside
-# this list), and any change to the pick-key freeze in tests/fixtures/ (a
-# rename or a dropped name always shows up there). Added 2026-12-02.
+# this list), and any change in tests/fixtures/, where a rename or a dropped
+# name has to show up: the pick-key freeze for a festival name, and for a
+# city-season name season-names-let-go.json (with Kevin's yes), plus the
+# freeze when the name is frozen (CI fails without them, 2026-12-08).
+# Added 2026-12-02.
 data/festivals
 data/seasons
