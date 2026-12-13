@@ -33,11 +33,14 @@
 // that already has a grid is a set-times drop, not an add:
 // docs/fest-update-runbook.md.
 //
-// A link preview (assets/og/<id>.jpg) is NOT written: a JPEG in a data PR
-// sends it to a person's review, since no reviewer reads a binary. Until a
-// release runs `npm run brand`, its links unfurl with the default card and
-// the festival's own title (api/share.js hasPreview).
-import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+// Its link preview (assets/og/<id>.jpg, the card a shared link unfurls with)
+// is drawn here too, when the festival is new, has none yet, or a line the
+// card prints changed (brand-assets.mjs cardFace: name, year, place, month,
+// colour). The card never prints the lineup, so a lineup refill draws nothing
+// and its PR stays data only; a picture in a PR is one no reviewer can read,
+// so it waits for Kevin's OK. A draw that fails leaves the data written and
+// says so: the link uses the default card until `npm run brand` draws it.
+import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -177,7 +180,8 @@ async function research(name) {
 }
 
 // The whole add, against one checkout. Returns { code, out }.
-export async function addFestival(argv, { root = ROOT, researchFn = research } = {}) {
+// `draw` stands in for brand-assets' renderPreviews (a test's failing draw).
+export async function addFestival(argv, { root = ROOT, researchFn = research, draw = null } = {}) {
   const dir = join(root, 'data', 'festivals');
   const indexPath = join(dir, 'index.json');
   const fixturePath = join(root, 'tests', 'fixtures', 'live-pick-keys.json');
@@ -258,7 +262,19 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
 
   const nextIndex = placeInIndex(index, entry);
   const what = `${listed ? 'updated' : 'added'} ${fest.id}: ${waiting ? `waiting row (lineup ${expectLineup ? `expected ${expectLineup}` : 'date unknown'})` : `${fest.artists.length} artists`}`;
-  if (dry) return { code: 0, out: [...out, `dry run — would have ${what}`].join('\n') };
+
+  // The card: drawn for a festival new to the index, one with none, or one
+  // whose printed lines changed; never for a lineup, which no card prints.
+  // The drawing needs the dev dependencies (resvg); without them the data
+  // still goes in and the message says how to draw it.
+  const cardRel = `assets/og/${fest.id}.jpg`;
+  let brand = null;
+  try { brand = await import('./brand-assets.mjs'); } catch (e) { out.push(`WARNING: ${cardRel} not checked (${e.message}) — npm ci, then npm run brand`); }
+  const card = !brand ? null
+    : !listed ? 'a new festival'
+      : !existsSync(join(root, cardRel)) ? 'it had no card'
+        : brand.cardFace(listed) !== brand.cardFace(entry) ? 'a line it prints changed' : null;
+  if (dry) return { code: 0, out: [...out, `dry run — would have ${what}${card ? `, and drawn ${cardRel} (${card})` : ''}`].join('\n') };
 
   // Write, freeze, validate; put every file back if anything new says no.
   // The validator checks the whole catalog, so an error that was already
@@ -287,8 +303,26 @@ export async function addFestival(argv, { root = ROOT, researchFn = research } =
     if (change.dayed.length) out.push(`  days filled: ${list(change.dayed)}`);
     if (change.held.length) out.push(`  HELD for a person (an act already on another day): ${change.held.join('; ')}`);
   }
+  // Drawn last, from the row as written: the same picture `npm run brand`
+  // would draw from it. A failed draw keeps the data: the default card covers
+  // the link meanwhile (api/share.js hasPreview).
+  let drew = false;
+  if (card) {
+    try {
+      const [{ bytes }] = await (draw || brand.renderPreviews)([entry]);
+      mkdirSync(join(root, 'assets', 'og'), { recursive: true });
+      writeFileSync(join(root, cardRel), bytes);
+      drew = true;
+      out.push(`  drew its link preview, ${cardRel} (${card})`);
+    } catch (e) {
+      out.push(`WARNING: ${cardRel} not drawn (${e.message}); its link uses the default card until npm run brand draws it`);
+    }
+  }
   if (already.size) out.push(`(the catalog already had ${already.size} validator error${already.size === 1 ? '' : 's'}, not this add's — node scripts/validate-festivals.mjs)`);
-  out.push(`next: npm test, then commit data/festivals/${fest.id}.json, data/festivals/index.json and tests/fixtures/live-pick-keys.json as a data PR. No restamp: the catalog is data since v123.`);
+  const data = `data/festivals/${fest.id}.json, data/festivals/index.json and tests/fixtures/live-pick-keys.json`;
+  out.push(drew
+    ? `next: npm test, then commit ${data} and ${cardRel} in one PR. It carries a picture, so it waits for Kevin's OK. No restamp: the catalog is data since v123.`
+    : `next: npm test, then commit ${data} as a data PR. No restamp: the catalog is data since v123.`);
   return { code: 0, out: out.join('\n') };
 }
 

@@ -190,9 +190,10 @@ icons and the per-festival 1200×630 preview cards from the mark and
 (its color washes), `ANCHORS` (where they sit) and `MARK_RADIUS`, and
 writes `assets/mark.svg` from that on every run. So change those, not the
 SVG, which the next run overwrites. Then run it, and
-`node scripts/sw-stamp.mjs` (the icons are cached files). A festival with
-no preview of its own (one added as data since v123) unfurls with the
-default card, so run it in a release to draw the missing ones.
+`node scripts/sw-stamp.mjs` (the icons are cached files). A festival
+added with `scripts/add-festival.mjs` gets its card with the add; one
+with no card of its own unfurls with the default card, and
+`npm run brand -- --missing` lists those.
 
 ## 5. The rituals that keep you honest
 
