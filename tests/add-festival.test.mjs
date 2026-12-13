@@ -141,6 +141,15 @@ test('a failed draw keeps the festival and says the default card covers it; --dr
     assert.match(r.out, /as a data PR/, 'nothing to commit but the data');
     assert.ok(existsSync(join(s.root, 'data/festivals/forest-2027.json')), 'the festival is in');
     assert.ok(!existsSync(join(s.root, 'assets/og/forest-2027.jpg')));
+
+    // A redraw that fails takes the old card away: it would show the old place.
+    await addFestival(['--from', s.candidate(FOREST)], { root: s.root });
+    assert.ok(existsSync(join(s.root, 'assets/og/forest-2027.jpg')), 'drawn on the next run');
+    const moved = await addFestival(['--from', s.candidate({ ...FOREST, location: 'Manistee, MI' })], { root: s.root, draw: async () => { throw new Error('Anton did not load'); } });
+    assert.equal(moved.code, 0, moved.out);
+    assert.match(moved.out, /its old card is taken away/);
+    assert.match(moved.out, /the removal of assets\/og\/forest-2027\.jpg/);
+    assert.ok(!existsSync(join(s.root, 'assets/og/forest-2027.jpg')), 'the default card covers it, and --missing lists it');
   } finally { s.done(); }
 });
 

@@ -381,7 +381,8 @@ function defaultOg(files) {
 // Everything a row's card prints, as one string (festOg reads nothing else):
 // two rows with the same face draw the same picture. scripts/add-festival.mjs
 // compares the face before and after an add, so a refill that changes only
-// the lineup — which no card prints — draws nothing and its PR stays data.
+// the lineup — which no card prints — draws nothing and its PR carries no
+// picture.
 export function cardFace(row) {
   return JSON.stringify([String(row.name || '').toUpperCase(), row.year || '', subLine(row), row.accent || '']);
 }
@@ -440,7 +441,7 @@ function opaquePng(rgba, width, height) {
 
 // ---- main --------------------------------------------------------------------------
 // `--missing` draws nothing: it lists the rows whose link still unfurls with
-// the default card, and exits 1 when there are any.
+// the default card.
 function listMissing() {
   const index = JSON.parse(read('data/festivals/index.json').toString('utf8'));
   const missing = index.filter((f) => !existsSync(join(ROOT, `assets/og/${f.id}.jpg`)));
@@ -448,7 +449,6 @@ function listMissing() {
   console.log(missing.length
     ? `brand: ${missing.length} of ${index.length} rows use the default card — npm run brand draws them`
     : `brand: all ${index.length} rows have their own card`);
-  return missing.length ? 1 : 0;
 }
 
 async function main() {
@@ -493,6 +493,6 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  if (process.argv.includes('--missing')) process.exit(listMissing());
-  main().catch((e) => { console.error(e); process.exit(1); });
+  if (process.argv.includes('--missing')) listMissing();
+  else main().catch((e) => { console.error(e); process.exit(1); });
 }

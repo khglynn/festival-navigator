@@ -181,9 +181,9 @@ Two files:
    crew link is pasted into iMessage or Slack, drawn from the index row's
    name, year, location, start month and accent (never the lineup).
    `scripts/add-festival.mjs` draws it with the add, and again whenever one
-   of those lines changes; a lineup refill draws nothing, so its PR stays
-   data only. A PR with a picture waits for Kevin's OK (no reviewer reads a
-   binary). By hand, `npm run brand` draws every card (and the app icons);
+   of those lines changes; a lineup refill draws nothing (unless the
+   festival has no card yet), so its PR carries no picture. A PR with a
+   picture waits for Kevin's OK (no reviewer reads a binary). By hand, `npm run brand` draws every card (and the app icons);
    `npm run brand -- --missing` lists the rows that have none, whose links
    unfurl with their own title over the default card (`api/share.js`
    hasPreview), never a blank one. A festival added in the app (Settings) is

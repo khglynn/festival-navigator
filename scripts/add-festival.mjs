@@ -36,10 +36,12 @@
 // Its link preview (assets/og/<id>.jpg, the card a shared link unfurls with)
 // is drawn here too, when the festival is new, has none yet, or a line the
 // card prints changed (brand-assets.mjs cardFace: name, year, place, month,
-// colour). The card never prints the lineup, so a lineup refill draws nothing
-// and its PR stays data only; a picture in a PR is one no reviewer can read,
-// so it waits for Kevin's OK. A draw that fails leaves the data written and
-// says so: the link uses the default card until `npm run brand` draws it.
+// colour). The card never prints the lineup, so a lineup refill of a festival
+// that has its card draws nothing and its PR carries no picture (a picture is
+// one no reviewer can read, so it waits for Kevin's OK). A draw that fails
+// leaves the data written, takes away any old card (it would show the old
+// lines) and says so: the link uses the default card until `npm run brand`
+// draws it, and `npm run brand -- --missing` lists it meanwhile.
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -304,9 +306,11 @@ export async function addFestival(argv, { root = ROOT, researchFn = research, dr
     if (change.held.length) out.push(`  HELD for a person (an act already on another day): ${change.held.join('; ')}`);
   }
   // Drawn last, from the row as written: the same picture `npm run brand`
-  // would draw from it. A failed draw keeps the data: the default card covers
-  // the link meanwhile (api/share.js hasPreview).
+  // would draw from it. A failed draw keeps the data, and takes away an old
+  // card that would show the old lines: the default card covers the link
+  // meanwhile (api/share.js hasPreview), and --missing lists it.
   let drew = false;
+  let removed = false;
   if (card) {
     try {
       const [{ bytes }] = await (draw || brand.renderPreviews)([entry]);
@@ -315,11 +319,13 @@ export async function addFestival(argv, { root = ROOT, researchFn = research, dr
       drew = true;
       out.push(`  drew its link preview, ${cardRel} (${card})`);
     } catch (e) {
-      out.push(`WARNING: ${cardRel} not drawn (${e.message}); its link uses the default card until npm run brand draws it`);
+      removed = existsSync(join(root, cardRel));
+      if (removed) rmSync(join(root, cardRel));
+      out.push(`WARNING: ${cardRel} not drawn (${e.message})${removed ? ', and its old card is taken away' : ''}; its link uses the default card until npm run brand draws it`);
     }
   }
   if (already.size) out.push(`(the catalog already had ${already.size} validator error${already.size === 1 ? '' : 's'}, not this add's — node scripts/validate-festivals.mjs)`);
-  const files = [`data/festivals/${fest.id}.json`, 'data/festivals/index.json', 'tests/fixtures/live-pick-keys.json', ...(drew ? [cardRel] : [])];
+  const files = [`data/festivals/${fest.id}.json`, 'data/festivals/index.json', 'tests/fixtures/live-pick-keys.json', ...(drew ? [cardRel] : removed ? [`the removal of ${cardRel}`] : [])];
   const toCommit = `${files.slice(0, -1).join(', ')} and ${files[files.length - 1]}`;
   out.push(drew
     ? `next: npm test, then commit ${toCommit} in one PR. It carries a picture, so it waits for Kevin's OK. No restamp: the catalog is data since v123.`
