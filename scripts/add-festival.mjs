@@ -319,10 +319,11 @@ export async function addFestival(argv, { root = ROOT, researchFn = research, dr
     }
   }
   if (already.size) out.push(`(the catalog already had ${already.size} validator error${already.size === 1 ? '' : 's'}, not this add's — node scripts/validate-festivals.mjs)`);
-  const data = `data/festivals/${fest.id}.json, data/festivals/index.json and tests/fixtures/live-pick-keys.json`;
+  const files = [`data/festivals/${fest.id}.json`, 'data/festivals/index.json', 'tests/fixtures/live-pick-keys.json', ...(drew ? [cardRel] : [])];
+  const toCommit = `${files.slice(0, -1).join(', ')} and ${files[files.length - 1]}`;
   out.push(drew
-    ? `next: npm test, then commit ${data} and ${cardRel} in one PR. It carries a picture, so it waits for Kevin's OK. No restamp: the catalog is data since v123.`
-    : `next: npm test, then commit ${data} as a data PR. No restamp: the catalog is data since v123.`);
+    ? `next: npm test, then commit ${toCommit} in one PR. It carries a picture, so it waits for Kevin's OK. No restamp: the catalog is data since v123.`
+    : `next: npm test, then commit ${toCommit} as a data PR. No restamp: the catalog is data since v123.`);
   return { code: 0, out: out.join('\n') };
 }
 
