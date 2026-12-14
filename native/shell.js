@@ -4,7 +4,7 @@
 // page's <head>, as a classic script, so it is in place before any module
 // asks for anything. It is never loaded on the web.
 //
-// Three jobs, and nothing else:
+// Four jobs, and nothing else:
 //   1. Server calls go home. The app asks for `/api/…` and `/fn-i/…` on its
 //      own origin; inside the app that origin is the bundle, so those two
 //      prefixes are sent to the canonical host (index.html's
