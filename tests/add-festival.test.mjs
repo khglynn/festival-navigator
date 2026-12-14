@@ -84,6 +84,75 @@ test('the lineup drops: the same command fills the row, names only ever added, a
   } finally { s.done(); }
 });
 
+// The link preview. The card prints the name, year, place, month and colour
+// (brand-assets.mjs cardFace), never the lineup, so a lineup refill must not
+// carry a picture: a picture in a PR is one no reviewer reads.
+test('a new festival gets its own link preview; a lineup refill draws nothing; a changed place redraws', async () => {
+  const s = sandbox();
+  const { renderPreviews } = await import('../scripts/brand-assets.mjs');
+  const draws = [];
+  const draw = (rows) => { draws.push(rows.map((r) => r.id)); return renderPreviews(rows); };
+  const card = join(s.root, 'assets/og/forest-2027.jpg');
+  try {
+    let r = await addFestival(['--from', s.candidate(FOREST)], { root: s.root, draw });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /drew its link preview, assets\/og\/forest-2027\.jpg \(a new festival\)/);
+    assert.match(r.out, /assets\/og\/forest-2027\.jpg in one PR/, 'the next step names the picture to commit');
+    const first = readFileSync(card);
+    assert.equal(first.readUInt16BE(0), 0xffd8, 'a JPEG');
+    const row = s.read('data/festivals/index.json').find((f) => f.id === 'forest-2027');
+    const [{ bytes }] = await renderPreviews([row]);
+    assert.ok(first.equals(bytes), 'the same picture npm run brand draws from the row');
+
+    // The lineup drops, then a second wave: names and days change, the card's lines do not.
+    const lineup = { ...FOREST, watchUrl: undefined, expectLineup: undefined, artists: [{ name: 'Tycho' }, { name: 'Odesza' }] };
+    r = await addFestival(['--from', s.candidate(lineup)], { root: s.root, draw });
+    assert.equal(r.code, 0, r.out);
+    r = await addFestival(['--from', s.candidate({ ...lineup, artists: [{ name: 'Bonobo' }] })], { root: s.root, draw });
+    assert.equal(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /drew|picture/);
+    assert.deepEqual(draws, [['forest-2027']], 'a lineup refill draws nothing');
+    assert.ok(readFileSync(card).equals(first), 'and leaves the card alone');
+
+    // A line the card prints changes (the place): it is drawn again.
+    r = await addFestival(['--from', s.candidate({ ...lineup, location: 'Manistee, MI' })], { root: s.root, draw });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /\(a line it prints changed\)/);
+    assert.ok(!readFileSync(card).equals(first), 'the new place is on the card');
+    assert.equal(draws.length, 2);
+
+    // A festival listed without a card (added before cards were drawn here) gets one on its next run.
+    rmSync(card);
+    r = await addFestival(['--from', s.candidate({ ...lineup, location: 'Manistee, MI' })], { root: s.root, draw });
+    assert.match(r.out, /\(it had no card\)/);
+    assert.ok(existsSync(card));
+  } finally { s.done(); }
+});
+
+test('a failed draw keeps the festival and says the default card covers it; --dry names the card it would draw', async () => {
+  const s = sandbox();
+  try {
+    const dry = await addFestival(['--from', s.candidate(FOREST), '--dry'], { root: s.root });
+    assert.match(dry.out, /and drawn assets\/og\/forest-2027\.jpg \(a new festival\)/);
+    assert.ok(!existsSync(join(s.root, 'assets/og/forest-2027.jpg')));
+    const r = await addFestival(['--from', s.candidate(FOREST)], { root: s.root, draw: async () => { throw new Error('Anton did not load'); } });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /WARNING: assets\/og\/forest-2027\.jpg not drawn \(Anton did not load\)/);
+    assert.match(r.out, /as a data PR/, 'nothing to commit but the data');
+    assert.ok(existsSync(join(s.root, 'data/festivals/forest-2027.json')), 'the festival is in');
+    assert.ok(!existsSync(join(s.root, 'assets/og/forest-2027.jpg')));
+
+    // A redraw that fails takes the old card away: it would show the old place.
+    await addFestival(['--from', s.candidate(FOREST)], { root: s.root });
+    assert.ok(existsSync(join(s.root, 'assets/og/forest-2027.jpg')), 'drawn on the next run');
+    const moved = await addFestival(['--from', s.candidate({ ...FOREST, location: 'Manistee, MI' })], { root: s.root, draw: async () => { throw new Error('Anton did not load'); } });
+    assert.equal(moved.code, 0, moved.out);
+    assert.match(moved.out, /its old card is taken away/);
+    assert.match(moved.out, /the removal of assets\/og\/forest-2027\.jpg/);
+    assert.ok(!existsSync(join(s.root, 'assets/og/forest-2027.jpg')), 'the default card covers it, and --missing lists it');
+  } finally { s.done(); }
+});
+
 test('a candidate the rules refuse changes nothing at all', async () => {
   const s = sandbox();
   try {
@@ -103,6 +172,7 @@ test('a candidate the rules refuse changes nothing at all', async () => {
     }
     assert.equal(readFileSync(join(s.root, 'data/festivals/index.json'), 'utf8'), before);
     assert.ok(!existsSync(join(s.root, 'data/festivals/forest-2027.json')));
+    assert.ok(!existsSync(join(s.root, 'assets/og')), 'and draws no card');
   } finally { s.done(); }
 });
 
