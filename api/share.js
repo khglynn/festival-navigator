@@ -22,10 +22,10 @@
 //
 // What it does: serve index.html with the <!-- OG:BEGIN --> … <!-- OG:END -->
 // block swapped for that festival's tags. Nothing renders at request time —
-// og:image points at a JPEG `npm run brand` produced ahead of time, or at the
-// default card when this festival has none yet (v123: a festival is added as
-// data, and a JPEG in that change would send it to a person's review, since
-// no reviewer reads a binary; the next release renders the missing ones).
+// og:image points at a JPEG drawn ahead of time (scripts/brand-assets.mjs,
+// which scripts/add-festival.mjs and the season feed call as they add a row),
+// or at the default card when this festival has none
+// (`npm run brand -- --missing` lists those).
 //
 // What it trusts: nothing from the request. `?f=` selects a festival by exact
 // id match against data/festivals/index.json and is NEVER echoed into the

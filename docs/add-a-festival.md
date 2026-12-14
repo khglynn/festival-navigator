@@ -1,6 +1,7 @@
 # Adding a festival
 
-*Updated 2026-10-03 — a festival's `name` is short and tight: the name
+*Updated 2026-12-13 — the add draws the festival's link preview (step 4).
+2026-10-03 — a festival's `name` is short and tight: the name
 people say, never the poster's title (below). 2026-09-25 — a section can read by time (`layout: "by-time"` in its
 `dayMeta`, below) and a card can say its part of town (`area`). 2026-09-23 — a
 cancelled act keeps its entry and says so (`cancelled`, below). 2026-09-16 — MODEL-V4: a section entry says `night` or
@@ -16,7 +17,8 @@ node scripts/add-festival.mjs --from candidate.json        # or a candidate rese
 
 It writes the file and its `index.json` row in date order, freezes the pick
 keys, runs the validator, and puts everything back if the validator says
-no. Then `npm test` and a data PR — **no restamp, no new build**: the catalog
+no; then it draws the festival's link preview (step 4 below). Then
+`npm test` and a PR — **no restamp, no new build**: the catalog
 left the cached app shell in v123, so the festival reaches an online phone on
 its next open with no reload strip. That is the whole cost of a festival.
 
@@ -175,21 +177,22 @@ Two files:
 3. **Validate:** `node scripts/validate-festivals.mjs` — errors block CI.
    `scripts/import-festival.mjs` helps convert pasted lineup text.
 
-4. **Its link preview comes with a release, not the add:** `npm run brand`
-   writes `assets/og/<id>.jpg` — the card people see when the crew link is
-   pasted into iMessage or Slack — from the name, accent, location and
-   `startsOn`, and regenerates the app icons from `assets/mark.svg` while it
-   is there. A JPEG in a data PR would send it to a person's review (no
-   reviewer reads a binary), so a festival added as data has none at first:
-   its links unfurl with its own title over the default card
-   (`api/share.js` hasPreview), never a blank one. Run `npm run brand` in the
-   next release, or on its own in a pictures-only PR (the 2027 festivals got
+4. **Its link preview:** `assets/og/<id>.jpg`, the card people see when the
+   crew link is pasted into iMessage or Slack, drawn from the index row's
+   name, year, location, start month and accent (never the lineup).
+   `scripts/add-festival.mjs` draws it with the add, and again whenever one
+   of those lines changes; a lineup refill draws nothing (unless the
+   festival has no card yet), so its PR carries no picture. A PR with a
+   picture waits for Kevin's OK (no reviewer reads a binary). By hand, `npm run brand` draws every card (and the app icons);
+   `npm run brand -- --missing` lists the rows that have none, whose links
+   unfurl with their own title over the default card (`api/share.js`
+   hasPreview), never a blank one. A festival added in the app (Settings) is
+   the crew's own and has no share page, so it has no card.
+   Run `npm run brand` on its own in a pictures-only PR (the 2027 festivals got
    theirs that way, 2026-12-08), and commit only the new festivals' `.jpg`s.
    Cards already drawn should come out unchanged (on 2026-12-08 every one
    did, on an Intel Mac redrawing cards first made elsewhere); if one moves,
-   leave it out. A card prints the name, the place, the colour and the month
-   it starts, never the lineup, so a lineup drop needs no redraw; a change
-   to anything the card prints does.
+   leave it out.
 
 Picks are keyed by artist name, and lookups are EXACT — case included
 (`picksFor`/`noteCount` do no folding; only the Spotify affinity map is

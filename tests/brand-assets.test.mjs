@@ -8,8 +8,7 @@
 //
 // So: every preview that ships is the right size and shape, the tags
 // api/share.js emits point at files that exist on disk, and a festival with
-// no preview of its own (added as data since v123, until a release runs
-// `npm run brand`) points at the default card, never at a missing file.
+// no preview of its own points at the default card, never at a missing file.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -90,11 +89,11 @@ test('assets/mark.svg is the committed vector source', () => {
 });
 
 // ---- the link previews -------------------------------------------------------------
-// A festival added as data (v123, scripts/add-festival.mjs) has no preview of
-// its own until a release runs `npm run brand`: a JPEG in a data change would
-// send it to a person's review, since no reviewer reads a binary. Until then
-// its link unfurls with its own title and the default card (api/share.js
-// hasPreview), never a blank one.
+// A row gets its own preview as it is added (scripts/add-festival.mjs, and
+// the weekly city feed for a new quarter). One without (added by hand, or
+// a draw that failed) unfurls with its own title and the default card
+// (api/share.js hasPreview), never a blank one; `npm run brand -- --missing`
+// lists them.
 test('every link-preview image that ships is 1200x630, the default included', () => {
   assert.ok(existsSync(path('assets/og/default.jpg')), 'assets/og/default.jpg is missing — run npm run brand');
   for (const fest of [{ id: 'default' }, ...index]) {
