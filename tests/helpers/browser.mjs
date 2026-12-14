@@ -154,7 +154,7 @@ export async function waitForAsync(page, check, arg, { timeout = 5000, every = 1
 //   - `page.mouse.wheel` resolves when the event is sent, not when its scroll
 //     lands, and a loaded Linux WebKit lands it late: the old helpers took
 //     "unchanged for one 80 ms poll" as landed and their callers measured
-//     again and sent the same distance twice (LATE_WHEEL_MS above has the runs).
+//     again and sent the same distance twice (LATE_WHEEL_MS in lateStarts, below, has the runs).
 //   - WebKit moves scrollTop before it dispatches the scroll event for it, by
 //     more than two animation frames on a Mac under load (2026-12-13): a read
 //     at scrollTop alone found the list on Sunday with the head still SAT.
@@ -241,7 +241,7 @@ export const LATE_FINISH_MS = Number(process.env.LATE_FINISH_MS) || 0;
 // very px it started from (46925426578, 49149662985). Here every wheel over a
 // scroller is held and its scroll applied `ms` later, as one instant
 // scrollBy; the event itself still fires at once, so the app's own wheel
-// listeners hear the hand when they would. wheelLands (below) passes here.
+// listeners hear the hand when they would. wheelLands (above) passes here.
 // WebKit only, the engine it stands in for: Chromium at deviceScaleFactor 2
 // reports a 240px wheel's deltaY as 120, so a held scroll there lands short.
 export const LATE_WHEEL_MS = Number(process.env.LATE_WHEEL_MS) || 0;
