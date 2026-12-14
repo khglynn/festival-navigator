@@ -120,3 +120,58 @@ for (const [name, browser] of engines) {
     } finally { await ctx.close(); }
   });
 }
+
+// Crew links (native/README.md, "Crew links"): Capacitor's App plugin hands
+// the page a tapped link as `appUrlOpen`. Here a stand-in plugin is on
+// window.Capacitor before any page script, as the native bridge puts the real
+// one, and the proof is the app's own boot asking the server for that crew.
+const LINK_TOKEN = 'linktesttoken_0123456789012'; // made up, in the token's shape
+const linkFid = bundledIndex.find((f) => f.kind !== 'season').id;
+const LINK = `${HOME}/f/${linkFid}#g=${LINK_TOKEN}&f=${linkFid}`;
+
+async function withPlugin(ctx, { coldLink = null } = {}) {
+  await ctx.addInitScript((cold) => {
+    const listeners = [];
+    window.__fnTapLink = (url) => { for (const fn of listeners) fn({ url }); };
+    window.Capacitor = { Plugins: { App: { addListener(name, fn) {
+      if (name === 'appUrlOpen') listeners.push(fn);
+      // A cold start: the plugin held the launching link and hands it over,
+      // a turn later, once the page asks.
+      if (cold && name === 'appUrlOpen') setTimeout(() => fn({ url: cold }), 0);
+      return { remove() {} };
+    } } } };
+  }, coldLink);
+}
+
+for (const [name, browser] of engines) {
+  const skip = browser ? false : (name === 'WebKit' ? 'WebKit is not installed (npx playwright install webkit)' : NO_BROWSER);
+  const crewAsked = `${HOME}/api/crew?t=${LINK_TOKEN}`;
+
+  test(`${name}: a crew link that launches the app opens that crew`, { skip }, async () => {
+    const { ctx, page, seen } = await open(browser);
+    try {
+      await withPlugin(ctx, { coldLink: LINK });
+      await page.goto(`${server.origin}/`, { waitUntil: 'load' });
+      await appRan(page);
+      for (let i = 0; i < 100 && !seen.includes(crewAsked); i++) await new Promise((r) => setTimeout(r, 100));
+      assert.ok(seen.includes(crewAsked), `the app's boot asked for the linked crew: ${seen}`);
+      assert.match(await page.evaluate(() => location.hash), new RegExp(`^#g=${LINK_TOKEN}`));
+    } finally { await ctx.close(); }
+  });
+
+  test(`${name}: a crew link tapped while the app is open opens that crew; a person-token link changes nothing`, { skip }, async () => {
+    const { ctx, page, seen } = await open(browser);
+    try {
+      await withPlugin(ctx);
+      await page.goto(`${server.origin}/`, { waitUntil: 'load' });
+      await appRan(page);
+      await page.evaluate((u) => window.__fnTapLink(u), `${HOME}/#g=${LINK_TOKEN}&p=persontesttoken_012345678901&sp=connect`);
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(await page.evaluate(() => location.hash), '', 'the Spotify hop, person token and all, never comes in');
+      assert.ok(!seen.includes(crewAsked));
+      await page.evaluate((u) => window.__fnTapLink(u), LINK);
+      for (let i = 0; i < 100 && !seen.includes(crewAsked); i++) await new Promise((r) => setTimeout(r, 100));
+      assert.ok(seen.includes(crewAsked), `the app's boot asked for the linked crew: ${seen}`);
+    } finally { await ctx.close(); }
+  });
+}
