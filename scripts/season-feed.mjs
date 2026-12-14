@@ -2,7 +2,8 @@
 // The city season feed (v0 for Austin 2026-09-25; one feed for every city
 // since 2026-12-02): reads a city's sources, merges them, and writes one
 // festival file per season (data/festivals/<city>-<fall|winter|spring|summer>-<year>.json),
-// their index rows and, the week a season is born, their frozen names. A city is an entry in
+// their index rows and, the week a season is born, their frozen names and
+// link-preview pictures (assets/og/<id>.jpg). A city is an entry in
 // scripts/season-cities.mjs (Austin: Do512, JamBase, Ticketmaster; DFW:
 // JamBase, Ticketmaster). Plan: claude-plans/2026-11-29-season-2027/PLAN.md;
 // history in claude-plans/2026-09-25-season-v0/PLAN.md, UX.md "Seasons".
@@ -33,16 +34,21 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateFestivalDoc } from '../api/_lib/festival-rules.mjs';
-import { freezeFestival } from '../api/_lib/pick-keys.mjs';
+import { freezeFestival, isLetGo, LET_GO_FILE } from '../api/_lib/pick-keys.mjs';
 import { CITIES } from './season-cities.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // SEASON_OUT_DIR / SEASON_REGISTRY point a trial run somewhere other than the
-// repo; a trial run leaves the index and the freeze alone.
+// repo; a trial run leaves the index, the freeze and the city's name list
+// alone. It reads the name list, so its spellings match, and writes its copy
+// beside its files: the repo's list may hold only names a season file here
+// carries (scripts/validate-festivals.mjs checks), and a trial once left two
+// that none did (2026-12-08).
 const FEST_DIR = join(ROOT, 'data/festivals');
 const OUT_DIR = process.env.SEASON_OUT_DIR || FEST_DIR;
 const TRIAL = OUT_DIR !== FEST_DIR;
 const registryOf = (city) => process.env.SEASON_REGISTRY || join(ROOT, `data/seasons/${city.id}-artists.json`);
+const registryOutOf = (city) => process.env.SEASON_REGISTRY || (TRIAL ? join(OUT_DIR, `${city.id}-artists.json`) : registryOf(city));
 const FREEZE = join(ROOT, 'tests/fixtures/live-pick-keys.json');
 const argv = process.argv.slice(2);
 const args = new Set(argv);
@@ -497,10 +503,12 @@ export const monthOf = (iso) => MONTHS[Number(iso.slice(5, 7)) - 1];
 // has never seen), and then every season of the run catches up to its names.
 // A routine week leaves it alone, so the weekly PR is data and nothing else,
 // which the merge gate's data lane takes without an AI review (.gabby/
-// data-folders, 2026-12-02); the week a season is born is reviewed anyway,
-// since a new index row needs its preview image (tests/brand-assets.test.mjs).
+// data-folders, 2026-12-02); the week a season is born is reviewed anyway:
+// the freeze moves, and main draws the new season's preview picture.
 // The validator agrees: a season name its freeze doesn't hold yet only warns
-// (scripts/validate-festivals.mjs); a frozen one that goes missing fails.
+// (scripts/validate-festivals.mjs); a frozen one that goes missing fails, and
+// so does one that leaves a file by hand between freezes (the city's name
+// list, and tests/season-names-base.test.mjs against main).
 // `festivals` is the fixture's map; returns { errors, festivals } where
 // `festivals` is the next map, or null when the freeze stays as it is.
 export function freezeUpdate(festivals, files, prevById, today) {
@@ -557,6 +565,11 @@ async function main() {
   const index = JSON.parse(readFileSync(join(FEST_DIR, 'index.json'), 'utf8'));
   const isCitySeason = (row) => row.kind === 'season' && row.id.startsWith(`${city.id}-`);
   const fixture = JSON.parse(readFileSync(FREEZE, 'utf8'));
+  // Season names Kevin dropped for good stay dropped, even while a source
+  // still prints them (api/_lib/pick-keys.mjs, "City seasons").
+  const letGoPath = join(ROOT, LET_GO_FILE);
+  const letGo = existsSync(letGoPath) ? JSON.parse(readFileSync(letGoPath, 'utf8')).seasons || {} : {};
+  let letGoSkipped = 0;
   // --fresh drops every name a season file holds, so it is refused once any
   // season is frozen: taking a season out of the freeze by hand is the
   // decision to orphan its picks, and this script never makes it.
@@ -615,6 +628,7 @@ async function main() {
     const spelled = clampName(spellingOf(s));
     let name = aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
+    if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }
     const aliases = (registry.names[name] ||= []);
     for (const a of [s.headliner, s.tmName]) if (a && a !== name && !aliases.includes(a)) aliases.push(a);
     const e = { name, day: monthOf(s.date), date: s.date, venue: s.venue };
@@ -647,7 +661,7 @@ async function main() {
   }
   entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (minutes(a.time) ?? 1440) - (minutes(b.time) ?? 1440) || a.venue.localeCompare(b.venue)));
 
-  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted };
+  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted, letGoSkipped };
   // Where a room is, as a source printed it: its street and its town (a
   // DFW room can be in Irving or Grand Prairie, never "Dallas–Fort Worth").
   // The fullest a source printed wins: a street and a town over a town alone.
@@ -710,17 +724,45 @@ async function main() {
   const freeze = freezeUpdate(TRIAL ? {} : fixture.festivals, files, prevById, today);
   errors.push(...freeze.errors);
   if (errors.length || range.length) { console.error('not written: fix the errors or range problems above'); process.exit(1); }
-  if (DRY) { console.log('dry run: nothing written'); return; }
+  // The index lists each season like a festival: its window, its status
+  // (archived once over, as festivals are) and the day the feed last ran.
+  const rows = files.map((f) => ({
+    id: f.id, kind: 'season', name: f.name, year: f.year, startsOn: f.startsOn, endsOn: f.endsOn,
+    status: f.status, dates: f.dates, updated: f.updated, location: f.location, timezone: f.timezone, accent: f.accent,
+  }));
+  // A season's shared link should unfurl with its own card from its first
+  // week, not the default one (api/share.js falls back to that when
+  // assets/og/<id>.jpg is missing). So a season this run gives a row, or one
+  // whose picture is missing, gets it drawn here, in the same PR as its row:
+  // that PR is reviewed and waits for Kevin's tap anyway, since the freeze
+  // moves the week a season is born. A festival added as data waits for a
+  // release's `npm run brand` instead (docs/add-a-festival.md, step 4).
+  // Drawn before anything is written, so no half-drawn set lands; a run that
+  // cannot draw still writes the week's data and warns, and the next run
+  // tries again. A season that already has its picture is never redrawn,
+  // so a routine week's PR stays data only and takes the data lane.
+  const unpictured = TRIAL ? [] : rows.filter((r) => !existsSync(join(ROOT, 'assets/og', `${r.id}.jpg`)));
+  if (DRY) {
+    if (unpictured.length) console.log(`would draw ${unpictured.map((r) => `assets/og/${r.id}.jpg`).join(', ')}`);
+    console.log('dry run: nothing written');
+    return;
+  }
+  let pictures = [];
+  if (unpictured.length) {
+    try {
+      const { renderPreviews } = await import('./brand-assets.mjs');
+      pictures = await renderPreviews(unpictured);
+    } catch (e) {
+      // The week's shows matter more than the picture, whose absence falls
+      // back to the default card: write the data, say so loudly, and the
+      // next run tries again (the season is still missing its picture).
+      console.error(`WARNING: no preview picture for ${unpictured.map((r) => r.id).join(', ')} this run (${e.message}); their links use the default card until a run or \`npm run brand\` draws them. The drawing needs the dev dependencies: npm ci`);
+    }
+  }
 
   mkdirSync(OUT_DIR, { recursive: true });
   for (const f of files) writeFileSync(join(OUT_DIR, `${f.id}.json`), JSON.stringify(f, null, 2) + '\n');
   if (!TRIAL) {
-    // The index lists each season like a festival: its window, its status
-    // (archived once over, as festivals are) and the day the feed last ran.
-    const rows = files.map((f) => ({
-      id: f.id, kind: 'season', name: f.name, year: f.year, startsOn: f.startsOn, endsOn: f.endsOn,
-      status: f.status, dates: f.dates, updated: f.updated, location: f.location, timezone: f.timezone, accent: f.accent,
-    }));
     // A city's seasons stay together: where they were, or, the first time,
     // after the last live season of another city (else before the archive).
     const at = index.findIndex(isCitySeason);
@@ -734,13 +776,16 @@ async function main() {
     // season frozen); after that the freeze moves only when another season
     // is born (freezeUpdate says why).
     if (freeze.festivals) writeFileSync(FREEZE, JSON.stringify({ ...fixture, festivals: freeze.festivals }, null, 2) + '\n');
+    mkdirSync(join(ROOT, 'assets/og'), { recursive: true });
+    for (const p of pictures) { writeFileSync(join(ROOT, p.path), p.bytes); console.log(`drew ${p.path}`); }
   }
-  mkdirSync(dirname(REGISTRY), { recursive: true });
+  const REGISTRY_OUT = registryOutOf(city);
+  mkdirSync(dirname(REGISTRY_OUT), { recursive: true });
   registry.note = `Canonical ${city.name} season names (the pick keys) and every other spelling a source has used for them. A new spelling maps to the name already here; a name is never renamed. Written by scripts/season-feed.mjs.`;
   registry.names = Object.fromEntries(Object.entries(registry.names).sort(([a], [b]) => a.localeCompare(b)));
   for (const e of entries) registry.names[e.name] ||= [];
-  writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n');
-  console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY}`);
+  writeFileSync(REGISTRY_OUT, JSON.stringify(registry, null, 1) + '\n');
+  console.log(`wrote ${files.map((f) => `${f.id} (${f.artists.length})`).join(', ')} and ${REGISTRY_OUT}`);
   if (!TRIAL) console.log('next: node scripts/validate-festivals.mjs && npm test, then a data PR (no restamp: the catalog is data since v123)');
 }
 

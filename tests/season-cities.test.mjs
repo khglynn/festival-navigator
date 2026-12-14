@@ -169,8 +169,11 @@ const NOW = new Date('2026-12-10T18:00:00Z');
 test('each city leads its own two seasons: a second city never tucks the first city\'s Spring away', () => {
   assert.deepEqual([...seasonLead(ROWS, NOW).lead].sort(), ['austin-spring-2027', 'austin-winter-2027', 'dfw-spring-2027', 'dfw-winter-2027']);
   // The real index, with DFW's Winter beside it: Austin's lead is unchanged.
-  const real = seasonLead(INDEX, NOW).lead;
-  const both = seasonLead([...INDEX, season(CITIES.dfw, 'winter-2027', '2026-12-01', '2027-02-28')], NOW).lead;
+  // DFW's own rows come out first, so the week the feed adds them to the
+  // real index this still adds Winter once, not twice.
+  const withoutDfw = INDEX.filter((r) => !r.id.startsWith(`${CITIES.dfw.id}-`));
+  const real = seasonLead(withoutDfw, NOW).lead;
+  const both = seasonLead([...withoutDfw, season(CITIES.dfw, 'winter-2027', '2026-12-01', '2027-02-28')], NOW).lead;
   for (const id of real) assert.ok(both.has(id), `${id} still leads`);
   assert.ok(both.has('dfw-winter-2027'));
 });
