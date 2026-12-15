@@ -188,6 +188,11 @@ Two files:
    unfurl with their own title over the default card (`api/share.js`
    hasPreview), never a blank one. A festival added in the app (Settings) is
    the crew's own and has no share page, so it has no card.
+   Run `npm run brand` on its own in a pictures-only PR (the 2027 festivals got
+   theirs that way, 2026-12-08), and commit only the new festivals' `.jpg`s.
+   Cards already drawn should come out unchanged (on 2026-12-08 every one
+   did, on an Intel Mac redrawing cards first made elsewhere); if one moves,
+   leave it out.
 
 Picks are keyed by artist name, and lookups are EXACT — case included
 (`picksFor`/`noteCount` do no folding; only the Spotify affinity map is
