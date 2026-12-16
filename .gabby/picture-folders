@@ -1,0 +1,7 @@
+# Folders whose pictures Gabby's merge gate checks by script instead of holding for Kevin's OK (its picture lane,
+# khglynn/gabby claude-plans/gabby-build/decisions/2026-12-13-merges-by-what-changed.md): a plain PNG, JPEG, GIF or
+# WebP file here, at most 5 MB, whose first bytes are a real picture's. Anything else git calls binary still waits.
+# A change to this file is code, so the gate reviews it.
+
+# Link previews, one per festival or season (npm run brand writes them; api/share.js serves them).
+assets/og
