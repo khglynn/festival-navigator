@@ -735,8 +735,8 @@ async function main() {
   // assets/og/<id>.jpg is missing). So a season this run gives a row, or one
   // whose picture is missing, gets it drawn here, in the same PR as its row:
   // that PR is reviewed and waits for Kevin's tap anyway, since the freeze
-  // moves the week a season is born. A festival added as data waits for a
-  // release's `npm run brand` instead (docs/add-a-festival.md, step 4).
+  // moves the week a season is born. (A festival gets its picture the same
+  // way, from scripts/add-festival.mjs: docs/add-a-festival.md, step 4.)
   // Drawn before anything is written, so no half-drawn set lands; a run that
   // cannot draw still writes the week's data and warns, and the next run
   // tries again. A season that already has its picture is never redrawn,
