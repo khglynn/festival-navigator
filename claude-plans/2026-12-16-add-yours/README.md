@@ -24,7 +24,7 @@ file.*
   (`gabby-fest-upkeep`, three times a day) reads each waiting row's `watchUrl`; a big change puts a work
   line on her list, which costs a session.
 - **Voting guide:** no server code and no model calls in the app. "Request a city" posts to a Google Form
-  (kevin@trimm.co); cities are researched by hand in the workbench and land as reviewed PRs. "Add a
+  on Kevin's personal Google account; cities are researched by hand in the workbench and land as reviewed PRs. "Add a
   source" is the one live path: a request code, a status the form's script answers, and the asker sees the
   source on their ballot from the branch's Vercel preview before it merges (`src/model/adds.ts`). A city
   is four or five linked files (`data/places`, `data/contests`, `data/measures`, `data/endorsers-*`,
@@ -51,9 +51,12 @@ files; what's shared is the path and the desk that runs its careful half.
    freeze and the link picture take the review and picture lanes. One line in #gaberts per add, so Kevin
    sees what went public. Who asked is never in the PR or the app.
 6. **Kept current.** Festival: its row's `watchUrl` joins the lineup watch, and when the page changes the
-   desk runs the research again itself (names only added, set times when printed) instead of waiting for
-   a Gabby session. City: read again when its county posts the sample ballot, and again before election
-   day.
+   desk runs the research again itself (names only added, and the first set times when printed) instead
+   of waiting for a Gabby session. Two limits the build has to settle: the watch reads only waiting rows
+   today, so a festival whose lineup is out needs its page to stay watched for the set times; and
+   `scripts/add-festival.mjs` refuses a festival that already has set times (`mergeInto`), so a re-timing
+   stays a set-times drop under `docs/fest-update-runbook.md` and its two-readings bar. City: read again
+   when its county posts the sample ballot, and again before election day.
 
 ## Keeping junk out (the picks)
 
@@ -61,7 +64,7 @@ files; what's shared is the path and the desk that runs its careful half.
   thirty a day and 120 a month for the whole app, kept in the database (not one server's memory). At
   about $0.04 a lookup today and $0.08 after Google's Jan 1 price change, 120 is about $10 a month at
   worst. When the month's cap is hit, the add says "busy this month" and Kevin hears once.
-- **Bot check:** caps only at launch; Cloudflare Turnstile added the day junk shows up (his row 2).
+- **Bot check:** caps only at launch; Cloudflare Turnstile added the day junk shows up (the pick; row 2 on his page).
 - **What reaches everyone:** an official page found (the festival's own site, never a ticket reseller),
   dates inside the next 18 months, not already listed (a near match opens the one that's there), the
   second read agrees on name, dates and place, a word filter on the name, and the gate's review of the PR.
@@ -82,14 +85,15 @@ written into its checks and results code, so a city added now has nothing to sho
 
 1. **Festival, first PR:** the share line on the add's preview, the "for everyone" copy (a new table,
    `festival_asks`, with no crew token or name), durable limits (a new table, `ask_counts`), "Already
-   here". Two additive tables on the crews database: his Go on the page is the yes for them.
+   here". Two additive tables on the crews database: his Go on the page is the plan's yes; the PR that adds them
+   still asks him at the merge gate, since it changes a production database outside his health apps.
 2. **The desk, in Gabby's repo:** reads `festival_asks` through a job-keyed endpoint, the second read,
    `scripts/add-festival.mjs --from`, the PR, the #gaberts line; the lineup watch's re-research.
 3. **Voting guide, after its next-election groundwork:** "Add my city" on the same desk.
 
 ## The page
 
-https://claude.ai/artifact/D3XaTdqVJE3AojPn33RSPz (owned by kevin.hq@tecovas.com). Built with hg-artifacts'
+https://claude.ai/artifact/D3XaTdqVJE3AojPn33RSPz (owned by Kevin's work Claude account). Built with hg-artifacts'
 `review_page.py` from `page-spec.json`, `path.html` and `phones.html` beside this file; his answers are the
 `answers` doc in its `decisions` collection, counted when `sent` is true and the fingerprint is
 `db2ab02bcf4c`. His two rows: 1, does a crew's add go to everyone by default (pick: yes, with an untick);

@@ -37,8 +37,9 @@
 // is drawn here too, when the festival is new, has none yet, or a line the
 // card prints changed (brand-assets.mjs cardFace: name, year, place, month,
 // colour). The card never prints the lineup, so a lineup refill of a festival
-// that has its card draws nothing and its PR carries no picture (a picture is
-// one no reviewer can read, so it waits for Kevin's OK). A draw that fails
+// that has its card draws nothing and its PR carries no picture (a picture
+// under assets/og takes the merge gate's picture lane, `.gabby/picture-folders`,
+// checked by script since 2026-12-13). A draw that fails
 // leaves the data written, takes away any old card (it would show the old
 // lines) and says so: the link uses the default card until `npm run brand`
 // draws it, and `npm run brand -- --missing` lists it meanwhile.
@@ -328,7 +329,7 @@ export async function addFestival(argv, { root = ROOT, researchFn = research, dr
   const files = [`data/festivals/${fest.id}.json`, 'data/festivals/index.json', 'tests/fixtures/live-pick-keys.json', ...(drew ? [cardRel] : removed ? [`the removal of ${cardRel}`] : [])];
   const toCommit = `${files.slice(0, -1).join(', ')} and ${files[files.length - 1]}`;
   out.push(drew
-    ? `next: npm test, then commit ${toCommit} in one PR. It carries a picture, so it waits for Kevin's OK. No restamp: the catalog is data since v123.`
+    ? `next: npm test, then commit ${toCommit} in one PR (its picture takes the gate's picture lane). No restamp: the catalog is data since v123.`
     : `next: npm test, then commit ${toCommit} as a data PR. No restamp: the catalog is data since v123.`);
   return { code: 0, out: out.join('\n') };
 }

@@ -138,7 +138,8 @@ Each has a default; "3: yes" is enough.
    plan: `claude-plans/2026-11-29-season-2027/PLAN.md`.
 10. **Add yours** (2026-12-16): people add a missing festival, and later a
    city in the voting guide, one way for both apps; a look waiting on his
-   Go: `claude-plans/2026-12-16-add-yours/README.md`.
+   Go: `claude-plans/2026-12-16-add-yours/README.md`. Default: the page's
+   picks (shared for everyone with an untick; caps before a bot check).
 
 ## Next, when there is time
 

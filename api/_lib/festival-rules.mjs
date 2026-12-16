@@ -446,8 +446,8 @@ export function festNameProblems(name) {
 // `waiting: true`, the page its lineup will be posted on (`watchUrl`) and,
 // when known, the day it is expected (`expectLineup`). A partial lineup keeps
 // `watchUrl` and `expectLineup` for its next wave. The lists say "lineup
-// ~Dec 8" from them, and the daily lineup watch (on the Air, not built yet)
-// will read them there, so they live there once, not in the festival file.
+// ~Dec 8" from them, and Gabby's lineup watch on the Air (gabby-fest-upkeep)
+// reads them there, so they live there once, not in the festival file.
 // Held by scripts/validate-festivals.mjs against each entry's file too
 // (waiting exactly when the lineup is empty); scripts/add-festival.mjs writes them.
 export function indexWatchProblems(entry) {

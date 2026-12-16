@@ -26,8 +26,8 @@ its next open with no reload strip. That is the whole cost of a festival.
   and an index row with `"waiting": true`, `watchUrl` (the page the lineup
   will be posted on; required) and `expectLineup` (when it is expected, our
   read of past years). The lists say "lineup ~Dec 8", its wall says when to
-  expect it, and the daily lineup watch on the Air (not built yet: until it
-  is, a drop waits for someone to notice) will read `watchUrl` there. The
+  expect it, and Gabby's lineup watch on the Air (`gabby-fest-upkeep`, three
+  times a day) reads `watchUrl` there and posts when the page changes. The
   validator holds `waiting` to exactly the festivals with an empty lineup.
 - **The lineup drops, a next wave does, or the days come out:** run the same
   command for the same id. Names are only ever added and a dayless act takes
@@ -182,8 +182,9 @@ Two files:
    name, year, location, start month and accent (never the lineup).
    `scripts/add-festival.mjs` draws it with the add, and again whenever one
    of those lines changes; a lineup refill draws nothing (unless the
-   festival has no card yet), so its PR carries no picture. A PR with a
-   picture waits for Kevin's OK (no reviewer reads a binary). By hand, `npm run brand` draws every card (and the app icons);
+   festival has no card yet), so its PR carries no picture. A picture under
+   `assets/og` takes the merge gate's picture lane (`.gabby/picture-folders`,
+   checked by script since 2026-12-13). By hand, `npm run brand` draws every card (and the app icons);
    `npm run brand -- --missing` lists the rows that have none, whose links
    unfurl with their own title over the default card (`api/share.js`
    hasPreview), never a blank one. A festival added in the app (Settings) is
