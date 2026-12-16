@@ -47,6 +47,14 @@ async function open(browser) {
 
 const catalog = (page) => page.evaluate(() => import('/js/festivals.js').then((m) => m.FESTIVAL_INDEX.map((f) => f.id)));
 const appRan = (page) => page.waitForFunction(() => window.__fnAppRan === true || window.__fnAppLoaded === true, null, { timeout: 20000 });
+// The app at rest on this open: the landing, which boot shows only after its
+// catalog request has settled (app.js: `await catalog()` then renderLanding).
+// __fnAppRan is set when app.js's body starts, before that request has even
+// left, so reading the catalog then is reading the app mid-boot: WebKit's
+// IndexedDB open and the bundled copy's fetch made that read come back []
+// on PR #119's CI (2026-12-13); a 400 ms delay on the bundled copy did it
+// every time, in both engines. Wait for the screen, then read.
+const landed = (page) => page.waitForFunction(() => document.getElementById('screen-landing').style.display !== 'none', null, { timeout: 20000 });
 
 for (const [name, browser] of engines) {
   const skip = browser ? false : (name === 'WebKit' ? 'WebKit is not installed (npx playwright install webkit)' : NO_BROWSER);
@@ -56,6 +64,7 @@ for (const [name, browser] of engines) {
     try {
       await page.goto(`${server.origin}/`, { waitUntil: 'load' });
       await appRan(page);
+      await landed(page);
       assert.equal(await page.evaluate(() => typeof window.__fnNative), 'object', 'the shell is installed in the bundled page');
       assert.deepEqual(await catalog(page), bundledIndex.map((f) => f.id));
       assert.ok(seen.some((u) => u === `${HOME}/data/festivals/index.json`), `the live catalog was asked for first: ${seen}`);
@@ -75,6 +84,7 @@ for (const [name, browser] of engines) {
         : route.abort('internetdisconnected')));
       await page.goto(`${server.origin}/`, { waitUntil: 'load' });
       await appRan(page);
+      await landed(page);
       assert.ok((await catalog(page)).includes(LIVE_ONLY.id), 'the live copy, not the bundled one');
       await waitForAsync(page, async () => {
         const text = await window.__fnNative.held('/data/festivals/index.json');
@@ -83,6 +93,7 @@ for (const [name, browser] of engines) {
       online = false;
       await page.reload({ waitUntil: 'load' });
       await appRan(page);
+      await landed(page);
       assert.ok((await catalog(page)).includes(LIVE_ONLY.id), 'no signal: the copy this phone fetched, which is newer than the one in the app');
     } finally { await ctx.close(); }
   });

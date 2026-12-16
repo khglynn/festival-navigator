@@ -2,6 +2,20 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-16 — v124: NOW's pulse waits for the glide to land (#125)
+
+- **What.** NOW pulsed its cards on `scrollend` or after a fixed 750 ms,
+  whichever came first, so a glide that ran longer (a busy phone, CI's
+  loaded Linux WebKit) pulsed the cards while they were still off screen
+  and they arrived still. The pulse now plays when every scroller the tap
+  moved has said `scrollend`; 750 ms is kept only for engines without it
+  (iOS before 26), and 1.5 s caps one that never comes.
+- **Found by** the last two WebKit flakes in the `browser` job: the NOW
+  cycle test (it also read a dozen still frames as "landed", and WebKit
+  tells the page where a glide is only every few frames) and the invite
+  sheet's double tap (its gap held the first tap's round trip). Stand-ins
+  `LATE_GLIDE_MS` and `LATE_CLICK_MS` reproduce both on a Mac.
+
 ## 2026-12-08 — v123: festivals are data (#112)
 
 - **What.** Adding a festival is one command (`node scripts/add-festival.mjs`)
@@ -87,6 +101,36 @@ Newest first. One entry per meaningful unit of work.
 - **Proof.** `tests/season-cities.test.mjs` (every city's rules, DFW's room
   spellings, both keyed sources' listings as DFW shows, the per-city lead
   and order); an Austin dry run from Do512 still finds 364 shows.
+
+## 2026-11-27 — the suite in half the time (no build: tests and tooling)
+
+- **Why.** Gabby's nightly Map reads how much of the month's changed code the
+  tests ran, from a coverage run on Kevin's Air capped at 8 minutes. On the
+  Air `npm test` took 19 min 52 s (3 min on GitHub's runners), and three or
+  four of the worker's repair tests failed there on main.
+- **Causes, from CPU profiles.** (1) `tests/plan-text.test.mjs`'s Share
+  sweep cached its drawn rows by the minute, so it redrew the whole open
+  plan in jsdom at every five-minute step: 483 s of one test on the Air,
+  57 s on GitHub. (2) The sweeps in it and `plan-stop-ends.test.mjs` drew
+  every night after the one they read and threw those rows away. (3) The
+  app's `wallClock` (`js/v3/now.js`) built a new `Intl.DateTimeFormat` at
+  every call: 45% of plan-stop-ends. (4) The worker's repair tests ran its
+  20 s deadline 100x fast, 200 ms, which fetching and hashing ~50 real files
+  outruns on a slow machine.
+- **What.** The Share sweep keys on the shelf's own repaint signature
+  (`rowsKey` and the peek's row, as plan-stop-ends already did); both sweeps
+  draw through the night they read (`tests/helpers/plan-through.mjs`); the
+  clock keeps one formatter per zone, which v120 (#108, the Austin seasons)
+  shipped on its own while this waited, so this PR merged into it and
+  changes no app file and takes no stamp; the repair
+  tests about the answer keep the worker's real clock, and the mid-writes one
+  holds its writes instead of racing them. `npm run coverage` is new: the
+  same suite on the same pin, Node's coverage into `coverage/lcov.info`.
+- **Proof.** One-off copies compared the old and new drawing at every step:
+  12,349 repaint-keyed reads and 2,500 cut-plan draws, identical. On the
+  Air: the suite 19:52 to under 11 min, CPU 1,698 s to under 1,200 s; the
+  coverage run 11 to 12 min, still past the Map's 8-minute cap, so the
+  Map's reading of this app changes on Gabby's side (her ledger).
 
 ## 2026-10-30 — v119: a researched festival has a door
 
