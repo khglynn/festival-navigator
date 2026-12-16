@@ -20,7 +20,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = await serveStatic(ROOT);
 const browser = await launchBrowser();
 // NOW is for a phone in a field, so the landings run in WebKit too (the
-// iPhone's engine: no scrollend, its own smooth scroll) where it is installed.
+// iPhone's engine: its own smooth scroll, and scrollend only from iOS 26)
+// where it is installed.
 let webkit = null;
 webkit = await launchWebkit();
 test.after(async () => { if (browser) await browser.close(); if (webkit) await webkit.close(); await server.close(); });
@@ -162,21 +163,26 @@ const view = (page, artist, where = null) => page.evaluate(([a, w]) => {
 // it is only now and then — six frames at one scrollY on an idle Mac — and on
 // CI's Linux WebKit a dozen still frames came a fifth of the way into a
 // glide, so the cycle test read the page there (LATE_GLIDE_MS, 2026-12-16).
-const settled = (page) => page.evaluate(() => new Promise((resolve) => {
+const settled = async (page) => {
+  const stuck = await page.evaluate(() => new Promise((resolve) => {
   const where = () => scrollY + [...document.querySelectorAll('.times-scroll, .stack-scroll')].reduce((s, e) => s + e.scrollLeft * 1e-3, 0);
   // A scroller a repaint took off the page never says scrollend.
-  const moving = () => [...window.__moving].some((t) => t === document || t.isConnected);
+  const moving = () => [...window.__moving].filter((t) => t === document || t.isConnected);
   let last = NaN, still = 0;
   const t0 = performance.now();
   const step = () => {
     const w = where();
     still = w === last ? still + 1 : 0;
     last = w;
-    if ((still >= 12 && !moving()) || performance.now() - t0 > 6000) resolve();
+    if (still >= 12 && !moving().length) resolve(null);
+    // Six seconds still and something never said scrollend: say which.
+    else if (performance.now() - t0 > 6000) resolve(still >= 12 ? moving().map((t) => (t === document ? 'the page' : t.id || t.className)) : null);
     else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-}));
+  }));
+  assert.ok(!stuck, `still for 6 s, but these never said scrollend: ${JSON.stringify(stuck)}`);
+};
 const tapNow = async (page, door) => {
   await nowInView(page, door); // on a phone NOW can rest past the row's edge (v103)
   await page.locator(`#${door}-now`).click();

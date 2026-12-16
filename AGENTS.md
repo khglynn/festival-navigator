@@ -169,8 +169,9 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   glide is only every few frames). Wait for the state the app or the
   engine sets at rest, never a beat. `lateStarts` in
   `tests/helpers/browser.mjs` reproduces the runner on any machine, each
-  switch's story beside it: `LATE_ANIMATIONS_MS=700`, `LATE_FINISH_MS=200`,
-  `LATE_WHEEL_MS=450` (scroll with `wheelLands`), `LATE_GLIDE_MS=1000`,
+  switch's story beside it: `LATE_ANIMATIONS_MS=700`, `LATE_FINISH_MS=200`
+  (not 350: the step's own backstop lands first), `LATE_WHEEL_MS=450`
+  (WebKit only; scroll with `wheelLands`), `LATE_GLIDE_MS=1000`,
   `LATE_CLICK_MS=300`. And `page.waitForFunction` never waits on an async
   check (a Promise is truthy): use `waitForAsync`.
 - **Browser history is shared state the app cannot fully own** (2026-09-26).

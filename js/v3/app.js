@@ -2059,21 +2059,21 @@ function jumpToNow() {
   let landed = null;
   if (nowCycle.until) {
     const mine = nowCycle;
-    let glides = (moves ? 1 : 0) + (slid ? 1 : 0) + rowsSlid.length;
-    const ended = () => {
-      glides -= 1;
-      if (glides > 0) return;
+    // Every scroller still on its way. One a repaint took off the page mid-glide
+    // never says scrollend, so it counts as landed once another has.
+    const gliding = new Set([...(moves ? [window] : []), ...(slid ? [sc] : []), ...rowsSlid]);
+    const off = () => gliding.forEach((el) => el.removeEventListener('scrollend', onEnd));
+    function onEnd(e) {
+      e.currentTarget.removeEventListener('scrollend', onEnd);
+      gliding.delete(e.currentTarget);
+      for (const el of gliding) if (el !== window && !el.isConnected) { el.removeEventListener('scrollend', onEnd); gliding.delete(el); }
+      if (gliding.size) return;
       if (nowCycle === mine) mine.until = 0;
       if (landed) landed();
-    };
-    const onPage = () => { window.removeEventListener('scrollend', onPage); ended(); };
-    const onGrid = () => { sc.removeEventListener('scrollend', onGrid); ended(); };
-    const onRow = (el) => { const once = () => { el.removeEventListener('scrollend', once); ended(); }; el.addEventListener('scrollend', once); return () => el.removeEventListener('scrollend', once); };
-    if (moves) window.addEventListener('scrollend', onPage);
-    if (slid) sc.addEventListener('scrollend', onGrid);
-    const offRows = rowsSlid.map(onRow);
+    }
+    gliding.forEach((el) => el.addEventListener('scrollend', onEnd));
     // No listener outlives the cap (an engine with no scrollend never calls them).
-    setTimeout(() => { window.removeEventListener('scrollend', onPage); if (sc) sc.removeEventListener('scrollend', onGrid); offRows.forEach((off) => off()); }, 1600);
+    setTimeout(off, 1600);
   }
   // What pulses: the stop's cards — the highlighted person's picks, or, for
   // nobody, the NOW cards of a stop a card leads. Never a line's stop, and
