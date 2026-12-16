@@ -2,6 +2,20 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-16 — v124: NOW's pulse waits for the glide to land (#125)
+
+- **What.** NOW pulsed its cards on `scrollend` or after a fixed 750 ms,
+  whichever came first, so a glide that ran longer (a busy phone, CI's
+  loaded Linux WebKit) pulsed the cards while they were still off screen
+  and they arrived still. The pulse now plays when every scroller the tap
+  moved has said `scrollend`; 750 ms is kept only for engines without it
+  (iOS before 26), and 1.5 s caps one that never comes.
+- **Found by** the last two WebKit flakes in the `browser` job: the NOW
+  cycle test (it also read a dozen still frames as "landed", and WebKit
+  tells the page where a glide is only every few frames) and the invite
+  sheet's double tap (its gap held the first tap's round trip). Stand-ins
+  `LATE_GLIDE_MS` and `LATE_CLICK_MS` reproduce both on a Mac.
+
 ## 2026-12-08 — v123: festivals are data (#112)
 
 - **What.** Adding a festival is one command (`node scripts/add-festival.mjs`)

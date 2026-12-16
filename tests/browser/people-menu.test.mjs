@@ -946,19 +946,38 @@ for (const [name, get] of [['Chromium', () => chromium], ['WebKit', () => webkit
         // sat inside the gap this measures, leaving 60–90 ms between the
         // second tap and the window it tests; a slow runner would then add
         // Drew and read exactly like the bug).
-        await page.evaluate(() => { window.__clicks = []; document.addEventListener('click', () => window.__clicks.push(performance.now()), { capture: true }); });
+        // And whether the arriving step was still holding taps as each click
+        // came (v3.css: .stepping on the sheet, .settling on the step).
+        await page.evaluate(() => {
+          window.__clicks = [];
+          document.addEventListener('click', () => window.__clicks.push({
+            at: performance.now(),
+            held: !!document.querySelector('.invite-sheet.stepping .inv-step:not([hidden]), .invite-sheet .inv-step.settling:not([hidden])'),
+          }), { capture: true });
+        });
         for (const gap of [120, 200]) {
           await page.evaluate(() => { window.__clicks = []; });
-          await tapAt();
+          // The second tap goes `gap` ms after the first is SENT, as a thumb's
+          // would: awaiting the first one's round trip put that whole trip
+          // inside the gap, and on CI's loaded Linux WebKit the pair landed
+          // 535–910 ms apart (five runs, 2026-12; LATE_CLICK_MS reproduces it).
+          const first = tapAt();
           await sleep(gap);
           await tapAt();
-          const { hit, apart } = await page.evaluate(([px, py]) => {
+          await first;
+          const { hit, apart, held } = await page.evaluate(([px, py]) => {
             const e = document.elementFromPoint(px, py);
             const c = window.__clicks;
-            return { hit: e ? e.closest('button')?.textContent || e.className : null, apart: c.length >= 2 ? c[1] - c[0] : null };
+            return { hit: e ? e.closest('button')?.textContent || e.className : null, apart: c.length >= 2 ? c[1].at - c[0].at : null, held: c.length >= 2 && c[1].held };
           }, [x, y]);
-          // Inside the window the step holds taps for, or this run proves nothing.
-          assert.ok(apart !== null && apart < STEP_SETTLE_MS, `timing, not the app: the two taps landed ${apart} ms apart, past the ${STEP_SETTLE_MS} ms this case tests`);
+          // Inside the window the step holds taps for, or this run proves
+          // nothing: within the 350 ms, or later with the step still holding
+          // them — still moving, or its 350 ms timer not yet run. A busy page
+          // hands the second click over only when it is free (the phone's
+          // own thread, not the finger, sets that time), and by then the
+          // step may or may not still hold it; the window is what the step
+          // was doing, not the clock.
+          assert.ok(apart !== null && (apart < STEP_SETTLE_MS || held), `timing, not the app: the two taps landed ${apart} ms apart, past the ${STEP_SETTLE_MS} ms this case tests, with the step no longer holding taps`);
           await sleep(700);
           assert.equal(posts.length, 0, `a second tap ${Math.round(apart)} ms after the first added nobody (under it then: ${hit})`);
           assert.equal(await page.locator('.invite-sheet .sheet-title').textContent(), 'ADD A FRIEND', 'the friend step is up, and nothing else happened');

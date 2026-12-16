@@ -13,14 +13,15 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from '../helpers/static-server.mjs';
-import { launchBrowser, launchWebkit, NO_BROWSER, nowInView } from '../helpers/browser.mjs';
+import { lateStarts, launchBrowser, launchWebkit, NO_BROWSER, nowInView } from '../helpers/browser.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = await serveStatic(ROOT);
 const browser = await launchBrowser();
 // NOW is for a phone in a field, so the landings run in WebKit too (the
-// iPhone's engine: no scrollend, its own smooth scroll) where it is installed.
+// iPhone's engine: its own smooth scroll, and scrollend only from iOS 26)
+// where it is installed.
 let webkit = null;
 webkit = await launchWebkit();
 test.after(async () => { if (browser) await browser.close(); if (webkit) await webkit.close(); await server.close(); });
@@ -42,6 +43,7 @@ const SELECTIONS = { 'Milli Meng': { Ross: 3 }, Galen: { Ross: 1, Nhu: 2 }, Soul
 // device-local setting, filters.js), e.g. ['Afters'] for the festival's room only.
 async function openApp({ width = 390, height = 844, touch = true, now = SAT_1030, fest = 'portola-2026', engine = browser, wide = null, fold = null } = {}) {
   const ctx = await engine.newContext({ viewport: { width, height }, hasTouch: touch, serviceWorkers: 'block' });
+  await lateStarts(ctx); // LATE_GLIDE_MS and friends: the loaded runner, on any machine
   const TOKEN = 'nowjumpcontract_0123456789'; // a made-up crew, never a real link
   // `wide`: every glyph in the dock drawn this much wider than
   // this engine draws it — a stand-in for an engine whose Inter and Anton
@@ -73,17 +75,27 @@ async function openApp({ width = 390, height = 844, touch = true, now = SAT_1030
     };
     // NOW's pulse, told apart from every other animation a card runs (a
     // picked card's aura, an arrival): a running scale on the card itself.
-    // Every card NOW pulses, in order, as it starts (a pulse is a scale).
+    // Every card NOW pulses, in order, as it starts (a pulse is a scale),
+    // and where each card stood on the screen as its pulse began.
     window.__pulses = [];
+    window.__pulseTop = new Map();
     // And the now line's own pulse (a tap that moved nothing): the line and
     // its time label on the rail, by class name.
     window.__linePulses = [];
     const animateWas = Element.prototype.animate;
     Element.prototype.animate = function (kf, opts) {
-      if (this.classList && this.classList.contains('card') && JSON.stringify(kf).includes('scale(')) window.__pulses.push(this);
+      if (this.classList && this.classList.contains('card') && JSON.stringify(kf).includes('scale(')) {
+        window.__pulses.push(this);
+        if (!window.__pulseTop.has(this)) window.__pulseTop.set(this, this.getBoundingClientRect().top);
+      }
       if (this.classList && (this.classList.contains('now-line') || this.classList.contains('now-label')) && JSON.stringify(kf).includes('scale')) window.__linePulses.push(this.className);
       return animateWas.call(this, kf, opts);
     };
+    // Every scroller still on its way, for `settled`: a scroll puts it here,
+    // its scrollend takes it off.
+    window.__moving = new Set();
+    window.addEventListener('scroll', (e) => window.__moving.add(e.target), true);
+    window.addEventListener('scrollend', (e) => window.__moving.delete(e.target), true);
     window.__pulsing = (c) => c.getAnimations().some((a) => a.playState === 'running' && a.effect
       && a.effect.target === c && a.effect.getKeyframes().some((k) => /scale\(/.test(k.transform || '')));
   }, [TOKEN, fest, fold]);
@@ -145,19 +157,32 @@ const view = (page, artist, where = null) => page.evaluate(([a, w]) => {
 // The landing is a smooth scroll (the page, and a grid sideways): wait for it
 // to come to rest rather than for a fixed time — under a loaded CI box a
 // glide can outlast any sleep (a 1.1 s sleep flaked once in the full suite).
-const settled = (page) => page.evaluate(() => new Promise((resolve) => {
+// At rest is the engine's word, not a stillness: every scroller that moved
+// has said scrollend since (window.__moving, kept from the page's first
+// script). WebKit runs a glide off the page's thread and tells the page where
+// it is only now and then — six frames at one scrollY on an idle Mac — and on
+// CI's Linux WebKit a dozen still frames came a fifth of the way into a
+// glide, so the cycle test read the page there (LATE_GLIDE_MS, 2026-12-16).
+const settled = async (page) => {
+  const stuck = await page.evaluate(() => new Promise((resolve) => {
   const where = () => scrollY + [...document.querySelectorAll('.times-scroll, .stack-scroll')].reduce((s, e) => s + e.scrollLeft * 1e-3, 0);
+  // A scroller a repaint took off the page never says scrollend.
+  const moving = () => [...window.__moving].filter((t) => t === document || t.isConnected);
   let last = NaN, still = 0;
   const t0 = performance.now();
   const step = () => {
     const w = where();
     still = w === last ? still + 1 : 0;
     last = w;
-    if (still >= 12 || performance.now() - t0 > 6000) resolve();
+    if (still >= 12 && !moving().length) resolve(null);
+    // Six seconds still and something never said scrollend: say which.
+    else if (performance.now() - t0 > 6000) resolve(still >= 12 ? moving().map((t) => (t === document ? 'the page' : t.id || t.className)) : null);
     else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-}));
+  }));
+  assert.ok(!stuck, `still for 6 s, but these never said scrollend: ${JSON.stringify(stuck)}`);
+};
 const tapNow = async (page, door) => {
   await nowInView(page, door); // on a phone NOW can rest past the row's edge (v103)
   await page.locator(`#${door}-now`).click();
@@ -459,7 +484,7 @@ const place = (page) => page.evaluate(() => `${Math.round(scrollY)}|${[...docume
 // in real time — the page's own timers run on the pinned clock.
 const tapAndLook = async (page, door, { pulse = 'maybe' } = {}) => {
   await nowInView(page, door);
-  await page.evaluate(() => { window.__pulses = []; });
+  await page.evaluate(() => { window.__pulses = []; window.__pulseTop = new Map(); });
   const from = await place(page);
   await page.locator(`#${door}-now`).click();
   // The move starts (down or across) — or, for a tap with nowhere to go, the
@@ -477,7 +502,10 @@ const tapAndLook = async (page, door, { pulse = 'maybe' } = {}) => {
     const show = (c) => `${c.dataset.artist}|${c.dataset.occ || ''}`;
     const pulsed = [...new Set(window.__pulses)].map((c) => {
       const r = c.getBoundingClientRect();
-      return { artist: c.dataset.artist, show: show(c), top: Math.round(r.top), now: c.classList.contains('now') || c.classList.contains('cell'), inView: r.top >= 0 && r.top < bottom, across: r.left >= -1 && r.right <= innerWidth + 1, dim: c.classList.contains('dim') };
+      // In view as its pulse began, too: a pulse played while the card was
+      // still gliding in is a pulse nobody saw (the 750 ms timer, 2026-12-16).
+      const began = window.__pulseTop.get(c);
+      return { artist: c.dataset.artist, show: show(c), top: Math.round(r.top), began: Math.round(began), now: c.classList.contains('now') || c.classList.contains('cell'), inView: r.top >= 0 && r.top < bottom, seenAtStart: began >= 0 && began < bottom, across: r.left >= -1 && r.right <= innerWidth + 1, dim: c.classList.contains('dim') };
     });
     // Every live stack card a person can actually see right now, pulsed or
     // not: hit-tested near its top and a little further down, so a card under
@@ -523,7 +551,7 @@ for (const [width, height, touch, engine, name] of [[390, 844, true, browser, ''
       for (let i = 1; i < stops.length; i++) {
         assert.ok(stops[i].y > stops[i - 1].y + 100, `each tap goes further down: ${taps.map((t) => t.y).join(' → ')}`);
         assert.ok(stops[i].pulsed.length, `stop ${i + 1} pulses what it landed on`);
-        for (const c of stops[i].pulsed) assert.ok(c.now && c.inView, `${c.artist}: live, and in view: ${JSON.stringify(stops[i])}`);
+        for (const c of stops[i].pulsed) assert.ok(c.now && c.inView && c.seenAtStart, `${c.artist}: live, and in view — as its pulse began, too: ${JSON.stringify(stops[i])}`);
       }
       // Side by side is one stop: every pair of live cards at one height on
       // the page lands together, in one tap (pulsed there, or seen there

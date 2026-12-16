@@ -245,7 +245,64 @@ export const LATE_FINISH_MS = Number(process.env.LATE_FINISH_MS) || 0;
 // WebKit only, the engine it stands in for: Chromium at deviceScaleFactor 2
 // reports a 240px wheel's deltaY as 120, so a held scroll there lands short.
 export const LATE_WHEEL_MS = Number(process.env.LATE_WHEEL_MS) || 0;
-export async function lateStarts(ctx, ms = LATE_MS, finish = LATE_FINISH_MS, wheel = LATE_WHEEL_MS) {
+// LATE_GLIDE_MS is the same runner's smooth scroll (2026-12-16): a glide the
+// page asks for (`scrollTo({ behavior: 'smooth' })`) runs off the page's
+// thread, and the page reads where it is only now and then — every ~100 ms on
+// an idle Mac (six frames at one scrollY), and on the loaded Linux runner the
+// first reading came about a fifth of the way along and the next much later.
+// NOW's cycle test took a dozen still frames for "landed" and read there:
+// every Folsom card it pulsed off screen below, the page about 255px into a
+// 1277px glide (CI 46924311695, 48000825422, 49188940117: y 2001, 1982,
+// 1976). Here every smooth scrollTo or scrollBy goes a fifth of the way at
+// once and the rest `ms` later, its scrollend held until it lands; any later
+// scroll call on the same scroller takes over, as a new scroll aborts a
+// glide. (scrollIntoView keeps the engine's own glide.)
+export const LATE_GLIDE_MS = Number(process.env.LATE_GLIDE_MS) || 0;
+// LATE_CLICK_MS is the same runner's busy click (2026-12-16): the page's
+// thread stays busy `ms` after the app has handled a click, so a tap's round
+// trip comes back that late. The double-tap case awaited its first tap before
+// timing the second, and on CI the pair landed 577 and 582 ms apart, past the
+// window it tests (48015603860, 48042643055).
+export const LATE_CLICK_MS = Number(process.env.LATE_CLICK_MS) || 0;
+export async function lateStarts(ctx, ms = LATE_MS, finish = LATE_FINISH_MS, wheel = LATE_WHEEL_MS, glide = LATE_GLIDE_MS, click = LATE_CLICK_MS) {
+  if (click) {
+    await ctx.addInitScript((lag) => {
+      window.addEventListener('click', () => {
+        const until = performance.now() + lag;
+        while (performance.now() < until) { /* the busy runner */ }
+      });
+    }, click);
+  }
+  if (glide) {
+    await ctx.addInitScript((lag) => {
+      const pending = new Map(); // scroller → its glide's timer
+      // A held glide's own scrollend (the fifth's) never reaches the page.
+      window.addEventListener('scrollend', (e) => {
+        const at = e.target === document ? document.scrollingElement : e.target;
+        if (pending.has(at)) e.stopImmediatePropagation();
+      }, true);
+      const wrap = (proto, name) => {
+        const own = proto[name];
+        proto[name] = function lateGlide(...args) {
+          const el = this === window ? document.scrollingElement : this;
+          clearTimeout(pending.get(el));
+          pending.delete(el);
+          const o = args[0];
+          if (!o || typeof o !== 'object' || o.behavior !== 'smooth') return own.apply(this, args);
+          const by = name === 'scrollBy';
+          const y0 = el.scrollTop;
+          const x0 = el.scrollLeft;
+          const y = o.top == null ? y0 : (by ? y0 + o.top : o.top);
+          const x = o.left == null ? x0 : (by ? x0 + o.left : o.left);
+          const go = (top, left) => own.call(this, { ...(by ? { top: top - el.scrollTop, left: left - el.scrollLeft } : { top, left }), behavior: 'instant' });
+          go(y0 + (y - y0) / 5, x0 + (x - x0) / 5);
+          pending.set(el, setTimeout(() => { pending.delete(el); go(y, x); }, lag));
+          return undefined;
+        };
+      };
+      for (const p of [window, Element.prototype]) for (const n of ['scrollTo', 'scrollBy']) wrap(p, n);
+    }, glide);
+  }
   if (wheel) {
     await ctx.addInitScript((lag) => {
       if (/Chrome\//.test(navigator.userAgent)) return;
