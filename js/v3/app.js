@@ -2055,10 +2055,17 @@ function jumpToNow() {
   // next tap fresh, however quick (CI, 2026-09-24: a hand scroll inside the
   // old fixed 1.5 s was taken for "still there" and the tap went on to the
   // next stop). Engines without scrollend (WebKit before 26) keep the 1.5 s cap.
+  // The same landing is when the pulse plays (`landed`, below).
+  let landed = null;
   if (nowCycle.until) {
     const mine = nowCycle;
     let glides = (moves ? 1 : 0) + (slid ? 1 : 0) + rowsSlid.length;
-    const ended = () => { glides -= 1; if (glides <= 0 && nowCycle === mine) mine.until = 0; };
+    const ended = () => {
+      glides -= 1;
+      if (glides > 0) return;
+      if (nowCycle === mine) mine.until = 0;
+      if (landed) landed();
+    };
     const onPage = () => { window.removeEventListener('scrollend', onPage); ended(); };
     const onGrid = () => { sc.removeEventListener('scrollend', onGrid); ended(); };
     const onRow = (el) => { const once = () => { el.removeEventListener('scrollend', once); ended(); }; el.addEventListener('scrollend', once); return () => el.removeEventListener('scrollend', once); };
@@ -2086,11 +2093,7 @@ function jumpToNow() {
   let pulsed = false;
   const pulse = () => {
     if (pulsed) return;
-    // Clean up first, whatever happens next: a return before this line left a
-    // scrollend listener (and the detached card it closed over) on the window
-    // for the life of the page (review, 2026-09-24).
     pulsed = true;
-    window.removeEventListener('scrollend', pulse);
     // A later NOW tap owns the page: this tap's pulse would land on its stop.
     if (seq !== nowSeq) return;
     // Only what still answers when the glide lands, by the rule that chose it
@@ -2113,10 +2116,18 @@ function jumpToNow() {
         { duration: 460, iterations: 2, easing: EASE_SURFACE });
     }
   };
-  // Already there (a repeat tap on the one stop): the pulse is the whole answer, at once.
-  if (!moved) { pulse(); return; }
-  window.addEventListener('scrollend', pulse);
-  setTimeout(pulse, 750); // a sideways-only glide, or an engine without scrollend (WebKit)
+  // Already there (a repeat tap on the one stop): the pulse is the whole answer,
+  // at once — and so for a jump with no glide.
+  if (!moved || !nowCycle.until) { pulse(); return; }
+  // Otherwise when the glide lands: every scroller this tap moved has said
+  // scrollend (counted above). A fixed 750 ms used to stand in for that
+  // everywhere, and a glide that ran longer — a busy phone, CI's loaded Linux
+  // WebKit (2026-12-16) — pulsed its cards while they were still off screen
+  // below, so they arrived still. An engine without scrollend (WebKit before
+  // 26) keeps that 750 ms, about its glide; 1.5 s caps a scrollend that never
+  // comes (the grace's own cap).
+  landed = pulse;
+  setTimeout(pulse, 'onscrollend' in window ? 1500 : 750);
 }
 // The polite status region (index.html #now-status). A live region speaks
 // when its text CHANGES, so a repeat tap that lands on the same words would
