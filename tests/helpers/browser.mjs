@@ -258,7 +258,21 @@ export const LATE_WHEEL_MS = Number(process.env.LATE_WHEEL_MS) || 0;
 // scroll call on the same scroller takes over, as a new scroll aborts a
 // glide. (scrollIntoView keeps the engine's own glide.)
 export const LATE_GLIDE_MS = Number(process.env.LATE_GLIDE_MS) || 0;
-export async function lateStarts(ctx, ms = LATE_MS, finish = LATE_FINISH_MS, wheel = LATE_WHEEL_MS, glide = LATE_GLIDE_MS) {
+// LATE_CLICK_MS is the same runner's busy click (2026-12-16): the page's
+// thread stays busy `ms` after the app has handled a click, so a tap's round
+// trip comes back that late. The double-tap case awaited its first tap before
+// timing the second, and on CI the pair landed 577 and 582 ms apart, past the
+// window it tests (48015603860, 48042643055).
+export const LATE_CLICK_MS = Number(process.env.LATE_CLICK_MS) || 0;
+export async function lateStarts(ctx, ms = LATE_MS, finish = LATE_FINISH_MS, wheel = LATE_WHEEL_MS, glide = LATE_GLIDE_MS, click = LATE_CLICK_MS) {
+  if (click) {
+    await ctx.addInitScript((lag) => {
+      window.addEventListener('click', () => {
+        const until = performance.now() + lag;
+        while (performance.now() < until) { /* the busy runner */ }
+      });
+    }, click);
+  }
   if (glide) {
     await ctx.addInitScript((lag) => {
       const pending = new Map(); // scroller → its glide's timer
