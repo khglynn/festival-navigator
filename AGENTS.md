@@ -169,8 +169,11 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   app sets at rest, never a beat. `lateStarts` in `tests/helpers/browser.mjs`
   reproduces both on any machine: `LATE_ANIMATIONS_MS=700`, and
   `LATE_FINISH_MS=200` (from about 350, stepSwapper's own backstop lands
-  first). And `page.waitForFunction` never waits on an async check (a
-  Promise is truthy): use `waitForAsync`. The suite fails on an async
+  first). A wheel too: `page.mouse.wheel` returns before its scroll lands,
+  and WebKit fires the scroll event later still, so scroll with
+  `wheelLands` (`LATE_WHEEL_MS=450` reproduces it, in WebKit only; 2026-12-13). And
+  `page.waitForFunction` never waits on an async check (a Promise is
+  truthy): use `waitForAsync`. The suite fails on an async
   predicate there.
 - **Browser history is shared state the app cannot fully own** (2026-09-26).
   Entries older builds wrote live on friends' phones, two visits to one URL

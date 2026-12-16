@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from '../helpers/static-server.mjs';
-import { fontsIn, launchBrowser, launchWebkit, lateStarts, motionDone, NO_BROWSER } from '../helpers/browser.mjs';
+import { fontsIn, launchBrowser, launchWebkit, lateStarts, motionDone, NO_BROWSER, wheelLands } from '../helpers/browser.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ACL_CREW = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/plan-crew-acl.json'), 'utf8'));
@@ -141,25 +141,9 @@ const nightTop = (page, night) => page.evaluate((n) => {
   const row = [...list.children].find((r) => r.dataset.night === n);
   return row ? row.getBoundingClientRect().top - list.getBoundingClientRect().top : null;
 }, night);
-// Scroll the open list with a real wheel over it, and wait for it to stop.
-async function wheel(page, dy) {
-  const box = await page.locator('#plan .plan-list').boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.6);
-  for (let left = dy; Math.abs(left) > 0.5;) {
-    const step = Math.sign(left) * Math.min(Math.abs(left), 240);
-    await page.mouse.wheel(0, step);
-    left -= step;
-    await sleep(40);
-  }
-  let last = -1;
-  for (let i = 0; i < 40; i++) {
-    const now = await page.evaluate(() => document.querySelector('#plan .plan-list').scrollTop);
-    if (Math.abs(now - last) < 0.5) break;
-    last = now;
-    await sleep(80);
-  }
-  await sleep(250);
-}
+// Scroll the open list with a real wheel over it, and wait for the scroll to
+// land (wheelLands, tests/helpers/browser.mjs: a loaded WebKit lands it late).
+const wheel = (page, dy) => wheelLands(page, '#plan .plan-list', dy);
 // To the end of the list: the last day, Sunday, at the top.
 async function toSunday(page) {
   await wheel(page, 4000);
