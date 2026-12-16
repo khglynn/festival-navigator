@@ -306,12 +306,12 @@ for (let n = 0; n < 8; n++) {
       const bad = !!process.env.PROBE_ALL || taps.slice(1, -1).some((t) => t.pulsed.some((c) => !c.inView));
       console.log(`PROBE ${n} ${bad ? 'BAD' : 'ok'} ys=${taps.map((t) => t.y).join(',')}`);
       for (const [i, t] of taps.entries()) {
-        if (!bad) break;
+        if (!bad && i !== 2) continue;
         const rafs = t.log.filter((x) => x[1] === 'raf');
         const other = t.log.filter((x) => x[1] !== 'raf');
         console.log(`PROBE ${n} tap ${i} y=${t.y} pulsed=${JSON.stringify(t.pulsed.map((c) => [c.artist.slice(0, 14), c.top, c.inView]))}`);
         for (const x of other) console.log(`PROBE ${n} tap ${i}   ${JSON.stringify(x)}`);
-        console.log(`PROBE ${n} tap ${i}   rafs ${rafs.map((x) => `${x[0]}:${x[2]}${x[3] !== rafs[0][3] ? '/' + x[3] : ''}`).join(' ')}`);
+        console.log(`PROBE ${n} tap ${i}   rafs ${rafs.filter((x, j) => j === 0 || x[2] !== rafs[j - 1][2] || j === rafs.length - 1).map((x) => `${x[0]}:${x[2]}`).join(' ')} (${rafs.length} frames)`);
       }
     } finally { await ctx.close(); }
   });
