@@ -8,7 +8,8 @@ import { readFileSync, mkdtempSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { PGlite } from '@electric-sql/pglite';
-import { shareFestival, settleAsk, listAsks, capsToday, buckets, ASK_LIMITS, DESK_MAX_TRIES } from '../api/_lib/add-asks.mjs';
+import { shareFestival, settleAsk, listAsks, sharesToday, buckets, ASK_LIMITS, DESK_MAX_TRIES } from '../api/_lib/add-asks.mjs';
+import { SPEND } from '../api/_lib/gemini-spend.mjs';
 import { check, problems, forCatalog, crewOnlyActs, datesFor, transport, officialProblem, shortName } from '../scripts/festival-asks.mjs';
 
 let db;
@@ -189,15 +190,16 @@ test('a name the list can\'t use is shortened, or refused to be named by hand', 
   assert.match(report.refused[0]?.why || '', /needs shortening by hand/);
 });
 
-test('the report says when a cap was hit, and old counts go', async () => {
+test('the report says today\'s copies and the month\'s spend; old counts go, old spend stays', async () => {
   await reset();
   const { day, month } = buckets(NOW);
-  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'app-day', $3), ($2, 'app-month', 7), ('2026-10-01', 'app-day', 4)", [day, month, ASK_LIMITS.appDay]);
+  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'share-day', $3), ($2, 'spend-usd', 3420000), ($2, 'spend-calls', 41), ('2026-10-01', 'share-day', 4), ('2026-10-01', 'spend-usd', 900000)", [day, month, ASK_LIMITS.shareDay]);
   const report = await run(async () => secondLook());
-  assert.deepEqual(report.caps.hit, ['day']);
-  assert.equal(report.caps.appMonth, 7);
-  assert.equal((await db.query("SELECT count(*)::int AS n FROM ask_counts WHERE bucket = '2026-10-01'")).rows[0].n, 0);
-  assert.deepEqual((await capsToday(query, NOW)).hit, ['day']);
+  assert.deepEqual(report.shares, { shareDay: ASK_LIMITS.shareDay, full: true });
+  assert.equal(report.spend, 'Gemini, December 2026: $3.42 of the $50.00 stop (heads-up at $20.00), 41 calls');
+  const october = (await db.query("SELECT key FROM ask_counts WHERE bucket = '2026-10-01'")).rows.map((r) => r.key);
+  assert.deepEqual(october, ['spend-usd'], 'October\'s count is pruned; its bill is kept');
+  assert.deepEqual(await sharesToday(query, NOW), { shareDay: ASK_LIMITS.shareDay, full: true });
 });
 
 test('a festival the second look can\'t find is refused at once, costing no more looks', async () => {
@@ -221,20 +223,25 @@ test('Gemini failing is not the festival\'s doing: no try, the run ends, and it 
   assert.equal((await listAsks(query, 10)).length, 2);
 });
 
-test('a key that can\'t reach the desk\'s model falls back to the app\'s for the run, hands the call back, and says so', async () => {
+test('a key that can\'t reach the desk\'s model falls back to the app\'s for the run, at no cost, and says so', async () => {
   await reset();
   await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   const asked = [];
-  const report = await run(async (name, { model, spend, grid }) => {
-    asked.push([model, grid]);
-    assert.equal(await spend(), true);
-    if (model) throw failure('service', 'research failed: Gemini request failed: 404', { upstream: 404 });
-    return secondLook();
+  const report = await check({
+    query, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: TODAY, root, now: NOW,
+    // Google refuses the desk's model (no usage: nothing billed), then answers the app's.
+    callGemini: async (prompt, { model }) => (model ? { error: 'Gemini request failed: 404', status: 502, upstream: 404 } : { text: '{}', usage: { promptTokenCount: 1000, candidatesTokenCount: 1000 }, model: 'gemini-3.8-flash' }),
+    lookUp: async (name, { model, gemini, grid }) => {
+      asked.push([model, grid]);
+      const r = await gemini('prompt', model ? { model } : {});
+      if (r.error) throw failure('service', `research failed: ${r.error}`, { upstream: r.upstream });
+      return secondLook();
+    },
   });
   assert.deepEqual(asked, [['gemini-4-neon', false], [null, false]], 'the lineup alone, both times');
   assert.equal(report.model, null);
   assert.equal(report.fellBack, 'gemini-4-neon');
-  assert.equal(report.caps.deskMonth, 1, 'the 404 cost nothing');
+  assert.match(report.spend, /: \$0\.00 of .*, 1 call$/, 'the 404 cost nothing; the flash answer, under a cent');
   assert.deepEqual(report.added.map((a) => a.id), ['shaky-knees-2027']);
 });
 
@@ -257,29 +264,34 @@ test('one odd answer is held with a try and the run goes on, so the report still
   assert.equal((await db.query("SELECT tries FROM festival_asks WHERE fest_id = 'odd-fest-2027'")).rows[0].tries, 1);
 });
 
-test('the desk\'s month of calls is a hard stop: spent before a look, or in the middle of one', async () => {
+test('the desk stops at the heads-up line: spent before a look, or in the middle of one', async () => {
   await reset();
   await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   const { month } = buckets(NOW);
-  // A look that spends like research does: once per Gemini call.
-  const spending = async (name, { spend }) => {
-    if (!(await spend())) throw failure('capped', "the desk's lookups for this month are spent");
-    if (!(await spend())) throw failure('capped', "the desk's lookups for this month are spent");
+  // Google, answering for 10,000 tokens in and 2,000 out on the desk's model: $0.06.
+  const google = async () => ({ text: '{}', usage: { promptTokenCount: 10000, candidatesTokenCount: 2000 }, model: 'gemini-4-neon', searches: 2 });
+  // A look that calls like research does: twice when the first answer is cut off.
+  const twice = async (name, { gemini }) => {
+    for (let i = 0; i < 2; i++) {
+      const r = await gemini('prompt', {});
+      if (r.stopped) throw failure('capped', r.error);
+    }
     return secondLook();
   };
-  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'desk-month', $2)", [month, ASK_LIMITS.deskMonth - 1]);
-  let report = await run(spending);
-  assert.equal(report.stopped, 'desk', 'the second call found the month spent');
+  const desk = (lookUp, now = NOW) => check({ query, lookUp, callGemini: google, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: now.toISOString().slice(0, 10), root, now });
+  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'spend-usd', $2)", [month, SPEND.deskStopUsd * 1e6 - 10000]);
+  let report = await desk(twice);
+  assert.equal(report.stopped, 'spend', 'the second call found the desk\'s share spent');
   assert.deepEqual(report.held.map((h) => h.id), ['shaky-knees-2027']);
-  assert.ok(report.caps.hit.includes('desk'));
+  assert.match(report.spend, /\$20\.05 of the \$50\.00 stop/);
   assert.equal((await db.query('SELECT tries FROM festival_asks')).rows[0].tries, 0);
   let looked = false;
-  report = await run(async () => { looked = true; return secondLook(); });
+  report = await desk(async () => { looked = true; return secondLook(); });
   assert.equal(looked, false, 'a spent month starts no look at all');
-  assert.equal(report.stopped, 'desk');
-  report = await check({ query, lookUp: spending, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: '2027-01-02', root, now: new Date('2027-01-02T12:00:00Z') });
+  assert.equal(report.stopped, 'spend');
+  report = await desk(twice, new Date('2027-01-02T12:00:00Z'));
   assert.equal(report.stopped, undefined, 'a new month looks again');
-  assert.equal(report.caps.deskMonth, 2);
+  assert.match(report.spend, /January 2027: \$0\.12 /);
 });
 
 test('before db/schema.sql is applied, the desk does nothing and says so', async () => {
@@ -293,7 +305,7 @@ test('before db/schema.sql is applied, the desk does nothing and says so', async
   } finally { await bare.close(); }
 });
 
-test('research says which kind of failure it was, asks spend before every call, and uses the model it is handed', async () => {
+test('research says which kind of failure it was, stops when the meter says so, and uses the model it is handed', async () => {
   const { research } = await import('../scripts/add-festival.mjs');
   const realFetch = globalThis.fetch;
   const hadKey = process.env.GEMINI_API_KEY;
@@ -314,10 +326,11 @@ test('research says which kind of failure it was, asks spend before every call, 
     replies = [answer(200, 'no json')];
     assert.equal(await kindOf(research('X Fest', '', { grid: false })), 'unusable', 'the lineup alone: one ask, not two');
     assert.equal(replies.length, 0);
-    let spent = 0;
-    replies = [answer(200, 'cut off')];
-    assert.equal(await kindOf(research('X Fest', '', { spend: async () => ++spent <= 1 })), 'capped', 'the second call found the month spent');
-    assert.equal(spent, 2);
+    // The desk's metered call: the first answer cut off, the second refused.
+    const metered = [{ text: 'cut off' }, { error: 'spent', status: 429, stopped: true }];
+    let made = 0;
+    assert.equal(await kindOf(research('X Fest', '', { gemini: async () => { made++; return metered.shift(); } })), 'capped', 'the second call found the month spent');
+    assert.equal(made, 2);
   } finally {
     globalThis.fetch = realFetch;
     if (hadKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = hadKey;

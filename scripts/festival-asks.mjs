@@ -35,28 +35,33 @@
 // wrong shape), so one odd festival never loses the run's report; the third
 // try settles it as refused, and the report says refused. A look stopped by
 // something that isn't the festival's doing (Gemini failing, the network or
-// the database going away, or the desk's calls for the month spent: ASK_LIMITS.deskMonth in api/_lib/add-asks.mjs) counts
-// nothing and ends the run; the festival waits for the next one.
+// the database going away, or the desk's share of the month's Gemini money
+// spent: SPEND.deskStopUsd in api/_lib/gemini-spend.mjs) counts nothing and
+// ends the run; the festival waits for the next one.
 // The second look asks DESK_MODEL (stronger than the app's); a key that
-// can't reach it falls back to the app's model for the run, the refused
-// call handed back, and the report says so (fellBack).
+// can't reach it falls back to the app's model for the run (a refused call
+// bills nothing, so the meter counts nothing), and the report says so
+// (fellBack).
 // The working tree is left with the adds for the job to commit as one PR; the
 // job settles each as published, with the PR's link, once it has opened.
 // Before db/schema.sql is applied (no festival_asks), it does nothing.
 //
 // It prints one JSON report:
-//   { added, refused, held, caps, model, fellBack?, stopped?, missing? }
+//   { added, refused, held, shares, spend, model, fellBack?, stopped?, missing? }
 // added: [{ id, name, year, asks, waiting, crewOnly, setTimes }], where
 // crewOnly lists acts only the crew's copy had and setTimes says its set
 // times went out as the crew approved them. refused and held: [{ id, why }].
-// fellBack: the desk's model, when the run fell back to the app's. stopped:
-// why the run ended early ('desk' when the month's calls are spent, or the
-// Gemini failure); missing: true when the tables aren't there yet.
+// shares: today's copies for everyone ({ shareDay, full }). spend: the
+// month's Gemini spend in one line (spendLine). fellBack: the desk's model,
+// when the run fell back to the app's. stopped: why the run ended early
+// ('spend' when the desk's share of the month is spent, or the Gemini
+// failure); missing: true when the tables aren't there yet.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { listAsks, settleAsk, countTry, capsToday, pruneCounts, spendDesk, refundDesk, missing } from '../api/_lib/add-asks.mjs';
+import { listAsks, settleAsk, countTry, sharesToday, pruneCounts, missing } from '../api/_lib/add-asks.mjs';
+import { meteredGemini, monthSpend, spendLine, SPEND } from '../api/_lib/gemini-spend.mjs';
 import { matchFestival, nameKey, yearOf } from '../js/festival-match.mjs';
 import { festNameProblems } from '../api/_lib/festival-rules.mjs';
 import { nameKey as actKey } from '../api/_lib/festival-research.mjs';
@@ -273,23 +278,29 @@ export function transport(e) {
 const sayNo = (out) => String(out || '').split('\n').map((l) => l.trim()).filter(Boolean).join(' ').slice(0, 280);
 
 // The whole look, with every outside thing handed in so the suite can run it.
-// `lookUp(name, { model, spend, grid })` is research's shape
-// (scripts/add-festival.mjs); `model` null means the app's own, and `grid`
-// is always false: the desk keeps the crew's set times and never the second
-// look's, so it asks for the lineup alone (a shorter answer, cut off less,
-// on a budget of 20 calls a month).
-export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, spend = () => spendDesk(query, now), refund = () => refundDesk(query, now) }) {
+// `lookUp(name, { model, gemini, grid })` is research's shape
+// (scripts/add-festival.mjs); `model` null means the app's own, `gemini` the
+// metered call, stopping at the desk's share of the month (SPEND.deskStopUsd),
+// and `grid` is always false: the desk keeps the crew's set times and never
+// the second look's, so it asks for the lineup alone (a shorter answer, cut
+// off less, so cheaper). `callGemini` stands in for Google in the suite.
+export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, callGemini }) {
   const index = JSON.parse(readFileSync(join(root, 'data', 'festivals', 'index.json'), 'utf8'));
   const report = { added: [], refused: [], held: [], model };
+  const call = (prompt, opts) => meteredGemini(query, prompt, opts, { stopUsd: SPEND.deskStopUsd, now, ...(callGemini ? { call: callGemini } : {}) });
+  const readSpend = async () => { report.spend = spendLine(await monthSpend(query, now)); };
   let asks;
   try {
-    report.caps = await capsToday(query, now);
-    asks = report.caps.hit.includes('desk') ? [] : await listAsks(query, limit);
+    report.shares = await sharesToday(query, now);
+    const month = await monthSpend(query, now);
+    report.spend = spendLine(month);
+    const spent = month.usd >= SPEND.deskStopUsd;
+    if (spent) report.stopped = 'spend';
+    asks = spent ? [] : await listAsks(query, limit);
   } catch (e) {
-    if (missing(e)) return { ...report, caps: null, missing: true };
+    if (missing(e)) return { ...report, missing: true };
     throw e;
   }
-  if (report.caps.hit.includes('desk')) report.stopped = 'desk';
   const scratch = mkdtempSync(join(tmpdir(), 'festival-asks-'));
   const STOP = Symbol('stop');
   const tryAgain = async (id, why) => {
@@ -304,17 +315,16 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
     let fresh;
     try {
       try {
-        fresh = await lookUp(name, { model: report.model, spend, grid: false });
+        fresh = await lookUp(name, { model: report.model, gemini: call, grid: false });
       } catch (e) {
         // A key that can't reach the desk's model: the app's, for the rest of
-        // the run, and the refused call handed back (Google bills no 404).
-        // The report says so (fellBack): the second look is then the same
-        // model as the crew's, so the Air's line names it.
+        // the run (Google bills no 404, so the meter counted nothing). The
+        // report says so (fellBack): the second look is then the same model
+        // as the crew's, so the Air's line names it.
         if (e.kind !== 'service' || e.upstream !== 404 || report.model === null) throw e;
-        await refund();
         report.fellBack = report.model;
         report.model = null;
-        fresh = await lookUp(name, { model: null, spend, grid: false });
+        fresh = await lookUp(name, { model: null, gemini: call, grid: false });
       }
     } catch (e) {
       const why = String(e.message || e).slice(0, 200);
@@ -327,7 +337,7 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
       if (e.kind !== 'service' && e.kind !== 'capped') throw e;
       // Not the festival's doing: it waits, untouched, and the run ends.
       report.held.push({ id, why });
-      report.stopped = e.kind === 'capped' ? 'desk' : why;
+      report.stopped = e.kind === 'capped' ? 'spend' : why;
       return STOP;
     }
     if (!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) return tryAgain(id, 'the second look answered something that is not a festival');
@@ -385,7 +395,7 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
     }
     if (step === STOP) break;
   }
-  try { report.caps = await capsToday(query, now); } catch { /* the opening read stands */ }
+  try { report.shares = await sharesToday(query, now); await readSpend(); } catch { /* the opening read stands */ }
   try { await pruneCounts(query, now); } catch { /* next run prunes */ }
   return report;
 }

@@ -71,10 +71,11 @@ export async function callGemini(promptText, { grounded = false, image = null, s
   // be combined with responseMimeType JSON — grounded callers parse JSON out
   // of the text themselves and validate hard.
   //
-  // RATE LIMITS (Ray's field note, 2026-07-24): grounding works on the free
-  // tier, but grounded calls trip its limits first — a burst can answer 429
-  // "check your plan and billing details", which reads as a billing wall and
-  // is not one. The endpoint's own 5/hour rate limit spaces real users out.
+  // Grounding is paid-tier only on every Gemini 3 and newer model
+  // (aistudio.google.com/docs/pricing, read 2026-12-17: "Not available" on
+  // the free tier), so a key that gets grounded answers is a billed one, and
+  // the app's calls go through the dollar meter in gemini-spend.mjs. A 429 is a rate or quota
+  // limit (Ray's field note, 2026-07-24, from when grounding was free).
   if (grounded) body.tools = [{ google_search: {} }];
   const r = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
@@ -113,5 +114,10 @@ export async function callGemini(promptText, { grounded = false, image = null, s
     ...chunks.map((c) => c?.web?.uri || c?.sourceId?.web?.uri),
     ...cites.map((c) => c?.uri),
   ].filter(Boolean).slice(0, 12);
-  return { text, sources };
+  // What the answer cost (api/_lib/gemini-spend.mjs prices it): Google's
+  // token counts, the model that actually served it (an alias names its
+  // release here), and how many searches grounding ran.
+  const usage = data?.usageMetadata || null;
+  const searches = (cand?.groundingMetadata?.webSearchQueries || []).length;
+  return { text, sources, usage, model: data?.modelVersion || model, searches };
 }

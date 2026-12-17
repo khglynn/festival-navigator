@@ -7,9 +7,10 @@
 //          client shows a preview the user must confirm (the human approval
 //          gate; this endpoint reads untrusted web content, so LLM output is
 //          data only, schema-validated, never executed or trusted).
-//       A lookup spends against the durable limits in _lib/add-asks.mjs
-//       (three per crew a day; 30 Gemini calls a day and 120 a month for the
-//       app); a copy for everyone, against three per crew a month and 30 a day.
+//       A lookup spends one of its crew's three a day (_lib/add-asks.mjs),
+//       and its Gemini calls go through the app's dollar meter
+//       (_lib/gemini-spend.mjs: off for the month at $50); a copy for
+//       everyone spends against three per crew a month and 30 a day.
 //   POST /api/festival-add?t=<token>  {confirm: true, festival: {...}, sources?: [], share?: true}
 //       -> re-validates server-side, upserts into custom_festivals keyed
 //          (token, fest id). Idempotent; retries safe. With share, a copy
@@ -23,11 +24,12 @@
 // stays canonical for shared festivals, and scripts/add-festival.mjs adds one
 // there from the same research prompt (by hand, or from a festival_asks row).
 import { neon } from '@neondatabase/serverless';
-import { rateLimited, crossSite, callGemini, GEMINI_MODEL } from './_lib/guard.mjs';
+import { rateLimited, crossSite, GEMINI_MODEL } from './_lib/guard.mjs';
 import { TOKEN_RE, LIMITS } from './_lib/crew-shared.mjs';
 import { validateFestivalDoc, SLUG_RE } from './_lib/festival-rules.mjs';
 import { researchPrompt, settleGrid, extractJson } from './_lib/festival-research.mjs';
 import { spendLookup, shareFestival } from './_lib/add-asks.mjs';
+import { meteredGemini } from './_lib/gemini-spend.mjs';
 
 const NAME_RE = /^[^\x00-\x1f<>"'`\\]{2,80}$/;
 
@@ -82,21 +84,20 @@ export default async function handler(req, res) {
     const name = (body.name || '').toString().trim();
     if (!NAME_RE.test(name)) return res.status(400).json({ error: 'Give the festival a plausible name (2-80 characters)' });
     // Spent only once the ask is a real one; its retry below is the same lookup.
-    const capped = await spendLookup((text, params) => sql.query(text, params), token);
+    const query = (text, params) => sql.query(text, params);
+    const capped = await spendLookup(query, token);
     if (capped) return res.status(429).json({ error: capped.error, cap: capped.cap });
 
-    let result = await callGemini(researchPrompt(name), { grounded: true });
+    let result = await meteredGemini(query, researchPrompt(name), { grounded: true });
     if (result.error) return res.status(result.status).json({ error: result.error });
     let candidate = extractJson(result.text);
     // A full lineup plus a grid is a long reply. If it came back cut off or
     // unparseable, ask once more for the lineup alone (the pre-v118 ask), so
     // a big festival never does worse than it did before set times.
     if (!candidate) {
-      // A second call is a second bill: it counts against the app's day and
-      // month (not the crew's three), and a full one ends the lookup here.
-      const full = await spendLookup((text, params) => sql.query(text, params), null);
-      if (full) return res.status(429).json({ error: full.error, cap: full.cap });
-      result = await callGemini(researchPrompt(name, { grid: false }), { grounded: true });
+      // A second call is a second bill, metered like the first (not one of
+      // the crew's three).
+      result = await meteredGemini(query, researchPrompt(name, { grid: false }), { grounded: true });
       if (result.error) return res.status(result.status).json({ error: result.error });
       candidate = extractJson(result.text);
     }

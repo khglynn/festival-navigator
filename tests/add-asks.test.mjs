@@ -6,7 +6,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { spendLookup, shareFestival, spendDesk, crewKey, shareKey, buckets, ASK_LIMITS, CAPPED } from '../api/_lib/add-asks.mjs';
+import { spendLookup, shareFestival, crewKey, shareKey, buckets, ASK_LIMITS, CAPPED } from '../api/_lib/add-asks.mjs';
 
 let db;
 const query = (text, params) => db.query(text, params);
@@ -22,28 +22,14 @@ after(async () => { await db.close(); });
 
 const reset = () => db.exec('DELETE FROM ask_counts; DELETE FROM festival_asks;');
 
-test('a crew gets three lookups a day, and the fourth says so without touching the app\'s count', async () => {
+test('a crew gets three lookups a day, and the fourth says so', async () => {
   await reset();
   for (let i = 0; i < ASK_LIMITS.crewDay; i++) assert.equal(await spendLookup(query, CREW_A, DAY), null);
   assert.deepEqual(await spendLookup(query, CREW_A, DAY), { cap: 'crew', error: CAPPED.crew });
-  const app = await db.query("SELECT n FROM ask_counts WHERE key = 'app-day'");
-  assert.equal(app.rows[0].n, ASK_LIMITS.crewDay, 'the refused lookup never reached the app\'s count');
   // Another crew is not held by the first one's three.
   assert.equal(await spendLookup(query, CREW_B, DAY), null);
   // And the next day starts over.
   assert.equal(await spendLookup(query, CREW_A, new Date('2026-12-17T01:00:00Z')), null);
-});
-
-test('the app\'s day and month caps hold across crews', async () => {
-  await reset();
-  const { day, month } = buckets(DAY);
-  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'app-day', $2)", [day, ASK_LIMITS.appDay]);
-  assert.deepEqual(await spendLookup(query, CREW_A, DAY), { cap: 'day', error: CAPPED.day });
-  await reset();
-  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'app-month', $2)", [month, ASK_LIMITS.appMonth]);
-  assert.deepEqual(await spendLookup(query, CREW_A, DAY), { cap: 'month', error: CAPPED.month });
-  // The month is the calendar month (UTC): January starts over.
-  assert.equal(await spendLookup(query, CREW_B, new Date('2027-01-01T00:30:00Z')), null);
 });
 
 test('the counts never hold a crew token, only its hash', async () => {
@@ -100,16 +86,6 @@ test('before the tables exist, the add runs as it did: no limit spent, nothing s
   } finally { await bare.close(); }
 });
 
-test('a second Gemini call for a cut-off answer counts against the app, not the crew', async () => {
-  await reset();
-  assert.equal(await spendLookup(query, CREW_A, DAY), null);
-  assert.equal(await spendLookup(query, null, DAY), null);
-  const rows = Object.fromEntries((await db.query('SELECT key, n FROM ask_counts')).rows.map((r) => [r.key, r.n]));
-  assert.equal(rows[crewKey(CREW_A)], 1, 'the crew spent one lookup');
-  assert.equal(rows['app-day'], 2, 'the app counted two calls');
-  assert.equal(rows['app-month'], 2);
-});
-
 test('copies kept for everyone are capped per day, since each costs the desk a read', async () => {
   await reset();
   const { day } = buckets(DAY);
@@ -132,23 +108,19 @@ test('a crew keeps three copies for everyone a month, and its fourth leaves the 
   assert.equal((await db.query("SELECT count(*)::int AS n FROM festival_asks WHERE fest_id = 'crew-a-late-2027'")).rows[0].n, 0);
 });
 
-test('the desk spends twenty Gemini calls a month, then says no', async () => {
-  await reset();
-  for (let i = 0; i < ASK_LIMITS.deskMonth; i++) assert.equal(await spendDesk(query, DAY), true);
-  assert.equal(await spendDesk(query, DAY), false);
-  assert.equal(await spendDesk(query, new Date('2027-01-01T00:30:00Z')), true, 'a new month');
-});
-
-test('db/schema.sql widens a table made with the first, narrower key check', async () => {
+test('db/schema.sql moves a table made with the first key check onto today\'s keys, keeping its old rows', async () => {
   const old = new PGlite();
   try {
     await old.exec(`CREATE TABLE ask_counts (bucket DATE NOT NULL, key TEXT NOT NULL CHECK (key ~ '^(app-day|app-month|share-day|crew:[0-9a-f]{32})$'), n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (bucket, key));`);
     const q = (text, params) => old.query(text, params);
-    await assert.rejects(spendDesk(q, DAY), 'the old check refuses the desk\'s key');
+    await q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-16', 'app-day', 4)");
+    await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'spend-usd', 1)"), 'the old check refuses the meter\'s key');
     const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
     await old.exec(schema);
     await old.exec(schema); // and again: re-runnable
-    assert.equal(await spendDesk(q, DAY), true);
+    await q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'spend-usd', 1)");
+    assert.equal((await q("SELECT n FROM ask_counts WHERE key = 'app-day'")).rows[0].n, 4, 'a retired key\'s row stays until the prune');
+    await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-17', 'app-day', 1)"), 'a retired key is never written again');
     await q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', $1, 1)", [shareKey(CREW_A)]);
     await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'share:not-a-hash', 1)"), 'still only a hash');
   } finally { await old.close(); }

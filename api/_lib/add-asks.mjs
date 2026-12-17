@@ -4,23 +4,16 @@
 // tests/add-asks.test.mjs runs THESE bytes against a real Postgres (PGlite),
 // the way tests/db-merge.test.mjs runs the crew merge: never a re-typed copy.
 //
-// Limits (Kevin's Go on the page, 2026-12-16): three lookups per crew a day,
-// and for the whole app 30 Gemini calls a day and 120 a month, about $10 in
-// the worst month (a lookup whose first answer comes back cut off asks again,
-// and that second call counts against the app's day and month too). Counted
-// in the database: the in-memory limiter in guard.mjs lives in one server
-// instance and starts over whenever one starts.
-//
-// Copies kept for everyone each cost Gabby's desk a second look with a
-// stronger model (scripts/festival-asks.mjs), so two more caps (2026-12-17,
-// the #127 review's finding 4): three copies per crew a MONTH, so one crew,
-// scripted or keen, can't fill the desk's month for everyone else; and 20
-// Gemini calls a month for the desk itself (gemini-4-neon, $3 in and $15 out
-// per million tokens on Google's pricing page, read 2026-12-17: about $0.20 a
-// grounded call at worst, so about $4 a month at worst on top of the app's
-// $10). The app's 30 copies a day stays as the backstop against many crews at
-// once. A copy the desk can't reach this month waits in festival_asks for
-// the next one, oldest first.
+// Money is in dollars, in api/_lib/gemini-spend.mjs (Kevin, 2026-12-17: a
+// heads-up past $20 a month, a stop at $50), which every Gemini call goes
+// through. What is left here is fairness, so one crew can't crowd out the
+// rest: three lookups per crew a day (Kevin's Go on the page, 2026-12-16),
+// and, since each copy kept for everyone costs Gabby's desk a second look,
+// three copies per crew a month, with 30 copies a day for the whole app as
+// the backstop against many crews at once (the #127 review's finding 4).
+// A copy the desk doesn't reach this month waits in festival_asks for the
+// next one, oldest first. Counted in the database: the in-memory limiter in
+// guard.mjs lives in one server instance and starts over whenever one starts.
 // Days and months are UTC, so the people-facing words never say "tomorrow".
 //
 // Nobody is named. A crew's counts are keyed by a hash of its token (the token
@@ -28,14 +21,12 @@
 // everyone carries the festival alone: no crew, no person.
 import { createHash } from 'node:crypto';
 
-export const ASK_LIMITS = Object.freeze({ crewDay: 3, appDay: 30, appMonth: 120, shareDay: 30, shareCrewMonth: 3, deskMonth: 20 });
+export const ASK_LIMITS = Object.freeze({ crewDay: 3, shareDay: 30, shareCrewMonth: 3 });
 
 // What each cap says to the person who hit it. Plain words; the app shows
 // them as they are (errorText).
 export const CAPPED = Object.freeze({
   crew: "That's your crew's three lookups for today. Try again later.",
-  day: 'Lots of lookups today. Try again later.',
-  month: 'Lookups are busy this month. Try again on the 1st.',
 });
 
 // $1 bucket (a date: the day, or the month's first day) · $2 key. One atomic
@@ -83,18 +74,13 @@ export const missing = (err) => Boolean(err && err.code === MISSING);
 
 const bumper = (query) => async (bucket, key) => Number(rowsOf(await query(COUNT_SQL, [bucket, key]))[0]?.n);
 
-// Spends one lookup for this crew, or says which cap it hit. The crew is
-// counted first and alone, so a crew past its three doesn't eat the app's.
-// With no token it spends only the app's day and month: the second Gemini
-// call of a lookup whose first answer came back cut off.
+// Spends one of this crew's lookups for the day, or says it's out.
+// The lookup's Gemini calls are paid for in dollars (gemini-spend.mjs),
+// a second call for a cut-off first answer included.
 // Returns null (go ahead) or { cap, error }.
 export async function spendLookup(query, token, now = new Date()) {
-  const { day, month } = buckets(now);
-  const bump = bumper(query);
   try {
-    if (token != null && await bump(day, crewKey(token)) > ASK_LIMITS.crewDay) return { cap: 'crew', error: CAPPED.crew };
-    if (await bump(day, 'app-day') > ASK_LIMITS.appDay) return { cap: 'day', error: CAPPED.day };
-    if (await bump(month, 'app-month') > ASK_LIMITS.appMonth) return { cap: 'month', error: CAPPED.month };
+    if (await bumper(query)(buckets(now).day, crewKey(token)) > ASK_LIMITS.crewDay) return { cap: 'crew', error: CAPPED.crew };
     return null;
   } catch (err) {
     if (missing(err)) { console.error('add-asks: ask_counts is missing; db/schema.sql has not been applied'); return null; }
@@ -132,10 +118,10 @@ export async function shareFestival(query, token, fest, sources, model, now = ne
 
 // ---- the desk (scripts/festival-asks.mjs; its step in gabby-fest-upkeep on
 // the Air is the next part, NOW.md item 10)
-// It reads the festivals waiting for a second look, oldest first; spends its
-// month's Gemini calls; settles each (published or refused, with a note it
-// can show); counts a look that couldn't finish; reads the day's and month's
-// counts so Gabby can say when a cap was hit; and lets old counts go.
+// It reads the festivals waiting for a second look, oldest first; settles
+// each (published or refused, with a note it can show); counts a look that
+// couldn't finish; reads the day's copies so Gabby can say when that cap was
+// hit; and lets old counts go. Its Gemini calls go through gemini-spend.mjs.
 
 export const DESK_MAX_TRIES = 3;
 
@@ -159,13 +145,12 @@ UPDATE festival_asks SET tries = tries + 1, note = $2, updated_at = now(),
 WHERE fest_id = $1 AND status = 'new'
 RETURNING tries, status`;
 
-// $1 day · $2 the month's first day
-export const CAPS_SQL = `
-SELECT key, n FROM ask_counts
-WHERE (bucket = $1::date AND key IN ('app-day', 'share-day')) OR (bucket = $2::date AND key IN ('app-month', 'desk-month'))`;
+// $1 day
+export const CAPS_SQL = "SELECT n FROM ask_counts WHERE bucket = $1::date AND key = 'share-day'";
 
-// $1 the oldest day kept
-export const PRUNE_SQL = 'DELETE FROM ask_counts WHERE bucket < $1::date';
+// $1 the oldest day kept. The months' spend (spend-*) stays, a few rows a
+// month, so last month's bill can still be read.
+export const PRUNE_SQL = "DELETE FROM ask_counts WHERE bucket < $1::date AND key NOT LIKE 'spend-%'";
 
 export async function listAsks(query, limit) {
   return rowsOf(await query(LIST_ASKS_SQL, [limit]));
@@ -179,35 +164,13 @@ export async function countTry(query, id, note) {
   return rowsOf(await query(TRY_SQL, [id, String(note || '').slice(0, 300), DESK_MAX_TRIES]))[0] || null;
 }
 
-// Spends one of the desk's Gemini calls for the month: true to go ahead,
-// false once the month's are spent. Asked before every call, so a look whose
-// first answer came back cut off pays for its second call too.
-export async function spendDesk(query, now = new Date()) {
-  return (await bumper(query)(buckets(now).month, 'desk-month')) <= ASK_LIMITS.deskMonth;
+// The copies for everyone kept today, and whether the day's 30 are taken.
+export async function sharesToday(query, now = new Date()) {
+  const n = Number(rowsOf(await query(CAPS_SQL, [buckets(now).day]))[0]?.n) || 0;
+  return { shareDay: n, full: n >= ASK_LIMITS.shareDay };
 }
 
-// Hands one back: a call Google refused (a 404 on the desk's model) bills
-// nothing, so it spends nothing.
-export async function refundDesk(query, now = new Date()) {
-  await query(UNCOUNT_SQL, [buckets(now).month, 'desk-month']);
-}
-
-export async function capsToday(query, now = new Date()) {
-  const { day, month } = buckets(now);
-  const n = Object.fromEntries(rowsOf(await query(CAPS_SQL, [day, month])).map((r) => [r.key, Number(r.n)]));
-  const at = (key) => n[key] || 0;
-  return {
-    appDay: at('app-day'), appMonth: at('app-month'), shareDay: at('share-day'), deskMonth: at('desk-month'),
-    hit: [
-      ...(at('app-day') >= ASK_LIMITS.appDay ? ['day'] : []),
-      ...(at('app-month') >= ASK_LIMITS.appMonth ? ['month'] : []),
-      ...(at('share-day') >= ASK_LIMITS.shareDay ? ['share'] : []),
-      ...(at('desk-month') >= ASK_LIMITS.deskMonth ? ['desk'] : []),
-    ],
-  };
-}
-
-// Counts older than 40 days: the month cap needs this month's, nothing more.
+// Counts older than 40 days: the month's caps need this month's, nothing more.
 export async function pruneCounts(query, now = new Date()) {
   const keep = new Date(now.getTime() - 40 * 86400000).toISOString().slice(0, 10);
   await query(PRUNE_SQL, [keep]);
