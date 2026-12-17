@@ -83,12 +83,22 @@ written into its checks and results code, so a city added now has nothing to sho
 
 ## What his Go starts
 
-1. **Festival, first PR:** the share line on the add's preview, the "for everyone" copy (a new table,
-   `festival_asks`, with no crew token or name), durable limits (a new table, `ask_counts`), "Already
-   here". Two additive tables on the crews database: his Go on the page is the plan's yes; the PR that adds them
-   still asks him at the merge gate, since it changes a production database outside his health apps.
+**His Go: 2026-12-16, evening, on the page's picks** (row 1: shared for everyone, with an untick; row 2:
+the bot check later).
+
+1. **Festival, first PR (built):** "Add it for everyone" ticked on the add's preview
+   (`js/v3/settings.js`); "Already here" on the typed name before a lookup is spent and on what the lookup
+   found (`js/festival-match.mjs`); the limits counted in the database and the copy for everyone
+   (`api/_lib/add-asks.mjs`, its SQL run by `tests/add-asks.test.mjs`); the two tables in `db/schema.sql`.
+   The PR that adds them still asks him at the merge gate, since it changes a production database outside
+   his health apps. Until `db/schema.sql` is applied to the live database the add runs as before (the
+   in-memory limit, nothing shared), never failing; applying it is Gabby's step right after the merge.
+   A copy that shadows a listed festival (kept as `<id>-crew` after "Show what it found") is never sent
+   for everyone.
 2. **The desk, in Gabby's repo:** reads `festival_asks` through a job-keyed endpoint, the second read,
-   `scripts/add-festival.mjs --from`, the PR, the #gaberts line; the lineup watch's re-research.
+   `scripts/add-festival.mjs --from` under the crew's own id (so the crew's picks carry over: the list's
+   copy wins at read time, `mergeCustoms`), the PR, the #gaberts line (and one line when a lookup cap is
+   hit, read from `ask_counts`, which it also prunes past 40 days); the lineup watch's re-research.
 3. **Voting guide, after its next-election groundwork:** "Add my city" on the same desk.
 
 ## The page

@@ -137,9 +137,11 @@ Each has a default; "3: yes" is enough.
    itself through the gate's data lane (since 2026-12-13; #119 first). The
    plan: `claude-plans/2026-11-29-season-2027/PLAN.md`.
 10. **Add yours** (2026-12-16): people add a missing festival, and later a
-   city in the voting guide, one way for both apps; a look waiting on his
-   Go: `claude-plans/2026-12-16-add-yours/README.md`. Default: the page's
-   picks (shared for everyone with an untick; caps before a bot check).
+   city in the voting guide, one way for both apps
+   (`claude-plans/2026-12-16-add-yours/README.md`). His Go on 2026-12-16,
+   on the page's picks. v125 builds the app's part (the tick, "Already
+   here", limits in the database); its two new tables wait for his tap at
+   merge. Next: Gabby's desk job, which adds them for everyone.
 
 ## Next, when there is time
 
