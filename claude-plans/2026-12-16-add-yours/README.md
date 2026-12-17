@@ -96,11 +96,17 @@ the bot check later).
    A copy that shadows a listed festival (kept as `<id>-crew` after "Show what it found") is never sent
    for everyone.
 2. **The desk, in two halves.**
-   - **This repo (built, branch `gabby/fest-add-desk`, opens as a PR once the first one merges):**
+   - **This repo (built; v126, the PR after #127):**
      `scripts/festival-asks.mjs check` does the look itself: the second lookup, the checks, add-festival
      under the crew's id and spelling, refusals with reasons, tries, the cap report, pruning;
      `settle <id> published <PR link>`. It reads the database directly with `DATABASE_URL` rather than
-     through a new endpoint with a new key (one less thing exposed on the public app).
+     through a new endpoint with a new key (one less thing exposed on the public app). Its costs are
+     capped in the database (the #127 review's finding 4): the second look asks `gemini-4-neon` (or
+     `DESK_GEMINI_MODEL`; a key that can't reach it falls back to the app's model) for at most 20
+     Gemini calls a month, about $4 at worst; a crew sends at most three festivals for everyone a month,
+     so one crew can't fill the desk's month. A festival it can't find is refused at once; Gemini failing
+     or the month spent ends the run with nothing counted against the festival (`stopped` in the report);
+     before `db/schema.sql` is applied it does nothing (`missing: true`).
    - **Gabby's repo (next):** a step in `gabby-fest-upkeep`, after the lineup watch, in the feed's own
      checkout: skip while a `gabby/festival-asks-` PR is open; run `check` with `DATABASE_URL` and
      `GEMINI_API_KEY` in its environment; commit whatever it added as one data PR (`Festivals added for
@@ -109,8 +115,9 @@ the bot check later).
      per refusal, and one when the report's `caps.hit` names a cap it hasn't told today. Its keys: the
      database's address in the Air's Keychain (a read-and-settle role limited to the two tables is the
      right shape; creating it and saving it are Kevin's steps), and the Gemini key gabby-gemini already
-     reads (its calls counted in her spend like gabby-gemini's). At most three looks a run, so at most
-     18 Gemini calls a day.
+     reads (its calls counted in her spend like gabby-gemini's). At most three looks a run, and 20
+     Gemini calls a month whatever the runs. The role needs to read and write `festival_asks` and
+     `ask_counts` (the desk counts its calls there and prunes old counts), and nothing else.
    - **Then:** the lineup watch looks a festival up again itself when its page changes (step 6).
 3. **Voting guide, after its next-election groundwork:** "Add my city" on the same desk.
 

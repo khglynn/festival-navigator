@@ -15,6 +15,7 @@ let db;
 const query = (text, params) => db.query(text, params);
 const TODAY = '2026-12-16';
 const NOW = new Date('2026-12-16T20:00:00Z');
+const CREW = 'crew-for-desk-tests';
 
 // A checkout with the real festival list in it, and nothing else.
 const root = mkdtempSync(join(tmpdir(), 'festival-asks-test-'));
@@ -79,8 +80,8 @@ const run = (lookUp, add = async () => ({ code: 0, out: 'ok' }), answers = async
 
 test('a festival that checks out is added under its own id; one that doesn\'t is refused with the reason', async () => {
   await reset();
-  await shareFestival(query, crewCopy(), [], 'm', NOW);
-  await shareFestival(query, crewCopy({ id: 'not-real-fest-2027', name: 'Not Real Fest' }), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy({ id: 'not-real-fest-2027', name: 'Not Real Fest' }), [], 'm', NOW);
   const added = [];
   const report = await run(
     async (name) => (name.startsWith('Shaky') ? secondLook() : secondLook({ name: 'Something Else' })),
@@ -99,17 +100,20 @@ test('a festival that checks out is added under its own id; one that doesn\'t is
 
 test('a festival with no lineup yet is added as a waiting row, watched at its own site', async () => {
   await reset();
-  await shareFestival(query, crewCopy({ artists: [] }), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy({ artists: [] }), [], 'm', NOW);
   let argv;
   await run(async () => secondLook({ artists: [] }), async (a) => { argv = a; return { code: 0, out: 'ok' }; });
   assert.deepEqual(argv.slice(2), ['--watch', 'https://www.shakykneesfestival.com/']);
 });
 
-test('a second look that fails counts a try, and the last allowed try settles it', async () => {
+// What research throws (scripts/add-festival.mjs): an Error with its kind.
+const failure = (kind, message, more = {}) => Object.assign(new Error(message), { kind, ...more });
+
+test('a second look whose answers are unusable counts a try, and the last allowed try settles it', async () => {
   await reset();
-  await shareFestival(query, crewCopy(), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   for (let i = 1; i <= DESK_MAX_TRIES; i++) {
-    const report = await run(async () => { throw new Error('Gemini request failed: 503'); });
+    const report = await run(async () => { throw failure('unusable', 'research returned no usable data'); });
     if (i < DESK_MAX_TRIES) assert.equal(report.held.length, 1);
     else assert.equal(report.refused.length, 1);
   }
@@ -118,11 +122,11 @@ test('a second look that fails counts a try, and the last allowed try settles it
 
 test('a site that doesn\'t answer, or an add the validator refuses, is refused and leaves nothing waiting', async () => {
   await reset();
-  await shareFestival(query, crewCopy(), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   let report = await run(async () => secondLook(), undefined, async () => false);
   assert.match(report.refused[0].why, /didn't answer/);
   await reset();
-  await shareFestival(query, crewCopy(), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   report = await run(async () => secondLook(), async () => ({ code: 1, out: '❌ bad grid\nmore' }));
   assert.match(report.refused[0].why, /bad grid/);
 });
@@ -136,4 +140,103 @@ test('the report says when a cap was hit, and old counts go', async () => {
   assert.equal(report.caps.appMonth, 7);
   assert.equal((await db.query("SELECT count(*)::int AS n FROM ask_counts WHERE bucket = '2026-10-01'")).rows[0].n, 0);
   assert.deepEqual((await capsToday(query, NOW)).hit, ['day']);
+});
+
+test('a festival the second look can\'t find is refused at once, costing no more looks', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  const report = await run(async () => { throw failure('notFound', 'could not find "Shaky Knees 2027"'); });
+  assert.deepEqual(report.refused.map((r) => r.id), ['shaky-knees-2027']);
+  assert.match((await db.query('SELECT note FROM festival_asks')).rows[0].note, /couldn't find it/);
+});
+
+test('Gemini failing is not the festival\'s doing: no try, the run ends, and it waits', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  await shareFestival(query, CREW, crewCopy({ id: 'other-fest-2027', name: 'Other Fest' }), [], 'm', NOW);
+  let looks = 0;
+  const report = await run(async () => { looks++; throw failure('service', 'research failed: Gemini request failed: 503', { upstream: 503 }); });
+  assert.equal(looks, 1, 'the run stopped at the first failure');
+  assert.match(report.stopped, /503/);
+  assert.deepEqual(report.held.map((h) => h.id), ['shaky-knees-2027']);
+  assert.deepEqual((await db.query('SELECT tries FROM festival_asks')).rows.map((r) => r.tries), [0, 0]);
+  assert.equal((await listAsks(query, 10)).length, 2);
+});
+
+test('a key that can\'t reach the desk\'s model falls back to the app\'s for the run', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  const asked = [];
+  const report = await run(async (name, { model }) => {
+    asked.push(model);
+    if (model) throw failure('service', 'research failed: Gemini request failed: 404', { upstream: 404 });
+    return secondLook();
+  });
+  assert.deepEqual(asked, ['gemini-4-neon', null]);
+  assert.equal(report.model, null);
+  assert.deepEqual(report.added.map((a) => a.id), ['shaky-knees-2027']);
+});
+
+test('the desk\'s month of calls is a hard stop: spent before a look, or in the middle of one', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  const { month } = buckets(NOW);
+  // A look that spends like research does: once per Gemini call.
+  const spending = async (name, { spend }) => {
+    if (!(await spend())) throw failure('capped', "the desk's lookups for this month are spent");
+    if (!(await spend())) throw failure('capped', "the desk's lookups for this month are spent");
+    return secondLook();
+  };
+  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'desk-month', $2)", [month, ASK_LIMITS.deskMonth - 1]);
+  let report = await run(spending);
+  assert.equal(report.stopped, 'desk', 'the second call found the month spent');
+  assert.deepEqual(report.held.map((h) => h.id), ['shaky-knees-2027']);
+  assert.ok(report.caps.hit.includes('desk'));
+  assert.equal((await db.query('SELECT tries FROM festival_asks')).rows[0].tries, 0);
+  let looked = false;
+  report = await run(async () => { looked = true; return secondLook(); });
+  assert.equal(looked, false, 'a spent month starts no look at all');
+  assert.equal(report.stopped, 'desk');
+  report = await check({ query, lookUp: spending, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: '2027-01-02', root, now: new Date('2027-01-02T12:00:00Z') });
+  assert.equal(report.stopped, undefined, 'a new month looks again');
+  assert.equal(report.caps.deskMonth, 2);
+});
+
+test('before db/schema.sql is applied, the desk does nothing and says so', async () => {
+  const bare = new PGlite();
+  try {
+    let looked = false;
+    const report = await check({ query: (t, p) => bare.query(t, p), lookUp: async () => { looked = true; }, add: async () => ({ code: 0 }), today: TODAY, root, now: NOW });
+    assert.equal(report.missing, true);
+    assert.equal(looked, false);
+    assert.deepEqual([report.added, report.refused, report.held], [[], [], []]);
+  } finally { await bare.close(); }
+});
+
+test('research says which kind of failure it was, asks spend before every call, and uses the model it is handed', async () => {
+  const { research } = await import('../scripts/add-festival.mjs');
+  const realFetch = globalThis.fetch;
+  const hadKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = 'test-key-not-real';
+  const calls = [];
+  const answer = (status, text) => new Response(JSON.stringify(status === 200 ? { candidates: [{ content: { parts: [{ text }] } }] } : { error: { status: 'X' } }), { status });
+  const kindOf = (p) => p.then(() => 'ok', (e) => `${e.kind}${e.upstream ? `:${e.upstream}` : ''}`);
+  try {
+    let replies = [];
+    globalThis.fetch = async (url) => { calls.push(String(url).split('/models/')[1].split(':')[0]); return replies.shift(); };
+    replies = [answer(404)];
+    assert.equal(await kindOf(research('X Fest', '', { model: 'desk-model' })), 'service:404');
+    assert.deepEqual(calls, ['desk-model']);
+    replies = [answer(200, '{"notFound": true}')];
+    assert.equal(await kindOf(research('X Fest')), 'notFound');
+    replies = [answer(200, 'no json'), answer(200, 'still none')];
+    assert.equal(await kindOf(research('X Fest')), 'unusable');
+    let spent = 0;
+    replies = [answer(200, 'cut off')];
+    assert.equal(await kindOf(research('X Fest', '', { spend: async () => ++spent <= 1 })), 'capped', 'the second call found the month spent');
+    assert.equal(spent, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (hadKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = hadKey;
+  }
 });

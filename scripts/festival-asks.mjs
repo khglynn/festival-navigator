@@ -22,23 +22,39 @@
 // acts the second look found that the crew's copy lacks are added beside them.
 // A crew's set times stand as the crew approved them; the second look's do
 // not ride along (a later set-times drop is docs/fest-update-runbook.md's job).
-// One that fails is settled as refused, with the reason. A look that couldn't
-// finish (the lookup failed) counts a try; the third settles it as refused.
+// One that fails is settled as refused, with the reason, and so is one the
+// second look can't find at all. A look whose answers came back unusable
+// counts a try; the third settles it as refused. A look stopped by something
+// that isn't the festival's doing (Gemini failing, or the desk's calls for
+// the month spent: ASK_LIMITS.deskMonth in api/_lib/add-asks.mjs) counts
+// nothing and ends the run; the festival waits for the next one.
+// The second look asks DESK_MODEL (stronger than the app's); a key that
+// can't reach it falls back to the app's model for the run, and says so.
 // The working tree is left with the adds for the job to commit as one PR; the
 // job settles each as published, with the PR's link, once it has opened.
+// Before db/schema.sql is applied (no festival_asks), it does nothing.
 //
-// It prints one JSON report: { added, refused, held, caps }.
+// It prints one JSON report:
+//   { added, refused, held, caps, model, stopped?, missing? }
+// stopped: why the run ended early ('desk' when the month's calls are spent,
+// or the Gemini failure); missing: true when the tables aren't there yet.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { listAsks, settleAsk, countTry, capsToday, pruneCounts } from '../api/_lib/add-asks.mjs';
+import { listAsks, settleAsk, countTry, capsToday, pruneCounts, spendDesk, missing } from '../api/_lib/add-asks.mjs';
 import { matchFestival, nameKey, yearOf } from '../js/festival-match.mjs';
 import { addFestival, research as catalogResearch, startsOnOf } from './add-festival.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DAY_MS = 86400000;
 const HORIZON_DAYS = 548; // 18 months
+
+// The second look's model: Google's frontier one below its most capable
+// (gemini-4-neon, pricing page read 2026-12-17). An exact id, so it can be
+// retired; DESK_GEMINI_MODEL overrides it without a code change, and a 404
+// falls back to the app's own floating alias (api/_lib/guard.mjs).
+export const DESK_MODEL = process.env.DESK_GEMINI_MODEL || 'gemini-4-neon';
 
 // The one more thing the second look is asked for.
 export const OFFICIAL_ASK = `
@@ -130,23 +146,51 @@ async function siteAnswers(url) {
 }
 
 // The whole look, with every outside thing handed in so the suite can run it.
-export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date() }) {
+// `lookUp(name, { model, spend })` is research's shape (scripts/add-festival.mjs);
+// `model` null means the app's own.
+export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, spend = () => spendDesk(query, now) }) {
   const index = JSON.parse(readFileSync(join(root, 'data', 'festivals', 'index.json'), 'utf8'));
-  const report = { added: [], refused: [], held: [] };
+  const report = { added: [], refused: [], held: [], model };
+  let asks;
+  try {
+    report.caps = await capsToday(query, now);
+    asks = report.caps.hit.includes('desk') ? [] : await listAsks(query, limit);
+  } catch (e) {
+    if (missing(e)) return { ...report, caps: null, missing: true };
+    throw e;
+  }
+  if (report.caps.hit.includes('desk')) report.stopped = 'desk';
   const scratch = mkdtempSync(join(tmpdir(), 'festival-asks-'));
-  for (const ask of await listAsks(query, limit)) {
+  for (const ask of asks) {
     const id = ask.fest_id;
     const crew = { ...ask.doc, id };
-    const hold = async (why) => {
-      const t = await countTry(query, id, why);
-      (t && t.status === 'refused' ? report.refused : report.held).push({ id, why });
-    };
+    const name = `${crew.name} ${yearOf(crew.year) ? `20${yearOf(crew.year)}` : ''}`.trim();
     let fresh;
     try {
-      fresh = await lookUp(`${crew.name} ${yearOf(crew.year) ? `20${yearOf(crew.year)}` : ''}`.trim());
+      try {
+        fresh = await lookUp(name, { model: report.model, spend });
+      } catch (e) {
+        // A key that can't reach the desk's model: the app's, for the run.
+        if (e.kind !== 'service' || e.upstream !== 404 || report.model === null) throw e;
+        report.model = null;
+        fresh = await lookUp(name, { model: null, spend });
+      }
     } catch (e) {
-      await hold(`the second look failed: ${String(e.message || e).slice(0, 120)}`);
-      continue;
+      const why = String(e.message || e).slice(0, 200);
+      if (e.kind === 'notFound') {
+        await settleAsk(query, id, 'refused', `the second look couldn't find it: ${why}`);
+        report.refused.push({ id, why });
+        continue;
+      }
+      if (e.kind === 'unusable') {
+        const t = await countTry(query, id, `the second look failed: ${why}`);
+        (t && t.status === 'refused' ? report.refused : report.held).push({ id, why });
+        continue;
+      }
+      // Not the festival's doing: it waits, untouched, and the run ends.
+      report.held.push({ id, why });
+      report.stopped = e.kind === 'capped' ? 'desk' : why;
+      break;
     }
     const why = problems(crew, fresh || {}, { today, index });
     if (!why.length && !(await answers(fresh.officialUrl))) why.push(`its site (${fresh.officialUrl}) didn't answer`);
@@ -190,7 +234,7 @@ async function main(argv) {
     const limit = i === -1 ? 3 : Math.max(1, Math.min(10, Number(rest[i + 1]) || 3));
     const report = await check({
       query, limit, today: new Date().toISOString().slice(0, 10),
-      lookUp: (name) => catalogResearch(name, OFFICIAL_ASK),
+      lookUp: (name, opts) => catalogResearch(name, OFFICIAL_ASK, opts),
       add: (args, opts) => addFestival(args, opts),
     });
     return { code: 0, out: JSON.stringify(report) };

@@ -9,16 +9,26 @@
 // the worst month (a lookup whose first answer comes back cut off asks again,
 // and that second call counts against the app's day and month too). Counted
 // in the database: the in-memory limiter in guard.mjs lives in one server
-// instance and starts over whenever one starts. Copies kept for everyone are
-// capped at 30 a day, since each costs Gabby's desk a second read.
+// instance and starts over whenever one starts.
+//
+// Copies kept for everyone each cost Gabby's desk a second look with a
+// stronger model (scripts/festival-asks.mjs), so two more caps (2026-12-17,
+// the #127 review's finding 4): three copies per crew a MONTH, so one crew,
+// scripted or keen, can't fill the desk's month for everyone else; and 20
+// Gemini calls a month for the desk itself (gemini-4-neon, $3 in and $15 out
+// per million tokens on Google's pricing page, read 2026-12-17: about $0.20 a
+// grounded call at worst, so about $4 a month at worst on top of the app's
+// $10). The app's 30 copies a day stays as the backstop against many crews at
+// once. A copy the desk can't reach this month waits in festival_asks for
+// the next one, oldest first.
 // Days and months are UTC, so the people-facing words never say "tomorrow".
 //
-// Nobody is named. A crew's count is keyed by a hash of its token (the token
+// Nobody is named. A crew's counts are keyed by a hash of its token (the token
 // is the crew's credential and never sits in another table), and the copy for
 // everyone carries the festival alone: no crew, no person.
 import { createHash } from 'node:crypto';
 
-export const ASK_LIMITS = Object.freeze({ crewDay: 3, appDay: 30, appMonth: 120, shareDay: 30 });
+export const ASK_LIMITS = Object.freeze({ crewDay: 3, appDay: 30, appMonth: 120, shareDay: 30, shareCrewMonth: 3, deskMonth: 20 });
 
 // What each cap says to the person who hit it. Plain words; the app shows
 // them as they are (errorText).
@@ -48,9 +58,10 @@ ON CONFLICT (fest_id) DO UPDATE SET
   model = CASE WHEN festival_asks.status = 'new' THEN EXCLUDED.model ELSE festival_asks.model END,
   updated_at = now()`;
 
-export function crewKey(token) {
-  return `crew:${createHash('sha256').update(String(token)).digest('hex').slice(0, 32)}`;
-}
+const tokenHash = (token) => createHash('sha256').update(String(token)).digest('hex').slice(0, 32);
+// A crew's lookups today, and its copies for everyone this month.
+export const crewKey = (token) => `crew:${tokenHash(token)}`;
+export const shareKey = (token) => `share:${tokenHash(token)}`;
 
 // Days and months in UTC, the database's clock.
 export function buckets(now = new Date()) {
@@ -65,7 +76,7 @@ const rowsOf = (r) => (Array.isArray(r) ? r : (r && r.rows) || []);
 // tables did. The add then runs as it did before them (the in-memory limit
 // only, nothing shared) rather than failing for everyone.
 const MISSING = '42P01';
-const missing = (err) => err && err.code === MISSING;
+export const missing = (err) => Boolean(err && err.code === MISSING);
 
 const bumper = (query) => async (bucket, key) => Number(rowsOf(await query(COUNT_SQL, [bucket, key]))[0]?.n);
 
@@ -89,13 +100,17 @@ export async function spendLookup(query, token, now = new Date()) {
 }
 
 // Keeps a copy of a saved festival for the desk to check and add for
-// everyone. Returns whether it was kept; a missing table or a full day is
+// everyone. Returns whether it was kept; a missing table or a full cap is
 // "not kept", never a failed save (the crew's own copy is already saved).
-// A save spends no lookup, so the day's cap here is what keeps a scripted
-// flood of shares from becoming the desk's bill.
-export async function shareFestival(query, fest, sources, model, now = new Date()) {
+// A save spends no lookup, so these caps are what keep a scripted flood of
+// shares off the desk: the crew's month first and alone (a crew past its
+// three doesn't eat the app's day), then the app's day.
+export async function shareFestival(query, token, fest, sources, model, now = new Date()) {
+  const { day, month } = buckets(now);
+  const bump = bumper(query);
   try {
-    if (await bumper(query)(buckets(now).day, 'share-day') > ASK_LIMITS.shareDay) return false;
+    if (await bump(month, shareKey(token)) > ASK_LIMITS.shareCrewMonth) return false;
+    if (await bump(day, 'share-day') > ASK_LIMITS.shareDay) return false;
     await query(SHARE_SQL, [fest.id, JSON.stringify(fest), JSON.stringify(sources || []), model || null]);
     return true;
   } catch (err) {
@@ -105,10 +120,10 @@ export async function shareFestival(query, fest, sources, model, now = new Date(
 }
 
 // ---- the desk (scripts/festival-asks.mjs, run by gabby-fest-upkeep on the Air)
-// It reads the festivals waiting for a second look, oldest first; settles
-// each (published or refused, with a note it can show); counts a look that
-// couldn't finish; reads the day's and month's counts so Gabby can say when a
-// cap was hit; and lets old counts go.
+// It reads the festivals waiting for a second look, oldest first; spends its
+// month's Gemini calls; settles each (published or refused, with a note it
+// can show); counts a look that couldn't finish; reads the day's and month's
+// counts so Gabby can say when a cap was hit; and lets old counts go.
 
 export const DESK_MAX_TRIES = 3;
 
@@ -135,7 +150,7 @@ RETURNING tries, status`;
 // $1 day · $2 the month's first day
 export const CAPS_SQL = `
 SELECT key, n FROM ask_counts
-WHERE (bucket = $1::date AND key IN ('app-day', 'share-day')) OR (bucket = $2::date AND key = 'app-month')`;
+WHERE (bucket = $1::date AND key IN ('app-day', 'share-day')) OR (bucket = $2::date AND key IN ('app-month', 'desk-month'))`;
 
 // $1 the oldest day kept
 export const PRUNE_SQL = 'DELETE FROM ask_counts WHERE bucket < $1::date';
@@ -152,15 +167,24 @@ export async function countTry(query, id, note) {
   return rowsOf(await query(TRY_SQL, [id, String(note || '').slice(0, 300), DESK_MAX_TRIES]))[0] || null;
 }
 
+// Spends one of the desk's Gemini calls for the month: true to go ahead,
+// false once the month's are spent. Asked before every call, so a look whose
+// first answer came back cut off pays for its second call too.
+export async function spendDesk(query, now = new Date()) {
+  return (await bumper(query)(buckets(now).month, 'desk-month')) <= ASK_LIMITS.deskMonth;
+}
+
 export async function capsToday(query, now = new Date()) {
   const { day, month } = buckets(now);
   const n = Object.fromEntries(rowsOf(await query(CAPS_SQL, [day, month])).map((r) => [r.key, Number(r.n)]));
+  const at = (key) => n[key] || 0;
   return {
-    appDay: n['app-day'] || 0, appMonth: n['app-month'] || 0, shareDay: n['share-day'] || 0,
+    appDay: at('app-day'), appMonth: at('app-month'), shareDay: at('share-day'), deskMonth: at('desk-month'),
     hit: [
-      ...((n['app-day'] || 0) >= ASK_LIMITS.appDay ? ['day'] : []),
-      ...((n['app-month'] || 0) >= ASK_LIMITS.appMonth ? ['month'] : []),
-      ...((n['share-day'] || 0) >= ASK_LIMITS.shareDay ? ['share'] : []),
+      ...(at('app-day') >= ASK_LIMITS.appDay ? ['day'] : []),
+      ...(at('app-month') >= ASK_LIMITS.appMonth ? ['month'] : []),
+      ...(at('share-day') >= ASK_LIMITS.shareDay ? ['share'] : []),
+      ...(at('desk-month') >= ASK_LIMITS.deskMonth ? ['desk'] : []),
     ],
   };
 }

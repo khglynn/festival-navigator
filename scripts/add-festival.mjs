@@ -169,19 +169,27 @@ Also include, at the top level: "startsOn": "<YYYY-MM-DD, the festival's first d
 
 // `extra` asks for more at the top level (scripts/festival-asks.mjs adds the
 // festival's own site, which it checks before adding one for everyone).
-export async function research(name, extra = '') {
-  if (!process.env.GEMINI_API_KEY) throw new Error('research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
+// The desk also hands in `model` (its stronger one) and `spend`, asked before
+// each Gemini call and answering false once its month's calls are spent.
+// A failure says which kind it is (`err.kind`), since the desk treats them
+// differently: 'notFound' (the festival isn't there: refuse it), 'unusable'
+// (two answers with no usable JSON: count a try), 'service' (Gemini failed,
+// `err.upstream` its HTTP status: nothing to do with the festival), 'capped'.
+const failed = (kind, message, more = {}) => Object.assign(new Error(message), { kind, ...more });
+export async function research(name, extra = '', { model, spend } = {}) {
+  if (!process.env.GEMINI_API_KEY) throw failed('service', 'research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
   const { callGemini } = await import('../api/_lib/guard.mjs');
   for (const grid of [true, false]) {
-    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true });
-    if (result.error) throw new Error(`research failed: ${result.error}`);
+    if (spend && !(await spend())) throw failed('capped', "the desk's lookups for this month are spent");
+    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true, ...(model ? { model } : {}) });
+    if (result.error) throw failed('service', `research failed: ${result.error}`, { upstream: result.upstream });
     const candidate = extractJson(result.text);
     if (!candidate) continue;
-    if (candidate.notFound) throw new Error(`could not find "${name}"${candidate.closest ? ` — closest: ${candidate.closest.join(', ')}` : ''}`);
+    if (candidate.notFound) throw failed('notFound', `could not find "${name}"${candidate.closest ? ` — closest: ${candidate.closest.join(', ')}` : ''}`);
     candidate.meta = { ...(candidate.meta || {}), researchedAt: new Date().toISOString().slice(0, 10), sources: result.sources || [] };
     return candidate;
   }
-  throw new Error('research returned no usable data — try again, or --from a file');
+  throw failed('unusable', 'research returned no usable data — try again, or --from a file');
 }
 
 // The whole add, against one checkout. Returns { code, out }.

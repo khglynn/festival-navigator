@@ -58,7 +58,9 @@ export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 // is exactly what it always was. The image goes before the prompt (Google's
 // own advice for one image and a question), and a schema cannot ride with
 // grounding (see below), so no caller asks for both.
-export async function callGemini(promptText, { grounded = false, image = null, schema = null } = {}) {
+// `model` is the desk's (scripts/festival-asks.mjs, 2026-12-17): its second
+// look asks a stronger model than the app's. The app's callers never set it.
+export async function callGemini(promptText, { grounded = false, image = null, schema = null, model = GEMINI_MODEL } = {}) {
   const KEY = process.env.GEMINI_API_KEY;
   if (!KEY) return { error: 'API key not configured', status: 500 };
   const parts = [{ text: promptText }];
@@ -75,7 +77,7 @@ export async function callGemini(promptText, { grounded = false, image = null, s
   // is not one. The endpoint's own 5/hour rate limit spaces real users out.
   if (grounded) body.tools = [{ google_search: {} }];
   const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${KEY}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -94,7 +96,7 @@ export async function callGemini(promptText, { grounded = false, image = null, s
       else if (r.status === 429) detail = ' — quota exceeded; grounded calls trip free-tier limits first';
       else if (st) detail = ' — ' + st;
     } catch { /* non-JSON body */ }
-    return { error: 'Gemini request failed: ' + r.status + detail, status: 502 };
+    return { error: 'Gemini request failed: ' + r.status + detail, status: 502, upstream: r.status };
   }
   const data = await r.json();
   const cand = data?.candidates?.[0];

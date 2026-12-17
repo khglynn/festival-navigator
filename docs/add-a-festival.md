@@ -60,6 +60,14 @@ on the list under the crew's id with the crew's spelling of every act, so
 their picks carry over. The rest are refused with the reason, in the table.
 The job commits the adds as one data PR and settles each as published.
 
+What it costs is capped in the database (`api/_lib/add-asks.mjs`): the
+second look asks a stronger model (`gemini-4-neon`, or `DESK_GEMINI_MODEL`)
+for at most 20 Gemini calls a month, and a crew sends at most three
+festivals for everyone a month. When the month's calls are spent, or Gemini
+fails, the run stops and the rest wait for the next one; the report says
+which (`stopped`). Before `db/schema.sql` is applied it does nothing
+(`missing: true`).
+
 The rest of this page is what the command writes, for reading a file or
 fixing one by hand.
 

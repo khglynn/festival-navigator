@@ -2,6 +2,29 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-17 — v126: add yours, the desk's half
+
+- **What.** `scripts/festival-asks.mjs check` looks a crew's festival up
+  again on its own with a stronger model, adds it for everyone with
+  add-festival when the two agree, refuses it with the reason when they
+  don't; `settle` marks it published once Gabby's job has opened the PR.
+  Written on branch `gabby/fest-add-desk` before #127's last round and
+  replayed onto main after its merge.
+- **The #127 review's finding 4, closed.** Each copy for everyone costs a
+  second look, and the app took 30 a day (about 900 a month) with no
+  per-crew limit. Now the desk spends at most 20 Gemini calls a month
+  (`desk-month`, about $4 at worst on `gemini-4-neon`), and a crew sends
+  at most three festivals for everyone a month (`share:<hash>`), so one
+  crew can't fill the month. Both are keys in `ask_counts`, whose CHECK
+  `db/schema.sql` now widens in a re-runnable block.
+- **Failures sorted by whose they are.** Research says which kind it hit:
+  a festival it can't find is refused at once (no three paid retries); an
+  unusable answer counts a try; Gemini failing or the month spent ends
+  the run with nothing counted against the festival. A key that can't
+  reach the desk's model falls back to the app's.
+- **The app's line** for a copy that couldn't go out now says "this time",
+  not "today", since the crew's cap is a month.
+
 ## 2026-12-16 — v125: add yours, the app's part (#127)
 
 - **What.** Kevin's Go on "add yours" (`claude-plans/2026-12-16-add-yours/`):

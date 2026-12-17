@@ -456,13 +456,14 @@ function openAddFestival(actions) {
             const { loadCustomFestivals, rememberCustomFestival } = await import('../festivals.js');
             const back = await loadCustomFestivals(state.getCrewToken());
             if (!back.some((f) => f && f.id === c.id)) rememberCustomFestival(state.getCrewToken(), c);
-            // Asked for everyone and not kept (the day's shares are used up,
-            // or the tables aren't on the database yet): say so quietly. The
+            // Asked for everyone and not kept (the crew's three for the month
+            // or the app's day are used up, or the tables aren't on the
+            // database yet: never "today", which the month makes untrue). The
             // switch below closes this drill, so the line also rides a toast.
             // An older server never answers `shared`, so only an explicit
             // false speaks.
             const notShared = share && b2.shared === false;
-            const said = notShared ? 'Saved for your crew — it couldn’t go out for everyone today.' : 'Saved — find it under Your festivals.';
+            const said = notShared ? 'Saved for your crew — it couldn’t go out for everyone this time.' : 'Saved — find it under Your festivals.';
             status.textContent = said;
             if (notShared) showToast(document.getElementById('toast-root'), said, 6000);
             // …and make it the current festival (v119): the one you just

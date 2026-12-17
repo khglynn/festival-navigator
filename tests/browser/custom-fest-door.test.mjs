@@ -146,7 +146,7 @@ async function savedAs(page, posts, nameRe) {
   return saved;
 }
 
-const NOT_SHARED = /Saved for your crew — it couldn’t go out for everyone today/;
+const NOT_SHARED = /Saved for your crew — it couldn’t go out for everyone this time/;
 
 test('the save says share by default, an untick keeps it to the crew, and a share the server could not keep says so', { skip }, async () => {
   for (const [variant, untick, shareKept] of [['a', false, true], ['b', true, true], ['c', false, false]]) {
