@@ -182,7 +182,14 @@ export async function research(name, extra = '', { model, spend, grid: wantGrid 
   const { callGemini } = await import('../api/_lib/guard.mjs');
   for (const grid of wantGrid ? [true, false] : [false]) {
     if (spend && !(await spend())) throw failed('capped', "the desk's lookups for this month are spent");
-    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true, ...(model ? { model } : {}) });
+    let result;
+    // A call that never got an answer (the network down, a timeout) is
+    // Gemini failing too, never the festival's doing.
+    try {
+      result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true, ...(model ? { model } : {}) });
+    } catch (e) {
+      throw failed('service', `research failed: ${e.message || e}`);
+    }
     if (result.error) throw failed('service', `research failed: ${result.error}`, { upstream: result.upstream });
     const candidate = extractJson(result.text);
     if (!candidate) continue;

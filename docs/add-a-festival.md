@@ -61,7 +61,8 @@ months its dates name), its own site answers (never a ticket or listings site), 
 the next 18 months, the list doesn't have it, and its name is clean and
 short (a trailing "Music Festival" comes off; a name still too long is
 refused, to be added by hand with `--name`). It goes on the list with the
-second look's facts (dates, place, time zone, the page to watch), under the
+second look's facts (place, time zone, the page to watch, and dates that
+agree with its first day, or "Starts May 21, 2027" when no text does), under the
 crew's id and with the crew's spelling of every act, so their picks carry
 over; an act spelled with or without accents is one act. The report names
 acts only the crew's copy had, and set times that came from the crew.
@@ -71,8 +72,8 @@ as one data PR, and each is settled as published with its link.
 What it costs is capped in the database (`api/_lib/add-asks.mjs`): the
 second look asks a stronger model (`gemini-4-neon`, or `DESK_GEMINI_MODEL`)
 for at most 20 Gemini calls a month, and a crew sends at most three
-festivals for everyone a month. When the month's calls are spent, or Gemini
-fails, the run stops and the rest wait for the next one; the report says
+festivals for everyone a month. When the month's calls are spent, or Gemini,
+the network or the database fails, the run stops with nothing counted and the rest wait for the next one; the report says
 which (`stopped`). Before `db/schema.sql` is applied it does nothing
 (`missing: true`).
 

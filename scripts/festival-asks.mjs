@@ -32,10 +32,10 @@
 // One that fails is settled as refused, with the reason, and so is one the
 // second look can't find at all. A look whose answers came back unusable
 // counts a try, and so does one that breaks some other way (an answer of the
-// wrong shape, a failed write), so one odd festival never loses the run's
-// report; the third try settles it as refused. A look stopped by something
-// that isn't the festival's doing (Gemini failing, or the desk's calls for
-// the month spent: ASK_LIMITS.deskMonth in api/_lib/add-asks.mjs) counts
+// wrong shape), so one odd festival never loses the run's report; the third
+// try settles it as refused, and the report says refused. A look stopped by
+// something that isn't the festival's doing (Gemini failing, the network or
+// the database going away, or the desk's calls for the month spent: ASK_LIMITS.deskMonth in api/_lib/add-asks.mjs) counts
 // nothing and ends the run; the festival waits for the next one.
 // The second look asks DESK_MODEL (stronger than the app's); a key that
 // can't reach it falls back to the app's model for the run, the refused
@@ -132,8 +132,8 @@ export function problems(crew, fresh, { today, index = [] } = {}) {
     if (crewStart && Math.abs(day(crewStart) - day(freshStart)) > 3 * DAY_MS) why.push(`the first day differs (${crewStart} and ${freshStart})`);
     // A crew's copy rarely carries a first day (the app keeps one only with
     // set times), so its dates are text: the months it names must include
-    // the second look's first month. The list then takes the second look's
-    // dates whole (forCatalog), never the crew's.
+    // the second look's first month. The list's dates are then held to the
+    // checked first day (datesFor), never the crew's text on its own.
     if (!crewStart) {
       const months = monthsIn(crew.dates);
       const first = Number(freshStart.slice(5, 7));
@@ -151,6 +151,33 @@ export function problems(crew, fresh, { today, index = [] } = {}) {
   return why;
 }
 
+// The crew's acts the second look didn't find: kept, and named in the report.
+export function crewOnlyActs(crew, fresh) {
+  const found = new Set((Array.isArray(fresh.artists) ? fresh.artists : []).filter((x) => x && typeof x.name === 'string').map((x) => actKey(x.name)));
+  return (Array.isArray(crew.artists) ? crew.artists : []).map((x) => x && x.name).filter((n) => typeof n === 'string' && !found.has(actKey(n)));
+}
+
+// The dates the list prints, held to the first day it was checked against
+// (2026-12-17, the #128 review's rounds 2 and 3: choosing between the crew's
+// text and the second look's twice let a date that disagreed with the first
+// day through). A text that names the first day's month and its day of the
+// month stands, being the fuller line ("May 7-9, 2027"); anything else, or
+// none, is written from the first day itself ("Starts May 21, 2027"). So no
+// free text reaches the list unless it agrees with the checked day.
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function datesFor(text, startsOn) {
+  const month = Number(startsOn.slice(5, 7));
+  const dayOf = Number(startsOn.slice(8, 10));
+  const year = startsOn.slice(0, 4);
+  if (typeof text === 'string' && text.trim()) {
+    const t = text.trim();
+    const days = new Set([...t.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\b/gi)].map((m) => Number(m[1])));
+    const years = [...t.matchAll(/\b(20\d\d)\b/g)].map((m) => m[1]);
+    if (monthsIn(t).has(month) && days.has(dayOf) && years.every((y) => y === year)) return t;
+  }
+  return `Starts ${MONTH_NAMES[month - 1]} ${dayOf}, ${year}`;
+}
+
 // What goes on the list. Everything the list states about the festival
 // comes from the second look, the checked answer: its first day and dates,
 // place, zone, the page to watch and its days. The crew's copy gives its id
@@ -162,22 +189,16 @@ export function problems(crew, fresh, { today, index = [] } = {}) {
 // spacing and a billing extra set aside), so "Tiesto" never joins "Tiësto".
 // Nothing else of the crew's rides along: no subtitle, links, activities or
 // notes it wrote.
-// The crew's acts the second look didn't find: kept, and named in the report.
-export function crewOnlyActs(crew, fresh) {
-  const found = new Set((Array.isArray(fresh.artists) ? fresh.artists : []).filter((x) => x && typeof x.name === 'string').map((x) => actKey(x.name)));
-  return (Array.isArray(crew.artists) ? crew.artists : []).map((x) => x && x.name).filter((n) => typeof n === 'string' && !found.has(actKey(n)));
-}
-
 const CREW_KEEPS = ['id', 'name', 'year', 'status', 'artists', 'days', 'dayMeta', 'accent'];
 export function forCatalog(crew, fresh) {
   const doc = {};
   for (const k of CREW_KEEPS) if (crew[k] !== undefined) doc[k] = JSON.parse(JSON.stringify(crew[k]));
   const crewStart = startsOnOf(crew);
   doc.startsOn = crewStart || startsOnOf(fresh);
-  // A grid's dates are the crew's dayMeta, checked within three days; with
-  // no grid, the dates are the second look's, whole.
-  const dates = crewStart ? (crew.dates || fresh.dates) : (fresh.dates || crew.dates);
-  if (dates) doc.dates = dates;
+  // A grid's first day is the crew's dayMeta, checked within three days of
+  // the second look's; with no grid, it is the second look's. Either way the
+  // printed dates agree with it (datesFor), from whichever text does.
+  doc.dates = datesFor(crewStart ? crew.dates : fresh.dates, doc.startsOn);
   const location = fresh.location || crew.location;
   if (location) doc.location = location;
   if (!doc.days) delete doc.dayMeta;
@@ -233,6 +254,18 @@ async function siteAnswers(url) {
     const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'festival-navigator desk (a check that the festival\'s own site is up)' } });
     return r.status !== 404 && r.status !== 410;
   } catch { return null; }
+}
+
+// An error from the wire, not from what came back: fetch's own failure, a
+// timeout, a socket or name lookup that failed (Node's codes, on the error or
+// its cause), or the database's driver losing its connection.
+const TRANSPORT_CODES = /^(ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|ENETUNREACH|EHOSTUNREACH|UND_ERR)/;
+export function transport(e) {
+  if (!e || typeof e !== 'object') return false;
+  if (e.name === 'AbortError' || e.name === 'TimeoutError') return true;
+  const codes = [e.code, e.cause && e.cause.code].filter((c) => typeof c === 'string');
+  if (codes.some((c) => TRANSPORT_CODES.test(c))) return true;
+  return /\bfetch failed\b|network|socket hang up|connection (?:terminated|refused|reset)/i.test(String(e.message || ''));
 }
 
 // add-festival's refusal, whole: its first line is a header ("<id>: not
@@ -335,12 +368,19 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
     try {
       step = await lookAt(ask);
     } catch (e) {
-      // Something odd about this one (an answer of the wrong shape, a write
-      // that failed): it waits with a try counted, and the run goes on, so
-      // the report of what was already added still prints.
-      const why = `the desk's look broke: ${String(e.message || e).slice(0, 160)}`;
-      try { await countTry(query, ask.fest_id, why); } catch { /* the report still says */ }
-      report.held.push({ id: ask.fest_id, why });
+      const why = String(e.message || e).slice(0, 160);
+      // The network or the database going away mid-look is an outage, not
+      // the festival's doing: it waits untouched, and the run ends, the way
+      // a Gemini failure does.
+      if (transport(e)) {
+        report.held.push({ id: ask.fest_id, why });
+        report.stopped = why;
+        break;
+      }
+      // Anything else odd about this one (an answer of the wrong shape): it
+      // waits with a try counted (its last try refuses it, and says so), and
+      // the run goes on, so the report of what was already added still prints.
+      try { await tryAgain(ask.fest_id, `the desk's look broke: ${why}`); } catch { report.held.push({ id: ask.fest_id, why }); }
       continue;
     }
     if (step === STOP) break;

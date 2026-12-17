@@ -104,8 +104,8 @@ the bot check later).
      capped in the database (the #127 review's finding 4): the second look asks `gemini-4-neon` (or
      `DESK_GEMINI_MODEL`; a key that can't reach it falls back to the app's model) for at most 20
      Gemini calls a month, about $4 at worst; a crew sends at most three festivals for everyone a month,
-     so one crew can't fill the desk's month. A festival it can't find is refused at once; Gemini failing
-     or the month spent ends the run with nothing counted against the festival (`stopped` in the report);
+     so one crew can't fill the desk's month. A festival it can't find is refused at once; Gemini, the
+     network or the database failing, or the month spent, ends the run with nothing counted against the festival (`stopped` in the report);
      before `db/schema.sql` is applied it does nothing (`missing: true`).
    - **Gabby's repo (next):** a step in `gabby-fest-upkeep`, after the lineup watch, in the feed's own
      checkout: skip while a `gabby/festival-asks-` PR is open; run `check` with `DATABASE_URL` and

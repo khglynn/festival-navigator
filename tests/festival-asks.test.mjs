@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { PGlite } from '@electric-sql/pglite';
 import { shareFestival, settleAsk, listAsks, capsToday, buckets, ASK_LIMITS, DESK_MAX_TRIES } from '../api/_lib/add-asks.mjs';
-import { check, problems, forCatalog, crewOnlyActs, officialProblem, shortName } from '../scripts/festival-asks.mjs';
+import { check, problems, forCatalog, crewOnlyActs, datesFor, transport, officialProblem, shortName } from '../scripts/festival-asks.mjs';
 
 let db;
 const query = (text, params) => db.query(text, params);
@@ -322,4 +322,70 @@ test('research says which kind of failure it was, asks spend before every call, 
     globalThis.fetch = realFetch;
     if (hadKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = hadKey;
   }
+});
+
+test('the printed dates always agree with the checked first day', () => {
+  assert.equal(datesFor('May 7-9, 2027', '2027-05-07'), 'May 7-9, 2027');
+  assert.equal(datesFor('Sep 30 - Oct 2, 2027', '2027-09-30'), 'Sep 30 - Oct 2, 2027');
+  assert.equal(datesFor('May 7-9, 2027', '2027-05-21'), 'Starts May 21, 2027', 'the wrong days');
+  assert.equal(datesFor('May 21-23, 2028', '2027-05-21'), 'Starts May 21, 2027', 'the wrong year');
+  assert.equal(datesFor(undefined, '2027-05-21'), 'Starts May 21, 2027');
+  // The review's case: the crew says May 7-9, the second look starts May 21
+  // and prints no dates of its own.
+  const doc = forCatalog(crewCopy({ dates: 'May 7-9, 2027' }), secondLook({ startsOn: '2027-05-21', dates: undefined }));
+  assert.equal(doc.startsOn, '2027-05-21');
+  assert.equal(doc.dates, 'Starts May 21, 2027');
+  // A second look whose own text disagrees with its own first day.
+  assert.equal(forCatalog(crewCopy(), secondLook({ startsOn: '2027-05-21', dates: 'May 7-9, 2027' })).dates, 'Starts May 21, 2027');
+});
+
+test('an outage of the network or the database ends the run with no try counted', async () => {
+  assert.equal(transport(new TypeError('fetch failed')), true);
+  assert.equal(transport(Object.assign(new Error('x'), { cause: { code: 'ECONNRESET' } })), true);
+  assert.equal(transport(Object.assign(new Error('timed out'), { name: 'TimeoutError' })), true);
+  assert.equal(transport(new TypeError('Cannot read properties of undefined')), false);
+  for (const where of ['lookUp', 'add']) {
+    await reset();
+    await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+    await new Promise((r) => setTimeout(r, 5));
+    await shareFestival(query, CREW, crewCopy({ id: 'other-fest-2027', name: 'Other Fest' }), [], 'm', NOW);
+    let looks = 0;
+    const report = await run(
+      async () => { looks++; if (where === 'lookUp') throw new TypeError('fetch failed'); return secondLook(); },
+      async () => { throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }); },
+    );
+    assert.equal(looks, 1, `${where}: the run stopped at the first outage`);
+    assert.match(report.stopped, /fetch failed|ECONNREFUSED/);
+    assert.deepEqual(report.held.map((h) => h.id), ['shaky-knees-2027']);
+    assert.deepEqual((await db.query('SELECT tries, status FROM festival_asks ORDER BY fest_id')).rows.map((r) => [r.tries, r.status]), [[0, 'new'], [0, 'new']], where);
+  }
+});
+
+test('research counts a call that never got an answer as Gemini failing', async () => {
+  const { research } = await import('../scripts/add-festival.mjs');
+  const realFetch = globalThis.fetch;
+  const hadKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = 'test-key-not-real';
+  try {
+    globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+    await assert.rejects(research('X Fest', '', { grid: false }), (e) => e.kind === 'service');
+  } finally {
+    globalThis.fetch = realFetch;
+    if (hadKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = hadKey;
+  }
+});
+
+test('a festival refused on its last try is reported refused, not waiting', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  const odd = async () => secondLook();
+  const boom = async () => { throw new TypeError('Cannot read properties of undefined'); };
+  let report;
+  for (let i = 1; i <= DESK_MAX_TRIES; i++) {
+    report = await run(odd, boom);
+    if (i < DESK_MAX_TRIES) assert.deepEqual([report.held.length, report.refused.length], [1, 0], `try ${i}`);
+  }
+  assert.deepEqual([report.held.length, report.refused.length], [0, 1], 'the last try');
+  assert.match(report.refused[0].why, /broke/);
+  assert.equal((await db.query('SELECT status FROM festival_asks')).rows[0].status, 'refused');
 });

@@ -34,6 +34,12 @@ Newest first. One entry per meaningful unit of work.
   second pick key. The first crew's waiting copy stands; one odd answer is
   held with a try instead of losing the run's report; the desk asks for the
   lineup alone; a 404 on its model hands the call back.
+- **Third round (Codex):** choosing between the crew's date text and the
+  second look's let a wrong one through twice, so that choice is gone: the
+  printed dates must name the checked first day (`datesFor`), or are written
+  from it ("Starts May 21, 2027"). A network or database outage ends the run
+  with no try counted, like a Gemini failure, and a festival refused on its
+  last try is reported refused.
 
 ## 2026-12-16 — v125: add yours, the app's part (#127)
 
