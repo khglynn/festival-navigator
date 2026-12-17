@@ -66,7 +66,9 @@ const cutBilling = (s) => {
   const cut = String(s).replace(BILLING, '').replace(/\s+/g, ' ').trim();
   return cut || String(s).trim();
 };
-const nameKey = (s) => searchFold(cutBilling(s).replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim());
+// One act, however a source spells it. Exported for the desk
+// (scripts/festival-asks.mjs), which matches two lookups' lineups the same way.
+export const nameKey = (s) => searchFold(cutBilling(s).replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim());
 const labelKey = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
 
 // Back to a lineup: no grid, no grid dates, and never "scheduled" without one.

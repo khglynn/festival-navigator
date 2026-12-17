@@ -52,17 +52,14 @@ export const UNCOUNT_SQL = 'UPDATE ask_counts SET n = n - 1 WHERE bucket = $1::d
 export const ASKED_SQL = 'SELECT 1 FROM festival_asks WHERE fest_id = $1';
 
 // $1 fest id · $2 doc · $3 source urls · $4 model. A festival asked for twice
-// is one row with a count; once the desk has settled it (published or
-// refused), a later ask adds to the count and leaves its answer alone.
+// is one row with a count, and the FIRST crew's copy stands (2026-12-17, the
+// #128 review): its spellings are the ones that go on the list, so the picks
+// of the crew that asked first carry over, and a later save (another crew's,
+// which costs no cap) can't swap in different spellings for free.
 export const SHARE_SQL = `
 INSERT INTO festival_asks (fest_id, doc, source_urls, model)
 VALUES ($1, $2::jsonb, $3::jsonb, $4)
-ON CONFLICT (fest_id) DO UPDATE SET
-  asks = festival_asks.asks + 1,
-  doc = CASE WHEN festival_asks.status = 'new' THEN EXCLUDED.doc ELSE festival_asks.doc END,
-  source_urls = CASE WHEN festival_asks.status = 'new' THEN EXCLUDED.source_urls ELSE festival_asks.source_urls END,
-  model = CASE WHEN festival_asks.status = 'new' THEN EXCLUDED.model ELSE festival_asks.model END,
-  updated_at = now()`;
+ON CONFLICT (fest_id) DO UPDATE SET asks = festival_asks.asks + 1, updated_at = now()`;
 
 const tokenHash = (token) => createHash('sha256').update(String(token)).digest('hex').slice(0, 32);
 // A crew's lookups today, and its copies for everyone this month.
@@ -187,6 +184,12 @@ export async function countTry(query, id, note) {
 // first answer came back cut off pays for its second call too.
 export async function spendDesk(query, now = new Date()) {
   return (await bumper(query)(buckets(now).month, 'desk-month')) <= ASK_LIMITS.deskMonth;
+}
+
+// Hands one back: a call Google refused (a 404 on the desk's model) bills
+// nothing, so it spends nothing.
+export async function refundDesk(query, now = new Date()) {
+  await query(UNCOUNT_SQL, [buckets(now).month, 'desk-month']);
 }
 
 export async function capsToday(query, now = new Date()) {

@@ -54,13 +54,17 @@ node scripts/festival-asks.mjs check            # DATABASE_URL, GEMINI_API_KEY
 node scripts/festival-asks.mjs settle <id> published <PR link>
 ```
 
-`check` looks each one up again on its own, and adds it with the command
-above only when the two agree (name, year, place, first day within three
-days), its own site answers (never a ticket or listings site), it starts in
+`check` looks each one up again on its own (the lineup alone), and adds it
+with the command above only when the two agree (name, year, place, and dates:
+a first day within three days when the crew's copy has one, otherwise the
+months its dates name), its own site answers (never a ticket or listings site), it starts in
 the next 18 months, the list doesn't have it, and its name is clean and
 short (a trailing "Music Festival" comes off; a name still too long is
-refused, to be added by hand with `--name`). It goes on the list under the
-crew's id with the crew's spelling of every act, so their picks carry over.
+refused, to be added by hand with `--name`). It goes on the list with the
+second look's facts (dates, place, time zone, the page to watch), under the
+crew's id and with the crew's spelling of every act, so their picks carry
+over; an act spelled with or without accents is one act. The report names
+acts only the crew's copy had, and set times that came from the crew.
 The rest are refused with the reason, in the table. The adds are committed
 as one data PR, and each is settled as published with its link.
 

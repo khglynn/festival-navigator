@@ -24,6 +24,16 @@ Newest first. One entry per meaningful unit of work.
   reach the desk's model falls back to the app's.
 - **The app's line** for a copy that couldn't go out now says "this time",
   not "today", since the crew's cap is a month.
+- **What goes public is what was checked** (the gate's second round). A
+  crew's copy rarely has a first day, so its dates were never compared and
+  went out beside the second look's first day; now the months its dates
+  name must agree, and the list takes the second look's dates, place, time
+  zone and watch page, with none of the crew's subtitle, links or notes.
+  Acts match the way a schedule matches a lineup (`nameKey` in
+  `api/_lib/festival-research.mjs`), so "Tiesto" never joins "Tiësto" as a
+  second pick key. The first crew's waiting copy stands; one odd answer is
+  held with a try instead of losing the run's report; the desk asks for the
+  lineup alone; a 404 on its model hands the call back.
 
 ## 2026-12-16 — v125: add yours, the app's part (#127)
 

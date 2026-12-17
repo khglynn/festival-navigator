@@ -10,9 +10,11 @@
 //
 // `check` takes the oldest festivals still waiting (three a run), and for each
 // looks the festival up again on its own (scripts/add-festival.mjs's research,
-// asked also for the festival's own site), then holds the two side by side:
-//   - the same festival: the name, the year, the place, a first day within
-//     three days;
+// asked for the lineup alone and for the festival's own site), then holds
+// the two side by side:
+//   - the same festival: the name, the year, the place, and its dates (a
+//     first day within three days when the crew's copy has one; otherwise
+//     the months the crew's dates name include the second look's first);
 //   - a real one, soon: its own site answers (never a ticket seller or a
 //     listings site; any answer but 404 or 410 counts, and one that can't
 //     be reached counts a try), and it starts between today and 18 months
@@ -20,35 +22,44 @@
 //   - not already listed, a name with nothing on the word list, and a short
 //     name the list can use (shortName).
 // A festival that passes is added with add-festival (its file, its index row,
-// the pick-key freeze, its link picture) under the crew's own id and with the
-// crew's spelling of every act, so the picks a crew already made carry over
-// when the list's copy takes the place of theirs (js/festivals.js mergeCustoms);
-// acts the second look found that the crew's copy lacks are added beside them.
-// A crew's set times stand as the crew approved them; the second look's do
-// not ride along (a later set-times drop is docs/fest-update-runbook.md's job).
+// the pick-key freeze, its link picture): its facts from the second look
+// (forCatalog), under the crew's own id and with the crew's spelling of every
+// act, so the picks a crew already made carry over when the list's copy
+// takes the place of theirs (js/festivals.js mergeCustoms). A crew's set
+// times stand as the crew approved them (a later set-times drop is
+// docs/fest-update-runbook.md's job); they and any act only the crew's copy
+// has are named in the report, for the PR's review.
 // One that fails is settled as refused, with the reason, and so is one the
 // second look can't find at all. A look whose answers came back unusable
-// counts a try; the third settles it as refused. A look stopped by something
+// counts a try, and so does one that breaks some other way (an answer of the
+// wrong shape, a failed write), so one odd festival never loses the run's
+// report; the third try settles it as refused. A look stopped by something
 // that isn't the festival's doing (Gemini failing, or the desk's calls for
 // the month spent: ASK_LIMITS.deskMonth in api/_lib/add-asks.mjs) counts
 // nothing and ends the run; the festival waits for the next one.
 // The second look asks DESK_MODEL (stronger than the app's); a key that
-// can't reach it falls back to the app's model for the run, and says so.
+// can't reach it falls back to the app's model for the run, the refused
+// call handed back, and the report says so (fellBack).
 // The working tree is left with the adds for the job to commit as one PR; the
 // job settles each as published, with the PR's link, once it has opened.
 // Before db/schema.sql is applied (no festival_asks), it does nothing.
 //
 // It prints one JSON report:
-//   { added, refused, held, caps, model, stopped?, missing? }
-// stopped: why the run ended early ('desk' when the month's calls are spent,
-// or the Gemini failure); missing: true when the tables aren't there yet.
+//   { added, refused, held, caps, model, fellBack?, stopped?, missing? }
+// added: [{ id, name, year, asks, waiting, crewOnly, setTimes }], where
+// crewOnly lists acts only the crew's copy had and setTimes says its set
+// times went out as the crew approved them. refused and held: [{ id, why }].
+// fellBack: the desk's model, when the run fell back to the app's. stopped:
+// why the run ended early ('desk' when the month's calls are spent, or the
+// Gemini failure); missing: true when the tables aren't there yet.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { listAsks, settleAsk, countTry, capsToday, pruneCounts, spendDesk, missing } from '../api/_lib/add-asks.mjs';
+import { listAsks, settleAsk, countTry, capsToday, pruneCounts, spendDesk, refundDesk, missing } from '../api/_lib/add-asks.mjs';
 import { matchFestival, nameKey, yearOf } from '../js/festival-match.mjs';
 import { festNameProblems } from '../api/_lib/festival-rules.mjs';
+import { nameKey as actKey } from '../api/_lib/festival-research.mjs';
 import { addFestival, research as catalogResearch, startsOnOf } from './add-festival.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,6 +100,17 @@ export function officialProblem(url) {
   return null;
 }
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+// The months a free-text date names ("Sep 30-Oct 2, 2027" is 9 and 10).
+export function monthsIn(text) {
+  const found = new Set();
+  for (const m of String(text || '').toLowerCase().matchAll(/\b([a-z]{3})[a-z]*\.?/g)) {
+    const i = MONTHS.indexOf(m[1]);
+    if (i !== -1) found.add(i + 1);
+  }
+  return found;
+}
+
 const words = (text) => new Set(nameKey(text).split(' ').filter((w) => w.length > 1 && !/^[a-z]{2}$/.test(w) && !/^\d+$/.test(w)));
 const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
 
@@ -108,6 +130,15 @@ export function problems(crew, fresh, { today, index = [] } = {}) {
   if (!freshStart) why.push('the second look found no first day');
   else {
     if (crewStart && Math.abs(day(crewStart) - day(freshStart)) > 3 * DAY_MS) why.push(`the first day differs (${crewStart} and ${freshStart})`);
+    // A crew's copy rarely carries a first day (the app keeps one only with
+    // set times), so its dates are text: the months it names must include
+    // the second look's first month. The list then takes the second look's
+    // dates whole (forCatalog), never the crew's.
+    if (!crewStart) {
+      const months = monthsIn(crew.dates);
+      const first = Number(freshStart.slice(5, 7));
+      if (months.size && !months.has(first)) why.push(`the dates differ ("${crew.dates}" and ${freshStart})`);
+    }
     if (day(freshStart) < day(today)) why.push('it has already started');
     if (day(freshStart) > day(today) + HORIZON_DAYS * DAY_MS) why.push('it is more than 18 months away');
   }
@@ -120,26 +151,55 @@ export function problems(crew, fresh, { today, index = [] } = {}) {
   return why;
 }
 
-// What goes on the list: the crew's copy (its id, its spelling of every act,
-// its grid), with the second look's first day, zone, days and pages, and any
-// act the crew's copy lacks.
+// What goes on the list. Everything the list states about the festival
+// comes from the second look, the checked answer: its first day and dates,
+// place, zone, the page to watch and its days. The crew's copy gives its id
+// and its spelling of every act (so the picks a crew made carry over), its
+// grid (set times it approved, which the second look isn't asked for), and
+// acts the second look didn't find, which are kept so no pick is stranded
+// and listed in the report (crewOnly) for the PR's review to see. Acts are
+// matched the way the app matches a schedule to a lineup (case, accents,
+// spacing and a billing extra set aside), so "Tiesto" never joins "Tiësto".
+// Nothing else of the crew's rides along: no subtitle, links, activities or
+// notes it wrote.
+// The crew's acts the second look didn't find: kept, and named in the report.
+export function crewOnlyActs(crew, fresh) {
+  const found = new Set((Array.isArray(fresh.artists) ? fresh.artists : []).filter((x) => x && typeof x.name === 'string').map((x) => actKey(x.name)));
+  return (Array.isArray(crew.artists) ? crew.artists : []).map((x) => x && x.name).filter((n) => typeof n === 'string' && !found.has(actKey(n)));
+}
+
+const CREW_KEEPS = ['id', 'name', 'year', 'status', 'artists', 'days', 'dayMeta', 'accent'];
 export function forCatalog(crew, fresh) {
-  const doc = JSON.parse(JSON.stringify(crew));
-  doc.startsOn = startsOnOf(fresh) || startsOnOf(crew);
-  for (const k of ['timezone', 'watchUrl', 'officialUrl']) if (fresh[k] && !doc[k]) doc[k] = fresh[k];
+  const doc = {};
+  for (const k of CREW_KEEPS) if (crew[k] !== undefined) doc[k] = JSON.parse(JSON.stringify(crew[k]));
+  const crewStart = startsOnOf(crew);
+  doc.startsOn = crewStart || startsOnOf(fresh);
+  // A grid's dates are the crew's dayMeta, checked within three days; with
+  // no grid, the dates are the second look's, whole.
+  const dates = crewStart ? (crew.dates || fresh.dates) : (fresh.dates || crew.dates);
+  if (dates) doc.dates = dates;
+  const location = fresh.location || crew.location;
+  if (location) doc.location = location;
+  if (!doc.days) delete doc.dayMeta;
   if (!doc.dayMeta && fresh.dayMeta) doc.dayMeta = fresh.dayMeta;
-  if (!doc.location && fresh.location) doc.location = fresh.location;
-  if (!doc.dates && fresh.dates) doc.dates = fresh.dates;
-  const have = new Set((doc.artists || []).map((x) => String(x.name || '').toLowerCase()));
-  doc.artists = [...(doc.artists || [])];
-  for (const x of fresh.artists || []) {
-    if (x && typeof x.name === 'string' && !have.has(x.name.toLowerCase())) {
-      doc.artists.push({ name: x.name, ...(x.day && !doc.days ? { day: x.day } : {}) });
-      have.add(x.name.toLowerCase());
-    }
+  for (const k of ['timezone', 'watchUrl']) {
+    const v = fresh[k] || (doc.days ? crew[k] : undefined);
+    if (v) doc[k] = v;
   }
-  doc.meta = { ...(crew.meta || {}), note: 'Added for everyone from a crew\'s add (add yours): the crew\'s copy, checked by a second look on its own; acts the second look found that the crew\'s lacked were added.', sources: [...new Set([...(fresh.meta?.sources || []), ...(fresh.officialUrl ? [fresh.officialUrl] : [])])] };
-  delete doc.officialUrl;
+  const seen = new Set((doc.artists || []).map((x) => actKey(String((x && x.name) || ''))));
+  doc.artists = [...(doc.artists || [])];
+  for (const x of Array.isArray(fresh.artists) ? fresh.artists : []) {
+    if (!x || typeof x.name !== 'string' || !x.name.trim()) continue;
+    const key = actKey(x.name);
+    if (seen.has(key)) continue;
+    doc.artists.push({ name: x.name.trim(), ...(x.day && !doc.days && doc.dayMeta ? { day: x.day } : {}) });
+    seen.add(key);
+  }
+  doc.meta = {
+    ...(crew.meta?.researchedAt ? { researchedAt: crew.meta.researchedAt } : {}),
+    note: 'Added for everyone from a crew\'s add (add yours): the festival\'s facts from a second look on its own, the crew\'s spelling of every act; acts the second look found that the crew\'s copy lacked were added.',
+    sources: [...new Set([...(Array.isArray(fresh.meta?.sources) ? fresh.meta.sources : []), ...(fresh.officialUrl ? [fresh.officialUrl] : [])])],
+  };
   const name = shortName(crew.name, fresh.name);
   if (name) doc.name = name;
   return doc;
@@ -180,9 +240,12 @@ async function siteAnswers(url) {
 const sayNo = (out) => String(out || '').split('\n').map((l) => l.trim()).filter(Boolean).join(' ').slice(0, 280);
 
 // The whole look, with every outside thing handed in so the suite can run it.
-// `lookUp(name, { model, spend })` is research's shape (scripts/add-festival.mjs);
-// `model` null means the app's own.
-export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, spend = () => spendDesk(query, now) }) {
+// `lookUp(name, { model, spend, grid })` is research's shape
+// (scripts/add-festival.mjs); `model` null means the app's own, and `grid`
+// is always false: the desk keeps the crew's set times and never the second
+// look's, so it asks for the lineup alone (a shorter answer, cut off less,
+// on a budget of 20 calls a month).
+export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, spend = () => spendDesk(query, now), refund = () => refundDesk(query, now) }) {
   const index = JSON.parse(readFileSync(join(root, 'data', 'festivals', 'index.json'), 'utf8'));
   const report = { added: [], refused: [], held: [], model };
   let asks;
@@ -195,52 +258,57 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
   }
   if (report.caps.hit.includes('desk')) report.stopped = 'desk';
   const scratch = mkdtempSync(join(tmpdir(), 'festival-asks-'));
-  for (const ask of asks) {
+  const STOP = Symbol('stop');
+  const tryAgain = async (id, why) => {
+    const t = await countTry(query, id, why);
+    (t && t.status === 'refused' ? report.refused : report.held).push({ id, why });
+  };
+
+  const lookAt = async (ask) => {
     const id = ask.fest_id;
     const crew = { ...ask.doc, id };
     const name = `${crew.name} ${yearOf(crew.year) ? `20${yearOf(crew.year)}` : ''}`.trim();
     let fresh;
     try {
       try {
-        fresh = await lookUp(name, { model: report.model, spend });
+        fresh = await lookUp(name, { model: report.model, spend, grid: false });
       } catch (e) {
-        // A key that can't reach the desk's model: the app's, for the run.
+        // A key that can't reach the desk's model: the app's, for the rest of
+        // the run, and the refused call handed back (Google bills no 404).
+        // The report says so (fellBack): the second look is then the same
+        // model as the crew's, so the Air's line names it.
         if (e.kind !== 'service' || e.upstream !== 404 || report.model === null) throw e;
+        await refund();
+        report.fellBack = report.model;
         report.model = null;
-        fresh = await lookUp(name, { model: null, spend });
+        fresh = await lookUp(name, { model: null, spend, grid: false });
       }
     } catch (e) {
       const why = String(e.message || e).slice(0, 200);
       if (e.kind === 'notFound') {
         await settleAsk(query, id, 'refused', `the second look couldn't find it: ${why}`);
         report.refused.push({ id, why });
-        continue;
+        return null;
       }
-      if (e.kind === 'unusable') {
-        const t = await countTry(query, id, `the second look failed: ${why}`);
-        (t && t.status === 'refused' ? report.refused : report.held).push({ id, why });
-        continue;
-      }
+      if (e.kind === 'unusable') return tryAgain(id, `the second look failed: ${why}`);
+      if (e.kind !== 'service' && e.kind !== 'capped') throw e;
       // Not the festival's doing: it waits, untouched, and the run ends.
       report.held.push({ id, why });
       report.stopped = e.kind === 'capped' ? 'desk' : why;
-      break;
+      return STOP;
     }
-    const why = problems(crew, fresh || {}, { today, index });
+    if (!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) return tryAgain(id, 'the second look answered something that is not a festival');
+    const why = problems(crew, fresh, { today, index });
     if (!why.length && !shortName(crew.name, fresh.name)) why.push(`its name ("${crew.name}") needs shortening by hand: the list's names are at most 20 characters, never ending in "Festival"`);
     if (!why.length) {
       const site = await answers(fresh.officialUrl);
-      if (site === null) {
-        const t = await countTry(query, id, `its site (${fresh.officialUrl}) couldn't be reached`);
-        (t && t.status === 'refused' ? report.refused : report.held).push({ id, why: `its site (${fresh.officialUrl}) couldn't be reached` });
-        continue;
-      }
+      if (site === null) return tryAgain(id, `its site (${fresh.officialUrl}) couldn't be reached`);
       if (!site) why.push(`its site (${fresh.officialUrl}) says the page is gone`);
     }
     if (why.length) {
       await settleAsk(query, id, 'refused', why.join('; '));
       report.refused.push({ id, why: why.join('; ') });
-      continue;
+      return null;
     }
     const file = join(scratch, `${id}.json`);
     const doc = forCatalog(crew, fresh);
@@ -251,13 +319,34 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
       // add-festival puts every file back when it says no.
       await settleAsk(query, id, 'refused', `add-festival said no: ${sayNo(out)}`);
       report.refused.push({ id, why: sayNo(out) });
+      return null;
+    }
+    report.added.push({
+      id, name: doc.name, year: doc.year, asks: ask.asks, waiting: doc.artists.length === 0,
+      // For the PR and its line: what went out on the crew's word alone.
+      crewOnly: crewOnlyActs(crew, fresh), setTimes: Boolean(doc.days && Object.keys(doc.days).length),
+    });
+    index.push({ id, name: doc.name, year: doc.year, status: doc.status });
+    return null;
+  };
+
+  for (const ask of asks) {
+    let step;
+    try {
+      step = await lookAt(ask);
+    } catch (e) {
+      // Something odd about this one (an answer of the wrong shape, a write
+      // that failed): it waits with a try counted, and the run goes on, so
+      // the report of what was already added still prints.
+      const why = `the desk's look broke: ${String(e.message || e).slice(0, 160)}`;
+      try { await countTry(query, ask.fest_id, why); } catch { /* the report still says */ }
+      report.held.push({ id: ask.fest_id, why });
       continue;
     }
-    report.added.push({ id, name: doc.name, year: doc.year, asks: ask.asks, waiting: doc.artists.length === 0 });
-    index.push({ id, name: doc.name, year: doc.year, status: doc.status });
+    if (step === STOP) break;
   }
-  report.caps = await capsToday(query, now);
-  await pruneCounts(query, now);
+  try { report.caps = await capsToday(query, now); } catch { /* the opening read stands */ }
+  try { await pruneCounts(query, now); } catch { /* next run prunes */ }
   return report;
 }
 

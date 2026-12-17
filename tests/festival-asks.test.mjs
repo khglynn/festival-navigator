@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { PGlite } from '@electric-sql/pglite';
 import { shareFestival, settleAsk, listAsks, capsToday, buckets, ASK_LIMITS, DESK_MAX_TRIES } from '../api/_lib/add-asks.mjs';
-import { check, problems, forCatalog, officialProblem, shortName } from '../scripts/festival-asks.mjs';
+import { check, problems, forCatalog, crewOnlyActs, officialProblem, shortName } from '../scripts/festival-asks.mjs';
 
 let db;
 const query = (text, params) => db.query(text, params);
@@ -55,6 +55,35 @@ test('each way a second look can disagree is named', () => {
   assert.match(p({}, { officialUrl: undefined }), /no site of its own/);
   assert.match(p({}, {}, [{ id: 'x', name: 'Shaky Knees', year: "'27", status: 'lineup' }]), /already has Shaky Knees/);
   assert.match(p({ name: 'Shit Fest' }, { name: 'Shit Fest' }), /word list/);
+  // A crew's copy with no first day of its own (the usual case) is held to
+  // the months its dates name.
+  assert.match(p({ dates: 'Sep 18-20, 2027' }, {}), /the dates differ/);
+  assert.equal(p({ dates: 'Apr 30 - May 2, 2027' }, { startsOn: '2027-04-30' }), '');
+  assert.equal(p({ dates: 'TBA' }, {}), '', 'dates with no month say nothing either way');
+});
+
+test('the list states the second look\'s facts, never the crew\'s unchecked ones', () => {
+  const doc = forCatalog(
+    crewCopy({ dates: 'May 2027', location: 'Atlanta', timezone: 'Europe/Paris', watchUrl: 'https://evil.example/', subtitle: 'Best fest', locationUrl: 'https://evil.example/map', activities: { Sat: [] }, meta: { researchedAt: '2026-12-15', note: 'mine' } }),
+    secondLook({ dates: 'May 7-9, 2027', watchUrl: 'https://www.shakykneesfestival.com/lineup' }),
+  );
+  assert.equal(doc.dates, 'May 7-9, 2027', 'the dates come with the first day they were checked against');
+  assert.equal(doc.startsOn, '2027-05-07');
+  assert.equal(doc.location, 'Central Park, Atlanta, Georgia');
+  assert.equal(doc.timezone, 'America/New_York');
+  assert.equal(doc.watchUrl, 'https://www.shakykneesfestival.com/lineup');
+  for (const k of ['subtitle', 'locationUrl', 'activities']) assert.equal(doc[k], undefined, k);
+  assert.equal(doc.meta.researchedAt, '2026-12-15');
+  assert.doesNotMatch(doc.meta.note, /mine/);
+});
+
+test('an act spelled with and without accents, or with a billing extra, is one act', () => {
+  const doc = forCatalog(
+    crewCopy({ artists: [{ name: 'Tiësto' }, { name: 'RÜFÜS DU SOL' }, { name: 'Sabrina Carpenter' }] }),
+    secondLook({ artists: [{ name: 'Tiesto' }, { name: 'Rufus Du Sol' }, { name: 'Sabrina Carpenter (DJ Set)' }, { name: 'Phoenix' }] }),
+  );
+  assert.deepEqual(doc.artists.map((a) => a.name), ['Tiësto', 'RÜFÜS DU SOL', 'Sabrina Carpenter', 'Phoenix']);
+  assert.deepEqual(crewOnlyActs(crewCopy({ artists: [{ name: 'Tiësto' }, { name: 'Made Up Act' }] }), secondLook({ artists: [{ name: 'Tiesto' }] })), ['Made Up Act']);
 });
 
 test('a site counts as its own unless a ticket or listings site holds it', () => {
@@ -192,18 +221,40 @@ test('Gemini failing is not the festival\'s doing: no try, the run ends, and it 
   assert.equal((await listAsks(query, 10)).length, 2);
 });
 
-test('a key that can\'t reach the desk\'s model falls back to the app\'s for the run', async () => {
+test('a key that can\'t reach the desk\'s model falls back to the app\'s for the run, hands the call back, and says so', async () => {
   await reset();
   await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   const asked = [];
-  const report = await run(async (name, { model }) => {
-    asked.push(model);
+  const report = await run(async (name, { model, spend, grid }) => {
+    asked.push([model, grid]);
+    assert.equal(await spend(), true);
     if (model) throw failure('service', 'research failed: Gemini request failed: 404', { upstream: 404 });
     return secondLook();
   });
-  assert.deepEqual(asked, ['gemini-4-neon', null]);
+  assert.deepEqual(asked, [['gemini-4-neon', false], [null, false]], 'the lineup alone, both times');
   assert.equal(report.model, null);
+  assert.equal(report.fellBack, 'gemini-4-neon');
+  assert.equal(report.caps.deskMonth, 1, 'the 404 cost nothing');
   assert.deepEqual(report.added.map((a) => a.id), ['shaky-knees-2027']);
+});
+
+test('one odd answer is held with a try and the run goes on, so the report still prints', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy({ id: 'odd-fest-2027', name: 'Odd Fest' }), [], 'm', NOW);
+  await new Promise((r) => setTimeout(r, 5));
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  const report = await run(async (name) => (name.startsWith('Odd')
+    ? secondLook({ name: 'Odd Fest', artists: { not: 'a list' }, location: 'Atlanta' })
+    : secondLook()), async (argv) => {
+    if (argv[1].includes('odd-fest')) throw new Error('boom');
+    return { code: 0, out: 'ok' };
+  });
+  assert.deepEqual(report.held.map((h) => h.id), ['odd-fest-2027']);
+  assert.match(report.held[0].why, /broke: boom/);
+  assert.deepEqual(report.added.map((a) => a.id), ['shaky-knees-2027']);
+  assert.deepEqual(report.added[0].crewOnly, [], 'every act the crew had was found again');
+  assert.equal(report.added[0].setTimes, false);
+  assert.equal((await db.query("SELECT tries FROM festival_asks WHERE fest_id = 'odd-fest-2027'")).rows[0].tries, 1);
 });
 
 test('the desk\'s month of calls is a hard stop: spent before a look, or in the middle of one', async () => {
@@ -260,6 +311,9 @@ test('research says which kind of failure it was, asks spend before every call, 
     assert.equal(await kindOf(research('X Fest')), 'notFound');
     replies = [answer(200, 'no json'), answer(200, 'still none')];
     assert.equal(await kindOf(research('X Fest')), 'unusable');
+    replies = [answer(200, 'no json')];
+    assert.equal(await kindOf(research('X Fest', '', { grid: false })), 'unusable', 'the lineup alone: one ask, not two');
+    assert.equal(replies.length, 0);
     let spent = 0;
     replies = [answer(200, 'cut off')];
     assert.equal(await kindOf(research('X Fest', '', { spend: async () => ++spent <= 1 })), 'capped', 'the second call found the month spent');

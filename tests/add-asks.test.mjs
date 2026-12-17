@@ -73,7 +73,8 @@ test('a festival shared twice is one row with a count, and carries no crew or pe
   assert.equal(rows.length, 1);
   assert.equal(rows[0].asks, 2);
   assert.equal(rows[0].status, 'new');
-  assert.equal(rows[0].doc.dates, 'May 2027', 'an unsettled ask keeps the latest research');
+  assert.equal(rows[0].doc.dates, undefined, 'the first crew\'s copy stands');
+  assert.equal(rows[0].model, 'gemini-x');
   const columns = (await db.query("SELECT column_name FROM information_schema.columns WHERE table_name = 'festival_asks'")).rows.map((r) => r.column_name);
   for (const who of ['token', 'created_by', 'person']) assert.ok(!columns.includes(who), `festival_asks has no ${who} column`);
 });
