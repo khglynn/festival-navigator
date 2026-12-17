@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { CITIES } from '../scripts/season-cities.mjs';
 import {
   venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow, mergeShows,
+  isAddOn, NOT_MUSIC, tidyHeadliner,
 } from '../scripts/season-feed.mjs';
 import { placeOf } from '../scripts/season-alert.mjs';
 import { seasonLead, seasonNeighbours, seasonOrder } from '../js/v3/events.js';
@@ -194,4 +195,39 @@ test('Home and Settings list a crew\'s seasons city by city too, as the add list
   const pairs = landingPairs(crews, (t) => docs[t], ROWS, { now: NOW });
   assert.deepEqual(pairs.map((p) => p.fid),
     ['austin-winter-2027', 'austin-spring-2027', 'austin-summer-2027', 'dfw-winter-2027', 'dfw-spring-2027', 'dfw-summer-2027']);
+});
+
+// DFW's first run (review of #130): Ticketmaster lists each Ariat Arena night
+// twice, the show and its suite upsell, and the upsell's name became the act.
+const tmListing = (id, name, acts, more = {}) => ticketmasterShow({
+  id, name, dates: { start: { localDate: '2027-03-15', localTime: '19:30:00' } },
+  _embedded: { venues: [{ name: 'Ariat Arena', city: { name: 'Fort Worth' }, state: { stateCode: 'TX' } }], attractions: acts.map((n) => ({ name: n })) },
+  ...more,
+}, CITIES.dfw, false);
+test('a ticket add-on is never a show, and a second Ticketmaster listing never renames the first', () => {
+  const real = tmListing('real', '97.1 The Eagle Presents Greta Van Fleet: Into The Beginning Tour', ['Greta Van Fleet', 'The Kooks', 'Luna Li']);
+  const suite = tmListing('suite', '97.1 The Eagle Presents Greta Van Fleet: Into The Beginning Tour', ['Ariat Arena Suites', 'The Kooks', 'Luna Li']);
+  assert.equal(isAddOn(real), false);
+  assert.equal(isAddOn(suite), true, 'a first act named "… Suites" is the upsell');
+  for (const title of ['Suites: New Order', '2027 Live Nation Lawn Pass - Dos Equis Pavilion', "RuPaul's Drag Race VIP M&G Upgrade", 'Parking: Riley Green']) assert.equal(isAddOn({ title, headliner: title }), true, title);
+  for (const title of ["Ballet Afrique presents Duke Ellington's The Nutcracker Suite", 'Tank - The Experience Tour', 'Suite: Judy Blue Eyes']) assert.equal(isAddOn({ title, headliner: title }), false, title);
+  // Even if one slips past the filter, the first listing keeps the name and its id.
+  const [one, ...rest] = mergeShows([real, suite]);
+  assert.equal(rest.length, 0);
+  assert.equal(one.headliner, 'Greta Van Fleet');
+  assert.equal(one.tmName, undefined, 'no second Ticketmaster name');
+  assert.equal(one.sources.ticketmaster, 'real');
+  // A Ticketmaster listing joining another source's show still lends its name.
+  const do512 = { source: 'do512', id: 'd', date: real.date, venue: real.venue, time: '7:30 PM', title: 'GRETA VAN FLEET', headliner: 'GRETA VAN FLEET', with: [] };
+  assert.equal(mergeShows([real, do512])[0].tmName, 'Greta Van Fleet');
+});
+
+test('stand-up from the theatre search reads as comedy by its own genre, and mangled quote bytes are mended', () => {
+  const comic = tmListing('c', 'Sommore Â\u0080\u009cThe Chandelier Experienceâ\u0080\u009d', ['Sommore'], { classifications: [{ segment: { name: 'Arts & Theatre' }, genre: { name: 'Comedy' }, subGenre: { name: 'Comedy' } }] });
+  assert.equal(comic.title, 'Sommore “The Chandelier Experience”');
+  assert.equal(NOT_MUSIC.test(`${comic.title} ${comic.headliner} ${comic.kindOf}`), true);
+  const band = tmListing('b', 'Greta Van Fleet', ['Greta Van Fleet'], { classifications: [{ segment: { name: 'Music' }, genre: { name: 'Rock' }, subGenre: { name: 'Undefined' } }] });
+  assert.equal(band.kindOf, 'Rock');
+  assert.equal(NOT_MUSIC.test(`${band.title} ${band.headliner} ${band.kindOf}`), false);
+  assert.equal(tidyHeadliner('Rawayana - ¿Dónde Es El After?'), 'Rawayana - ¿Dónde Es El After?', 'real accents stay');
 });
