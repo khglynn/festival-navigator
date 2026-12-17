@@ -169,27 +169,30 @@ Also include, at the top level: "startsOn": "<YYYY-MM-DD, the festival's first d
 
 // `extra` asks for more at the top level (scripts/festival-asks.mjs adds the
 // festival's own site, which it checks before adding one for everyone).
-// The desk also hands in `model` (its stronger one), `spend`, asked before
-// each Gemini call and answering false once its month's calls are spent, and
-// `grid: false`, to ask for the lineup alone (it never keeps a grid).
+// The desk also hands in `model` (its stronger one), `gemini`, its metered
+// call (api/_lib/gemini-spend.mjs; it answers `stopped` once the desk's
+// share of the month is spent), and `grid: false`, to ask for the lineup
+// alone (it never keeps a grid). Run by hand, research calls Gemini
+// directly: the meter needs the database.
 // A failure says which kind it is (`err.kind`), since the desk treats them
 // differently: 'notFound' (the festival isn't there: refuse it), 'unusable'
 // (two answers with no usable JSON: count a try), 'service' (Gemini failed,
-// `err.upstream` its HTTP status: nothing to do with the festival), 'capped'.
+// `err.upstream` its HTTP status: nothing to do with the festival), 'capped'
+// (the month's Gemini money is spent).
 const failed = (kind, message, more = {}) => Object.assign(new Error(message), { kind, ...more });
-export async function research(name, extra = '', { model, spend, grid: wantGrid = true } = {}) {
+export async function research(name, extra = '', { model, gemini, grid: wantGrid = true } = {}) {
   if (!process.env.GEMINI_API_KEY) throw failed('service', 'research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
-  const { callGemini } = await import('../api/_lib/guard.mjs');
+  const call = gemini || (await import('../api/_lib/guard.mjs')).callGemini;
   for (const grid of wantGrid ? [true, false] : [false]) {
-    if (spend && !(await spend())) throw failed('capped', "the desk's lookups for this month are spent");
     let result;
     // A call that never got an answer (the network down, a timeout) is
     // Gemini failing too, never the festival's doing.
     try {
-      result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true, ...(model ? { model } : {}) });
+      result = await call(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true, ...(model ? { model } : {}) });
     } catch (e) {
       throw failed('service', `research failed: ${e.message || e}`);
     }
+    if (result.stopped) throw failed('capped', result.error);
     if (result.error) throw failed('service', `research failed: ${result.error}`, { upstream: result.upstream });
     const candidate = extractJson(result.text);
     if (!candidate) continue;

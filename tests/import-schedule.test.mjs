@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  makeImportHandler, imageFrom, sniffImage, shapeRead, MAX_IMAGE_BYTES, READ_SCHEMA,
+  makeImportHandler, readWithGemini, imageFrom, sniffImage, shapeRead, MAX_IMAGE_BYTES, READ_SCHEMA,
 } from '../api/import-schedule.js';
 import { callGemini } from '../api/_lib/guard.mjs';
 
@@ -214,7 +214,10 @@ test('callGemini: an image goes first as inline data, and a schema asks for stri
 });
 
 test('the default reader: the model through callGemini, shaped on the way out; a model error is a 502', async () => {
-  const handler = makeImportHandler({ crewExists: async () => true });
+  // The store the dollar meter counts in (tests/gemini-spend.test.mjs runs the
+  // real one): a month with nothing spent.
+  const store = async (text) => (/^\s*SELECT/.test(text) ? [] : [{ n: 1 }]);
+  const handler = makeImportHandler({ crewExists: async () => true, readImage: (image) => readWithGemini(image, store) });
   const origFetch = globalThis.fetch;
   const origKey = process.env.GEMINI_API_KEY;
   process.env.GEMINI_API_KEY = 'test-key';

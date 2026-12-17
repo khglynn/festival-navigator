@@ -91,26 +91,32 @@ CREATE TABLE IF NOT EXISTS festival_asks (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- How many lookups a crew (crew:, keyed by a hash of its token, never the
--- token) and the whole app have spent in a day or a month (the add's limits);
--- how many copies for everyone were kept today (share-day) and by each crew
--- this month (share:, the same hash); and the desk's Gemini calls this month
--- (desk-month). Limits and why: api/_lib/add-asks.mjs.
+-- How many lookups a crew made today (crew:, keyed by a hash of its token,
+-- never the token); how many copies for everyone were kept today
+-- (share-day) and by each crew this month (share:, the same hash); and what
+-- the app spent on Gemini this month (spend-*: dollars in millionths, calls,
+-- searches, and whether the $20 and $50 messages went out). Limits and why:
+-- api/_lib/add-asks.mjs and api/_lib/gemini-spend.mjs.
 CREATE TABLE IF NOT EXISTS ask_counts (
   bucket DATE NOT NULL,
   key TEXT NOT NULL CONSTRAINT ask_counts_key_check
-    CHECK (key ~ '^(app-day|app-month|share-day|desk-month|(crew|share):[0-9a-f]{32})$'),
+    CHECK (key ~ '^(app-day|app-month|desk-month|share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$'),
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (bucket, key)
 );
--- The desk's keys (share:, desk-month) came a day after the table
--- (2026-12-17); re-applied here so a table made with the narrower CHECK
--- takes them too. Drop-then-add in one block, safely re-runnable (the
--- persons_pid_mig pattern above).
+-- The keys changed after the table was made (2026-12-17: the desk's share:,
+-- then dollars in place of the app's and desk's call counts), so the CHECK is
+-- re-applied for a table made with an older one. Drop-then-add in one block,
+-- safely re-runnable (the persons_pid_mig pattern above). It only ever
+-- widens: app-day, app-month and desk-month are retired (no code writes
+-- them) but still allowed, so this file can go to the live database before
+-- the code that needs spend-* is deployed, without refusing the code still
+-- running. Narrowing them out is a later release's (review by 2027-02-01,
+-- once the 40-day prune has let their rows go).
 DO $ask_counts_key_mig$ BEGIN
   ALTER TABLE ask_counts DROP CONSTRAINT IF EXISTS ask_counts_key_check;
   ALTER TABLE ask_counts ADD CONSTRAINT ask_counts_key_check
-    CHECK (key ~ '^(app-day|app-month|share-day|desk-month|(crew|share):[0-9a-f]{32})$');
+    CHECK (key ~ '^(app-day|app-month|desk-month|share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$');
 END $ask_counts_key_mig$;
 
 -- Spotify allowlist requests (the recordOS-style Slack flow, api/access.js).

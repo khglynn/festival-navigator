@@ -114,6 +114,7 @@ const ERRORS = {
   crew: 'Open your crew’s link first',
   slow: 'Too slow — tap to retry',
   busy: 'Busy — tap to retry',
+  off: 'Reading is off until the 1st',
   failed: 'Couldn’t read — tap to retry',
 };
 // `signal`: the sheet's own — its close cancels the upload mid-flight.
@@ -152,7 +153,9 @@ export async function readImage(file, token, { fetchImpl = (...a) => fetch(...a)
     if (res.status === 413) return { error: 'big' };
     if (res.status === 400) return { error: 'decode' };
     if (res.status === 401) return { error: 'crew' };
-    if (res.status === 429) return { error: 'busy' };
+    // `stopped`: the month's Gemini money is spent (api/_lib/gemini-spend.mjs),
+    // so a retry can't help until the 1st.
+    if (res.status === 429) return { error: body && body.stopped ? 'off' : 'busy' };
     return { error: 'failed' };
   } catch (e) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return { error: 'offline' };
