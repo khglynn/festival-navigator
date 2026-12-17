@@ -2,6 +2,45 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-17 — v126: add yours, the desk's half
+
+- **What.** `scripts/festival-asks.mjs check` looks a crew's festival up
+  again on its own with a stronger model, adds it for everyone with
+  add-festival when the two agree, refuses it with the reason when they
+  don't; `settle` marks it published once Gabby's job has opened the PR.
+  Written on branch `gabby/fest-add-desk` before #127's last round and
+  replayed onto main after its merge.
+- **The #127 review's finding 4, closed.** Each copy for everyone costs a
+  second look, and the app took 30 a day (about 900 a month) with no
+  per-crew limit. Now the desk spends at most 20 Gemini calls a month
+  (`desk-month`, about $4 at worst on `gemini-4-neon`), and a crew sends
+  at most three festivals for everyone a month (`share:<hash>`), so one
+  crew can't fill the month. Both are keys in `ask_counts`, whose CHECK
+  `db/schema.sql` now widens in a re-runnable block.
+- **Failures sorted by whose they are.** Research says which kind it hit:
+  a festival it can't find is refused at once (no three paid retries); an
+  unusable answer counts a try; Gemini failing or the month spent ends
+  the run with nothing counted against the festival. A key that can't
+  reach the desk's model falls back to the app's.
+- **The app's line** for a copy that couldn't go out now says "this time",
+  not "today", since the crew's cap is a month.
+- **What goes public is what was checked** (the gate's second round). A
+  crew's copy rarely has a first day, so its dates were never compared and
+  went out beside the second look's first day; now the months its dates
+  name must agree, and the list takes the second look's dates, place, time
+  zone and watch page, with none of the crew's subtitle, links or notes.
+  Acts match the way a schedule matches a lineup (`nameKey` in
+  `api/_lib/festival-research.mjs`), so "Tiesto" never joins "Tiësto" as a
+  second pick key. The first crew's waiting copy stands; one odd answer is
+  held with a try instead of losing the run's report; the desk asks for the
+  lineup alone; a 404 on its model hands the call back.
+- **Third round (Codex):** choosing between the crew's date text and the
+  second look's let a wrong one through twice, so that choice is gone: the
+  printed dates must name the checked first day (`datesFor`), or are written
+  from it ("Starts May 21, 2027"). A network or database outage ends the run
+  with no try counted, like a Gemini failure, and a festival refused on its
+  last try is reported refused.
+
 ## 2026-12-16 — v125: add yours, the app's part (#127)
 
 - **What.** Kevin's Go on "add yours" (`claude-plans/2026-12-16-add-yours/`):

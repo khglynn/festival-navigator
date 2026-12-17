@@ -8,7 +8,8 @@
 //          gate; this endpoint reads untrusted web content, so LLM output is
 //          data only, schema-validated, never executed or trusted).
 //       A lookup spends against the durable limits in _lib/add-asks.mjs
-//       (three per crew a day; 30 Gemini calls a day and 120 a month for the app).
+//       (three per crew a day; 30 Gemini calls a day and 120 a month for the
+//       app); a copy for everyone, against three per crew a month and 30 a day.
 //   POST /api/festival-add?t=<token>  {confirm: true, festival: {...}, sources?: [], share?: true}
 //       -> re-validates server-side, upserts into custom_festivals keyed
 //          (token, fest id). Idempotent; retries safe. With share, a copy
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
       // write, so a failure there never takes the save back.
       let shared = false;
       if (body.share === true) {
-        try { shared = await shareFestival((text, params) => sql.query(text, params), fest, sources, GEMINI_MODEL); } catch (err) { console.error('festival-add share error:', err); }
+        try { shared = await shareFestival((text, params) => sql.query(text, params), token, fest, sources, GEMINI_MODEL); } catch (err) { console.error('festival-add share error:', err); }
       }
       return res.status(200).json({ saved: true, id: fest.id, shared });
     }

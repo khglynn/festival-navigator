@@ -1,6 +1,7 @@
 # Adding a festival
 
-*Updated 2026-12-13 — the add draws the festival's link preview (step 4).
+*Updated 2026-12-16 — a festival a crew added for everyone (below).
+2026-12-13 — the add draws the festival's link preview (step 4).
 2026-10-03 — a festival's `name` is short and tight: the name
 people say, never the poster's title (below). 2026-09-25 — a section can read by time (`layout: "by-time"` in its
 `dayMeta`, below) and a card can say its part of town (`area`). 2026-09-23 — a
@@ -39,6 +40,42 @@ its next open with no reload strip. That is the whole cost of a festival.
   drop below (`docs/fest-update-runbook.md`).
 - **The candidate's `name` must already be short and tight** (below), and it
   needs a first day: `startsOn`, or dated `dayMeta`.
+
+## A festival a crew added for everyone (add yours, 2026-12-16)
+
+A crew that adds a festival in Settings leaves "Add it for everyone" ticked
+or not; a ticked one waits in the database (`festival_asks`, the festival
+alone). A job of Gabby's on the Air will run these in its own checkout,
+once its step in `gabby-fest-upkeep` is built (NOW.md, item 10); until then
+they can be run by hand:
+
+```
+node scripts/festival-asks.mjs check            # DATABASE_URL, GEMINI_API_KEY
+node scripts/festival-asks.mjs settle <id> published <PR link>
+```
+
+`check` looks each one up again on its own (the lineup alone), and adds it
+with the command above only when the two agree (name, year, place, and dates:
+a first day within three days when the crew's copy has one, otherwise the
+months its dates name), its own site answers (never a ticket or listings site), it starts in
+the next 18 months, the list doesn't have it, and its name is clean and
+short (a trailing "Music Festival" comes off; a name still too long is
+refused, to be added by hand with `--name`). It goes on the list with the
+second look's facts (place, time zone, the page to watch, and dates that
+agree with its first day, or "Starts May 21, 2027" when no text does), under the
+crew's id and with the crew's spelling of every act, so their picks carry
+over; an act spelled with or without accents is one act. The report names
+acts only the crew's copy had, and set times that came from the crew.
+The rest are refused with the reason, in the table. The adds are committed
+as one data PR, and each is settled as published with its link.
+
+What it costs is capped in the database (`api/_lib/add-asks.mjs`): the
+second look asks a stronger model (`gemini-4-neon`, or `DESK_GEMINI_MODEL`)
+for at most 20 Gemini calls a month, and a crew sends at most three
+festivals for everyone a month. When the month's calls are spent, or Gemini,
+the network or the database fails, the run stops with nothing counted and the rest wait for the next one; the report says
+which (`stopped`). Before `db/schema.sql` is applied it does nothing
+(`missing: true`).
 
 The rest of this page is what the command writes, for reading a file or
 fixing one by hand.
