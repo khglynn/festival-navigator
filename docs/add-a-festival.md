@@ -45,7 +45,9 @@ its next open with no reload strip. That is the whole cost of a festival.
 
 A crew that adds a festival in Settings leaves "Add it for everyone" ticked
 or not; a ticked one waits in the database (`festival_asks`, the festival
-alone). Gabby's job on the Air runs, in its own checkout:
+alone). A job of Gabby's on the Air will run these in its own checkout,
+once its step in `gabby-fest-upkeep` is built (NOW.md, item 10); until then
+they can be run by hand:
 
 ```
 node scripts/festival-asks.mjs check            # DATABASE_URL, GEMINI_API_KEY
@@ -55,10 +57,12 @@ node scripts/festival-asks.mjs settle <id> published <PR link>
 `check` looks each one up again on its own, and adds it with the command
 above only when the two agree (name, year, place, first day within three
 days), its own site answers (never a ticket or listings site), it starts in
-the next 18 months, the list doesn't have it, and its name is clean. It goes
-on the list under the crew's id with the crew's spelling of every act, so
-their picks carry over. The rest are refused with the reason, in the table.
-The job commits the adds as one data PR and settles each as published.
+the next 18 months, the list doesn't have it, and its name is clean and
+short (a trailing "Music Festival" comes off; a name still too long is
+refused, to be added by hand with `--name`). It goes on the list under the
+crew's id with the crew's spelling of every act, so their picks carry over.
+The rest are refused with the reason, in the table. The adds are committed
+as one data PR, and each is settled as published with its link.
 
 What it costs is capped in the database (`api/_lib/add-asks.mjs`): the
 second look asks a stronger model (`gemini-4-neon`, or `DESK_GEMINI_MODEL`)

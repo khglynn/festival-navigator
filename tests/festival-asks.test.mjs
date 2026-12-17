@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { PGlite } from '@electric-sql/pglite';
 import { shareFestival, settleAsk, listAsks, capsToday, buckets, ASK_LIMITS, DESK_MAX_TRIES } from '../api/_lib/add-asks.mjs';
-import { check, problems, forCatalog, officialProblem } from '../scripts/festival-asks.mjs';
+import { check, problems, forCatalog, officialProblem, shortName } from '../scripts/festival-asks.mjs';
 
 let db;
 const query = (text, params) => db.query(text, params);
@@ -120,15 +120,44 @@ test('a second look whose answers are unusable counts a try, and the last allowe
   assert.equal((await listAsks(query, 10)).length, 0);
 });
 
-test('a site that doesn\'t answer, or an add the validator refuses, is refused and leaves nothing waiting', async () => {
+test('a site that says its page is gone, or an add the validator refuses, is refused with the whole reason', async () => {
   await reset();
   await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   let report = await run(async () => secondLook(), undefined, async () => false);
-  assert.match(report.refused[0].why, /didn't answer/);
+  assert.match(report.refused[0].why, /page is gone/);
   await reset();
   await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
-  report = await run(async () => secondLook(), async () => ({ code: 1, out: '❌ bad grid\nmore' }));
-  assert.match(report.refused[0].why, /bad grid/);
+  // add-festival's own shape: a header, then the reasons on the lines below.
+  report = await run(async () => secondLook(), async () => ({ code: 1, out: 'shaky-knees-2027: not added —\n  grid day "Sat" has no dayMeta\n  watchUrl must be an https URL' }));
+  assert.match(report.refused[0].why, /not added — grid day "Sat" has no dayMeta watchUrl must be/);
+  assert.match((await db.query('SELECT note FROM festival_asks')).rows[0].note, /has no dayMeta/);
+});
+
+test('a site that can\'t be reached counts a try rather than refusing', async () => {
+  await reset();
+  await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
+  const report = await run(async () => secondLook(), undefined, async () => null);
+  assert.deepEqual(report.held.map((h) => h.id), ['shaky-knees-2027']);
+  assert.equal((await db.query('SELECT tries, status FROM festival_asks')).rows[0].tries, 1);
+});
+
+test('a name the list can\'t use is shortened, or refused to be named by hand', async () => {
+  assert.equal(shortName('Shaky Knees Music Festival', 'x'), 'Shaky Knees');
+  assert.equal(shortName('Bonnaroo Music & Arts Festival', 'x'), 'Bonnaroo');
+  assert.equal(shortName('Electric Forest Festival', 'x'), 'Electric Forest');
+  assert.equal(shortName('Lightning in a Bottle', 'LIB'), 'LIB', 'the second look\'s name when the crew\'s is too long');
+  assert.equal(shortName('Shaky Knees', 'whatever'), 'Shaky Knees', 'a name that fits stands');
+  assert.equal(shortName('Electric Daisy Carnival Las Vegas', 'Electric Daisy Carnival'), null);
+  await reset();
+  await shareFestival(query, CREW, crewCopy({ name: 'Shaky Knees Music Festival' }), [], 'm', NOW);
+  let added;
+  await run(async () => secondLook(), async (argv) => { added = JSON.parse(readFileSync(argv[1], 'utf8')); return { code: 0, out: 'ok' }; });
+  assert.equal(added.name, 'Shaky Knees');
+  assert.equal(added.id, 'shaky-knees-2027', 'the id, and so the picks, stand');
+  await reset();
+  await shareFestival(query, CREW, crewCopy({ name: 'Shaky Knees Atlanta Weekender' }), [], 'm', NOW);
+  const report = await run(async () => secondLook({ name: 'Shaky Knees Atlanta Weekender' }));
+  assert.match(report.refused[0]?.why || '', /needs shortening by hand/);
 });
 
 test('the report says when a cap was hit, and old counts go', async () => {

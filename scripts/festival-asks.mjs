@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The desk's look at festivals crews added "for everyone" (add yours,
-// 2026-12-16; claude-plans/2026-12-16-add-yours/README.md). Run on the Air by
-// gabby-fest-upkeep, in its own checkout, the way it runs the season feed:
+// 2026-12-16; claude-plans/2026-12-16-add-yours/README.md). Meant to run on
+// the Air from gabby-fest-upkeep, in its own checkout, the way it runs the
+// season feed; that step is the next part, not built yet (NOW.md item 10):
 //
 //   node scripts/festival-asks.mjs check [--limit N]
 //       needs DATABASE_URL (festival_asks) and GEMINI_API_KEY (the second look)
@@ -13,8 +14,11 @@
 //   - the same festival: the name, the year, the place, a first day within
 //     three days;
 //   - a real one, soon: its own site answers (never a ticket seller or a
-//     listings site), and it starts between today and 18 months from now;
-//   - not already listed, and a name with nothing on the word list.
+//     listings site; any answer but 404 or 410 counts, and one that can't
+//     be reached counts a try), and it starts between today and 18 months
+//     from now;
+//   - not already listed, a name with nothing on the word list, and a short
+//     name the list can use (shortName).
 // A festival that passes is added with add-festival (its file, its index row,
 // the pick-key freeze, its link picture) under the crew's own id and with the
 // crew's spelling of every act, so the picks a crew already made carry over
@@ -44,6 +48,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { listAsks, settleAsk, countTry, capsToday, pruneCounts, spendDesk, missing } from '../api/_lib/add-asks.mjs';
 import { matchFestival, nameKey, yearOf } from '../js/festival-match.mjs';
+import { festNameProblems } from '../api/_lib/festival-rules.mjs';
 import { addFestival, research as catalogResearch, startsOnOf } from './add-festival.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -135,15 +140,44 @@ export function forCatalog(crew, fresh) {
   }
   doc.meta = { ...(crew.meta || {}), note: 'Added for everyone from a crew\'s add (add yours): the crew\'s copy, checked by a second look on its own; acts the second look found that the crew\'s lacked were added.', sources: [...new Set([...(fresh.meta?.sources || []), ...(fresh.officialUrl ? [fresh.officialUrl] : [])])] };
   delete doc.officialUrl;
+  const name = shortName(crew.name, fresh.name);
+  if (name) doc.name = name;
   return doc;
 }
 
+// The list's names are short and tight (festNameProblems: the name people
+// say, at most 20 characters, never ending in "Festival"), while a crew's
+// copy is named the way its site names it. The crew's name, then the second
+// look's, each as it is and with a trailing "Music & Arts Festival" taken
+// off; the first that fits, or null when none does (refused, to be named by
+// hand). Picks are keyed by the festival's id and the acts, so a new name
+// loses none.
+const TRAILING_FESTIVAL = /(?:\s+(?:music|arts?|and|&|\+|film|food|wine|beer|camping))*\s+festival\s*$/i;
+export function shortName(crewName, freshName) {
+  for (const n of [crewName, freshName]) {
+    if (typeof n !== 'string' || !n.trim()) continue;
+    for (const c of [n.trim(), n.replace(TRAILING_FESTIVAL, '').trim()]) {
+      if (c && !festNameProblems(c).length) return c;
+    }
+  }
+  return null;
+}
+
+// Whether the festival's own site is there: true when it answers at all (a
+// page behind a bot check answers 403 to a script, and is still a site),
+// false when it says the page is gone (404, 410), and null when it can't be
+// reached (a timeout, a network failure), which counts a try rather than
+// refusing a festival for one bad minute.
 async function siteAnswers(url) {
   try {
     const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'festival-navigator desk (a check that the festival\'s own site is up)' } });
-    return r.ok;
-  } catch { return false; }
+    return r.status !== 404 && r.status !== 410;
+  } catch { return null; }
 }
+
+// add-festival's refusal, whole: its first line is a header ("<id>: not
+// added —") and the reasons follow it.
+const sayNo = (out) => String(out || '').split('\n').map((l) => l.trim()).filter(Boolean).join(' ').slice(0, 280);
 
 // The whole look, with every outside thing handed in so the suite can run it.
 // `lookUp(name, { model, spend })` is research's shape (scripts/add-festival.mjs);
@@ -193,7 +227,16 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
       break;
     }
     const why = problems(crew, fresh || {}, { today, index });
-    if (!why.length && !(await answers(fresh.officialUrl))) why.push(`its site (${fresh.officialUrl}) didn't answer`);
+    if (!why.length && !shortName(crew.name, fresh.name)) why.push(`its name ("${crew.name}") needs shortening by hand: the list's names are at most 20 characters, never ending in "Festival"`);
+    if (!why.length) {
+      const site = await answers(fresh.officialUrl);
+      if (site === null) {
+        const t = await countTry(query, id, `its site (${fresh.officialUrl}) couldn't be reached`);
+        (t && t.status === 'refused' ? report.refused : report.held).push({ id, why: `its site (${fresh.officialUrl}) couldn't be reached` });
+        continue;
+      }
+      if (!site) why.push(`its site (${fresh.officialUrl}) says the page is gone`);
+    }
     if (why.length) {
       await settleAsk(query, id, 'refused', why.join('; '));
       report.refused.push({ id, why: why.join('; ') });
@@ -206,8 +249,8 @@ export async function check({ query, lookUp, add, answers = siteAnswers, today, 
     const { code, out } = await add(argv, { root });
     if (code !== 0) {
       // add-festival puts every file back when it says no.
-      await settleAsk(query, id, 'refused', `add-festival said no: ${String(out).split('\n')[0].slice(0, 200)}`);
-      report.refused.push({ id, why: String(out).split('\n')[0] });
+      await settleAsk(query, id, 'refused', `add-festival said no: ${sayNo(out)}`);
+      report.refused.push({ id, why: sayNo(out) });
       continue;
     }
     report.added.push({ id, name: doc.name, year: doc.year, asks: ask.asks, waiting: doc.artists.length === 0 });

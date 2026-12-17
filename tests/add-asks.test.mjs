@@ -152,3 +152,17 @@ test('db/schema.sql widens a table made with the first, narrower key check', asy
     await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'share:not-a-hash', 1)"), 'still only a hash');
   } finally { await old.close(); }
 });
+
+test('asking again for a festival the desk already has spends nothing, and a full day hands the crew its one back', async () => {
+  await reset();
+  assert.equal(await shareFestival(query, CREW_A, fest('waiting-fest-2027'), [], 'm', DAY), true);
+  for (let i = 0; i < 5; i++) assert.equal(await shareFestival(query, CREW_A, fest('waiting-fest-2027'), [], 'm', DAY), true, 'a retried save');
+  assert.equal(await shareFestival(query, CREW_B, fest('waiting-fest-2027'), [], 'm', DAY), true, 'another crew');
+  const n = async (key) => (await db.query('SELECT n FROM ask_counts WHERE key = $1', [key])).rows[0]?.n || 0;
+  assert.equal(await n(shareKey(CREW_A)), 1);
+  assert.equal(await n(shareKey(CREW_B)), 0);
+  assert.equal((await db.query("SELECT asks FROM festival_asks WHERE fest_id = 'waiting-fest-2027'")).rows[0].asks, 7);
+  await db.query("UPDATE ask_counts SET n = $1 WHERE key = 'share-day'", [ASK_LIMITS.shareDay]);
+  assert.equal(await shareFestival(query, CREW_A, fest('no-room-2027'), [], 'm', DAY), false);
+  assert.equal(await n(shareKey(CREW_A)), 1, 'the day had no room, so the crew keeps its count');
+});

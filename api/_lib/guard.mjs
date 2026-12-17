@@ -92,7 +92,7 @@ export async function callGemini(promptText, { grounded = false, image = null, s
     try {
       const j = await r.json();
       const st = j?.error?.status;
-      if (r.status === 404) detail = ' — model unavailable to this key; update GEMINI_MODEL';
+      if (r.status === 404) detail = ` — model ${model} unavailable to this key; update GEMINI_MODEL (DESK_GEMINI_MODEL for the desk's)`;
       else if (r.status === 429) detail = ' — quota exceeded; grounded calls trip free-tier limits first';
       else if (st) detail = ' — ' + st;
     } catch { /* non-JSON body */ }

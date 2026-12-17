@@ -45,6 +45,12 @@ INSERT INTO ask_counts (bucket, key, n) VALUES ($1::date, $2, 1)
 ON CONFLICT (bucket, key) DO UPDATE SET n = ask_counts.n + 1
 RETURNING n`;
 
+// $1 bucket · $2 key: hands one back (a copy the app's day had no room for).
+export const UNCOUNT_SQL = 'UPDATE ask_counts SET n = n - 1 WHERE bucket = $1::date AND key = $2 AND n > 0';
+
+// $1 fest id: whether the desk already has it (waiting or settled).
+export const ASKED_SQL = 'SELECT 1 FROM festival_asks WHERE fest_id = $1';
+
 // $1 fest id · $2 doc · $3 source urls · $4 model. A festival asked for twice
 // is one row with a count; once the desk has settled it (published or
 // refused), a later ask adds to the count and leaves its answer alone.
@@ -104,14 +110,22 @@ export async function spendLookup(query, token, now = new Date()) {
 // "not kept", never a failed save (the crew's own copy is already saved).
 // A save spends no lookup, so these caps are what keep a scripted flood of
 // shares off the desk: the crew's month first and alone (a crew past its
-// three doesn't eat the app's day), then the app's day.
+// three doesn't eat the app's day), then the app's day (a full day hands the
+// crew its one back). A festival already in the table costs the desk no new
+// look, so asking for it again (another crew, or a retried save) spends
+// nothing and only adds to its count.
 export async function shareFestival(query, token, fest, sources, model, now = new Date()) {
   const { day, month } = buckets(now);
   const bump = bumper(query);
+  const keep = () => query(SHARE_SQL, [fest.id, JSON.stringify(fest), JSON.stringify(sources || []), model || null]);
   try {
+    if (rowsOf(await query(ASKED_SQL, [fest.id])).length) { await keep(); return true; }
     if (await bump(month, shareKey(token)) > ASK_LIMITS.shareCrewMonth) return false;
-    if (await bump(day, 'share-day') > ASK_LIMITS.shareDay) return false;
-    await query(SHARE_SQL, [fest.id, JSON.stringify(fest), JSON.stringify(sources || []), model || null]);
+    if (await bump(day, 'share-day') > ASK_LIMITS.shareDay) {
+      await query(UNCOUNT_SQL, [month, shareKey(token)]);
+      return false;
+    }
+    await keep();
     return true;
   } catch (err) {
     if (missing(err)) { console.error('add-asks: festival_asks is missing; db/schema.sql has not been applied'); return false; }
@@ -119,7 +133,8 @@ export async function shareFestival(query, token, fest, sources, model, now = ne
   }
 }
 
-// ---- the desk (scripts/festival-asks.mjs, run by gabby-fest-upkeep on the Air)
+// ---- the desk (scripts/festival-asks.mjs; its step in gabby-fest-upkeep on
+// the Air is the next part, NOW.md item 10)
 // It reads the festivals waiting for a second look, oldest first; spends its
 // month's Gemini calls; settles each (published or refused, with a note it
 // can show); counts a look that couldn't finish; reads the day's and month's
