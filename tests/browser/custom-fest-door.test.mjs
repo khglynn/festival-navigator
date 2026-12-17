@@ -27,7 +27,9 @@ const custom = (id, name) => ({
   artists: [{ name: 'Restricted', day: 'Saturday' }, { name: 'Hannah Laing', day: 'Friday' }],
 });
 
-async function wallPhone({ saved = [], research = null, readFailsAfterSave = false } = {}) {
+// shareKept: what the server says when a save asked for everyone (false is a
+// full day, or the tables not on the database yet).
+async function wallPhone({ saved = [], research = null, readFailsAfterSave = false, shareKept = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
   await ctx.addInitScript(([t, f]) => {
     navigator.serviceWorker.register = () => Promise.resolve({ update: () => Promise.resolve() });
@@ -50,7 +52,7 @@ async function wallPhone({ saved = [], research = null, readFailsAfterSave = fal
     }
     const body = JSON.parse(req.postData() || '{}');
     posts.push(body);
-    if (body.confirm) { stored.push(body.festival); savedOnce = true; return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ saved: true, id: body.festival.id }) }); }
+    if (body.confirm) { stored.push(body.festival); savedOnce = true; return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ saved: true, id: body.festival.id, shared: body.share === true && shareKept }) }); }
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ candidate: research, warnings: [], sources: [], gridNote: null, added: [] }) });
   });
   const page = await ctx.newPage();
@@ -126,9 +128,29 @@ async function openAdd(page) {
   await page.locator('#settings-main button', { hasText: /Research \+ add it to this board/ }).first().click();
 }
 
-test('the save says share by default, and an untick keeps it to the crew', { skip }, async () => {
-  for (const untick of [false, true]) {
-    const { ctx, page, posts } = await wallPhone({ research: custom(`share-fest-${untick ? 'b' : 'a'}-2026`, 'Share Fest') });
+// The save has landed: Settings is back and the festival on top is the one
+// just saved. Settings' current card is on the page all along (the add only
+// hides it), so the wait names the saved festival: Portola's card passes
+// nothing. The switch runs after the save's answer, so the POST is recorded
+// by then; the poll proves it rather than trusting the order.
+async function savedAs(page, posts, nameRe) {
+  await page.waitForFunction((src) => {
+    const main = document.getElementById('settings-main');
+    const cur = main && main.querySelector('.settings-card.current');
+    return main && getComputedStyle(main).display !== 'none' && cur && new RegExp(src).test(cur.textContent);
+  }, nameRe.source, { timeout: 6000 });
+  const until = Date.now() + 2000;
+  while (!posts.some((b) => b.confirm) && Date.now() < until) await new Promise((r) => setTimeout(r, 25));
+  const saved = posts.find((b) => b.confirm);
+  assert.ok(saved, 'the save was sent');
+  return saved;
+}
+
+const NOT_SHARED = /Saved for your crew — it couldn’t go out for everyone today/;
+
+test('the save says share by default, an untick keeps it to the crew, and a share the server could not keep says so', { skip }, async () => {
+  for (const [variant, untick, shareKept] of [['a', false, true], ['b', true, true], ['c', false, false]]) {
+    const { ctx, page, posts } = await wallPhone({ research: custom(`share-fest-${variant}-2026`, 'Share Fest'), shareKept });
     try {
       await openAdd(page);
       await page.fill('#settings-subview input[aria-label="Festival name"]', 'Share Fest 2026');
@@ -138,9 +160,11 @@ test('the save says share by default, and an untick keeps it to the crew', { ski
       assert.equal(await row.locator('input[type="checkbox"]').isChecked(), true, 'ticked to start');
       if (untick) await row.click();
       await page.locator('#settings-subview button', { hasText: /Looks right/ }).click();
-      await page.waitForFunction(() => document.querySelector('#settings-main .settings-card.current'), null, { timeout: 6000 });
-      const saved = posts.find((b) => b.confirm);
+      const saved = await savedAs(page, posts, /SHARE FEST/);
       assert.equal(saved.share, !untick);
+      // Only a share that was asked for and not kept speaks; the toast is
+      // written before the switch, so it is on the page by now.
+      assert.equal(NOT_SHARED.test(await page.locator('#toast-root').textContent()), variant === 'c', `variant ${variant}`);
     } finally { await ctx.close(); }
   }
 });
@@ -172,8 +196,7 @@ test('a lookup that finds a festival the list has offers it instead of a copy', 
     assert.equal(await page.locator('#settings-subview button', { hasText: /Looks right/ }).count(), 0);
     await card.locator('button', { hasText: /Show what it found/ }).click();
     await page.locator('#settings-subview button', { hasText: /Looks right/ }).click();
-    await page.waitForFunction(() => document.querySelector('#settings-main .settings-card.current'), null, { timeout: 6000 });
-    const saved = posts.find((b) => b.confirm);
+    const saved = await savedAs(page, posts, /ELECTRIC FOREST/);
     assert.equal(saved.festival.id, 'electric-forest-2027-crew', 'kept as the crew\'s own copy');
     assert.equal(saved.share, false, 'and never sent for everyone: the list already has it');
   } finally { await ctx.close(); }

@@ -140,8 +140,11 @@ Each has a default; "3: yes" is enough.
    city in the voting guide, one way for both apps
    (`claude-plans/2026-12-16-add-yours/README.md`). His Go on 2026-12-16,
    on the page's picks. v125 builds the app's part (the tick, "Already
-   here", limits in the database); its two new tables wait for his tap at
-   merge. Next: Gabby's desk job, which adds them for everyone.
+   here", limits in the database); its two new tables were approved
+   2026-12-16, and `db/schema.sql` is applied to the live database right
+   after the merge (until then shares are dropped and the limits live in
+   memory only). Next: Gabby's desk job, which adds them for everyone,
+   with its own monthly cap on reads and a per-crew cap on shared copies.
 
 ## Next, when there is time
 
