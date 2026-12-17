@@ -69,12 +69,15 @@ acts only the crew's copy had, and set times that came from the crew.
 The rest are refused with the reason, in the table. The adds are committed
 as one data PR, and each is settled as published with its link.
 
-What it costs is capped in the database (`api/_lib/add-asks.mjs`): the
-second look asks a stronger model (`gemini-4-neon`, or `DESK_GEMINI_MODEL`)
-for at most 20 Gemini calls a month, and a crew sends at most three
-festivals for everyone a month. When the month's calls are spent, or Gemini,
-the network or the database fails, the run stops with nothing counted and the rest wait for the next one; the report says
-which (`stopped`). Before `db/schema.sql` is applied it does nothing
+What it costs is metered in dollars (`api/_lib/gemini-spend.mjs`): the
+second look asks a stronger model (`gemini-4-neon`, or `DESK_GEMINI_MODEL`),
+each call is priced from its own token counts, and the desk stops once the
+app's month passes $20 (crews' own lookups carry on to $50). A crew sends at
+most three festivals for everyone a month (`api/_lib/add-asks.mjs`). When
+the desk's share is spent, or Gemini, the network or the database fails, the
+run stops with nothing counted and the rest wait for the next one; the
+report says which (`stopped`), and carries the month's spend in one line
+(`spend`). Before `db/schema.sql` is applied it does nothing
 (`missing: true`).
 
 The rest of this page is what the command writes, for reading a file or

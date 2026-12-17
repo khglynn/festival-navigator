@@ -135,3 +135,15 @@ test('before db/schema.sql is applied, calls go through unmetered, as they did b
     assert.equal(r.text, '{}');
   } finally { await bare.close(); }
 });
+
+test('scripts/gemini-spend.mjs reads this month and the last, a line each', async () => {
+  await reset();
+  await setSpend(3.42);
+  await setSpend(12.5, new Date('2026-11-20T00:00:00Z'));
+  const { lines } = await import('../scripts/gemini-spend.mjs');
+  assert.deepEqual(await lines(query, new Date('2026-12-31T23:00:00Z')), [
+    'Gemini, December 2026: $3.42 of the $50.00 stop (heads-up at $20.00), 0 calls',
+    'Gemini, November 2026: $12.50 of the $50.00 stop (heads-up at $20.00), 0 calls',
+  ]);
+  assert.match((await lines(query, new Date('2027-01-05T00:00:00Z')))[1], /^Gemini, December 2026: \$3\.42/, 'January\'s "before" is December');
+});

@@ -135,10 +135,10 @@ that keeps the tests green, and the traps a real fork hit.
    | Variable | Required | What it does |
    |---|---|---|
    | `DATABASE_URL` | **yes** | the crew store |
-   | `GEMINI_API_KEY` | no | AI festival research (`api/festival-add.js`) and the schedule-image import (`api/import-schedule.js`) |
+   | `GEMINI_API_KEY` | no | AI festival research (`api/festival-add.js`) and the schedule-image import (`api/import-schedule.js`); every call is metered in dollars, off for the month at $50 (`api/_lib/gemini-spend.mjs`) |
    | `GEMINI_MODEL` | no | pins a Gemini model; default `gemini-flash-latest` |
    | `OWNER_SPOTIFY_CLIENT_ID` | no | your Spotify app, offered to your crew |
-   | `SLACK_WEBHOOK_URL` | no | where Spotify access requests get sent |
+   | `SLACK_WEBHOOK_URL` | no | where Spotify access requests get sent, and the month's Gemini heads-up ($20) and stop ($50) |
    | `APPROVE_SECRET` | no | signs the approve link in that Slack message |
    | `PUBLIC_BASE_URL` | no | your origin, for that approve link |
 

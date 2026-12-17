@@ -2,6 +2,30 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-17 — Gemini in dollars: a $20 heads-up and a $50 stop
+
+- **Why.** Kevin, on #128's "20 second looks a month": "I think we need to
+  think in dollar amounts ... notify me if Festival Navigator has spent more
+  than $20 and cap it at ... $50 a month." Counts meant nothing to him.
+- **What.** `api/_lib/gemini-spend.mjs` is the one door for a paid Gemini
+  call (the lookup, its cut-off retry, the schedule read, the desk's second
+  look). Each answer is priced from its own `usageMetadata` at the pricing
+  page's rates (read 2026-12-17; Flash doubles on 2027-01-01, and the table
+  says so), searches past the month's free 5,000 included, and added to
+  `ask_counts` as `spend-usd` (millionths of a dollar). Past $20 one Slack
+  heads-up through the app's existing hook (the Spotify requests'); at $50
+  every paid call is refused until the 1st, and one more message. The desk
+  stops at $20, since its looks can wait a month and a crew's can't.
+- **Cut.** The app's 30-a-day and 120-a-month lookup counts, the desk's
+  20-a-month calls, `spendDesk`/`refundDesk` (a refused call bills nothing,
+  so the meter never counts it: no refund needed), the cut-off retry's
+  separate count. Kept: three lookups per crew a day, three shared copies per
+  crew a month, 30 shared copies a day (fairness, not money). The CHECK
+  drops the retired keys `NOT VALID`, so old rows age out with the prune.
+- **Read it:** `node scripts/gemini-spend.mjs` (this month and last); the
+  desk's report carries the same line. The months' spend rows are never
+  pruned.
+
 ## 2026-12-17 — v126: add yours, the desk's half
 
 - **What.** `scripts/festival-asks.mjs check` looks a crew's festival up

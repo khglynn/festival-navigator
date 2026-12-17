@@ -60,10 +60,12 @@ files; what's shared is the path and the desk that runs its careful half.
 
 ## Keeping junk out (the picks)
 
-- **Who asks:** a crew (festival) or a device with a request code (city). Three lookups per crew a day;
-  thirty a day and 120 a month for the whole app, kept in the database (not one server's memory). At
-  about $0.04 a lookup today and $0.08 after Google's Jan 1 price change, 120 is about $10 a month at
-  worst. When the month's cap is hit, the add says "busy this month" and Kevin hears once.
+- **Who asks:** a crew (festival) or a device with a request code (city). Three lookups per crew a day,
+  kept in the database (not one server's memory).
+- **What it costs is capped in dollars** (Kevin, 2026-12-17, replacing the call counts first planned
+  here): every Gemini call is priced from its own token counts and added to the month
+  (`api/_lib/gemini-spend.mjs`). Kevin hears once past $20; at $50 lookups are off until the 1st, and
+  he hears that too. The desk's second looks stop at $20, so crews keep the rest.
 - **Bot check:** caps only at launch; Cloudflare Turnstile added the day junk shows up (the pick; row 2 on his page).
 - **What reaches everyone:** an official page found (the festival's own site, never a ticket reseller),
   dates inside the next 18 months, not already listed (a near match opens the one that's there), the
