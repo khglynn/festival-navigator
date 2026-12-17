@@ -9,13 +9,14 @@ import * as sync from '../sync.js';
 import * as model from './model.js';
 import { FESTIVAL_INDEX, FESTIVALS, cachedCustomFestivals } from '../festivals.js';
 import { BOARD, hslOf, strokeOf } from './palette.js';
-import { colorIndexOf, meterChip, crewMark } from './wall.js';
+import { colorIndexOf, meterChip, crewMark, showToast } from './wall.js';
 import { meterOf, whoCorner } from './aura.js';
 import { festPlaceLine } from './card-facts.js'; // the fest's place line, shared with the wall header
 import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track } from '../errlog.js';
 import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, openDayImage, gearIcon, lineGlyph, appendPairs } from './tools.js';
 import { router } from './router.js';
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
+import { matchFestival } from '../festival-match.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText } from '../util.js';
 import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
 
@@ -279,7 +280,7 @@ function openAddFestival(actions) {
 
   const row = el('div', 'display: flex; gap: 8px;');
   const input = el('input');
-  input.placeholder = 'Festival name (e.g. Bonnaroo 2026)';
+  input.placeholder = 'Festival name (e.g. Bonnaroo 2027)';
   input.maxLength = 80;
   input.setAttribute('aria-label', 'Festival name');
   input.style.cssText = 'flex: 1; background: var(--card); border: 1px solid var(--border-input); border-radius: var(--r-card); padding: 10px 12px; color: #fff; font-size: 13px; font-family: var(--font-ui);';
@@ -294,9 +295,39 @@ function openAddFestival(actions) {
   const preview = el('div', 'display: flex; flex-direction: column; gap: 8px;');
   col.appendChild(preview);
 
+  // "Already here" (add yours, 2026-12-16): a festival the list has gets a
+  // card that opens it, asked before a lookup is spent (a crew has three a
+  // day) and again on what the lookup found. Never a wall: a near name can be
+  // a different festival, so the other button goes on anyway.
+  const alreadyCard = (hit, otherLabel, onOther) => {
+    const card = el('div'); card.className = 'settings-card';
+    card.appendChild(el('div', 'font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);', 'Already here'));
+    card.appendChild(el('div', 'color: var(--text-secondary); font-size: 12px; font-weight: 600; margin-top: 4px; line-height: 1.5;',
+      `${`${hit.name || ''} ${hit.year || ''}`.trim()} is ${hit.custom ? 'in your festivals' : 'on the list'}. Open it?`));
+    const btns = el('div', 'display: flex; gap: 8px; margin-top: 10px;');
+    const open = el('button', 'flex: 1; font-size: 12px; padding: 9px;', 'Open it');
+    open.className = 'btn-tonal';
+    open.addEventListener('click', () => { if (actions.switchFestival) actions.switchFestival(hit.id); });
+    const other = el('button', 'font-size: 12px; padding: 9px 14px;', otherLabel);
+    other.className = 'btn-ghost';
+    other.addEventListener('click', onOther);
+    btns.append(open, other);
+    card.appendChild(btns);
+    return card;
+  };
+  let lookAnyway = false;
+
   go.addEventListener('click', async () => {
     const name = input.value.trim();
     if (name.length < 2) return;
+    const known = lookAnyway ? null : matchFestival(name, FESTIVAL_INDEX);
+    lookAnyway = false;
+    if (known) {
+      status.textContent = '';
+      preview.textContent = '';
+      preview.appendChild(alreadyCard(known, 'Look it up anyway', () => { lookAnyway = true; go.click(); }));
+      return;
+    }
     go.disabled = true;
     status.textContent = '';
     status.appendChild(eqLoader('Digging up the lineup — about 20 seconds…'));
@@ -310,117 +341,160 @@ function openAddFestival(actions) {
       if (!res.ok) { status.textContent = errorText(body, 'Research failed.'); return; }
       const c = body.candidate;
       status.textContent = '';
-      const card = el('div'); card.className = 'settings-card';
-      const nm = el('div', `font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);`, `${c.name || ''} ${c.year || ''}`.trim());
-      card.appendChild(nm);
-      card.appendChild(el('div', 'color: var(--text-secondary); font-size: 12px; font-weight: 600; margin-top: 4px;',
-        [c.subtitle, c.location, c.dates].filter(Boolean).join(' · ')));
-      card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 6px;',
-        `${(c.artists || []).length} artists found`));
-      // "Looks right" needs the WHOLE lineup reviewable, not a 12-name teaser
-      // (CT-2) — wrongness has to be visible before the save.
-      const sample = (c.artists || []).slice(0, 12).map((a) => a.name).join(' · ');
-      card.appendChild(el('div', 'color: var(--text-body); font-size: 11.5px; margin-top: 6px; line-height: 1.5;', sample + ((c.artists || []).length > 12 ? ' …' : '')));
-      if ((c.artists || []).length > 12) {
-        const fold = document.createElement('details');
-        const sum = document.createElement('summary');
-        sum.textContent = `Review all ${c.artists.length} artists`;
-        sum.style.cssText = 'color: var(--text-secondary); font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 6px;';
-        fold.appendChild(sum);
-        fold.appendChild(el('div', 'color: var(--text-body); font-size: 11.5px; line-height: 1.6; margin-top: 5px;',
-          c.artists.map((a) => a.name).join(' · ')));
-        card.appendChild(fold);
-      }
-      // Set times are part of what "Looks right" approves (2026-10-30): say
-      // whether a grid came back, put every set in reach before the save, and
-      // when research found times it could not keep, say why.
-      const gridDays = c.days && typeof c.days === 'object' ? Object.entries(c.days) : [];
-      const setCount = gridDays.reduce((n, [, d]) => n + (Array.isArray(d && d.artists) ? d.artists.length : 0), 0);
-      const stageCount = new Set(gridDays.flatMap(([, d]) => (Array.isArray(d && d.stages) ? d.stages : []))).size;
-      // The clock the times are read in rides along: a wrong zone or year
-      // would move the now line, and this is the only place to see it.
-      card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 6px;',
-        setCount
-          ? `Set times for ${setCount} sets on ${stageCount} stage${stageCount === 1 ? '' : 's'}${c.timezone ? ` · times in ${c.timezone}` : ''}`
-          : (body.gridNote || 'No set times found, so this is the lineup only.')));
-      const added = Array.isArray(body.added) ? body.added.filter((n) => typeof n === 'string') : [];
-      if (added.length) {
-        card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 4px; line-height: 1.5;',
-          `Added from the schedule: ${added.join(' · ')}`));
-      }
-      if (setCount) {
-        const fold = document.createElement('details');
-        const sum = document.createElement('summary');
-        sum.textContent = 'Review the set times';
-        sum.style.cssText = 'color: var(--text-secondary); font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 6px;';
-        fold.appendChild(sum);
-        for (const [label, d] of gridDays) {
-          const sets = Array.isArray(d && d.artists) ? d.artists : [];
-          const meta = c.dayMeta && c.dayMeta[label];
-          const when = meta && typeof meta.iso === 'string' ? meta.iso : (meta && typeof meta.date === 'string' ? meta.date : '');
-          fold.appendChild(el('div', 'color: var(--text-secondary); font-size: 11.5px; font-weight: 700; margin-top: 8px;', when ? `${label} · ${when}` : label));
-          for (const stage of (Array.isArray(d && d.stages) ? d.stages : [])) {
-            const line = sets.filter((s) => s && s.stage === stage).map((s) => `${String(s.time || '').split(' - ')[0]} ${s.name}`).join(' · ');
-            if (line) fold.appendChild(el('div', 'color: var(--text-body); font-size: 11.5px; line-height: 1.6; margin-top: 3px;', `${stage}: ${line}`));
+      // What the lookup found may be one the list has under the name it
+      // really goes by ("electric forrest" → Electric Forest 2027).
+      const found = FESTIVAL_INDEX.find((f) => f.id === c.id && !f.custom)
+        || matchFestival(`${c.name || ''} ${c.year || ''}`, FESTIVAL_INDEX);
+      const showCandidate = () => {
+        const shadow = FESTIVAL_INDEX.some((f) => f.id === c.id && !f.custom);
+        const card = el('div'); card.className = 'settings-card';
+        const nm = el('div', `font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);`, `${c.name || ''} ${c.year || ''}`.trim());
+        card.appendChild(nm);
+        card.appendChild(el('div', 'color: var(--text-secondary); font-size: 12px; font-weight: 600; margin-top: 4px;',
+          [c.subtitle, c.location, c.dates].filter(Boolean).join(' · ')));
+        card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 6px;',
+          `${(c.artists || []).length} artists found`));
+        // "Looks right" needs the WHOLE lineup reviewable, not a 12-name teaser
+        // (CT-2) — wrongness has to be visible before the save.
+        const sample = (c.artists || []).slice(0, 12).map((a) => a.name).join(' · ');
+        card.appendChild(el('div', 'color: var(--text-body); font-size: 11.5px; margin-top: 6px; line-height: 1.5;', sample + ((c.artists || []).length > 12 ? ' …' : '')));
+        if ((c.artists || []).length > 12) {
+          const fold = document.createElement('details');
+          const sum = document.createElement('summary');
+          sum.textContent = `Review all ${c.artists.length} artists`;
+          sum.style.cssText = 'color: var(--text-secondary); font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 6px;';
+          fold.appendChild(sum);
+          fold.appendChild(el('div', 'color: var(--text-body); font-size: 11.5px; line-height: 1.6; margin-top: 5px;',
+            c.artists.map((a) => a.name).join(' · ')));
+          card.appendChild(fold);
+        }
+        // Set times are part of what "Looks right" approves (2026-10-30): say
+        // whether a grid came back, put every set in reach before the save, and
+        // when research found times it could not keep, say why.
+        const gridDays = c.days && typeof c.days === 'object' ? Object.entries(c.days) : [];
+        const setCount = gridDays.reduce((n, [, d]) => n + (Array.isArray(d && d.artists) ? d.artists.length : 0), 0);
+        const stageCount = new Set(gridDays.flatMap(([, d]) => (Array.isArray(d && d.stages) ? d.stages : []))).size;
+        // The clock the times are read in rides along: a wrong zone or year
+        // would move the now line, and this is the only place to see it.
+        card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 6px;',
+          setCount
+            ? `Set times for ${setCount} sets on ${stageCount} stage${stageCount === 1 ? '' : 's'}${c.timezone ? ` · times in ${c.timezone}` : ''}`
+            : (body.gridNote || 'No set times found, so this is the lineup only.')));
+        const added = Array.isArray(body.added) ? body.added.filter((n) => typeof n === 'string') : [];
+        if (added.length) {
+          card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 4px; line-height: 1.5;',
+            `Added from the schedule: ${added.join(' · ')}`));
+        }
+        if (setCount) {
+          const fold = document.createElement('details');
+          const sum = document.createElement('summary');
+          sum.textContent = 'Review the set times';
+          sum.style.cssText = 'color: var(--text-secondary); font-size: 11.5px; font-weight: 700; cursor: pointer; margin-top: 6px;';
+          fold.appendChild(sum);
+          for (const [label, d] of gridDays) {
+            const sets = Array.isArray(d && d.artists) ? d.artists : [];
+            const meta = c.dayMeta && c.dayMeta[label];
+            const when = meta && typeof meta.iso === 'string' ? meta.iso : (meta && typeof meta.date === 'string' ? meta.date : '');
+            fold.appendChild(el('div', 'color: var(--text-secondary); font-size: 11.5px; font-weight: 700; margin-top: 8px;', when ? `${label} · ${when}` : label));
+            for (const stage of (Array.isArray(d && d.stages) ? d.stages : [])) {
+              const line = sets.filter((s) => s && s.stage === stage).map((s) => `${String(s.time || '').split(' - ')[0]} ${s.name}`).join(' · ');
+              if (line) fold.appendChild(el('div', 'color: var(--text-body); font-size: 11.5px; line-height: 1.6; margin-top: 3px;', `${stage}: ${line}`));
+            }
           }
+          card.appendChild(fold);
         }
-        card.appendChild(fold);
-      }
-      // Sources by hostname when present; silence when not — "0 sources" as a
-      // trust marker was worse than nothing (CT-2).
-      const hosts = [...new Set((body.sources || []).map((s) => { try { return new URL(s).hostname.replace(/^www\./, ''); } catch { return null; } }).filter(Boolean))];
-      card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 10.5px; font-weight: 600; margin-top: 6px;',
-        hosts.length
-          ? `Sourced from ${hosts.slice(0, 4).join(', ')}${hosts.length > 4 ? '…' : ''}`
-          : 'No sources came back with this result — double-check the lineup before saving.'));
-      const confirmRow = el('div', 'display: flex; gap: 8px; margin-top: 10px;');
-      const save = el('button', 'flex: 1; font-size: 12px; padding: 9px;', 'Looks right — save it');
-      save.className = 'btn-tonal';
-      save.addEventListener('click', async () => {
-        save.disabled = true;
-        try {
-          // A custom must never collide with (and shadow) a built-in catalog
-          // fest — same researched id gets a crew-private suffix (CORE-9).
-          if (FESTIVAL_INDEX.some((f) => f.id === c.id && !f.custom)) c.id = `${c.id}-crew`.slice(0, 64);
-          const r2 = await fetch(`/api/festival-add?t=${encodeURIComponent(state.getCrewToken())}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ confirm: true, festival: c, sources: body.sources, person: crew.me(state.getCrewToken()) }),
-          });
-          const b2 = await r2.json();
-          if (!r2.ok) { status.textContent = b2.error || 'Save failed.'; save.disabled = false; return; }
-          // Pull the crew's customs into the live catalog right now — the fest
-          // appears under Your Festivals immediately (Codex P3 trail, P0).
-          const { loadCustomFestivals, rememberCustomFestival } = await import('../festivals.js');
-          const back = await loadCustomFestivals(state.getCrewToken());
-          if (!back.some((f) => f && f.id === c.id)) rememberCustomFestival(state.getCrewToken(), c);
-          status.textContent = 'Saved — find it under Your festivals.';
-          // …and make it the current festival (v119): the one you just
-          // approved is the one you came to plan. The switch closes this
-          // drill, so Settings comes back with it on top, one Back from its
-          // wall. A switch that cannot load it (offline) says so in its own
-          // toast and leaves you here; its row is under Your festivals.
-          if (FESTIVAL_INDEX.some((f) => f.id === c.id && f.custom) && actions.switchFestival) actions.switchFestival(c.id);
-        } catch {
-          // No try/finally used to exist here — one network error wedged the
-          // button disabled forever (CORE-11).
-          status.textContent = 'Save failed — check your connection and try again.';
-          save.disabled = false;
+        // Sources by hostname when present; silence when not — "0 sources" as a
+        // trust marker was worse than nothing (CT-2).
+        const hosts = [...new Set((body.sources || []).map((s) => { try { return new URL(s).hostname.replace(/^www\./, ''); } catch { return null; } }).filter(Boolean))];
+        card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 10.5px; font-weight: 600; margin-top: 6px;',
+          hosts.length
+            ? `Sourced from ${hosts.slice(0, 4).join(', ')}${hosts.length > 4 ? '…' : ''}`
+            : 'No sources came back with this result — double-check the lineup before saving.'));
+        // For everyone (add yours, Kevin's Go 2026-12-16: ticked, with an
+        // untick to keep it to the crew). What is shared is the festival alone;
+        // Gabby's desk checks it again before anyone else sees it. A festival
+        // the list already has (by id, or by name after "Show what it found")
+        // is the crew's own copy and never offered: decided once, here, so a
+        // retried save can't forget it.
+        const listed = shadow || !!(found && !found.custom);
+        const shareBox = document.createElement('input');
+        shareBox.type = 'checkbox';
+        shareBox.checked = !listed;
+        if (listed) {
+          card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 10px; line-height: 1.5;',
+            'The list already has this festival, so this copy stays with your crew.'));
+        } else {
+          const shareRow = el('label', 'display: flex; gap: 10px; align-items: flex-start; min-height: 44px; box-sizing: border-box; margin-top: 10px; padding: 11px 12px; border: 1.5px solid rgba(var(--brand), .55); border-radius: var(--r-card); cursor: pointer;');
+          shareBox.style.cssText = 'flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: rgb(var(--brand));';
+          const shareWords = el('span', 'display: flex; flex-direction: column; gap: 3px;');
+          shareWords.append(
+            el('span', 'color: var(--text-header); font-size: 13px; font-weight: 700;', 'Add it for everyone'),
+            el('span', 'color: var(--text-secondary); font-size: 11.5px; font-weight: 600; line-height: 1.45;',
+              'Anyone can find it once we’ve double-checked it. We never say who added it. Untick to keep it to your crew.'));
+          shareRow.append(shareBox, shareWords);
+          card.appendChild(shareRow);
         }
-      });
-      const discard = el('button', 'font-size: 12px; padding: 9px 14px;', 'Discard');
-      discard.className = 'btn-ghost';
-      discard.addEventListener('click', () => {
-        preview.textContent = '';
-        status.textContent = 'Discarded — search again with a more specific name if that was the wrong one.';
-        input.focus();
-      });
-      confirmRow.append(save, discard);
-      card.appendChild(confirmRow);
-      preview.appendChild(card);
+        const confirmRow = el('div', 'display: flex; gap: 8px; margin-top: 10px;');
+        const save = el('button', 'flex: 1; font-size: 12px; padding: 9px;', 'Looks right — save it');
+        save.className = 'btn-tonal';
+        save.addEventListener('click', async () => {
+          save.disabled = true;
+          try {
+            // A custom must never collide with (and shadow) a built-in catalog
+            // fest — same researched id gets a crew-private suffix (CORE-9).
+            // Renamed once: a retry after a failed save keeps the suffix.
+            if (shadow && !c.id.endsWith('-crew')) c.id = `${c.id}-crew`.slice(0, 64);
+            const share = !listed && shareBox.checked;
+            const r2 = await fetch(`/api/festival-add?t=${encodeURIComponent(state.getCrewToken())}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ confirm: true, festival: c, sources: body.sources, person: crew.me(state.getCrewToken()), share }),
+            });
+            const b2 = await r2.json();
+            if (!r2.ok) { status.textContent = b2.error || 'Save failed.'; save.disabled = false; return; }
+            // Pull the crew's customs into the live catalog right now — the fest
+            // appears under Your Festivals immediately (Codex P3 trail, P0).
+            const { loadCustomFestivals, rememberCustomFestival } = await import('../festivals.js');
+            const back = await loadCustomFestivals(state.getCrewToken());
+            if (!back.some((f) => f && f.id === c.id)) rememberCustomFestival(state.getCrewToken(), c);
+            // Asked for everyone and not kept (the day's shares are used up,
+            // or the tables aren't on the database yet): say so quietly. The
+            // switch below closes this drill, so the line also rides a toast.
+            // An older server never answers `shared`, so only an explicit
+            // false speaks.
+            const notShared = share && b2.shared === false;
+            const said = notShared ? 'Saved for your crew — it couldn’t go out for everyone today.' : 'Saved — find it under Your festivals.';
+            status.textContent = said;
+            if (notShared) showToast(document.getElementById('toast-root'), said, 6000);
+            // …and make it the current festival (v119): the one you just
+            // approved is the one you came to plan. The switch closes this
+            // drill, so Settings comes back with it on top, one Back from its
+            // wall. A switch that cannot load it (offline) says so in its own
+            // toast and leaves you here; its row is under Your festivals.
+            if (FESTIVAL_INDEX.some((f) => f.id === c.id && f.custom) && actions.switchFestival) actions.switchFestival(c.id);
+          } catch {
+            // No try/finally used to exist here — one network error wedged the
+            // button disabled forever (CORE-11).
+            status.textContent = 'Save failed — check your connection and try again.';
+            save.disabled = false;
+          }
+        });
+        const discard = el('button', 'font-size: 12px; padding: 9px 14px;', 'Discard');
+        discard.className = 'btn-ghost';
+        discard.addEventListener('click', () => {
+          preview.textContent = '';
+          status.textContent = 'Discarded — search again with a more specific name if that was the wrong one.';
+          input.focus();
+        });
+        confirmRow.append(save, discard);
+        card.appendChild(confirmRow);
+        preview.appendChild(card);
+      };
+      if (found) preview.appendChild(alreadyCard(found, 'Show what it found', () => { preview.textContent = ''; showCandidate(); }));
+      else showCandidate();
     } catch {
       // Honest recovery paths only — no promising a manual entry that
       // doesn't exist (CT-2).
-      status.textContent = 'Research failed — check your connection, or try a more specific name like “Bonnaroo 2026”.';
+      status.textContent = 'Research failed — check your connection, or try a more specific name like “Bonnaroo 2027”.';
     } finally { go.disabled = false; }
   });
   host.appendChild(col);

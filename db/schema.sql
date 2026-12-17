@@ -71,6 +71,36 @@ CREATE TABLE IF NOT EXISTS custom_festivals (
   PRIMARY KEY (token, fest_id)
 );
 
+-- Add yours (2026-12-16, claude-plans/2026-12-16-add-yours/README.md; the SQL
+-- that writes these is api/_lib/add-asks.mjs). A festival a crew saved "for
+-- everyone": the festival alone, never the crew or the person, for Gabby's
+-- desk on the Air to check again and add to data/festivals through a PR.
+-- status: new until the desk settles it, then published or refused; tries
+-- counts the desk's looks that couldn't finish (a lookup that failed), so a
+-- festival it can't settle stops costing a lookup after a few.
+CREATE TABLE IF NOT EXISTS festival_asks (
+  fest_id TEXT PRIMARY KEY CHECK (fest_id ~ '^[a-z0-9-]{1,64}$'),
+  doc JSONB NOT NULL,
+  source_urls JSONB,
+  model TEXT,
+  asks INTEGER NOT NULL DEFAULT 1,
+  tries INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'published', 'refused')),
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- How many lookups a crew (keyed by a hash of its token, never the token) and
+-- the whole app have spent in a day or a month (the add's limits), and how
+-- many copies for everyone were kept today (share-day).
+CREATE TABLE IF NOT EXISTS ask_counts (
+  bucket DATE NOT NULL,
+  key TEXT NOT NULL CHECK (key ~ '^(app-day|app-month|share-day|crew:[0-9a-f]{32})$'),
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (bucket, key)
+);
+
 -- Spotify allowlist requests (the recordOS-style Slack flow, api/access.js).
 -- Two separate gates by design: this table only drives in-app UI state; the
 -- REAL gate is the owner pasting the email into the Spotify dev dashboard.
