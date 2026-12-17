@@ -89,10 +89,11 @@ CREATE TABLE IF NOT EXISTS festival_asks (
 );
 
 -- How many lookups a crew (keyed by a hash of its token, never the token) and
--- the whole app have spent in a day or a month: the add's limits.
+-- the whole app have spent in a day or a month (the add's limits), and how
+-- many copies for everyone were kept today (share-day).
 CREATE TABLE IF NOT EXISTS ask_counts (
   bucket DATE NOT NULL,
-  key TEXT NOT NULL CHECK (key ~ '^(app-day|app-month|crew:[0-9a-f]{32})$'),
+  key TEXT NOT NULL CHECK (key ~ '^(app-day|app-month|share-day|crew:[0-9a-f]{32})$'),
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (bucket, key)
 );

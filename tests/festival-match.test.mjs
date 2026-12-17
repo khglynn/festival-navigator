@@ -44,6 +44,8 @@ test('years are read the ways people type them', () => {
   assert.equal(yearOf("'27"), '27');
   assert.equal(yearOf('Coachella ’26'), '26');
   assert.equal(yearOf('Blink 182 Fest'), null);
+  assert.equal(yearOf('Coachella (2027)'), '27');
+  assert.equal(id('Electric Forest 2027!'), 'electric-forest-2027');
   assert.equal(nameKey('The Electric Forest Music Festival 2027'), 'electric forest');
 });
 

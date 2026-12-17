@@ -8,7 +8,7 @@
 //          gate; this endpoint reads untrusted web content, so LLM output is
 //          data only, schema-validated, never executed or trusted).
 //       A lookup spends against the durable limits in _lib/add-asks.mjs
-//       (three per crew a day; 30 a day and 120 a month for the app).
+//       (three per crew a day; 30 Gemini calls a day and 120 a month for the app).
 //   POST /api/festival-add?t=<token>  {confirm: true, festival: {...}, sources?: [], share?: true}
 //       -> re-validates server-side, upserts into custom_festivals keyed
 //          (token, fest id). Idempotent; retries safe. With share, a copy
@@ -91,6 +91,10 @@ export default async function handler(req, res) {
     // unparseable, ask once more for the lineup alone (the pre-v118 ask), so
     // a big festival never does worse than it did before set times.
     if (!candidate) {
+      // A second call is a second bill: it counts against the app's day and
+      // month (not the crew's three), and a full one ends the lookup here.
+      const full = await spendLookup((text, params) => sql.query(text, params), null);
+      if (full) return res.status(429).json({ error: full.error, cap: full.cap });
       result = await callGemini(researchPrompt(name, { grid: false }), { grounded: true });
       if (result.error) return res.status(result.status).json({ error: result.error });
       candidate = extractJson(result.text);

@@ -5,22 +5,26 @@
 // the way tests/db-merge.test.mjs runs the crew merge: never a re-typed copy.
 //
 // Limits (Kevin's Go on the page, 2026-12-16): three lookups per crew a day,
-// and for the whole app 30 a day and 120 a month, about $10 of Gemini in the
-// worst month. Counted in the database: the in-memory limiter in guard.mjs
-// lives in one server instance and starts over whenever one starts.
+// and for the whole app 30 Gemini calls a day and 120 a month, about $10 in
+// the worst month (a lookup whose first answer comes back cut off asks again,
+// and that second call counts against the app's day and month too). Counted
+// in the database: the in-memory limiter in guard.mjs lives in one server
+// instance and starts over whenever one starts. Copies kept for everyone are
+// capped at 30 a day, since each costs Gabby's desk a second read.
+// Days and months are UTC, so the people-facing words never say "tomorrow".
 //
 // Nobody is named. A crew's count is keyed by a hash of its token (the token
 // is the crew's credential and never sits in another table), and the copy for
 // everyone carries the festival alone: no crew, no person.
 import { createHash } from 'node:crypto';
 
-export const ASK_LIMITS = Object.freeze({ crewDay: 3, appDay: 30, appMonth: 120 });
+export const ASK_LIMITS = Object.freeze({ crewDay: 3, appDay: 30, appMonth: 120, shareDay: 30 });
 
 // What each cap says to the person who hit it. Plain words; the app shows
 // them as they are (errorText).
 export const CAPPED = Object.freeze({
-  crew: "That's today's three lookups for your crew. Try again tomorrow.",
-  day: 'Lots of lookups today. Try again tomorrow.',
+  crew: "That's your crew's three lookups for today. Try again later.",
+  day: 'Lots of lookups today. Try again later.',
   month: 'Lookups are busy this month. Try again on the 1st.',
 });
 
@@ -63,14 +67,18 @@ const rowsOf = (r) => (Array.isArray(r) ? r : (r && r.rows) || []);
 const MISSING = '42P01';
 const missing = (err) => err && err.code === MISSING;
 
+const bumper = (query) => async (bucket, key) => Number(rowsOf(await query(COUNT_SQL, [bucket, key]))[0]?.n);
+
 // Spends one lookup for this crew, or says which cap it hit. The crew is
 // counted first and alone, so a crew past its three doesn't eat the app's.
+// With no token it spends only the app's day and month: the second Gemini
+// call of a lookup whose first answer came back cut off.
 // Returns null (go ahead) or { cap, error }.
 export async function spendLookup(query, token, now = new Date()) {
   const { day, month } = buckets(now);
-  const bump = async (bucket, key) => Number(rowsOf(await query(COUNT_SQL, [bucket, key]))[0]?.n);
+  const bump = bumper(query);
   try {
-    if (await bump(day, crewKey(token)) > ASK_LIMITS.crewDay) return { cap: 'crew', error: CAPPED.crew };
+    if (token != null && await bump(day, crewKey(token)) > ASK_LIMITS.crewDay) return { cap: 'crew', error: CAPPED.crew };
     if (await bump(day, 'app-day') > ASK_LIMITS.appDay) return { cap: 'day', error: CAPPED.day };
     if (await bump(month, 'app-month') > ASK_LIMITS.appMonth) return { cap: 'month', error: CAPPED.month };
     return null;
@@ -81,10 +89,13 @@ export async function spendLookup(query, token, now = new Date()) {
 }
 
 // Keeps a copy of a saved festival for the desk to check and add for
-// everyone. Returns whether it was kept; a missing table is "not kept", never
-// a failed save (the crew's own copy is already saved).
-export async function shareFestival(query, fest, sources, model) {
+// everyone. Returns whether it was kept; a missing table or a full day is
+// "not kept", never a failed save (the crew's own copy is already saved).
+// A save spends no lookup, so the day's cap here is what keeps a scripted
+// flood of shares from becoming the desk's bill.
+export async function shareFestival(query, fest, sources, model, now = new Date()) {
   try {
+    if (await bumper(query)(buckets(now).day, 'share-day') > ASK_LIMITS.shareDay) return false;
     await query(SHARE_SQL, [fest.id, JSON.stringify(fest), JSON.stringify(sources || []), model || null]);
     return true;
   } catch (err) {

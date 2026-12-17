@@ -2,6 +2,26 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-16 — v125: add yours, the app's part (#127)
+
+- **What.** Kevin's Go on "add yours" (`claude-plans/2026-12-16-add-yours/`):
+  the add's preview has "Add it for everyone", ticked, and the save keeps a
+  copy of the festival alone (`festival_asks`, no crew or person) for
+  Gabby's desk to check again and add to the list. "Already here" answers a
+  name the list has, before a lookup is spent and again on what the lookup
+  found (`js/festival-match.mjs`). Lookups are counted in the database
+  (`ask_counts`, `api/_lib/add-asks.mjs`): three per crew a day, 30 Gemini
+  calls a day and 120 a month for the app, 30 shared copies a day.
+- **Why the database.** The old limit lived in each server instance's
+  memory and started over whenever one started, so it bounded nothing.
+- **Order-proof.** Until `db/schema.sql` reaches the live database
+  (Postgres answers 42P01), the add runs as it did: nothing shared, the
+  in-memory limit only. The two tables wait for Kevin's tap at merge.
+- **Review round 1** (the gate's dry run) found a copy of a listed festival
+  could still be shared after a retried save, shares spent no lookup, and a
+  cut-off answer's second call went uncounted; all three are closed and
+  tested.
+
 ## 2026-12-16 — v124: NOW's pulse waits for the glide to land (#125)
 
 - **What.** NOW pulsed its cards on `scrollend` or after a fixed 750 ms,

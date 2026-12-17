@@ -98,3 +98,22 @@ test('before the tables exist, the add runs as it did: no limit spent, nothing s
     assert.equal(await shareFestival(q, fest('early-fest-2027'), [], 'm'), false);
   } finally { await bare.close(); }
 });
+
+test('a second Gemini call for a cut-off answer counts against the app, not the crew', async () => {
+  await reset();
+  assert.equal(await spendLookup(query, CREW_A, DAY), null);
+  assert.equal(await spendLookup(query, null, DAY), null);
+  const rows = Object.fromEntries((await db.query('SELECT key, n FROM ask_counts')).rows.map((r) => [r.key, r.n]));
+  assert.equal(rows[crewKey(CREW_A)], 1, 'the crew spent one lookup');
+  assert.equal(rows['app-day'], 2, 'the app counted two calls');
+  assert.equal(rows['app-month'], 2);
+});
+
+test('copies kept for everyone are capped per day, since each costs the desk a read', async () => {
+  await reset();
+  const { day } = buckets(DAY);
+  await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'share-day', $2)", [day, ASK_LIMITS.shareDay]);
+  assert.equal(await shareFestival(query, fest('one-too-many-2027'), [], 'm', DAY), false);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM festival_asks')).rows[0].n, 0);
+  assert.equal(await shareFestival(query, fest('next-day-2027'), [], 'm', new Date('2026-12-17T03:00:00Z')), true);
+});

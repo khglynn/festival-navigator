@@ -14,8 +14,9 @@
 // is Electric Forest.
 const FILLER = new Set(['festival', 'fest', 'music', 'the', 'and', 'arts']);
 
-// A year written any of the ways people type one: 2027, '27, ’27.
-const YEAR_RE = /(?:^|\s)(?:20(\d\d)|['’](\d\d))(?=\s|$)/;
+// A year written any of the ways people type one: 2027, '27, ’27, and with
+// punctuation around it ("Coachella (2027)", "Coachella 2027!").
+const YEAR_RE = /(?:^|[^0-9a-z])(?:20(\d\d)|['\u2019](\d\d))(?![0-9a-z])/i;
 
 export function yearOf(text) {
   const m = String(text || '').match(YEAR_RE);
@@ -25,7 +26,7 @@ export function yearOf(text) {
 // Letters and digits only, in words, with the year and the filler words gone.
 export function nameKey(text) {
   return String(text || '')
-    .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(YEAR_RE, ' ')
     .replace(/&/g, ' and ')
@@ -57,7 +58,7 @@ function within(a, b, cap) {
 const slack = (key) => (key.length >= 12 ? 2 : key.length >= 6 ? 1 : 0);
 
 // The list entry `typed` names, or null. `entries` is FESTIVAL_INDEX's shape:
-// { id, name, year: "'27", archived?, kind?, custom? }. A city season is
+// { id, name, year: "'27", status, kind?, custom? }. A city season is
 // never a match (its name is a city, and people add festivals here). When
 // the typed name carries a year, only that year matches; without one, a
 // current festival beats an archived one, and the later year wins.

@@ -346,6 +346,7 @@ function openAddFestival(actions) {
       const found = FESTIVAL_INDEX.find((f) => f.id === c.id && !f.custom)
         || matchFestival(`${c.name || ''} ${c.year || ''}`, FESTIVAL_INDEX);
       const showCandidate = () => {
+        const shadow = FESTIVAL_INDEX.some((f) => f.id === c.id && !f.custom);
         const card = el('div'); card.className = 'settings-card';
         const nm = el('div', `font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);`, `${c.name || ''} ${c.year || ''}`.trim());
         card.appendChild(nm);
@@ -411,19 +412,28 @@ function openAddFestival(actions) {
             : 'No sources came back with this result — double-check the lineup before saving.'));
         // For everyone (add yours, Kevin's Go 2026-12-16: ticked, with an
         // untick to keep it to the crew). What is shared is the festival alone;
-        // Gabby's desk checks it again before anyone else sees it.
-        const shareRow = el('label', 'display: flex; gap: 10px; align-items: flex-start; min-height: 44px; box-sizing: border-box; margin-top: 10px; padding: 11px 12px; border: 1.5px solid rgba(var(--brand), .55); border-radius: var(--r-card); cursor: pointer;');
+        // Gabby's desk checks it again before anyone else sees it. A festival
+        // the list already has (by id, or by name after "Show what it found")
+        // is the crew's own copy and never offered: decided once, here, so a
+        // retried save can't forget it.
+        const listed = shadow || !!(found && !found.custom);
         const shareBox = document.createElement('input');
         shareBox.type = 'checkbox';
-        shareBox.checked = true;
-        shareBox.style.cssText = 'flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: rgb(var(--brand));';
-        const shareWords = el('span', 'display: flex; flex-direction: column; gap: 3px;');
-        shareWords.append(
-          el('span', 'color: var(--text-header); font-size: 13px; font-weight: 700;', 'Add it for everyone'),
-          el('span', 'color: var(--text-secondary); font-size: 11.5px; font-weight: 600; line-height: 1.45;',
-            'Anyone can find it once we’ve double-checked it. We never say who added it. Untick to keep it to your crew.'));
-        shareRow.append(shareBox, shareWords);
-        card.appendChild(shareRow);
+        shareBox.checked = !listed;
+        if (listed) {
+          card.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; margin-top: 10px; line-height: 1.5;',
+            'The list already has this festival, so this copy stays with your crew.'));
+        } else {
+          const shareRow = el('label', 'display: flex; gap: 10px; align-items: flex-start; min-height: 44px; box-sizing: border-box; margin-top: 10px; padding: 11px 12px; border: 1.5px solid rgba(var(--brand), .55); border-radius: var(--r-card); cursor: pointer;');
+          shareBox.style.cssText = 'flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: rgb(var(--brand));';
+          const shareWords = el('span', 'display: flex; flex-direction: column; gap: 3px;');
+          shareWords.append(
+            el('span', 'color: var(--text-header); font-size: 13px; font-weight: 700;', 'Add it for everyone'),
+            el('span', 'color: var(--text-secondary); font-size: 11.5px; font-weight: 600; line-height: 1.45;',
+              'Anyone can find it once we’ve double-checked it. We never say who added it. Untick to keep it to your crew.'));
+          shareRow.append(shareBox, shareWords);
+          card.appendChild(shareRow);
+        }
         const confirmRow = el('div', 'display: flex; gap: 8px; margin-top: 10px;');
         const save = el('button', 'flex: 1; font-size: 12px; padding: 9px;', 'Looks right — save it');
         save.className = 'btn-tonal';
@@ -432,12 +442,11 @@ function openAddFestival(actions) {
           try {
             // A custom must never collide with (and shadow) a built-in catalog
             // fest — same researched id gets a crew-private suffix (CORE-9).
-            // That copy is the crew's alone: the list already has the festival.
-            const shadow = FESTIVAL_INDEX.some((f) => f.id === c.id && !f.custom);
-            if (shadow) c.id = `${c.id}-crew`.slice(0, 64);
+            // Renamed once: a retry after a failed save keeps the suffix.
+            if (shadow && !c.id.endsWith('-crew')) c.id = `${c.id}-crew`.slice(0, 64);
             const r2 = await fetch(`/api/festival-add?t=${encodeURIComponent(state.getCrewToken())}`, {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ confirm: true, festival: c, sources: body.sources, person: crew.me(state.getCrewToken()), share: shareBox.checked && !shadow }),
+              body: JSON.stringify({ confirm: true, festival: c, sources: body.sources, person: crew.me(state.getCrewToken()), share: !listed && shareBox.checked }),
             });
             const b2 = await r2.json();
             if (!r2.ok) { status.textContent = b2.error || 'Save failed.'; save.disabled = false; return; }
