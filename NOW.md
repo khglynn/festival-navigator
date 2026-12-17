@@ -143,8 +143,10 @@ Each has a default; "3: yes" is enough.
    here", limits in the database); its two new tables were approved
    2026-12-16, and `db/schema.sql` is applied to the live database right
    after the merge (until then shares are dropped and the limits live in
-   memory only). Next: Gabby's desk job, which adds them for everyone,
-   with its own monthly cap on reads and a per-crew cap on shared copies.
+   memory only). v126 is the desk's half (`scripts/festival-asks.mjs`,
+   20 second-look calls a month, three shared copies per crew a month).
+   Next: the step in Gabby's `gabby-fest-upkeep` that runs it, once the
+   Air has a database address.
 
 ## Next, when there is time
 

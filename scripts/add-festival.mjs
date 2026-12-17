@@ -23,8 +23,8 @@
 //
 // A festival whose lineup is not out yet is a WAITING row: a candidate with no
 // artists becomes one (it needs --watch, or a watchUrl in the candidate), and
-// its index row carries watchUrl and expectLineup for the lineup watch (the
-// daily job on the Air, still to be built, will read them there).
+// its index row carries watchUrl and expectLineup for the lineup watch
+// (gabby-fest-upkeep on the Air reads them there).
 // Run it again for the same id when the lineup drops, a next wave does or
 // the days come out: names are only ever ADDED — a name in the file is a pick
 // key and stays, byte for byte (data/festivals/README.md) — a dayless act
@@ -167,19 +167,37 @@ const blocking = (l) => l.startsWith('❌') || (l.startsWith('⚠️') && l.incl
 export const CATALOG_ASK = `
 Also include, at the top level: "startsOn": "<YYYY-MM-DD, the festival's first day>", "timezone": "<IANA time zone of the venue>", and when the official lineup assigns acts to days, "dayMeta" with one entry per day label ({"wd": "Fri", "date": "Jun 25", "iso": "2027-06-25"}) even when set times are not out. If no lineup is announced yet, return "artists": [] and "watchUrl": "<https URL of the official page the lineup will be posted on>".`;
 
-async function research(name) {
-  if (!process.env.GEMINI_API_KEY) throw new Error('research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
+// `extra` asks for more at the top level (scripts/festival-asks.mjs adds the
+// festival's own site, which it checks before adding one for everyone).
+// The desk also hands in `model` (its stronger one), `spend`, asked before
+// each Gemini call and answering false once its month's calls are spent, and
+// `grid: false`, to ask for the lineup alone (it never keeps a grid).
+// A failure says which kind it is (`err.kind`), since the desk treats them
+// differently: 'notFound' (the festival isn't there: refuse it), 'unusable'
+// (two answers with no usable JSON: count a try), 'service' (Gemini failed,
+// `err.upstream` its HTTP status: nothing to do with the festival), 'capped'.
+const failed = (kind, message, more = {}) => Object.assign(new Error(message), { kind, ...more });
+export async function research(name, extra = '', { model, spend, grid: wantGrid = true } = {}) {
+  if (!process.env.GEMINI_API_KEY) throw failed('service', 'research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
   const { callGemini } = await import('../api/_lib/guard.mjs');
-  for (const grid of [true, false]) {
-    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK, { grounded: true });
-    if (result.error) throw new Error(`research failed: ${result.error}`);
+  for (const grid of wantGrid ? [true, false] : [false]) {
+    if (spend && !(await spend())) throw failed('capped', "the desk's lookups for this month are spent");
+    let result;
+    // A call that never got an answer (the network down, a timeout) is
+    // Gemini failing too, never the festival's doing.
+    try {
+      result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true, ...(model ? { model } : {}) });
+    } catch (e) {
+      throw failed('service', `research failed: ${e.message || e}`);
+    }
+    if (result.error) throw failed('service', `research failed: ${result.error}`, { upstream: result.upstream });
     const candidate = extractJson(result.text);
     if (!candidate) continue;
-    if (candidate.notFound) throw new Error(`could not find "${name}"${candidate.closest ? ` — closest: ${candidate.closest.join(', ')}` : ''}`);
+    if (candidate.notFound) throw failed('notFound', `could not find "${name}"${candidate.closest ? ` — closest: ${candidate.closest.join(', ')}` : ''}`);
     candidate.meta = { ...(candidate.meta || {}), researchedAt: new Date().toISOString().slice(0, 10), sources: result.sources || [] };
     return candidate;
   }
-  throw new Error('research returned no usable data — try again, or --from a file');
+  throw failed('unusable', 'research returned no usable data — try again, or --from a file');
 }
 
 // The whole add, against one checkout. Returns { code, out }.
