@@ -81,7 +81,12 @@ export function venueName(raw, city = CITIES.austin) {
 
 // ---- names -----------------------------------------------------------------------
 const ENT = { amp: '&', nbsp: ' ', quot: '"', '#39': "'", apos: "'" };
-const clean = (s) => String(s ?? '').replace(/&(#?\w+);/g, (_m, e) => ENT[e] ?? ' ').replace(/\s+/g, ' ').trim();
+// Ticketmaster sometimes prints a curly quote's UTF-8 bytes read one at a
+// time ("Sommore Â\x80\x9cThe Chandelier Experienceâ\x80\x9d", 2026-12-17):
+// the two trailing bytes of U+20xx put back together, and any control
+// character left over dropped, so no frozen name carries them.
+const unmangle = (s) => s.replace(/[Ââ]\u0080([\u0080-¿])/g, (_m, b) => String.fromCharCode(0x2000 + (b.charCodeAt(0) & 0x3f))).replace(/[\u0080-\u009f]/g, '');
+const clean = (s) => unmangle(String(s ?? '')).replace(/&(#?\w+);/g, (_m, e) => ENT[e] ?? ' ').replace(/\s+/g, ' ').trim();
 export function keyOf(s) {
   // Letters of every script count (a Japanese or Cyrillic name keeps its own
   // key); a name with no letters at all ("!!!") keys as itself. An empty key
@@ -102,14 +107,32 @@ export function headlinerFromTitle(title) {
 }
 // What a listing adds to an artist's name that is not the artist: "ZHU (Night
 // 1) at The Concourse Project" is ZHU, and night 2 must share night 1's pick.
+// Ticketmaster marks a Broadway tour "(Touring)", and Do512 doesn't: "The
+// Book of Mormon (Touring)" is The Book of Mormon (review of #130).
 export function tidyHeadliner(name, venue) {
-  let n = clean(name).replace(/\s*\((night|show|early|late|matinee|evening|\d{1,2}(:\d\d)?\s*(am|pm))\b[^)]*\)/gi, '')
+  let n = clean(name).replace(/\s*\((night|show|early|late|matinee|evening|touring|\d{1,2}(:\d\d)?\s*(am|pm))\b[^)]*\)/gi, '')
     .replace(/\s*[-–—]\s*(night|show)\s*\d+$/i, '').trim();
   const at = n.match(/^(.+?)\s+(?:at|@)\s+(.+)$/i);
   if (at && venue && (keyOf(at[2]).includes(keyOf(venue)) || keyOf(venue).includes(keyOf(at[2])))) n = at[1].trim();
   return n;
 }
-const NOT_MUSIC = /comedy|comedian|stand-?up|trivia|bingo|brunch|screening|podcast|\bmarket\b|yoga|wrestling|lecture|\bfilm\b|karaoke|open mic|drag (show|brunch)|burlesque|magic show|venue (history )?tour|guided .*tour \(|grand prix|formula 1/i;
+export const NOT_MUSIC = /comedy|comedian|stand-?up|trivia|bingo|brunch|screening|podcast|\bmarket\b|yoga|wrestling|lecture|\bfilm\b|karaoke|open mic|drag (show|brunch)|burlesque|magic show|venue (history )?tour|guided .*tour \(|grand prix|formula 1/i;
+// What a listing is, read from its own source rather than its title: a
+// Ticketmaster genre ("Comedy", "Children's Theatre", "Family") or a room
+// that is a comedy club (Cap City Comedy Club, Arlington Improv). Their
+// titles are just the comedian's name, so NOT_MUSIC never saw them.
+export const NOT_MUSIC_KIND = /comedy|children|family|magic|circus|puppet/i;
+export const COMEDY_ROOM = /\bcomedy\b|\bimprov\b/i;
+export const offScope = (s) => NOT_MUSIC.test(`${s.title || ''} ${s.headliner || ''}`) || NOT_MUSIC_KIND.test(s.kindOf || '') || COMEDY_ROOM.test(s.venue || '');
+// A ticket add-on is not a show: Ticketmaster lists each arena night again
+// as a suite upsell ("Suites: New Order", or "Ariat Arena Suites" as the
+// first act), and sells lawn passes and VIP upgrades as events of their own.
+// Left in, the upsell merged into the real show and named it: DFW's first
+// run called Greta Van Fleet's night "Ariat Arena Suites" (review of #130).
+// Plural "Suites" only: "The Nutcracker Suite" is a show.
+export const ADD_ON = /^\s*(suites|parking)\s*:|\bsuites\s*$|\blawn pass\b|\bvip\b.*\b(upgrade|package)\b/i;
+export const isAddOn = (s) => ADD_ON.test(s.title || '') || ADD_ON.test(s.headliner || '');
+export const saleBefore = (at, date) => typeof at === 'string' && /^\d{4}-\d{2}-\d{2}/.test(at) && at.slice(0, 10) <= date;
 
 // ---- time ------------------------------------------------------------------------
 function clockOf(hhmm) {
@@ -329,6 +352,9 @@ export function ticketmasterShow(e, city, theatre) {
     town: [clean(room.city?.name), clean(room.state?.stateCode)].filter(Boolean).join(', ') || null,
     title: clean(e.name), headliner: theatre ? clean(e.name) : attractions[0] || headlinerFromTitle(e.name),
     with: theatre ? [] : attractions.slice(1), doors: null, page: null, theatre,
+    // Its own genre ("Comedy", "Children's Theatre"): the theatre search
+    // returns stand-up whose title never says "comedy", and offScope reads it.
+    kindOf: [...new Set((e.classifications || []).flatMap((c) => [c.genre?.name, c.subGenre?.name]).filter((n) => n && n !== 'Undefined'))].join(' '),
     tickets: e.url ? { url: e.url.replace(/^http:/, 'https:'), at: 'Ticketmaster' } : null,
     // Ticketmaster writes 1900-01-01 for "not known"; a date that can't be true is no date.
     onSale: pub && !pub.startsWith('1900') ? pub : null, presales,
@@ -420,8 +446,11 @@ export function mergeShows(all) {
     const gap = (x) => { const a = minutes(x.time), b = minutes(s.time); return a == null || b == null ? 720 : Math.abs(a - b); };
     const hit = shows.filter((x) => sameShow(x, s)).sort((x, y) => gap(x) - gap(y))[0];
     if (!hit) { shows.push({ ...s, sources: { [s.source]: s.id } }); continue; }
-    hit.sources[s.source] = s.id;
-    if (s.source === 'ticketmaster' && s.headliner) hit.tmName = s.headliner;
+    // A show's name from Ticketmaster comes from its first Ticketmaster
+    // listing, never a second one folded in after it (review of #130: a
+    // second listing's name renamed the show), and it keeps that listing's id.
+    if (s.source === 'ticketmaster' && s.headliner && !hit.sources.ticketmaster) hit.tmName = s.headliner;
+    hit.sources[s.source] ||= s.id;
     for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
     if (s.presales?.length) hit.presales = s.presales;
     if (!hit.with.length && s.with.length) hit.with = s.with;
@@ -608,7 +637,7 @@ async function main() {
   const jb = run.includes('jambase') ? await readJamBase(city, process.env.JAMBASE_API_KEY, problems) : { shows: [], calls: 0 };
   const tm = run.includes('ticketmaster') ? await readTicketmaster(city, process.env.TICKETMASTER_API_KEY, today, problems) : { shows: [], calls: 0 };
   const raw = [...do512, ...jb.shows, ...tm.shows].filter((s) => s.date >= today && s.venue && s.headliner
-    && !(city.grounds && city.grounds.test(s.venue)) && !NOT_MUSIC.test(`${s.title} ${s.headliner}`));
+    && !(city.grounds && city.grounds.test(s.venue)) && !offScope(s) && !isAddOn(s));
   const elsewhere = otherFestShows(city);
   const festNames = festNameKeys(city);
   const inOtherFest = (s) => [s.headliner, s.tmName].some((n) => n && elsewhere.has(`${s.date}|${keyOf(n)}`))
@@ -630,7 +659,17 @@ async function main() {
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
     if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }
     const aliases = (registry.names[name] ||= []);
-    for (const a of [s.headliner, s.tmName]) if (a && a !== name && !aliases.includes(a)) aliases.push(a);
+    // Only a near spelling of the name is filed as another spelling of it: a
+    // far one ("Ariat Arena Suites" under Leon Bridges) would send next
+    // week's listing of that far name to this act. A spelling learned here
+    // counts for the rest of this run too, so a later listing printed only
+    // that way takes this name rather than becoming a second one (review of
+    // #130: "Hell's Kitchen" and "Hell's Kitchen (Touring)" split one tour).
+    for (const a of [s.headliner, s.tmName]) {
+      if (!a || a === name || !nearName(keyOf(a), keyOf(name))) continue;
+      if (!aliases.includes(a)) aliases.push(a);
+      if (!aliasToName.has(keyOf(a))) aliasToName.set(keyOf(a), name);
+    }
     const e = { name, day: monthOf(s.date), date: s.date, venue: s.venue };
     if (s.time) e.time = s.time;
     if (s.doors) e.doors = s.doors;
@@ -638,8 +677,11 @@ async function main() {
     if (s.title && keyOf(s.title) !== keyOf(name)) e.billedAs = s.title.slice(0, 160);
     if (s.page) e.page = s.page;
     if (s.tickets && !s.cancelled) e.tickets = s.tickets;
-    if (s.onSale) e.onSale = s.onSale;
-    if (s.presales?.length) e.presales = s.presales.slice(0, 4);
+    // A sale that opens after the night it sells is a source's "not known"
+    // (Ticketmaster prints 9999-12-31): no date, never an announcement.
+    if (saleBefore(s.onSale, s.date)) e.onSale = s.onSale;
+    const presales = (s.presales || []).filter((p) => saleBefore(p.start, s.date));
+    if (presales.length) e.presales = presales.slice(0, 4);
     if (s.soldOut) e.soldOut = true;
     if (s.theatre) e.genre = 'theatre';
     if (s.cancelled) e.cancelled = before.get(`${name}|${s.date}|${s.venue}`)?.cancelled || { on: today, source: s.page?.url || s.tickets?.url || SOURCE_HOME[Object.keys(s.sources)[0]], note: 'A source lists it as cancelled.' };
