@@ -136,7 +136,7 @@ async function crewExistsInStore(token) {
 // `query` is the store the dollar meter counts in; the suite hands one in.
 export async function readWithGemini(image, query = storeQuery()) {
   const result = await meteredGemini(query, READ_PROMPT, { image, schema: READ_SCHEMA });
-  if (result.stopped) return { status: 429, error: result.error };
+  if (result.stopped) return { status: 429, error: result.error, stopped: true };
   if (result.error) return { status: result.status === 500 ? 500 : 502, error: result.status === 500 ? result.error : 'Couldn’t read the image just now — try again' };
   let parsed = null;
   try { parsed = JSON.parse(result.text); } catch { /* not JSON: below */ }
@@ -167,7 +167,7 @@ export function makeImportHandler({ crewExists = crewExistsInStore, readImage = 
     try {
       if (!(await crewExists(token))) return res.status(401).json({ error: 'Open your crew’s link first' });
       const out = await readImage(image);
-      if (out.error) return res.status(out.status).json({ error: out.error });
+      if (out.error) return res.status(out.status).json({ error: out.error, ...(out.stopped ? { stopped: true } : {}) });
       return res.status(200).json(out.read);
     } catch (error) {
       // The message only — an error from a request can carry its body, and

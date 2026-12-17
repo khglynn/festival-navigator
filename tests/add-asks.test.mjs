@@ -108,7 +108,7 @@ test('a crew keeps three copies for everyone a month, and its fourth leaves the 
   assert.equal((await db.query("SELECT count(*)::int AS n FROM festival_asks WHERE fest_id = 'crew-a-late-2027'")).rows[0].n, 0);
 });
 
-test('db/schema.sql moves a table made with the first key check onto today\'s keys, keeping its old rows', async () => {
+test('db/schema.sql widens a table made with the first key check to today\'s keys, refusing nothing the running code writes', async () => {
   const old = new PGlite();
   try {
     await old.exec(`CREATE TABLE ask_counts (bucket DATE NOT NULL, key TEXT NOT NULL CHECK (key ~ '^(app-day|app-month|share-day|crew:[0-9a-f]{32})$'), n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (bucket, key));`);
@@ -120,7 +120,9 @@ test('db/schema.sql moves a table made with the first key check onto today\'s ke
     await old.exec(schema); // and again: re-runnable
     await q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'spend-usd', 1)");
     assert.equal((await q("SELECT n FROM ask_counts WHERE key = 'app-day'")).rows[0].n, 4, 'a retired key\'s row stays until the prune');
-    await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-17', 'app-day', 1)"), 'a retired key is never written again');
+    // Applied before the deploy, the code still running keeps writing its keys.
+    await q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-17', 'app-day', 1), ('2026-12-01', 'desk-month', 1)");
+    await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'spend-other', 1)"), 'only the meter\'s own keys');
     await q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', $1, 1)", [shareKey(CREW_A)]);
     await assert.rejects(q("INSERT INTO ask_counts (bucket, key, n) VALUES ('2026-12-01', 'share:not-a-hash', 1)"), 'still only a hash');
   } finally { await old.close(); }

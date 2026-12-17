@@ -100,20 +100,23 @@ CREATE TABLE IF NOT EXISTS festival_asks (
 CREATE TABLE IF NOT EXISTS ask_counts (
   bucket DATE NOT NULL,
   key TEXT NOT NULL CONSTRAINT ask_counts_key_check
-    CHECK (key ~ '^(share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$'),
+    CHECK (key ~ '^(app-day|app-month|desk-month|share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$'),
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (bucket, key)
 );
 -- The keys changed after the table was made (2026-12-17: the desk's share:,
 -- then dollars in place of the app's and desk's call counts), so the CHECK is
 -- re-applied for a table made with an older one. Drop-then-add in one block,
--- safely re-runnable (the persons_pid_mig pattern above). NOT VALID: rows
--- under a retired key (app-day, app-month, desk-month) stay until the
--- 40-day prune lets them go; every new row is checked.
+-- safely re-runnable (the persons_pid_mig pattern above). It only ever
+-- widens: app-day, app-month and desk-month are retired (no code writes
+-- them) but still allowed, so this file can go to the live database before
+-- the code that needs spend-* is deployed, without refusing the code still
+-- running. Narrowing them out is a later release's (review by 2027-02-01,
+-- once the 40-day prune has let their rows go).
 DO $ask_counts_key_mig$ BEGIN
   ALTER TABLE ask_counts DROP CONSTRAINT IF EXISTS ask_counts_key_check;
   ALTER TABLE ask_counts ADD CONSTRAINT ask_counts_key_check
-    CHECK (key ~ '^(share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$') NOT VALID;
+    CHECK (key ~ '^(app-day|app-month|desk-month|share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$');
 END $ask_counts_key_mig$;
 
 -- Spotify allowlist requests (the recordOS-style Slack flow, api/access.js).

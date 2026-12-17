@@ -105,8 +105,9 @@ test('the list gets the crew\'s copy, so its picks carry over, plus what the sec
   assert.ok(doc.meta.sources.includes('https://www.shakykneesfestival.com/'));
 });
 
+// notify: null, so no run here can reach the app's Slack hook.
 const run = (lookUp, add = async () => ({ code: 0, out: 'ok' }), answers = async () => true) =>
-  check({ query, lookUp, add, answers, today: TODAY, root, now: NOW });
+  check({ query, lookUp, add, answers, today: TODAY, root, now: NOW, notify: null });
 
 test('a festival that checks out is added under its own id; one that doesn\'t is refused with the reason', async () => {
   await reset();
@@ -228,7 +229,7 @@ test('a key that can\'t reach the desk\'s model falls back to the app\'s for the
   await shareFestival(query, CREW, crewCopy(), [], 'm', NOW);
   const asked = [];
   const report = await check({
-    query, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: TODAY, root, now: NOW,
+    query, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: TODAY, root, now: NOW, notify: null,
     // Google refuses the desk's model (no usage: nothing billed), then answers the app's.
     callGemini: async (prompt, { model }) => (model ? { error: 'Gemini request failed: 404', status: 502, upstream: 404 } : { text: '{}', usage: { promptTokenCount: 1000, candidatesTokenCount: 1000 }, model: 'gemini-3.8-flash' }),
     lookUp: async (name, { model, gemini, grid }) => {
@@ -278,7 +279,7 @@ test('the desk stops at the heads-up line: spent before a look, or in the middle
     }
     return secondLook();
   };
-  const desk = (lookUp, now = NOW) => check({ query, lookUp, callGemini: google, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: now.toISOString().slice(0, 10), root, now });
+  const desk = (lookUp, now = NOW) => check({ query, lookUp, callGemini: google, notify: null, add: async () => ({ code: 0, out: 'ok' }), answers: async () => true, today: now.toISOString().slice(0, 10), root, now });
   await db.query("INSERT INTO ask_counts (bucket, key, n) VALUES ($1, 'spend-usd', $2)", [month, SPEND.deskStopUsd * 1e6 - 10000]);
   let report = await desk(twice);
   assert.equal(report.stopped, 'spend', 'the second call found the desk\'s share spent');

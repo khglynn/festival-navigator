@@ -283,11 +283,12 @@ const sayNo = (out) => String(out || '').split('\n').map((l) => l.trim()).filter
 // metered call, stopping at the desk's share of the month (SPEND.deskStopUsd),
 // and `grid` is always false: the desk keeps the crew's set times and never
 // the second look's, so it asks for the lineup alone (a shorter answer, cut
-// off less, so cheaper). `callGemini` stands in for Google in the suite.
-export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, callGemini }) {
+// off less, so cheaper). `callGemini` and `notify` stand in for Google and
+// Slack in the suite (undefined: the real ones).
+export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date(), model = DESK_MODEL, callGemini, notify }) {
   const index = JSON.parse(readFileSync(join(root, 'data', 'festivals', 'index.json'), 'utf8'));
   const report = { added: [], refused: [], held: [], model };
-  const call = (prompt, opts) => meteredGemini(query, prompt, opts, { stopUsd: SPEND.deskStopUsd, now, ...(callGemini ? { call: callGemini } : {}) });
+  const call = (prompt, opts) => meteredGemini(query, prompt, opts, { stopUsd: SPEND.deskStopUsd, now, ...(callGemini ? { call: callGemini } : {}), ...(notify !== undefined ? { notify } : {}) });
   const readSpend = async () => { report.spend = spendLine(await monthSpend(query, now)); };
   let asks;
   try {

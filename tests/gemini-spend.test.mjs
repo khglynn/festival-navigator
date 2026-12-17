@@ -25,13 +25,15 @@ const setSpend = (usd, now = NOW) => db.query("INSERT INTO ask_counts (bucket, k
 // An answer Google might give: `usd` worth of output tokens on Neon ($15 per million).
 const answer = (usd = 0.15) => ({ text: '{}', usage: { candidatesTokenCount: Math.round(usd / 15 * 1e6) }, model: 'gemini-4-neon', searches: 0 });
 
-test('each model family is priced from the pricing page, Flash doubling on New Year\'s Day, and an unknown model at the dearest', () => {
+test('each listed model is priced from the pricing page, Flash doubling on New Year\'s Day, and anything else at the dearest', () => {
   assert.deepEqual([priceFor('gemini-3.8-flash', NOW).inUsd, priceFor('gemini-3.8-flash', NOW).outUsd], [0.75, 3.75]);
-  assert.deepEqual([priceFor('gemini-flash-latest', new Date('2027-01-01T00:00:00Z')).inUsd, priceFor('gemini-3.8-flash', new Date('2027-03-01T00:00:00Z')).outUsd], [1.50, 7.50]);
-  assert.equal(priceFor('gemini-3.5-flash-lite', NOW).outUsd, 2.50, 'Lite is not Flash');
+  assert.deepEqual([priceFor('gemini-3.6-flash', new Date('2027-01-01T00:00:00Z')).inUsd, priceFor('gemini-3.8-flash', new Date('2027-03-01T00:00:00Z')).outUsd], [1.50, 7.50]);
+  assert.equal(priceFor('models/gemini-3.8-flash-001', NOW).outUsd, 3.75, 'a dated suffix is the same model');
   assert.equal(priceFor('gemini-4-neon', NOW).outUsd, 15);
   assert.equal(priceFor('gemini-4-hydrogen-preview', NOW).outUsd, 7.50);
-  assert.equal(priceFor('some-new-model', NOW).outUsd, 20, 'never priced low');
+  // A new release behind the alias, or the alias itself with no modelVersion: never priced low.
+  assert.equal(priceFor('gemini-3.9-flash', NOW).outUsd, 20);
+  assert.equal(priceFor('gemini-flash-latest', NOW).outUsd, 20);
 });
 
 test('a call costs its tokens in and out (thinking as output, grounding\'s tool tokens as input), and searches past the free 5,000', () => {

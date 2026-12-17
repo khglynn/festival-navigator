@@ -26,24 +26,27 @@ export const SPEND = Object.freeze({
 });
 
 // Google's list prices, dollars per million tokens (aistudio.google.com/docs/pricing,
-// read 2026-12-17). Matched on the model the answer says served it
-// (`modelVersion`), else the one asked for: the app asks a floating alias
-// (gemini-flash-latest), so a family match keeps a new release priced. Most
-// specific first. A dated row takes over on its day (Flash doubles on
+// read 2026-12-17), for the exact models the page lists. Matched on the
+// model the answer says served it (`modelVersion`; the app asks the floating
+// alias gemini-flash-latest, and the answer names the release behind it),
+// else the one asked for; a dated suffix (`-001`, `-preview-06-17`) is the
+// same model. A dated row takes over on its day (Flash doubles on
 // 2027-01-01). Thinking tokens bill as output ("Output price (including
 // thinking tokens)"); search grounding's tool tokens bill as input.
-// A model nobody listed is priced at the dearest row, so the meter can only
-// run high.
+// Anything else, a new release behind the alias included, is priced at the
+// dearest row and named in the log, so the meter only ever runs high until
+// its row is added here.
 export const PRICES = Object.freeze([
-  { family: /flash-lite/, inUsd: 0.30, outUsd: 2.50 }, // 3.5 Flash-Lite, the dearest Lite
-  { family: /flash/, inUsd: 0.75, outUsd: 3.75 }, // 3.8 and 3.6 Flash, through 2026
-  { family: /flash/, inUsd: 1.50, outUsd: 7.50, from: '2027-01-01' },
-  { family: /hydrogen/, inUsd: 1.50, outUsd: 7.50 },
-  { family: /neon/, inUsd: 3.00, outUsd: 15.00 }, // the desk's second look
-  { family: /pro/, inUsd: 4.00, outUsd: 18.00 }, // 3.1 Pro past 200k tokens, its dearest
-  { family: /carbon/, inUsd: 4.00, outUsd: 20.00 },
+  { model: 'gemini-3.8-flash', inUsd: 0.75, outUsd: 3.75 },
+  { model: 'gemini-3.8-flash', inUsd: 1.50, outUsd: 7.50, from: '2027-01-01' },
+  { model: 'gemini-3.6-flash', inUsd: 0.75, outUsd: 3.75 },
+  { model: 'gemini-3.6-flash', inUsd: 1.50, outUsd: 7.50, from: '2027-01-01' },
+  { model: 'gemini-4-hydrogen', inUsd: 1.50, outUsd: 7.50 },
+  { model: 'gemini-4-neon', inUsd: 3.00, outUsd: 15.00 }, // the desk's second look
+  { model: 'gemini-4-carbon', inUsd: 4.00, outUsd: 20.00 }, // the dearest on the page
 ]);
 const DEAREST = PRICES.reduce((a, b) => (b.outUsd > a.outUsd ? b : a));
+const unpriced = new Set();
 
 // Grounding with Google Search on the paid tier: 5,000 searches a month free
 // (shared by every Gemini 3 and newer model on the billing account), then $14
@@ -51,12 +54,16 @@ const DEAREST = PRICES.reduce((a, b) => (b.outUsd > a.outUsd ? b : a));
 export const SEARCH = Object.freeze({ freePerMonth: 5000, usdPerSearch: 14 / 1000 });
 
 export function priceFor(model, now = new Date()) {
-  const name = String(model || '').toLowerCase();
+  const name = String(model || '').toLowerCase().replace(/^models\//, '');
   const day = now.toISOString().slice(0, 10);
-  const family = PRICES.find((p) => p.family.test(name));
-  if (!family) return DEAREST;
-  // The latest row of that family already in force.
-  return PRICES.filter((p) => String(p.family) === String(family.family) && (!p.from || p.from <= day)).pop();
+  // The latest row for this model already in force.
+  const row = PRICES.filter((p) => (name === p.model || name.startsWith(`${p.model}-`)) && (!p.from || p.from <= day)).pop();
+  if (row) return row;
+  if (!unpriced.has(name)) {
+    unpriced.add(name);
+    console.error(`gemini-spend: no price for "${name}"; metered at the dearest row until one is added to PRICES`);
+  }
+  return DEAREST;
 }
 
 // What one answer costs, in millionths of a dollar (whole numbers, so the
