@@ -9,156 +9,351 @@
   "status": "lineup",
   "artists": [
     {
-      "name": "The xx"
+      "name": "The xx",
+      "day": "Thursday"
     },
     {
-      "name": "Teddy Swims"
+      "name": "Teddy Swims",
+      "day": "Friday"
     },
     {
-      "name": "Pixies"
+      "name": "Pixies",
+      "day": "Saturday"
     },
     {
-      "name": "The War on Drugs"
+      "name": "The War on Drugs",
+      "day": "Saturday"
     },
     {
-      "name": "Jack Johnson"
+      "name": "Jack Johnson",
+      "day": "Thursday"
     },
     {
-      "name": "Amelie Lens"
+      "name": "Amelie Lens",
+      "day": "Saturday"
     },
     {
-      "name": "Two Door Cinema Club"
+      "name": "Two Door Cinema Club",
+      "day": "Friday"
     },
     {
-      "name": "Bonobo"
+      "name": "Bonobo",
+      "day": "Thursday"
     },
     {
-      "name": "alt-J"
+      "name": "alt-J",
+      "day": "Friday"
     },
     {
-      "name": "DJ Shadow"
+      "name": "DJ Shadow",
+      "day": "Friday"
     },
     {
-      "name": "Viva Suecia"
+      "name": "Viva Suecia",
+      "day": "Thursday"
     },
     {
-      "name": "Alcalá Norte"
+      "name": "Alcalá Norte",
+      "day": "Saturday"
     },
     {
-      "name": "Barry B"
+      "name": "Barry B",
+      "day": "Saturday"
     },
     {
-      "name": "Antony Szmierek"
+      "name": "Antony Szmierek",
+      "day": "Friday"
     },
     {
-      "name": "mustbejohn"
+      "name": "mustbejohn",
+      "day": "Saturday"
     },
     {
-      "name": "Fat Dog"
+      "name": "Fat Dog",
+      "day": "Thursday"
     },
     {
-      "name": "Frost Children"
+      "name": "Frost Children",
+      "day": "Saturday"
     },
     {
-      "name": "Oxis"
+      "name": "Oxis",
+      "day": "Friday"
     },
     {
-      "name": "KEO"
+      "name": "KEO",
+      "day": "Friday"
     },
     {
-      "name": "Violet Grohl"
+      "name": "Violet Grohl",
+      "day": "Saturday"
     },
     {
-      "name": "paris jackson"
+      "name": "paris jackson",
+      "day": "Saturday"
     },
     {
-      "name": "Sofia Isella"
+      "name": "Sofia Isella",
+      "day": "Thursday"
     },
     {
-      "name": "Ari Abdul"
+      "name": "Ari Abdul",
+      "day": "Thursday"
     },
     {
-      "name": "Sofia & The Antoinettes"
+      "name": "Sofia & The Antoinettes",
+      "day": "Saturday"
     },
     {
-      "name": "Genesis Owusu"
+      "name": "Genesis Owusu",
+      "day": "Friday"
     },
     {
-      "name": "The Womack Sisters"
+      "name": "The Womack Sisters",
+      "day": "Thursday"
     },
     {
-      "name": "Saint Levant"
+      "name": "Saint Levant",
+      "day": "Saturday"
     },
     {
-      "name": "Los Bitchos"
+      "name": "Los Bitchos",
+      "day": "Friday"
     },
     {
-      "name": "Sexy Zebras"
+      "name": "Sexy Zebras",
+      "day": "Saturday"
     },
     {
-      "name": "MARTIN"
+      "name": "MARTIN",
+      "day": "Thursday"
     },
     {
-      "name": "Mala Gestión"
+      "name": "Mala Gestión",
+      "day": "Saturday"
     },
     {
-      "name": "LAAZA"
+      "name": "LAAZA",
+      "day": "Friday"
     },
     {
-      "name": "Merina Gris"
+      "name": "Merina Gris",
+      "day": "Saturday"
     },
     {
-      "name": "Nøgen"
+      "name": "Nøgen",
+      "day": "Thursday"
     },
     {
-      "name": "SUA"
+      "name": "SUA",
+      "day": "Friday"
     },
     {
-      "name": "TOC"
+      "name": "TOC",
+      "day": "Saturday"
     },
     {
-      "name": "Indabe"
+      "name": "Indabe",
+      "day": "Thursday"
     },
     {
-      "name": "Zeatikez"
+      "name": "Zeatikez",
+      "day": "Thursday"
     },
     {
-      "name": "Lykke Li"
+      "name": "Lykke Li",
+      "day": "Thursday"
     },
     {
-      "name": "Of Monsters and Men"
+      "name": "Of Monsters and Men",
+      "day": "Saturday"
     },
     {
-      "name": "Vetusta Morla"
+      "name": "Vetusta Morla",
+      "day": "Friday"
     },
     {
-      "name": "Sanguijuelas del Guadiana"
+      "name": "Sanguijuelas del Guadiana",
+      "day": "Saturday"
     },
     {
-      "name": "Triángulo de Amor Bizarro"
+      "name": "Triángulo de Amor Bizarro",
+      "day": "Friday"
     },
     {
-      "name": "Club Romántico: Dngdngdng b2b Florentino"
+      "name": "Club Romántico: Dngdngdng b2b Florentino",
+      "day": "Friday"
     },
     {
-      "name": "1111"
+      "name": "1111",
+      "day": "Thursday"
     },
     {
-      "name": "Perfecto Miserable"
+      "name": "Perfecto Miserable",
+      "day": "Saturday"
+    },
+    {
+      "name": "María Escarmiento",
+      "day": "Thursday"
+    },
+    {
+      "name": "Six Sex",
+      "day": "Thursday"
+    },
+    {
+      "name": "Boys Noize",
+      "day": "Thursday"
+    },
+    {
+      "name": "Olof Dreijer",
+      "day": "Thursday"
+    },
+    {
+      "name": "Hiroko Yamamura",
+      "day": "Thursday"
+    },
+    {
+      "name": "Mike Servito",
+      "day": "Thursday"
+    },
+    {
+      "name": "Gela",
+      "day": "Thursday"
+    },
+    {
+      "name": "Toshiki Ohta",
+      "day": "Thursday"
+    },
+    {
+      "name": "Rosie Ama",
+      "day": "Thursday"
+    },
+    {
+      "name": "babyschön",
+      "day": "Thursday"
+    },
+    {
+      "name": "OK Williams",
+      "day": "Thursday"
+    },
+    {
+      "name": "PLO Man",
+      "day": "Thursday"
+    },
+    {
+      "name": "Armin van Buuren",
+      "day": "Friday"
+    },
+    {
+      "name": "Mike D 5D",
+      "day": "Friday"
+    },
+    {
+      "name": "Sukena",
+      "day": "Friday"
+    },
+    {
+      "name": "Ángel Molina",
+      "day": "Friday"
+    },
+    {
+      "name": "DJ MARIA.",
+      "day": "Friday"
+    },
+    {
+      "name": "Lucient b2b Baldman",
+      "day": "Friday"
+    },
+    {
+      "name": "Elena Barker",
+      "day": "Friday"
+    },
+    {
+      "name": "beltranz",
+      "day": "Friday"
+    },
+    {
+      "name": "Katatonic Silentio",
+      "day": "Friday"
+    },
+    {
+      "name": "CCL",
+      "day": "Friday"
+    },
+    {
+      "name": "Tom Parada",
+      "day": "Friday"
+    },
+    {
+      "name": "POGO: deBasement + POGO DJs",
+      "day": "Saturday"
+    },
+    {
+      "name": "Nicola Cruz",
+      "day": "Saturday"
+    },
+    {
+      "name": "Nicolas Lutz",
+      "day": "Saturday"
+    },
+    {
+      "name": "Unai Trotti",
+      "day": "Saturday"
+    },
+    {
+      "name": "Rachael",
+      "day": "Saturday"
+    },
+    {
+      "name": "Julya Karma",
+      "day": "Saturday"
+    },
+    {
+      "name": "Ma Sha",
+      "day": "Saturday"
+    },
+    {
+      "name": "Ludmila Di Pasquale",
+      "day": "Saturday"
+    },
+    {
+      "name": "Franziska Berns",
+      "day": "Saturday"
+    },
+    {
+      "name": "X & Ivy",
+      "day": "Saturday"
     }
   ],
   "meta": {
     "announcementStatus": "partial-lineup",
-    "researchedAt": "2026-12-02",
+    "researchedAt": "2026-12-13",
     "sources": [
       "https://bilbaobbklive.com/en/",
       "https://bilbaobbklive.com/en/line_up/",
       "https://bilbaobbklive.com/en/the-xx-pixies-teddy-swims-and-the-war-on-drugs-lead-the-first-lineup-announcement-for-bilbao-bbk-live-2027/",
-      "https://bilbaobbklive.com/en/lykke-li-of-monsters-and-men-vetusta-morla-and-more-join-the-bilbao-bbk-live-lineup/"
+      "https://bilbaobbklive.com/en/lykke-li-of-monsters-and-men-vetusta-morla-and-more-join-the-bilbao-bbk-live-lineup/",
+      "https://bilbaobbklive.com/en/bilbao-bbk-live-unveils-its-daily-lineup-previews-the-electronic-music-program-at-basoa-and-lasai-and-adds-armin-van-buuren/"
     ],
-    "note": "Two official announcements: 38 names on 6 Nov 2026 (the press release's alphabetical list) and 8 more on 23 Nov 2026 (Lykke Li, Of Monsters and Men, Vetusta Morla, Sanguijuelas del Guadiana, Triángulo de Amor Bizarro, Club Romántico: Dngdngdng b2b Florentino, 1111, Perfecto Miserable) = 46, matching the 46 entries on the festival's line-up page. No days yet. The festival prints names inconsistently (all caps on the poster list, mixed case on artist pages), so case follows the press-release prose and the artists' own styling (alt-J, paris jackson, mustbejohn, KEO, MARTIN, LAAZA, SUA, TOC, Nøgen). Show titles dropped from keys: billed 'Amelie Lens presents AURA' and 'DJ Shadow Celebrates 30 Years Of Endtroducing.....'. The line-up page misspells 'Sofia & the Antoniettes'; the poster list and the band's own pages say Sofia & The Antoinettes (the prose also writes 'Sofía' with an accent; the band does not). The Basoa/Lasai electronic-stage names on the homepage belong to the 2026 edition and are excluded. More names promised 'in announcements coming soon'; the next-wave date is an estimate."
+    "note": "Two official announcements: 38 names on 6 Nov 2026 (the press release's alphabetical list) and 8 more on 23 Nov 2026 (Lykke Li, Of Monsters and Men, Vetusta Morla, Sanguijuelas del Guadiana, Triángulo de Amor Bizarro, Club Romántico: Dngdngdng b2b Florentino, 1111, Perfecto Miserable) = 46, matching the 46 entries on the festival's line-up page. The festival prints names inconsistently (all caps on the poster list, mixed case on artist pages), so case follows the press-release prose and the artists' own styling (alt-J, paris jackson, mustbejohn, KEO, MARTIN, LAAZA, SUA, TOC, Nøgen). Show titles dropped from keys: billed 'Amelie Lens presents AURA' and 'DJ Shadow Celebrates 30 Years Of Endtroducing.....'. The line-up page misspells 'Sofia & the Antoniettes'; the poster list and the band's own pages say Sofia & The Antoinettes (the prose also writes 'Sofía' with an accent; the band does not). More names promised 'in announcements coming soon'; the next-wave date is an estimate. Third announcement, 10 Dec 2026: the days, 33 more names (Armin van Buuren, Mike D 5D, María Escarmiento and Sukena on the main stages; the GORRIA club nights, Six Sex and POGO; and the first Basoa and Lasai electronic lineups, Boys Noize and Olof Dreijer leading) = 79, matching the line-up page. Days from the press release's per-day sections (GORRIA, Basoa and Lasai each name their day). New names follow the press release's prose casing (babyschön, beltranz, DJ MARIA. with its period); the page's 'POGO: deBasement + POGO DJs' spacing is kept. Basoa and Lasai are announced as initial and will grow."
   },
   "accent": "250, 204, 21",
   "timezone": "Europe/Madrid",
-  "dayMeta": {}
+  "dayMeta": {
+    "Thursday": {
+      "wd": "Thu",
+      "date": "Jul 8",
+      "iso": "2027-07-08"
+    },
+    "Friday": {
+      "wd": "Fri",
+      "date": "Jul 9",
+      "iso": "2027-07-09"
+    },
+    "Saturday": {
+      "wd": "Sat",
+      "date": "Jul 10",
+      "iso": "2027-07-10"
+    }
+  }
 }
