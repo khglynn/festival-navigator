@@ -1,6 +1,7 @@
 # Adding a festival
 
-*Updated 2026-12-13 — the add draws the festival's link preview (step 4).
+*Updated 2026-12-16 — a festival a crew added for everyone (below).
+2026-12-13 — the add draws the festival's link preview (step 4).
 2026-10-03 — a festival's `name` is short and tight: the name
 people say, never the poster's title (below). 2026-09-25 — a section can read by time (`layout: "by-time"` in its
 `dayMeta`, below) and a card can say its part of town (`area`). 2026-09-23 — a
@@ -39,6 +40,25 @@ its next open with no reload strip. That is the whole cost of a festival.
   drop below (`docs/fest-update-runbook.md`).
 - **The candidate's `name` must already be short and tight** (below), and it
   needs a first day: `startsOn`, or dated `dayMeta`.
+
+## A festival a crew added for everyone (add yours, 2026-12-16)
+
+A crew that adds a festival in Settings leaves "Add it for everyone" ticked
+or not; a ticked one waits in the database (`festival_asks`, the festival
+alone). Gabby's job on the Air runs, in its own checkout:
+
+```
+node scripts/festival-asks.mjs check            # DATABASE_URL, GEMINI_API_KEY
+node scripts/festival-asks.mjs settle <id> published <PR link>
+```
+
+`check` looks each one up again on its own, and adds it with the command
+above only when the two agree (name, year, place, first day within three
+days), its own site answers (never a ticket or listings site), it starts in
+the next 18 months, the list doesn't have it, and its name is clean. It goes
+on the list under the crew's id with the crew's spelling of every act, so
+their picks carry over. The rest are refused with the reason, in the table.
+The job commits the adds as one data PR and settles each as published.
 
 The rest of this page is what the command writes, for reading a file or
 fixing one by hand.

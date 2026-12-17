@@ -103,3 +103,70 @@ export async function shareFestival(query, fest, sources, model, now = new Date(
     throw err;
   }
 }
+
+// ---- the desk (scripts/festival-asks.mjs, run by gabby-fest-upkeep on the Air)
+// It reads the festivals waiting for a second look, oldest first; settles
+// each (published or refused, with a note it can show); counts a look that
+// couldn't finish; reads the day's and month's counts so Gabby can say when a
+// cap was hit; and lets old counts go.
+
+export const DESK_MAX_TRIES = 3;
+
+// $1 how many
+export const LIST_ASKS_SQL = `
+SELECT fest_id, doc, source_urls, asks, tries, created_at FROM festival_asks
+WHERE status = 'new' ORDER BY created_at, fest_id LIMIT $1`;
+
+// $1 fest id · $2 published | refused · $3 note. Only a row still new: a
+// festival settled once stays settled.
+export const SETTLE_SQL = `
+UPDATE festival_asks SET status = $2, note = $3, updated_at = now()
+WHERE fest_id = $1 AND status = 'new' AND $2 IN ('published', 'refused')
+RETURNING fest_id`;
+
+// $1 fest id · $2 note · $3 max tries. A look that couldn't finish; the last
+// one allowed settles it as refused, so it stops costing a lookup.
+export const TRY_SQL = `
+UPDATE festival_asks SET tries = tries + 1, note = $2, updated_at = now(),
+  status = CASE WHEN tries + 1 >= $3 THEN 'refused' ELSE status END
+WHERE fest_id = $1 AND status = 'new'
+RETURNING tries, status`;
+
+// $1 day · $2 the month's first day
+export const CAPS_SQL = `
+SELECT key, n FROM ask_counts
+WHERE (bucket = $1::date AND key IN ('app-day', 'share-day')) OR (bucket = $2::date AND key = 'app-month')`;
+
+// $1 the oldest day kept
+export const PRUNE_SQL = 'DELETE FROM ask_counts WHERE bucket < $1::date';
+
+export async function listAsks(query, limit) {
+  return rowsOf(await query(LIST_ASKS_SQL, [limit]));
+}
+
+export async function settleAsk(query, id, status, note) {
+  return rowsOf(await query(SETTLE_SQL, [id, status, String(note || '').slice(0, 300)])).length === 1;
+}
+
+export async function countTry(query, id, note) {
+  return rowsOf(await query(TRY_SQL, [id, String(note || '').slice(0, 300), DESK_MAX_TRIES]))[0] || null;
+}
+
+export async function capsToday(query, now = new Date()) {
+  const { day, month } = buckets(now);
+  const n = Object.fromEntries(rowsOf(await query(CAPS_SQL, [day, month])).map((r) => [r.key, Number(r.n)]));
+  return {
+    appDay: n['app-day'] || 0, appMonth: n['app-month'] || 0, shareDay: n['share-day'] || 0,
+    hit: [
+      ...((n['app-day'] || 0) >= ASK_LIMITS.appDay ? ['day'] : []),
+      ...((n['app-month'] || 0) >= ASK_LIMITS.appMonth ? ['month'] : []),
+      ...((n['share-day'] || 0) >= ASK_LIMITS.shareDay ? ['share'] : []),
+    ],
+  };
+}
+
+// Counts older than 40 days: the month cap needs this month's, nothing more.
+export async function pruneCounts(query, now = new Date()) {
+  const keep = new Date(now.getTime() - 40 * 86400000).toISOString().slice(0, 10);
+  await query(PRUNE_SQL, [keep]);
+}
