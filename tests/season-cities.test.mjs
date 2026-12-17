@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { CITIES } from '../scripts/season-cities.mjs';
 import {
   venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow, mergeShows,
-  isAddOn, NOT_MUSIC, tidyHeadliner,
+  isAddOn, offScope, saleBefore, tidyHeadliner,
 } from '../scripts/season-feed.mjs';
 import { placeOf } from '../scripts/season-alert.mjs';
 import { seasonLead, seasonNeighbours, seasonOrder } from '../js/v3/events.js';
@@ -225,9 +225,24 @@ test('a ticket add-on is never a show, and a second Ticketmaster listing never r
 test('stand-up from the theatre search reads as comedy by its own genre, and mangled quote bytes are mended', () => {
   const comic = tmListing('c', 'Sommore Â\u0080\u009cThe Chandelier Experienceâ\u0080\u009d', ['Sommore'], { classifications: [{ segment: { name: 'Arts & Theatre' }, genre: { name: 'Comedy' }, subGenre: { name: 'Comedy' } }] });
   assert.equal(comic.title, 'Sommore “The Chandelier Experience”');
-  assert.equal(NOT_MUSIC.test(`${comic.title} ${comic.headliner} ${comic.kindOf}`), true);
+  assert.equal(offScope(comic), true);
+  // Cap City's listings are the comedian's name, filed as theatre: the room says it.
+  assert.equal(offScope({ title: 'JT Parr', headliner: 'JT Parr', venue: 'Cap City Comedy Club', kindOf: '' }), true);
+  assert.equal(offScope({ title: 'Bluey', headliner: 'Bluey', venue: 'Bass Concert Hall', kindOf: "Children's Theatre" }), true);
   const band = tmListing('b', 'Greta Van Fleet', ['Greta Van Fleet'], { classifications: [{ segment: { name: 'Music' }, genre: { name: 'Rock' }, subGenre: { name: 'Undefined' } }] });
   assert.equal(band.kindOf, 'Rock');
-  assert.equal(NOT_MUSIC.test(`${band.title} ${band.headliner} ${band.kindOf}`), false);
+  assert.equal(offScope({ ...band, venue: 'Moody Center' }), false);
   assert.equal(tidyHeadliner('Rawayana - ¿Dónde Es El After?'), 'Rawayana - ¿Dónde Es El After?', 'real accents stay');
+});
+
+test('a tour Ticketmaster marks "(Touring)" is the same show Do512 names plainly', () => {
+  assert.equal(tidyHeadliner('The Book of Mormon (Touring)'), 'The Book of Mormon');
+  assert.equal(tidyHeadliner("Hell's Kitchen (Touring)"), "Hell's Kitchen");
+});
+
+test('a sale that opens after the night it sells is no date (Ticketmaster\'s 9999 is "not known")', () => {
+  assert.equal(saleBefore('9999-12-31T06:00:00Z', '2027-06-09'), false);
+  assert.equal(saleBefore('2026-12-12T16:00:00Z', '2027-06-09'), true);
+  assert.equal(saleBefore('2027-06-09T15:00:00Z', '2027-06-09'), true, 'a sale on the day still counts');
+  assert.equal(saleBefore(null, '2027-06-09'), false);
 });
