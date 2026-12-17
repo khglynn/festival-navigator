@@ -213,7 +213,7 @@
     "dates": "July 8–10, 2027",
     "location": "Bilbao, Spain",
     "accent": "250, 204, 21",
-    "expectLineup": "2027-01-20",
+    "expectLineup": "2027-02-15",
     "watchUrl": "https://bilbaobbklive.com/en/line_up/"
   },
   {
@@ -305,7 +305,7 @@
     "accent": "250, 204, 21",
     "waiting": true,
     "expectLineup": "2027-07-15",
-    "watchUrl": "https://levitation.fm/"
+    "watchUrl": "https://levitation.fm/pages/lineup"
   },
   {
     "id": "holiday-hootenanny-2027",
