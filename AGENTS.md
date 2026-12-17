@@ -162,16 +162,18 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   (CDP `Emulation.setCPUThrottlingRate`) and bisect across builds on a
   quiet machine; another agent's browser run alongside gave false results.
 - **"Nothing is moving" is not "at rest."** The app settles things in an
-  animation's `finished`/`onfinish` and in page timers: a step lands and
-  takes `.stepping` off, a closing menu stops eating taps, a sheet leaves
-  the page. A busy runner delivers both late, so a test that reads after
-  `motionDone` or a fixed sleep reads in between. Wait for the state the
-  app sets at rest, never a beat. `lateStarts` in `tests/helpers/browser.mjs`
-  reproduces both on any machine: `LATE_ANIMATIONS_MS=700`, and
-  `LATE_FINISH_MS=200` (from about 350, stepSwapper's own backstop lands
-  first). And `page.waitForFunction` never waits on an async check (a
-  Promise is truthy): use `waitForAsync`. The suite fails on an async
-  predicate there.
+  animation's `finished`/`onfinish`, in page timers and on `scrollend`
+  (a step takes `.stepping` off, NOW's pulse plays), and a busy runner
+  delivers all of them late: a read after `motionDone`, a fixed sleep or a
+  run of still frames lands in between (WebKit tells the page where a
+  glide is only every few frames). Wait for the state the app or the
+  engine sets at rest, never a beat. `lateStarts` in
+  `tests/helpers/browser.mjs` reproduces the runner on any machine, each
+  switch's story beside it: `LATE_ANIMATIONS_MS=700`, `LATE_FINISH_MS=200`
+  (not 350: the step's own backstop lands first), `LATE_WHEEL_MS=450`
+  (WebKit only; scroll with `wheelLands`), `LATE_GLIDE_MS=1000`,
+  `LATE_CLICK_MS=300`. And `page.waitForFunction` never waits on an async
+  check (a Promise is truthy): use `waitForAsync`.
 - **Browser history is shared state the app cannot fully own** (2026-09-26).
   Entries older builds wrote live on friends' phones, two visits to one URL
   are two real places, a native link bypasses the router, and "skip the

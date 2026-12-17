@@ -144,6 +144,56 @@ export async function waitForAsync(page, check, arg, { timeout = 5000, every = 1
   }
 }
 
+// A real wheel of `dy` px over the scroller `sel` (in steps of at most 240,
+// as a hand's notches arrive), and back once the scroll has LANDED: the
+// scroller at where the wheel sent it (its start plus `dy`, held to its range,
+// read again on every look since a resize can move the end), and a scroll
+// event dispatched at that place, so the app's own scroll listener on it has
+// run (a listener here, on the document's capture, runs in the same dispatch
+// just before it). Both halves bit WebKit:
+//   - `page.mouse.wheel` resolves when the event is sent, not when its scroll
+//     lands, and a loaded Linux WebKit lands it late: the old helpers took
+//     "unchanged for one 80 ms poll" as landed and their callers measured
+//     again and sent the same distance twice (LATE_WHEEL_MS in lateStarts, below, has the runs).
+//   - WebKit moves scrollTop before it dispatches the scroll event for it, by
+//     more than two animation frames on a Mac under load (2026-12-13): a read
+//     at scrollTop alone found the list on Sunday with the head still SAT.
+// An engine that lands elsewhere, or an app that moves the scroller itself,
+// is handed back at `timeout` where it is, for the caller to measure: the
+// wait is for the landing, never a beat that stands in for it.
+export async function wheelLands(page, sel, dy, { timeout = 4000 } = {}) {
+  const box = await page.locator(sel).first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.6);
+  const from = await page.evaluate((s) => {
+    if (!window.__wheelSeen) {
+      window.__wheelSeen = {};
+      document.addEventListener('scroll', (e) => {
+        if (!(e.target instanceof Element)) return;
+        for (const k of Object.keys(window.__wheelSeen)) if (e.target.matches(k)) window.__wheelSeen[k] = e.target.scrollTop;
+      }, { capture: true, passive: true });
+    }
+    window.__wheelSeen[s] = null;
+    return document.querySelector(s).scrollTop;
+  }, sel);
+  for (let left = dy; Math.abs(left) > 0.5;) {
+    const step = Math.sign(left) * Math.min(Math.abs(left), 240);
+    await page.mouse.wheel(0, step);
+    left -= step;
+    await new Promise((r) => setTimeout(r, 40));
+  }
+  const end = Date.now() + timeout;
+  for (;;) {
+    const landed = await page.evaluate(([s, start, want]) => {
+      const el = document.querySelector(s);
+      const at = Math.max(0, Math.min(want, el.scrollHeight - el.clientHeight));
+      const seen = window.__wheelSeen[s];
+      return Math.abs(el.scrollTop - at) <= 1 && (Math.abs(at - start) <= 1 || (seen !== null && Math.abs(seen - el.scrollTop) <= 0.5));
+    }, [sel, from, from + dy]);
+    if (landed || Date.now() >= end) return;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
+
 // The page's fonts in, and one whole frame run between two animation-frame
 // callbacks: the page as a person sees it. A web font's arrival resizes boxes,
 // and the ResizeObservers that answer it (Our plan's refit) run in the next
@@ -181,7 +231,101 @@ export const LATE_MS = Number(process.env.LATE_ANIMATIONS_MS) || 0;
 // 37223242001). A test that waits for the state the app sets at rest passes
 // here; one that reads after motionDone alone fails as it would on CI.
 export const LATE_FINISH_MS = Number(process.env.LATE_FINISH_MS) || 0;
-export async function lateStarts(ctx, ms = LATE_MS, finish = LATE_FINISH_MS) {
+// LATE_WHEEL_MS is the same runner's wheel (2026-12-13): `page.mouse.wheel`
+// resolves when the event is sent, not when the scroll it causes lands, and a
+// loaded Linux WebKit applied that scroll late. A helper that took "unchanged
+// for one 80 ms poll" as landed re-measured too early and sent the distance
+// again: plan-days' head line rose, fell back to Saturday and rose again
+// (CI 39255995847, 39270943595, 48534961387, 49153754289), and the reader's
+// four 60px steps up landed as -60 -60 +60 +60, back on Sunday's head at the
+// very px it started from (46925426578, 49149662985). Here every wheel over a
+// scroller is held and its scroll applied `ms` later, as one instant
+// scrollBy; the event itself still fires at once, so the app's own wheel
+// listeners hear the hand when they would. wheelLands (above) passes here.
+// WebKit only, the engine it stands in for: Chromium at deviceScaleFactor 2
+// reports a 240px wheel's deltaY as 120, so a held scroll there lands short.
+export const LATE_WHEEL_MS = Number(process.env.LATE_WHEEL_MS) || 0;
+// LATE_GLIDE_MS is the same runner's smooth scroll (2026-12-16): a glide the
+// page asks for (`scrollTo({ behavior: 'smooth' })`) runs off the page's
+// thread, and the page reads where it is only now and then — every ~100 ms on
+// an idle Mac (six frames at one scrollY), and on the loaded Linux runner the
+// first reading came about a fifth of the way along and the next much later.
+// NOW's cycle test took a dozen still frames for "landed" and read there:
+// every Folsom card it pulsed off screen below, the page about 255px into a
+// 1277px glide (CI 46924311695, 48000825422, 49188940117: y 2001, 1982,
+// 1976). Here every smooth scrollTo or scrollBy goes a fifth of the way at
+// once and the rest `ms` later, its scrollend held until it lands; any later
+// scroll call on the same scroller takes over, as a new scroll aborts a
+// glide. (scrollIntoView keeps the engine's own glide.)
+export const LATE_GLIDE_MS = Number(process.env.LATE_GLIDE_MS) || 0;
+// LATE_CLICK_MS is the same runner's busy click (2026-12-16): the page's
+// thread stays busy `ms` after the app has handled a click, so a tap's round
+// trip comes back that late. The double-tap case awaited its first tap before
+// timing the second, and on CI the pair landed 577 and 582 ms apart, past the
+// window it tests (48015603860, 48042643055).
+export const LATE_CLICK_MS = Number(process.env.LATE_CLICK_MS) || 0;
+export async function lateStarts(ctx, ms = LATE_MS, finish = LATE_FINISH_MS, wheel = LATE_WHEEL_MS, glide = LATE_GLIDE_MS, click = LATE_CLICK_MS) {
+  if (click) {
+    await ctx.addInitScript((lag) => {
+      window.addEventListener('click', () => {
+        const until = performance.now() + lag;
+        while (performance.now() < until) { /* the busy runner */ }
+      });
+    }, click);
+  }
+  if (glide) {
+    await ctx.addInitScript((lag) => {
+      const pending = new Map(); // scroller → its glide's timer
+      // A held glide's own scrollend (the fifth's) never reaches the page.
+      window.addEventListener('scrollend', (e) => {
+        const at = e.target === document ? document.scrollingElement : e.target;
+        if (pending.has(at)) e.stopImmediatePropagation();
+      }, true);
+      const wrap = (proto, name) => {
+        const own = proto[name];
+        proto[name] = function lateGlide(...args) {
+          const el = this === window ? document.scrollingElement : this;
+          clearTimeout(pending.get(el));
+          pending.delete(el);
+          const o = args[0];
+          if (!o || typeof o !== 'object' || o.behavior !== 'smooth') return own.apply(this, args);
+          const by = name === 'scrollBy';
+          const y0 = el.scrollTop;
+          const x0 = el.scrollLeft;
+          const y = o.top == null ? y0 : (by ? y0 + o.top : o.top);
+          const x = o.left == null ? x0 : (by ? x0 + o.left : o.left);
+          const go = (top, left) => own.call(this, { ...(by ? { top: top - el.scrollTop, left: left - el.scrollLeft } : { top, left }), behavior: 'instant' });
+          go(y0 + (y - y0) / 5, x0 + (x - x0) / 5);
+          pending.set(el, setTimeout(() => { pending.delete(el); go(y, x); }, lag));
+          return undefined;
+        };
+      };
+      for (const p of [window, Element.prototype]) for (const n of ['scrollTo', 'scrollBy']) wrap(p, n);
+    }, glide);
+  }
+  if (wheel) {
+    await ctx.addInitScript((lag) => {
+      if (/Chrome\//.test(navigator.userAgent)) return;
+      const scroller = (n) => {
+        for (let e = n instanceof Element ? n : null; e; e = e.parentElement) {
+          const oy = getComputedStyle(e).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight) return e;
+        }
+        return document.scrollingElement;
+      };
+      window.addEventListener('wheel', (ev) => {
+        // A pinch is the engine's zoom, not a scroll; a wheel the page may not
+        // cancel scrolls now whatever this does (held too, it would scroll twice).
+        if (ev.ctrlKey || !ev.cancelable) return;
+        const s = scroller(ev.target);
+        if (!s) return;
+        ev.preventDefault();
+        const top = ev.deltaY;
+        const left = ev.deltaX;
+        setTimeout(() => s.scrollBy({ top, left, behavior: 'instant' }), lag);
+      }, { capture: true, passive: false });
+    }, wheel);
+  }
   if (finish) {
     await ctx.addInitScript((lag) => {
       const done = Object.getOwnPropertyDescriptor(Animation.prototype, 'finished');

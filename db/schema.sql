@@ -71,6 +71,48 @@ CREATE TABLE IF NOT EXISTS custom_festivals (
   PRIMARY KEY (token, fest_id)
 );
 
+-- Add yours (2026-12-16, claude-plans/2026-12-16-add-yours/README.md; the SQL
+-- that writes these is api/_lib/add-asks.mjs). A festival a crew saved "for
+-- everyone": the festival alone, never the crew or the person, for Gabby's
+-- desk on the Air to check again and add to data/festivals through a PR.
+-- status: new until the desk settles it, then published or refused; tries
+-- counts the desk's looks that couldn't finish (a lookup that failed), so a
+-- festival it can't settle stops costing a lookup after a few.
+CREATE TABLE IF NOT EXISTS festival_asks (
+  fest_id TEXT PRIMARY KEY CHECK (fest_id ~ '^[a-z0-9-]{1,64}$'),
+  doc JSONB NOT NULL,
+  source_urls JSONB,
+  model TEXT,
+  asks INTEGER NOT NULL DEFAULT 1,
+  tries INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'published', 'refused')),
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- How many lookups a crew (crew:, keyed by a hash of its token, never the
+-- token) and the whole app have spent in a day or a month (the add's limits);
+-- how many copies for everyone were kept today (share-day) and by each crew
+-- this month (share:, the same hash); and the desk's Gemini calls this month
+-- (desk-month). Limits and why: api/_lib/add-asks.mjs.
+CREATE TABLE IF NOT EXISTS ask_counts (
+  bucket DATE NOT NULL,
+  key TEXT NOT NULL CONSTRAINT ask_counts_key_check
+    CHECK (key ~ '^(app-day|app-month|share-day|desk-month|(crew|share):[0-9a-f]{32})$'),
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (bucket, key)
+);
+-- The desk's keys (share:, desk-month) came a day after the table
+-- (2026-12-17); re-applied here so a table made with the narrower CHECK
+-- takes them too. Drop-then-add in one block, safely re-runnable (the
+-- persons_pid_mig pattern above).
+DO $ask_counts_key_mig$ BEGIN
+  ALTER TABLE ask_counts DROP CONSTRAINT IF EXISTS ask_counts_key_check;
+  ALTER TABLE ask_counts ADD CONSTRAINT ask_counts_key_check
+    CHECK (key ~ '^(app-day|app-month|share-day|desk-month|(crew|share):[0-9a-f]{32})$');
+END $ask_counts_key_mig$;
+
 -- Spotify allowlist requests (the recordOS-style Slack flow, api/access.js).
 -- Two separate gates by design: this table only drives in-app UI state; the
 -- REAL gate is the owner pasting the email into the Spotify dev dashboard.

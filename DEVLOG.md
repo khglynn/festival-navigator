@@ -2,6 +2,79 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-17 — v126: add yours, the desk's half
+
+- **What.** `scripts/festival-asks.mjs check` looks a crew's festival up
+  again on its own with a stronger model, adds it for everyone with
+  add-festival when the two agree, refuses it with the reason when they
+  don't; `settle` marks it published once Gabby's job has opened the PR.
+  Written on branch `gabby/fest-add-desk` before #127's last round and
+  replayed onto main after its merge.
+- **The #127 review's finding 4, closed.** Each copy for everyone costs a
+  second look, and the app took 30 a day (about 900 a month) with no
+  per-crew limit. Now the desk spends at most 20 Gemini calls a month
+  (`desk-month`, about $4 at worst on `gemini-4-neon`), and a crew sends
+  at most three festivals for everyone a month (`share:<hash>`), so one
+  crew can't fill the month. Both are keys in `ask_counts`, whose CHECK
+  `db/schema.sql` now widens in a re-runnable block.
+- **Failures sorted by whose they are.** Research says which kind it hit:
+  a festival it can't find is refused at once (no three paid retries); an
+  unusable answer counts a try; Gemini failing or the month spent ends
+  the run with nothing counted against the festival. A key that can't
+  reach the desk's model falls back to the app's.
+- **The app's line** for a copy that couldn't go out now says "this time",
+  not "today", since the crew's cap is a month.
+- **What goes public is what was checked** (the gate's second round). A
+  crew's copy rarely has a first day, so its dates were never compared and
+  went out beside the second look's first day; now the months its dates
+  name must agree, and the list takes the second look's dates, place, time
+  zone and watch page, with none of the crew's subtitle, links or notes.
+  Acts match the way a schedule matches a lineup (`nameKey` in
+  `api/_lib/festival-research.mjs`), so "Tiesto" never joins "Tiësto" as a
+  second pick key. The first crew's waiting copy stands; one odd answer is
+  held with a try instead of losing the run's report; the desk asks for the
+  lineup alone; a 404 on its model hands the call back.
+- **Third round (Codex):** choosing between the crew's date text and the
+  second look's let a wrong one through twice, so that choice is gone: the
+  printed dates must name the checked first day (`datesFor`), or are written
+  from it ("Starts May 21, 2027"). A network or database outage ends the run
+  with no try counted, like a Gemini failure, and a festival refused on its
+  last try is reported refused.
+
+## 2026-12-16 — v125: add yours, the app's part (#127)
+
+- **What.** Kevin's Go on "add yours" (`claude-plans/2026-12-16-add-yours/`):
+  the add's preview has "Add it for everyone", ticked, and the save keeps a
+  copy of the festival alone (`festival_asks`, no crew or person) for
+  Gabby's desk to check again and add to the list. "Already here" answers a
+  name the list has, before a lookup is spent and again on what the lookup
+  found (`js/festival-match.mjs`). Lookups are counted in the database
+  (`ask_counts`, `api/_lib/add-asks.mjs`): three per crew a day, 30 Gemini
+  calls a day and 120 a month for the app, 30 shared copies a day.
+- **Why the database.** The old limit lived in each server instance's
+  memory and started over whenever one started, so it bounded nothing.
+- **Order-proof.** Until `db/schema.sql` reaches the live database
+  (Postgres answers 42P01), the add runs as it did: nothing shared, the
+  in-memory limit only. The two tables wait for Kevin's tap at merge.
+- **Review round 1** (the gate's dry run) found a copy of a listed festival
+  could still be shared after a retried save, shares spent no lookup, and a
+  cut-off answer's second call went uncounted; all three are closed and
+  tested.
+
+## 2026-12-16 — v124: NOW's pulse waits for the glide to land (#125)
+
+- **What.** NOW pulsed its cards on `scrollend` or after a fixed 750 ms,
+  whichever came first, so a glide that ran longer (a busy phone, CI's
+  loaded Linux WebKit) pulsed the cards while they were still off screen
+  and they arrived still. The pulse now plays when every scroller the tap
+  moved has said `scrollend`; 750 ms is kept only for engines without it
+  (iOS before 26), and 1.5 s caps one that never comes.
+- **Found by** the last two WebKit flakes in the `browser` job: the NOW
+  cycle test (it also read a dozen still frames as "landed", and WebKit
+  tells the page where a glide is only every few frames) and the invite
+  sheet's double tap (its gap held the first tap's round trip). Stand-ins
+  `LATE_GLIDE_MS` and `LATE_CLICK_MS` reproduce both on a Mac.
+
 ## 2026-12-08 — v123: festivals are data (#112)
 
 - **What.** Adding a festival is one command (`node scripts/add-festival.mjs`)
@@ -87,6 +160,36 @@ Newest first. One entry per meaningful unit of work.
 - **Proof.** `tests/season-cities.test.mjs` (every city's rules, DFW's room
   spellings, both keyed sources' listings as DFW shows, the per-city lead
   and order); an Austin dry run from Do512 still finds 364 shows.
+
+## 2026-11-27 — the suite in half the time (no build: tests and tooling)
+
+- **Why.** Gabby's nightly Map reads how much of the month's changed code the
+  tests ran, from a coverage run on Kevin's Air capped at 8 minutes. On the
+  Air `npm test` took 19 min 52 s (3 min on GitHub's runners), and three or
+  four of the worker's repair tests failed there on main.
+- **Causes, from CPU profiles.** (1) `tests/plan-text.test.mjs`'s Share
+  sweep cached its drawn rows by the minute, so it redrew the whole open
+  plan in jsdom at every five-minute step: 483 s of one test on the Air,
+  57 s on GitHub. (2) The sweeps in it and `plan-stop-ends.test.mjs` drew
+  every night after the one they read and threw those rows away. (3) The
+  app's `wallClock` (`js/v3/now.js`) built a new `Intl.DateTimeFormat` at
+  every call: 45% of plan-stop-ends. (4) The worker's repair tests ran its
+  20 s deadline 100x fast, 200 ms, which fetching and hashing ~50 real files
+  outruns on a slow machine.
+- **What.** The Share sweep keys on the shelf's own repaint signature
+  (`rowsKey` and the peek's row, as plan-stop-ends already did); both sweeps
+  draw through the night they read (`tests/helpers/plan-through.mjs`); the
+  clock keeps one formatter per zone, which v120 (#108, the Austin seasons)
+  shipped on its own while this waited, so this PR merged into it and
+  changes no app file and takes no stamp; the repair
+  tests about the answer keep the worker's real clock, and the mid-writes one
+  holds its writes instead of racing them. `npm run coverage` is new: the
+  same suite on the same pin, Node's coverage into `coverage/lcov.info`.
+- **Proof.** One-off copies compared the old and new drawing at every step:
+  12,349 repaint-keyed reads and 2,500 cut-plan draws, identical. On the
+  Air: the suite 19:52 to under 11 min, CPU 1,698 s to under 1,200 s; the
+  coverage run 11 to 12 min, still past the Map's 8-minute cap, so the
+  Map's reading of this app changes on Gabby's side (her ledger).
 
 ## 2026-10-30 — v119: a researched festival has a door
 

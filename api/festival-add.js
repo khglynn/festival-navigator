@@ -7,20 +7,27 @@
 //          client shows a preview the user must confirm (the human approval
 //          gate; this endpoint reads untrusted web content, so LLM output is
 //          data only, schema-validated, never executed or trusted).
-//   POST /api/festival-add?t=<token>  {confirm: true, festival: {...}, sources?: []}
+//       A lookup spends against the durable limits in _lib/add-asks.mjs
+//       (three per crew a day; 30 Gemini calls a day and 120 a month for the
+//       app); a copy for everyone, against three per crew a month and 30 a day.
+//   POST /api/festival-add?t=<token>  {confirm: true, festival: {...}, sources?: [], share?: true}
 //       -> re-validates server-side, upserts into custom_festivals keyed
-//          (token, fest id). Idempotent; retries safe.
+//          (token, fest id). Idempotent; retries safe. With share, a copy
+//          of the festival alone (no crew, no person) goes to festival_asks
+//          for Gabby's desk to check again and add for everyone (add yours,
+//          2026-12-16); `shared` in the answer says whether it was kept.
 //   GET  /api/festival-add?t=<token>
 //       -> this crew's custom festivals (loader merges with the static catalog).
 //
-// Custom festivals are PRIVATE to the crew (no moderation surface); the repo's
-// data/festivals/*.json stays canonical for shared festivals, and
-// scripts/add-festival.mjs adds one there from the same research prompt.
+// The crew's own copy is PRIVATE to the crew; the repo's data/festivals/*.json
+// stays canonical for shared festivals, and scripts/add-festival.mjs adds one
+// there from the same research prompt (by hand, or from a festival_asks row).
 import { neon } from '@neondatabase/serverless';
 import { rateLimited, crossSite, callGemini, GEMINI_MODEL } from './_lib/guard.mjs';
 import { TOKEN_RE, LIMITS } from './_lib/crew-shared.mjs';
 import { validateFestivalDoc, SLUG_RE } from './_lib/festival-rules.mjs';
 import { researchPrompt, settleGrid, extractJson } from './_lib/festival-research.mjs';
+import { spendLookup, shareFestival } from './_lib/add-asks.mjs';
 
 const NAME_RE = /^[^\x00-\x1f<>"'`\\]{2,80}$/;
 
@@ -61,13 +68,22 @@ export default async function handler(req, res) {
         INSERT INTO custom_festivals (token, fest_id, doc, source_urls, model, created_by)
         VALUES (${token}, ${fest.id}, ${JSON.stringify(fest)}::jsonb, ${JSON.stringify(sources)}::jsonb, ${GEMINI_MODEL}, ${createdBy})
         ON CONFLICT (token, fest_id) DO UPDATE SET doc = EXCLUDED.doc, source_urls = EXCLUDED.source_urls, updated_at = now()`;
-      return res.status(200).json({ saved: true, id: fest.id });
+      // The crew's copy is saved; the shared copy is a second, separate
+      // write, so a failure there never takes the save back.
+      let shared = false;
+      if (body.share === true) {
+        try { shared = await shareFestival((text, params) => sql.query(text, params), token, fest, sources, GEMINI_MODEL); } catch (err) { console.error('festival-add share error:', err); }
+      }
+      return res.status(200).json({ saved: true, id: fest.id, shared });
     }
 
     // ---- research (preview only; nothing saved) ----
     if (rateLimited(req, 'festival-research', 5, 60 * 60 * 1000)) return res.status(429).json({ error: 'Research limit reached — try again in an hour' });
     const name = (body.name || '').toString().trim();
     if (!NAME_RE.test(name)) return res.status(400).json({ error: 'Give the festival a plausible name (2-80 characters)' });
+    // Spent only once the ask is a real one; its retry below is the same lookup.
+    const capped = await spendLookup((text, params) => sql.query(text, params), token);
+    if (capped) return res.status(429).json({ error: capped.error, cap: capped.cap });
 
     let result = await callGemini(researchPrompt(name), { grounded: true });
     if (result.error) return res.status(result.status).json({ error: result.error });
@@ -76,6 +92,10 @@ export default async function handler(req, res) {
     // unparseable, ask once more for the lineup alone (the pre-v118 ask), so
     // a big festival never does worse than it did before set times.
     if (!candidate) {
+      // A second call is a second bill: it counts against the app's day and
+      // month (not the crew's three), and a full one ends the lookup here.
+      const full = await spendLookup((text, params) => sql.query(text, params), null);
+      if (full) return res.status(429).json({ error: full.error, cap: full.cap });
       result = await callGemini(researchPrompt(name, { grid: false }), { grounded: true });
       if (result.error) return res.status(result.status).json({ error: result.error });
       candidate = extractJson(result.text);

@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-02 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-16 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -10,8 +10,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v120 from `main` on all three hosts, checked 2026-12-02 (PR
-  #108: the Austin seasons, Fall '26 to Fall '27, theatre included).
+- **Live:** v123 from `main` on all three hosts, checked 2026-12-10
+  (`node ops/prod-smoke.mjs`): festivals are data (#112), after v121's
+  city feed (#110) and v120's Austin seasons (#108), item 9 below.
+- **No build** (PR #107): the unit suite runs in about half the time, and
+  `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your
   festivals, and saving one makes it current.
 - **v118** (PR #102, 2026-10-30): the Settings research add brings back
@@ -42,9 +45,9 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 - **Set-time drops.** When a festival posts its times, it is a data-only
   push under the standing OK (validator + freeze + tests):
-  `docs/fest-update-runbook.md`. Nothing watches for the drop yet (the 2027
-  plan's lineup watch would), so a drop waits for Kevin to open a session
-  and say "the set times are out"; a phone left open
+  `docs/fest-update-runbook.md`. Gabby's lineup watch reads only the
+  waiting rows' pages, so a set-times drop for a listed festival waits for
+  a session that hears "the set times are out"; a phone left open
   picks the data up when it comes back to the app (v116).
 - **ACL's weekend 2** ran on the Aug 27 posters; it was never re-read. It
   is history now.
@@ -127,11 +130,23 @@ Each has a default; "3: yes" is enough.
    scripts/add-festival.mjs` adds one as a data push (no restamp, no reload
    strip), a festival whose lineup isn't out sits as a waiting row (dates,
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
-   Dallas–Fort Worth is PR #110 (the feed on a city config; DFW's seasons
-   arrive with the first keyed run, waiting on Kevin's keys). Next: the
-   weekly feed and daily lineup watch on the Air (it will read `watchUrl`
-   from the index). The plan:
-   `claude-plans/2026-11-29-season-2027/PLAN.md`.
+   Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
+   arrive with the first keyed run, waiting on Kevin's keys). On the Air,
+   `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a
+   day and the season feed on Thursdays; each week's show-list PR merges by
+   itself through the gate's data lane (since 2026-12-13; #119 first). The
+   plan: `claude-plans/2026-11-29-season-2027/PLAN.md`.
+10. **Add yours** (2026-12-16): people add a missing festival, and later a
+   city in the voting guide, one way for both apps
+   (`claude-plans/2026-12-16-add-yours/README.md`). His Go on 2026-12-16,
+   on the page's picks. v125 builds the app's part (the tick, "Already
+   here", limits in the database); its two new tables were approved
+   2026-12-16, and `db/schema.sql` is applied to the live database right
+   after the merge (until then shares are dropped and the limits live in
+   memory only). v126 is the desk's half (`scripts/festival-asks.mjs`,
+   20 second-look calls a month, three shared copies per crew a month).
+   Next: the step in Gabby's `gabby-fest-upkeep` that runs it, once the
+   Air has a database address.
 
 ## Next, when there is time
 

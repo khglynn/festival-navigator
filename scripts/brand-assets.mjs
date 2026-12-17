@@ -4,6 +4,7 @@
 //
 //   node scripts/brand-assets.mjs          write everything
 //   npm run brand                          same
+//   npm run brand -- --missing             list the rows with no card of their own; writes nothing
 //
 // Why a generator instead of checked-in art: the mark IS the living favicon
 // (js/v3/favicon.js), and the OG cards are the app's own card language at
@@ -43,7 +44,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import { encode as encodeJpeg } from 'jpeg-js';
 import { decompress } from 'wawoff2';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { crc32, deflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
@@ -377,12 +378,22 @@ function defaultOg(files) {
 }
 
 // ---- previews for other scripts ----------------------------------------------------
+// Everything a row's card prints, as one string (festOg reads nothing else):
+// two rows with the same face draw the same picture. scripts/add-festival.mjs
+// compares the face before and after an add, so a refill that changes only
+// the lineup — which no card prints — draws nothing and its PR carries no
+// picture.
+export function cardFace(row) {
+  return JSON.stringify([String(row.name || '').toUpperCase(), row.year || '', subLine(row), row.accent || '']);
+}
+
 // The link-preview pictures for some index rows, rendered in memory and not
 // written: [{ path, bytes }], path relative to the repo root. The season feed
-// (scripts/season-feed.mjs) calls this the week a city season is born, so the
-// new row and its picture land in one PR; it renders every picture before
-// writing any, so a failed draw leaves no half-drawn set. Same fonts, same
-// font check, same card as `npm run brand`.
+// (scripts/season-feed.mjs) calls this the week a city season is born, and
+// scripts/add-festival.mjs when a festival is added or its card's words
+// change, so the row and its picture land in one PR; it renders every
+// picture before writing any, so a failed draw leaves no half-drawn set.
+// Same fonts, same font check, same card as `npm run brand`.
 export async function renderPreviews(rows) {
   const { dir, files } = await loadFonts();
   try {
@@ -429,6 +440,17 @@ function opaquePng(rgba, width, height) {
 }
 
 // ---- main --------------------------------------------------------------------------
+// `--missing` draws nothing: it lists the rows whose link still unfurls with
+// the default card.
+function listMissing() {
+  const index = JSON.parse(read('data/festivals/index.json').toString('utf8'));
+  const missing = index.filter((f) => !existsSync(join(ROOT, `assets/og/${f.id}.jpg`)));
+  for (const f of missing) console.log(`no card: assets/og/${f.id}.jpg (${f.name} ${f.year || ''})`.trimEnd());
+  console.log(missing.length
+    ? `brand: ${missing.length} of ${index.length} rows use the default card — npm run brand draws them`
+    : `brand: all ${index.length} rows have their own card`);
+}
+
 async function main() {
   const { dir, files } = await loadFonts();
   try {
@@ -471,5 +493,6 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  main().catch((e) => { console.error(e); process.exit(1); });
+  if (process.argv.includes('--missing')) listMissing();
+  else main().catch((e) => { console.error(e); process.exit(1); });
 }
