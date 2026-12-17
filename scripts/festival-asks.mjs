@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+// The desk's look at festivals crews added "for everyone" (add yours,
+// 2026-12-16; claude-plans/2026-12-16-add-yours/README.md). Run on the Air by
+// gabby-fest-upkeep, in its own checkout, the way it runs the season feed:
+//
+//   node scripts/festival-asks.mjs check [--limit N]
+//       needs DATABASE_URL (festival_asks) and GEMINI_API_KEY (the second look)
+//   node scripts/festival-asks.mjs settle <fest id> published|refused <note>
+//
+// `check` takes the oldest festivals still waiting (three a run), and for each
+// looks the festival up again on its own (scripts/add-festival.mjs's research,
+// asked also for the festival's own site), then holds the two side by side:
+//   - the same festival: the name, the year, the place, a first day within
+//     three days;
+//   - a real one, soon: its own site answers (never a ticket seller or a
+//     listings site), and it starts between today and 18 months from now;
+//   - not already listed, and a name with nothing on the word list.
+// A festival that passes is added with add-festival (its file, its index row,
+// the pick-key freeze, its link picture) under the crew's own id and with the
+// crew's spelling of every act, so the picks a crew already made carry over
+// when the list's copy takes the place of theirs (js/festivals.js mergeCustoms);
+// acts the second look found that the crew's copy lacks are added beside them.
+// A crew's set times stand as the crew approved them; the second look's do
+// not ride along (a later set-times drop is docs/fest-update-runbook.md's job).
+// One that fails is settled as refused, with the reason. A look that couldn't
+// finish (the lookup failed) counts a try; the third settles it as refused.
+// The working tree is left with the adds for the job to commit as one PR; the
+// job settles each as published, with the PR's link, once it has opened.
+//
+// It prints one JSON report: { added, refused, held, caps }.
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { listAsks, settleAsk, countTry, capsToday, pruneCounts } from '../api/_lib/add-asks.mjs';
+import { matchFestival, nameKey, yearOf } from '../js/festival-match.mjs';
+import { addFestival, research as catalogResearch, startsOnOf } from './add-festival.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DAY_MS = 86400000;
+const HORIZON_DAYS = 548; // 18 months
+
+// The one more thing the second look is asked for.
+export const OFFICIAL_ASK = `
+Also include, at the top level: "officialUrl": "<https URL of the festival's own official website, never a ticket seller or listings site>".`;
+
+// Sites that sell tickets or list events: a page there says a festival is on
+// sale, not that the festival is real. Matched on the host and its parents.
+export const NOT_OFFICIAL = [
+  'ticketmaster.com', 'livenation.com', 'axs.com', 'seetickets.us', 'seetickets.com', 'eventbrite.com',
+  'stubhub.com', 'vividseats.com', 'seatgeek.com', 'songkick.com', 'bandsintown.com', 'jambase.com',
+  'festicket.com', 'dice.fm', 'ra.co', 'residentadvisor.net', 'frontgatetickets.com', 'etix.com',
+  'tixr.com', 'universe.com', 'showclix.com', 'do512.com', 'wikipedia.org', 'facebook.com',
+  'instagram.com', 'x.com', 'twitter.com', 'tiktok.com', 'reddit.com', 'musicfestivalwizard.com',
+  'festivalsunited.com', 'edmtrain.com', 'everfest.com', 'vertexaisearch.cloud.google.com',
+];
+
+// Words a festival's name never needs; the gate's review of the PR is the
+// wider net. Whole words only.
+const WORD_LIST = ['fuck', 'shit', 'cunt', 'nigger', 'nigga', 'faggot', 'fag', 'retard', 'kike', 'spic', 'chink', 'whore', 'slut', 'porn', 'nazi', 'hitler'];
+
+export function officialProblem(url) {
+  let u;
+  try { u = new URL(String(url || '')); } catch { return 'no site of its own came back'; }
+  if (u.protocol !== 'https:') return 'its site is not https';
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  if (NOT_OFFICIAL.some((d) => host === d || host.endsWith(`.${d}`))) return `${host} sells tickets or lists events; it is not the festival's own site`;
+  return null;
+}
+
+const words = (text) => new Set(nameKey(text).split(' ').filter((w) => w.length > 1 && !/^[a-z]{2}$/.test(w) && !/^\d+$/.test(w)));
+const day = (iso) => Date.parse(`${iso}T00:00:00Z`);
+
+// Why the crew's copy and the second look are not the same festival, soon,
+// with a real site; [] when they are. `today` is YYYY-MM-DD.
+export function problems(crew, fresh, { today, index = [] } = {}) {
+  const why = [];
+  const asListed = (doc) => `${doc.name || ''} ${doc.year || ''}`.trim();
+  if (!matchFestival(asListed(crew), [{ id: 'fresh', name: fresh.name, year: fresh.year, status: 'lineup' }])) {
+    why.push(`the second look found "${asListed(fresh)}", not "${asListed(crew)}"`);
+  }
+  if (yearOf(crew.year) && yearOf(fresh.year) && yearOf(crew.year) !== yearOf(fresh.year)) why.push('the year differs');
+  const a = words(crew.location); const b = words(fresh.location);
+  if (a.size && b.size && ![...a].some((w) => b.has(w))) why.push(`the place differs ("${crew.location}" and "${fresh.location}")`);
+  const freshStart = startsOnOf(fresh);
+  const crewStart = startsOnOf(crew);
+  if (!freshStart) why.push('the second look found no first day');
+  else {
+    if (crewStart && Math.abs(day(crewStart) - day(freshStart)) > 3 * DAY_MS) why.push(`the first day differs (${crewStart} and ${freshStart})`);
+    if (day(freshStart) < day(today)) why.push('it has already started');
+    if (day(freshStart) > day(today) + HORIZON_DAYS * DAY_MS) why.push('it is more than 18 months away');
+  }
+  const site = officialProblem(fresh.officialUrl);
+  if (site) why.push(site);
+  const listed = index.find((f) => f.id === crew.id) || matchFestival(asListed(crew), index.filter((f) => f.kind !== 'season'));
+  if (listed) why.push(`the list already has ${listed.name} ${listed.year}`);
+  const name = nameKey(`${crew.name} ${fresh.name}`).split(' ');
+  if (name.some((w) => WORD_LIST.includes(w))) why.push('the name has a word on the word list');
+  return why;
+}
+
+// What goes on the list: the crew's copy (its id, its spelling of every act,
+// its grid), with the second look's first day, zone, days and pages, and any
+// act the crew's copy lacks.
+export function forCatalog(crew, fresh) {
+  const doc = JSON.parse(JSON.stringify(crew));
+  doc.startsOn = startsOnOf(fresh) || startsOnOf(crew);
+  for (const k of ['timezone', 'watchUrl', 'officialUrl']) if (fresh[k] && !doc[k]) doc[k] = fresh[k];
+  if (!doc.dayMeta && fresh.dayMeta) doc.dayMeta = fresh.dayMeta;
+  if (!doc.location && fresh.location) doc.location = fresh.location;
+  if (!doc.dates && fresh.dates) doc.dates = fresh.dates;
+  const have = new Set((doc.artists || []).map((x) => String(x.name || '').toLowerCase()));
+  doc.artists = [...(doc.artists || [])];
+  for (const x of fresh.artists || []) {
+    if (x && typeof x.name === 'string' && !have.has(x.name.toLowerCase())) {
+      doc.artists.push({ name: x.name, ...(x.day && !doc.days ? { day: x.day } : {}) });
+      have.add(x.name.toLowerCase());
+    }
+  }
+  doc.meta = { ...(crew.meta || {}), note: 'Added for everyone from a crew\'s add (add yours): the crew\'s copy, checked by a second look on its own; acts the second look found that the crew\'s lacked were added.', sources: [...new Set([...(fresh.meta?.sources || []), ...(fresh.officialUrl ? [fresh.officialUrl] : [])])] };
+  delete doc.officialUrl;
+  return doc;
+}
+
+async function siteAnswers(url) {
+  try {
+    const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'festival-navigator desk (a check that the festival\'s own site is up)' } });
+    return r.ok;
+  } catch { return false; }
+}
+
+// The whole look, with every outside thing handed in so the suite can run it.
+export async function check({ query, lookUp, add, answers = siteAnswers, today, limit = 3, root = ROOT, now = new Date() }) {
+  const index = JSON.parse(readFileSync(join(root, 'data', 'festivals', 'index.json'), 'utf8'));
+  const report = { added: [], refused: [], held: [] };
+  const scratch = mkdtempSync(join(tmpdir(), 'festival-asks-'));
+  for (const ask of await listAsks(query, limit)) {
+    const id = ask.fest_id;
+    const crew = { ...ask.doc, id };
+    const hold = async (why) => {
+      const t = await countTry(query, id, why);
+      (t && t.status === 'refused' ? report.refused : report.held).push({ id, why });
+    };
+    let fresh;
+    try {
+      fresh = await lookUp(`${crew.name} ${yearOf(crew.year) ? `20${yearOf(crew.year)}` : ''}`.trim());
+    } catch (e) {
+      await hold(`the second look failed: ${String(e.message || e).slice(0, 120)}`);
+      continue;
+    }
+    const why = problems(crew, fresh || {}, { today, index });
+    if (!why.length && !(await answers(fresh.officialUrl))) why.push(`its site (${fresh.officialUrl}) didn't answer`);
+    if (why.length) {
+      await settleAsk(query, id, 'refused', why.join('; '));
+      report.refused.push({ id, why: why.join('; ') });
+      continue;
+    }
+    const file = join(scratch, `${id}.json`);
+    const doc = forCatalog(crew, fresh);
+    writeFileSync(file, JSON.stringify(doc, null, 2) + '\n');
+    const argv = ['--from', file, ...(doc.artists.length ? [] : ['--watch', doc.watchUrl || fresh.officialUrl])];
+    const { code, out } = await add(argv, { root });
+    if (code !== 0) {
+      // add-festival puts every file back when it says no.
+      await settleAsk(query, id, 'refused', `add-festival said no: ${String(out).split('\n')[0].slice(0, 200)}`);
+      report.refused.push({ id, why: String(out).split('\n')[0] });
+      continue;
+    }
+    report.added.push({ id, name: doc.name, year: doc.year, asks: ask.asks, waiting: doc.artists.length === 0 });
+    index.push({ id, name: doc.name, year: doc.year, status: doc.status });
+  }
+  report.caps = await capsToday(query, now);
+  await pruneCounts(query, now);
+  return report;
+}
+
+async function main(argv) {
+  const [cmd, ...rest] = argv;
+  if (!process.env.DATABASE_URL) return { code: 2, out: 'needs DATABASE_URL in the environment' };
+  const { neon } = await import('@neondatabase/serverless');
+  const sql = neon(process.env.DATABASE_URL);
+  const query = (text, params) => sql.query(text, params);
+  if (cmd === 'settle') {
+    const [id, status, ...note] = rest;
+    if (!id || !['published', 'refused'].includes(status)) return { code: 2, out: 'usage: settle <fest id> published|refused <note>' };
+    return (await settleAsk(query, id, status, note.join(' '))) ? { code: 0, out: `${id}: ${status}` } : { code: 1, out: `${id} is not waiting` };
+  }
+  if (cmd === 'check') {
+    const i = rest.indexOf('--limit');
+    const limit = i === -1 ? 3 : Math.max(1, Math.min(10, Number(rest[i + 1]) || 3));
+    const report = await check({
+      query, limit, today: new Date().toISOString().slice(0, 10),
+      lookUp: (name) => catalogResearch(name, OFFICIAL_ASK),
+      add: (args, opts) => addFestival(args, opts),
+    });
+    return { code: 0, out: JSON.stringify(report) };
+  }
+  return { code: 2, out: 'usage: node scripts/festival-asks.mjs check [--limit N] | settle <fest id> published|refused <note>' };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main(process.argv.slice(2)).then(({ code, out }) => {
+    console.log(out);
+    process.exitCode = code;
+  }, (e) => { console.error(e.message || e); process.exitCode = 1; });
+}

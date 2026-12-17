@@ -23,8 +23,8 @@
 //
 // A festival whose lineup is not out yet is a WAITING row: a candidate with no
 // artists becomes one (it needs --watch, or a watchUrl in the candidate), and
-// its index row carries watchUrl and expectLineup for the lineup watch (the
-// daily job on the Air, still to be built, will read them there).
+// its index row carries watchUrl and expectLineup for the lineup watch
+// (gabby-fest-upkeep on the Air reads them there).
 // Run it again for the same id when the lineup drops, a next wave does or
 // the days come out: names are only ever ADDED — a name in the file is a pick
 // key and stays, byte for byte (data/festivals/README.md) — a dayless act
@@ -167,11 +167,13 @@ const blocking = (l) => l.startsWith('❌') || (l.startsWith('⚠️') && l.incl
 export const CATALOG_ASK = `
 Also include, at the top level: "startsOn": "<YYYY-MM-DD, the festival's first day>", "timezone": "<IANA time zone of the venue>", and when the official lineup assigns acts to days, "dayMeta" with one entry per day label ({"wd": "Fri", "date": "Jun 25", "iso": "2027-06-25"}) even when set times are not out. If no lineup is announced yet, return "artists": [] and "watchUrl": "<https URL of the official page the lineup will be posted on>".`;
 
-async function research(name) {
+// `extra` asks for more at the top level (scripts/festival-asks.mjs adds the
+// festival's own site, which it checks before adding one for everyone).
+export async function research(name, extra = '') {
   if (!process.env.GEMINI_API_KEY) throw new Error('research needs GEMINI_API_KEY in the environment — or research it another way and pass --from <file.json>');
   const { callGemini } = await import('../api/_lib/guard.mjs');
   for (const grid of [true, false]) {
-    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK, { grounded: true });
+    const result = await callGemini(researchPrompt(name, { grid }) + CATALOG_ASK + extra, { grounded: true });
     if (result.error) throw new Error(`research failed: ${result.error}`);
     const candidate = extractJson(result.text);
     if (!candidate) continue;
