@@ -13,7 +13,8 @@
 // What the phone reads, by `code`: 413 'big' (over a limit), 413 'full' (the
 // crew is at its ceiling), 409 'taken' (a live note already shows this id: the
 // upload landed, or the id is someone else's), 400 'bad' (not our shape, so
-// asking again won't help), 503 'off' (no store configured). Without one: 401
+// asking again won't help), 503 'off' (no store configured, or the whole store
+// is at its ceiling). Without one: 401
 // no token, 403 cross-site, 404 no such crew, 405, 429 slow down, 500
 // unconfigured, 502 the store or the database didn't answer.
 //
@@ -22,7 +23,7 @@ import { neon } from '@neondatabase/serverless';
 import { rateLimited, crossSite } from './_lib/guard.mjs';
 import { TOKEN_RE } from './_lib/crew-shared.mjs';
 import {
-  blobStore, crewIsFull, errorKind, FILE_LIMITS, filePath, fileProblem, liveFiles, previewPath, validFileRef,
+  blobStore, crewIsFull, errorKind, FILE_LIMITS, filePath, fileProblem, liveFiles, previewPath, storeCeiling, validFileRef,
 } from './_lib/files.mjs';
 
 const HOUR = 60 * 60 * 1000;
@@ -35,9 +36,12 @@ async function crewDocInStore(token) {
 
 // The handler, with its two outside calls passed in so the tests drive it
 // with neither a database nor a store (tests/note-files.test.mjs).
-export function makeFileHandler({ crewDoc = crewDocInStore, store = blobStore } = {}) {
+export function makeFileHandler({ crewDoc = crewDocInStore, store = blobStore, ceiling = storeCeiling(store) } = {}) {
   async function put(token, file, res) {
     const problem = fileProblem(file);
+    const measuring = ceiling.due();
+    if (measuring) (await import('@vercel/functions')).waitUntil(measuring);
+    if (ceiling.full()) return res.status(503).json({ error: 'Files in notes are off just now', code: 'off' });
     if (problem) return res.status(problem.code === 'big' ? 413 : 400).json(problem);
     const doc = await crewDoc(token);
     if (!doc) return res.status(404).json({ error: 'Crew not found' });

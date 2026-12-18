@@ -193,6 +193,26 @@ export const blobStore = {
     return { urls, until };
   },
 
+  // Everything in the store, a thousand at a time: [{pathname, size, uploadedAt}].
+  async *each() {
+    const { list } = await sdk();
+    let cursor;
+    do {
+      const page = await within(REMOVE_MS, list({ token: key(), cursor, limit: 1000 }));
+      yield* page.blobs;
+      cursor = page.hasMore ? page.cursor : null;
+    } while (cursor);
+  },
+  // True the first time a mark is left, false ever after: the store refuses a
+  // second write of the same path.
+  async markOnce(name) {
+    const { put } = await sdk();
+    try {
+      await within(ASK_MS, put(`marks/${name}`, 'sent', { token: key(), access: 'private', addRandomSuffix: false, allowOverwrite: false }));
+      return true;
+    } catch { return false; }
+  },
+
   // Removing what isn't there is fine, so a repeat is harmless.
   async remove(pathnames) {
     const { del } = await sdk();
@@ -203,6 +223,56 @@ export const blobStore = {
 // What an error log may say about a file: the kind of failure. The message can
 // carry a path, and a request's can carry a signed link.
 export const errorKind = (error) => (error && error.constructor && error.constructor.name) || 'unknown';
+
+// ---- the whole store's ceiling ---------------------------------------------------
+// A crew has its own limit, but anyone can start a crew, and a file uploaded
+// and never put in a note is counted by none. So the store has one too: past
+// `warn` Kevin hears once, past `stop` nothing new is signed (the app says
+// files can't be sent right now; everything already there still opens). At 2
+// cents per GB a month, `stop` is about 40 cents a month.
+export const STORE_LIMIT = { warn: 10 * 1024 * MB, stop: 20 * 1024 * MB };
+const MEASURE_MS = 60 * 60 * 1000;
+
+// Measured behind the answer, at most once an hour on each server instance: a
+// person adding a photo never waits for it, and an instance that hasn't
+// measured yet says yes.
+export function storeCeiling(store = blobStore, { limit = STORE_LIMIT, notify = null } = {}) {
+  let at = 0;
+  let full = false;
+  async function measure() {
+    let bytes = 0;
+    for await (const b of store.each()) { bytes += b.size; if (bytes >= limit.stop) break; }
+    full = bytes >= limit.stop;
+    if (bytes >= limit.warn && await store.markOnce(full ? 'stopped' : 'warned')) {
+      const gb = (n) => Math.round(n / (1024 * MB));
+      const tell = notify || (await import('./gemini-spend.mjs')).slackNotify;
+      await tell(full
+        ? `Festival Navigator: files in notes reached ${gb(limit.stop)} GB, so nobody can add new ones. Old ones still open. \`node scripts/sweep-files.mjs\` shows what no note uses.`
+        : `Festival Navigator: files in notes passed ${gb(limit.warn)} GB. New ones stop at ${gb(limit.stop)} GB.`);
+    }
+  }
+  return {
+    full: () => full,
+    // Resolves when the measuring is done; null when it isn't due.
+    due(now = Date.now()) {
+      if (now - at < MEASURE_MS) return null;
+      at = now;
+      return measure().catch((error) => { console.error('note file store not measured:', errorKind(error)); });
+    },
+  };
+}
+
+// What no live note names, a day after it arrived (an upload's note follows
+// it, and a phone can lose signal between the two): deleted crews, cleanups
+// that failed, uploads nobody finished. scripts/sweep-files.mjs shows and
+// removes them.
+export function strayFiles(blobs, crews, now = Date.now()) {
+  const named = new Set();
+  for (const { token, doc } of crews) {
+    for (const f of liveFiles(doc).values()) if (validFileRef(f)) named.add(filePath(token, f)).add(previewPath(token, f));
+  }
+  return blobs.filter((b) => b.pathname.startsWith('f/') && !named.has(b.pathname) && now - Date.parse(b.uploadedAt) > 24 * 60 * 60 * 1000);
+}
 
 // After a merge: a removed note's file goes with it. The crew's write is
 // already safe by now and stays so: nothing here throws, and the answer never

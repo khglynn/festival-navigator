@@ -29,6 +29,11 @@ Newest first. One entry per meaningful unit of work.
   atomic in the subtraction now). `.mark` was already the cards' class, and
   drew every icon 12px tall. A photo waiting for signal didn't show in All
   notes when it was the festival's first note.
+- **The review's round** added a ceiling for the whole store (a crew's own
+  limit stops nobody who starts more crews): Kevin hears at 10 GB, new files
+  stop at 20 GB, about 40 cents a month. And `scripts/sweep-files.mjs`, by
+  hand and never by itself: run against another database, every file would
+  look unused.
 - **No big libraries in the repo.** pdf.js and libheif (4 MB, loaded only
   when a file needs one) are npm packages that `npm install` puts in
   `vendor/` (`vendor/place.mjs`): committed, they made the change too big

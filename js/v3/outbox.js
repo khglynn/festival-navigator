@@ -160,6 +160,10 @@ async function fetchFile(file, which, key) {
     if (Date.now() - held.used > 86400000) put('files', key, { ...held, used: Date.now() });
     return urlFor(key, new Blob([held.buf], { type }));
   }
+  // One of your own, still on its way out: it's all here already.
+  const mine = [...entries.values()].find((e) => e.note.file.id === file.id);
+  const bytes = mine && (which === 'p' ? mine.preview : mine.buf);
+  if (bytes) return urlFor(key, new Blob([bytes], { type }));
   if (!online()) throw new Error('offline');
   const token = state.getCrewToken();
   const buf = await download(token, file, which);

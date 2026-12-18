@@ -11,7 +11,7 @@ import { makeFileHandler } from '../api/file.js';
 import crewHandler from '../api/crew.js';
 import { validateIncoming, deepMerge, newCrewDoc, LIMITS } from '../api/_lib/crew-shared.mjs';
 import {
-  FILE_LIMITS, filePath, previewPath, fileProblem, liveFiles, crewIsFull, orphanedFiles, removeOrphans,
+  FILE_LIMITS, filePath, previewPath, fileProblem, liveFiles, crewIsFull, orphanedFiles, removeOrphans, storeCeiling, strayFiles,
 } from '../api/_lib/files.mjs';
 
 const CREW_A = 'crewtoken_A_0123456789ab';
@@ -129,14 +129,15 @@ function call(handler, { method = 'POST', token = CREW_A, headers = {}, query = 
   });
 }
 // A store that signs by saying what it was asked for.
-function rig({ docs = { [CREW_A]: newCrewDoc('A', TS), [CREW_B]: newCrewDoc('B', TS) }, on = true, fail = null } = {}) {
+function rig({ docs = { [CREW_A]: newCrewDoc('A', TS), [CREW_B]: newCrewDoc('B', TS) }, on = true, fail = null, full = false } = {}) {
   const calls = { doc: [], put: [], get: [] };
   const store = {
     on: () => on,
     putUrl: async (path, k, bytes) => { if (fail) throw fail; calls.put.push([path, k, bytes]); return `put:${path}`; },
     getUrls: async (paths) => { if (fail) throw fail; calls.get.push(paths); return { urls: paths.map((p) => `get:${p}`), until: 123 }; },
   };
-  const handler = makeFileHandler({ store, crewDoc: async (t) => { calls.doc.push(t); return docs[t] || null; } });
+  const ceiling = { due: () => null, full: () => full };
+  const handler = makeFileHandler({ store, ceiling, crewDoc: async (t) => { calls.doc.push(t); return docs[t] || null; } });
   return { handler, calls };
 }
 async function quietly(run) {
@@ -259,6 +260,57 @@ test('storage off is a 503 with its code; storage down is a 502, and the log nam
     assert.match(logged, /TypeError/);
     for (const secret of [CREW_A, idOf(1), 'map.pdf', 'f/']) assert.ok(!logged.includes(secret) && !JSON.stringify(out.body).includes(secret), secret);
   }
+});
+
+// ---- the whole store ---------------------------------------------------------------------
+
+test('a full store signs no new upload, and everything in it still opens', async () => {
+  const { handler, calls } = rig({ full: true });
+  const r = await call(handler, { body: { op: 'put', file: photo() } });
+  assert.deepEqual([r.statusCode, r.body.code, calls.put.length], [503, 'off', 0]);
+  assert.equal((await call(handler, { body: { op: 'get', files: [{ id: idOf(1), k: 'photo' }] } })).statusCode, 200);
+});
+
+test('the store is measured once an hour, and Kevin hears once at each line', async () => {
+  let size = 5;
+  let lists = 0;
+  const marks = new Set();
+  const told = [];
+  const store = {
+    each: async function* each() { lists++; yield { size }; yield { size }; },
+    markOnce: async (name) => !marks.has(name) && !!marks.add(name),
+  };
+  const make = () => storeCeiling(store, { limit: { warn: 20, stop: 40 }, notify: async (text) => told.push(text) });
+  const one = make();
+  await one.due(1e12);
+  assert.deepEqual([one.full(), told.length, one.due(1e12 + 1000)], [false, 0, null]);
+  size = 10;
+  await one.due(1e12 + 4e6);
+  await make().due(1e12 + 4e6); // another server instance finds the same
+  assert.deepEqual([one.full(), told.length], [false, 1]);
+  size = 20;
+  await one.due(1e12 + 8e6);
+  assert.deepEqual([one.full(), told.length, lists], [true, 2, 4]);
+  size = 1; // swept
+  await one.due(1e12 + 12e6);
+  assert.equal(one.full(), false);
+  const down = storeCeiling({ each() { throw new Error('storage is down'); } });
+  await quietly(() => down.due(1e12));
+  assert.equal(down.full(), false, 'a store that can’t be measured stops nobody');
+});
+
+test('a stray is a day old and named by no live note in any crew', () => {
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  const blob = (pathname, uploadedAt = '2026-12-18T00:00:00Z') => ({ pathname, uploadedAt, size: 1 });
+  const doc = deepMerge(newCrewDoc('A', TS), inFest({ 'Maya.1.aaaaaa': note({ file: photo(1) }), 'Maya.2.bbbbbb': gone({ file: photo(2) }) }));
+  const strays = strayFiles([
+    blob(filePath(CREW_A, photo(1))), blob(previewPath(CREW_A, photo(1))),
+    blob(filePath(CREW_A, photo(2))),                               // its cleanup failed
+    blob(filePath(CREW_A, photo(3)), '2026-12-19T12:00:00Z'),        // its note may still be coming
+    blob(filePath(CREW_B, photo(1))),                               // a crew that is gone
+    blob('marks/warned'),
+  ], [{ token: CREW_A, doc }], now);
+  assert.deepEqual(strays.map((b) => b.pathname), [filePath(CREW_A, photo(2)), filePath(CREW_B, photo(1))]);
 });
 
 // ---- what goes when a note goes -------------------------------------------------------

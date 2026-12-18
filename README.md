@@ -54,8 +54,9 @@ Adding one is one command and a data push, not a release:
   section on a date (the street fair on Friday), or on an artist. Replies
   thread one level deep. A note or a reply can carry a photo (HEIC too), a
   GIF, a PDF or a video up to 50 MB; a link reads as where it goes. Anyone
-  can pin a note for the crew: the festival's pins stand at the top of the
-  wall and a day's at the top of that day, so the map is one tap away.
+  can pin a note for the crew: the festival's pins stand over the day the
+  wall opens on and a day's under its heading. While a day is live the wall
+  opens at what's on now, and today's tab brings the pins back.
 - **Import from a festival's own app.** Screenshots of your schedule there
   become picks: Gemini reads only what is printed, your phone matches the
   names, nothing is saved until you add them, and the image is never kept.
@@ -138,7 +139,7 @@ that keeps the tests green, and the traps a real fork hit.
    | Variable | Required | What it does |
    |---|---|---|
    | `DATABASE_URL` | **yes** | the crew store |
-   | `BLOB_READ_WRITE_TOKEN` | no | the private Vercel Blob store that holds files in notes (`api/file.js`); without it the app says files can't be sent |
+   | `BLOB_READ_WRITE_TOKEN` | no | the private Vercel Blob store that holds files in notes (`api/file.js`); without it the app says files can't be sent. New files stop at 20 GB in all; after deleting a crew, `node scripts/sweep-files.mjs` finds the files it left |
    | `GEMINI_API_KEY` | no | AI festival research (`api/festival-add.js`) and the schedule-image import (`api/import-schedule.js`); every call is metered in dollars, off for the month at $50 (`api/_lib/gemini-spend.mjs`) |
    | `GEMINI_MODEL` | no | pins a Gemini model; default `gemini-flash-latest` |
    | `OWNER_SPOTIFY_CLIENT_ID` | no | your Spotify app, offered to your crew |

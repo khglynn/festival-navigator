@@ -198,6 +198,7 @@ test('no signal: it waits, says so, and sends itself when the phone is back', as
   net.onLine = false;
   await send();
   assert.equal(waiting()[0].sending.st, 'waiting');
+  assert.match(await outbox.load(waiting()[0].file, 'f'), /^blob:/, 'and it opens whole: the photo is on this phone');
   assert.deepEqual(road.log, []);
   net.onLine = true;
   window.dispatchEvent(new window.Event('online'));
