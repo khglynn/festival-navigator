@@ -64,10 +64,13 @@ Kevin's: `native/ci/simulator.sh` runs it in the Simulator and takes its
 picture, `native/ci/testflight.sh` sends a build to TestFlight (the two
 workflows that run them: `native/README.md`).
 
-- **Proposed, his to veto:** app ID `com.kevinhg.festival`, name "Festival".
-- **Waits on Kevin:** the app's record in App Store Connect and an API key
-  as three repo secrets (the steps: `native/README.md`, TestFlight). The
-  TestFlight script has never run; its first run is its test.
+- **On the way to the App Store** (2026-12-18), so friends install it like
+  any app, no TestFlight: "Festival Navigator", `com.kevinhg.festival`,
+  iPhone only. The listing, its screenshots and the reviewer notes are
+  `native/store/` (pushed to Apple by its script); `/privacy` and
+  `/support` are the site's pages for it. Submit for Review publishes the
+  app, so that press is Kevin's. TestFlight signs with the team's API key
+  (repo secrets `ASC_*`).
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there. Proven only once a
   TestFlight build is on a phone (`native/README.md`, "Crew links").
