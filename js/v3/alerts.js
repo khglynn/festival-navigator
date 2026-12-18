@@ -8,16 +8,28 @@
 // needs is already on the phone — the crew doc and the festival files.
 //
 // The rules (tests/native-alerts.test.mjs pins each one):
-//   · YOUR picks only, never the crew's: the name this phone is in the crew
-//     on screen (crew.js me). "Musts" is level 4; "All my picks" is 1 and up.
-//   · Every festival of the crew on screen where you have such a pick, not
-//     only the one on screen: looking ahead to next month's festival must not
-//     silence this weekend's alerts. The crew on screen owns the alerts; a
-//     switch of crew reschedules from that crew.
+//   · YOUR picks only, never the crew's: in each crew, the name this phone
+//     has there (crew.js me). "Musts" is level 4; "All my picks" is 1 and up.
+//   · Every crew this phone has a name in, and every festival of each where
+//     you have such a pick, not only what is on screen: looking at a
+//     friend's crew as a guest, switching crews, or looking ahead to next
+//     month's festival must not silence this weekend's alerts. The crew on
+//     screen counts as it stands (unsent picks too); each other crew from
+//     this phone's saved copy plus its unsent picks. A crew where this
+//     phone has no name adds nothing and takes nothing away. One set picked
+//     in two crews is one alert.
+//   · What the show menu hides, the alerts skip: the fold (filters.js
+//     loadFolded) is read exactly as Our plan reads it, so at a two-weekend
+//     festival the weekend you hid (the one you are not at) buzzes nothing.
 //   · The times are the wall's own: Our plan's places (plan.js placesOf),
 //     so the start is the one the card shows, and its night's date and the
 //     festival's `timezone` make it an instant (now.js zonedInstant). No
 //     second time parser.
+//   · A festival that is over is skipped without reading its file (the
+//     catalog says archived, or its last day is behind us), and a
+//     festival's alerts are rebuilt only when its file, your picks there or
+//     its fold changed: a file is replaced, never edited (festivals.js,
+//     app.js), so the file object itself is the cache's key.
 //   · A set has to say when it starts. An act on a bill with no time of its
 //     own (a room that only prints doors) gets no alert; a guessed start
 //     (`approx`, an afters run) gets one, saying "~" as its card does.
@@ -61,36 +73,63 @@ export function alertId(key) {
   return (h >>> 0) % 0x7fffffff || 1;
 }
 
+// One festival's alerts for one person, every one whatever the clock, soonest
+// first: alertsFor cuts them to what is still ahead. Built from the shown
+// places only (the fold), and kept per file object (a changed file is a new
+// object) and per what it was built from: the names you picked at this level,
+// the fold, the lead. A refresh that changed nothing here rebuilds nothing.
+const built = new WeakMap(); // fest -> Map(signature -> alerts)
+const BUILT_MAX = 8; // signatures kept per file: a few crews and levels, never a pile
+function festAlerts(fid, fest, picks, me, floor, folded, lead) {
+  const mine = Object.keys(picks).filter((n) => ((picks[n] || {})[me] || 0) >= floor).sort();
+  const sig = JSON.stringify([fid, me, floor, lead, folded, mine]);
+  let memo = built.get(fest);
+  if (!memo) { memo = new Map(); built.set(fest, memo); }
+  if (memo.has(sig)) return memo.get(sig);
+  const list = [];
+  if (mine.length) {
+    const picked = new Set(mine);
+    const zone = fest.timezone || null;
+    for (const place of placesOf(fest, folded)) {
+      if (place.shown === false) continue; // the show menu hides it: the weekend or room you are not at
+      if (!place.iso) continue; // a night the file gives no date: no instant to name
+      for (const act of place.acts) {
+        if (!picked.has(act.name)) continue;
+        if (!act.time || !Number.isFinite(act.from)) continue; // on the bill, time unknown
+        const start = zonedInstant(place.iso, act.from, zone);
+        if (start == null) continue;
+        const key = `${fid}|${place.id}|${act.name}|${act.from}`;
+        const body = `${place.place} at ${act.approx ? '~' : ''}${clockLabel(act.from)}`;
+        list.push({ key, at: start - lead * 60000, title: act.name, body, fid, artist: act.name, zone });
+      }
+    }
+    list.sort((a, b) => a.at - b.at);
+  }
+  if (memo.size >= BUILT_MAX) memo.delete(memo.keys().next().value);
+  memo.set(sig, list);
+  return list;
+}
+
 // The alerts these picks call for, soonest first, at most `max`.
-//   sources: [{ fid, fest, picks }] — picks as model.picksFor gives them
-//   me: this phone's name in the crew; level: 'musts' | 'picks' (else none)
+//   sources: [{ fid, fest, picks, me?, folded? }] — picks as model.picksFor
+//     gives them; `me` this phone's name in that source's crew (else the
+//     option's); `folded` the show menu's fold for that festival
+//   me: this phone's name; level: 'musts' | 'picks' (else none)
 //   now: ms since the epoch
 // Each alert: { id, key, at (ms), title, body, fid, artist, zone, sig }.
 export function alertsFor(sources, { me, level, now, lead = LEAD_MIN, max = PENDING_MAX } = {}) {
   const floor = FLOOR[level];
-  if (!floor || !me || !Number.isFinite(now)) return [];
+  if (!floor || !Number.isFinite(now)) return [];
   const out = [];
   const seen = new Set();
-  for (const { fid, fest, picks } of sources || []) {
-    if (!fest || !picks) continue;
-    const zone = fest.timezone || null;
-    for (const place of placesOf(fest)) {
-      if (!place.iso) continue; // a night the file gives no date: no instant to name
-      for (const act of place.acts) {
-        const lv = (picks[act.name] || {})[me] || 0;
-        if (lv < floor) continue;
-        if (!act.time || !Number.isFinite(act.from)) continue; // on the bill, time unknown
-        const start = zonedInstant(place.iso, act.from, zone);
-        if (start == null) continue;
-        const at = start - lead * 60000;
-        if (at <= now) continue;
-        const key = `${fid}|${place.id}|${act.name}|${act.from}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const title = act.name;
-        const body = `${place.place} at ${act.approx ? '~' : ''}${clockLabel(act.from)}`;
-        out.push({ key, at, title, body, fid, artist: act.name, zone });
-      }
+  for (const src of sources || []) {
+    const who = src && (src.me || me);
+    if (!who || !src.fest || !src.picks) continue;
+    const folded = Array.isArray(src.folded) ? src.folded : [];
+    for (const a of festAlerts(src.fid, src.fest, src.picks, who, floor, folded, lead)) {
+      if (a.at <= now || seen.has(a.key)) continue; // gone by, or the same set from another crew
+      seen.add(a.key);
+      out.push(a);
     }
   }
   out.sort((a, b) => a.at - b.at || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0) || (a.key < b.key ? -1 : 1));
@@ -174,18 +213,50 @@ let lastRun = null; // { level, permission, count, next } — what the Settings 
 
 const settingsNow = () => loadJSON(SETTINGS_KEY, {});
 
-// The festivals of the crew on screen with a pick of yours at this level, with
-// their files: the one this page loaded, else this phone's copy.
-export async function sourcesOf(doc, me, level, festOf) {
+// Whether the catalog says a festival is over, so its file need not be read:
+// archived, or its last day (`endsOn`, a city season's) two days behind the
+// phone's clock — two, so no zone and no set after midnight is cut short. A
+// festival the catalog does not know, or still calls upcoming, is read: its
+// alerts, once built, are all behind now, and cost nothing after that.
+const DAY_MS = 86400000;
+export function catalogSaysOver(row, now) {
+  if (!row || typeof row !== 'object') return false;
+  if (row.status === 'archived') return true;
+  if (typeof row.endsOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(row.endsOn) || !Number.isFinite(now)) return false;
+  return row.endsOn < new Date(now - 2 * DAY_MS).toISOString().slice(0, 10);
+}
+
+// The festivals with a pick of yours at this level, across every crew this
+// phone has a name in, with their files: the one this page loaded, else this
+// phone's copy.
+//   crews: [{ doc, me }] — a crew with no `me` (a guest view) adds nothing
+//   festOf: async fid => fest | null; folded: fid => keys; meta: fid => catalog row
+export async function sourcesOf(crews, level, festOf, { folded = () => [], meta = () => null, now = Date.now() } = {}) {
   const floor = FLOOR[level];
-  if (!floor || !me || !doc || !doc.festivals) return [];
+  if (!floor) return [];
   const out = [];
-  for (const fid of Object.keys(doc.festivals)) {
-    const picks = picksFor(doc, fid);
-    if (!Object.values(picks).some((by) => (by[me] || 0) >= floor)) continue;
-    let fest = null;
-    try { fest = await festOf(fid); } catch { fest = null; }
-    if (fest) out.push({ fid, fest, picks });
+  const files = new Map(); // fid -> fest | null: one read per festival, however many crews share it
+  for (const { doc, me } of crews || []) {
+    if (!me || !doc || !doc.festivals) continue;
+    const person = doc.people && doc.people[me];
+    if (person && person.removed) continue; // a name this crew has removed picks nothing
+    for (const fid of Object.keys(doc.festivals)) {
+      const picks = picksFor(doc, fid);
+      if (!Object.values(picks).some((by) => (by[me] || 0) >= floor)) continue;
+      let row = null;
+      try { row = meta(fid); } catch { row = null; }
+      if (catalogSaysOver(row, now)) continue;
+      if (!files.has(fid)) {
+        let fest = null;
+        try { fest = await festOf(fid); } catch { fest = null; }
+        files.set(fid, fest || null);
+      }
+      const fest = files.get(fid);
+      if (!fest) continue;
+      let fold = [];
+      try { fold = folded(fid); } catch { fold = []; }
+      out.push({ fid, fest, picks, me, folded: Array.isArray(fold) ? fold : [] });
+    }
   }
   return out;
 }
@@ -197,8 +268,11 @@ async function runOnce() {
   const permission = await permissionOf(w.plugin);
   let desired = [];
   if (level !== 'off' && permission === 'granted') {
-    const sources = await sourcesOf(w.doc(), w.me(), level, w.festOf);
-    desired = alertsFor(sources, { me: w.me(), level, now: Date.now() });
+    const now = Date.now();
+    let crews = [];
+    try { crews = w.crews() || []; } catch (e) { crews = []; console.warn('set alerts: crews', e); }
+    const sources = await sourcesOf(crews, level, w.festOf, { folded: w.folded, meta: w.meta, now });
+    desired = alertsFor(sources, { level, now });
   }
   // Off, or no permission: nothing of ours stays pending (a cancel never asks).
   await reconcile(w.plugin, desired);
@@ -271,8 +345,10 @@ export function alertsLine(r, lead = LEAD_MIN) {
 }
 export function alertsHere() { return !!(wiring || alertPlugin()); }
 
-// { doc: () => crew doc, me: () => name | null, festOf: async fid => fest,
-//   onTap: ({ fid, artist }) => void }. A no-op off the app, and wired once.
+// { crews: () => [{ doc, me }] (every crew this phone has a name in),
+//   festOf: async fid => fest, folded: fid => the show menu's fold,
+//   meta: fid => catalog row, onTap: ({ fid, artist }) => void }.
+// A no-op off the app, and wired once.
 export function startAlerts(opts, root = globalThis) {
   if (wiring) { alertsSoon(); return true; }
   const plugin = alertPlugin(root);

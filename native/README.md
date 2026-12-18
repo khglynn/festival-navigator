@@ -42,6 +42,16 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
    instead of Safari (Crew links, below).
 5. **Set alerts exist only here** (Set alerts, below): the website shows and
    schedules nothing.
+6. **Settings hides two rows and words one differently** (`js/v3/settings.js`,
+   each behind `hostKind() !== 'app'`). The coffee link is hidden until the
+   app is approved (outside the US storefront a link out to pay is refused
+   under guideline 3.1.1; the app plan's "Buy me a coffee" entry says so).
+   "Get the latest version" is hidden: the app's code changes only with a
+   new build, and it has no worker to ask (Diagnostics still names the
+   build). The reports switch's line drops "rough location"
+   (`reportsLine`): Vercel's visit count, the only thing that reads one,
+   runs on the web hosts only. Privacy and Support are the same rows on
+   both, and open in Safari.
 
 ## Not in the app yet
 
@@ -120,8 +130,10 @@ reasons are at the top of `js/v3/alerts.js`; the short of it:
   plugin's schedule() would otherwise ask). A refusal leaves it Off, and the
   row says where to turn notifications back on (the Settings app). No
   `Info.plist` key: local notifications need none.
-- **Your picks in the crew on screen**, at every festival of that crew,
-  on the wall's own times in the festival's own zone. The soonest 64 (iOS's
+- **Your picks in every crew this phone has a name in**, at every festival
+  of each, on the wall's own times in the festival's own zone. A guest view
+  of a friend's crew adds nothing and cancels nothing. What the show menu
+  hides (the weekend you are not at) is skipped, as Our plan skips it. The soonest 64 (iOS's
   limit), rolled forward on each open; a clash gets two, a cancelled act
   none, an act with no time of its own none, a guessed start says "~".
 - **Kept true** whenever picks, a friend's picks, a festival file or the

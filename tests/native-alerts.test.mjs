@@ -112,7 +112,7 @@ function stubPlugin({ display = 'granted', ask = 'granted', pending = [] } = {})
 const used = (plugin, name) => plugin.calls.filter((c) => c[0] === name).length;
 const rootWith = (plugin) => ({ Capacitor: { Plugins: { LocalNotifications: plugin } }, document: { visibilityState: 'visible', addEventListener: () => {} } });
 const wire = (plugin, extra = {}) => alerts.startAlerts({
-  doc: () => DOC, me: () => 'Kevin', festOf: async (fid) => (fid === FID ? FEST : null), onTap: () => {}, ...extra,
+  crews: () => [{ doc: DOC, me: 'Kevin' }], festOf: async (fid) => (fid === FID ? FEST : null), onTap: () => {}, ...extra,
 }, rootWith(plugin));
 
 test.afterEach(() => { alerts._resetAlerts(); store.clear(); });
@@ -184,6 +184,101 @@ test('a real festival file: every alert ahead of now, at most 64, each on a set 
   const off = new Set(fest.artists.filter((a) => a.cancelled).map((a) => a.name));
   assert.ok(got.every((a) => !off.has(a.title) || fest.artists.some((x) => x.name === a.title && !x.cancelled)), 'no cancelled act');
   assert.ok(got.every((a) => / at ~?\d{1,2}:\d{2} [AP]M$/.test(a.body)), got.map((a) => a.body).join('\n'));
+});
+
+// ACL 2026: every grid day once per weekend. Turnstile plays Friday of both.
+const ACL = JSON.parse(readFileSync(new URL('../data/festivals/acl-2026.json', import.meta.url), 'utf8'));
+const BEFORE_ACL = Z('2026-09-30T00:00:00Z');
+
+test('a two-weekend festival: the weekend the show menu hides buzzes nothing, as Our plan reads the fold', async () => {
+  const picks = { Turnstile: { Kevin: 4 } };
+  const at = (folded) => alerts.alertsFor([{ fid: ACL.id, fest: ACL, picks, folded }], { me: 'Kevin', level: 'musts', now: BEFORE_ACL })
+    .map((a) => [a.body, new Date(a.at).toISOString()]);
+  const w1 = ['T-Mobile at 6:15 PM', '2026-10-02T23:00:00.000Z']; // 6:15 PM in Austin (CDT), less 15 minutes
+  const w2 = ['T-Mobile at 6:15 PM', '2026-10-09T23:00:00.000Z'];
+  assert.deepEqual(at([]), [w1, w2], 'nothing hidden: one a weekend');
+  assert.deepEqual(at(['weekend:W2']), [w1], 'at weekend 1: no buzz a week later');
+  assert.deepEqual(at(['weekend:W1']), [w2]);
+
+  // The running app reads the fold per festival, the show menu's own.
+  const plugin = stubPlugin();
+  setLevel('musts');
+  const doc = { v: 4, people: { Kevin: {} }, festivals: { [ACL.id]: { selections: picks } } };
+  const folds = { [ACL.id]: ['weekend:W2'] };
+  wire(plugin, { crews: () => [{ doc, me: 'Kevin' }], festOf: async () => ACL, folded: (fid) => folds[fid] || [] });
+  const realNow = Date.now;
+  Date.now = () => BEFORE_ACL;
+  try {
+    assert.equal((await alerts.refreshAlerts()).count, 1);
+    folds[ACL.id] = [];
+    assert.equal((await alerts.refreshAlerts()).count, 2, 'showing weekend 2 again brings its alert back');
+  } finally { Date.now = realNow; }
+});
+
+test('every crew this phone has a name in: a guest view or another crew never takes your alerts away', async () => {
+  const plugin = stubPlugin();
+  setLevel('musts');
+  const friends = { v: 4, people: { Sam: {} }, festivals: { [FID]: { selections: { Fisher: { Sam: 4 } } } } };
+  const other = { v: 4, people: { Kev: {} }, festivals: { [FID]: { selections: { 'Dog Blood': { Kev: 4 } } } } };
+  let crews = [{ doc: DOC, me: 'Kevin' }];
+  wire(plugin, { crews: () => crews });
+  const realNow = Date.now;
+  Date.now = () => BEFORE;
+  try {
+    assert.deepEqual((await alerts.refreshAlerts()).next.title, 'Dog Blood');
+    // A friend's crew on screen, as a guest (no name there), with yours saved.
+    crews = [{ doc: friends, me: null }, { doc: DOC, me: 'Kevin' }];
+    await alerts.refreshAlerts();
+    assert.deepEqual(plugin.pending.map((n) => n.title), ['Dog Blood'], 'the guest view adds nothing and cancels nothing');
+    assert.equal(used(plugin, 'cancel'), 0);
+    // The same set picked in two crews (under two names) is one alert.
+    crews = [{ doc: other, me: 'Kev' }, { doc: DOC, me: 'Kevin' }];
+    assert.equal((await alerts.refreshAlerts()).count, 1);
+    // A name the crew has removed picks nothing.
+    crews = [{ doc: { ...DOC, people: { Kevin: { removed: true } } }, me: 'Kevin' }];
+    assert.equal((await alerts.refreshAlerts()).count, 0);
+  } finally { Date.now = realNow; }
+});
+
+test('a refresh that changed nothing rebuilds nothing, and a festival that is over is never read', async () => {
+  // Count the file's reads: building the week reads `days`.
+  let reads = 0;
+  const counted = (base) => { const f = { ...base }; Object.defineProperty(f, 'days', { enumerable: true, get: () => { reads++; return base.days; } }); return f; };
+  const fest = counted(FEST);
+  const picks = picksFor(DOC, FID);
+  const run = (p = picks, f = fest, folded = []) => alerts.alertsFor([{ fid: FID, fest: f, picks: p, folded }], { me: 'Kevin', level: 'picks', now: BEFORE });
+  assert.equal(run().length, 3);
+  const once = reads;
+  assert.ok(once > 0);
+  run(); run(picksFor(DOC, FID));
+  assert.equal(reads, once, 'same file, same picks, same fold: the built alerts are reused');
+  run({ ...picks, 'Late Owl': { Kevin: 1 } });
+  assert.ok(reads > once, 'a new pick rebuilds');
+  const twice = reads;
+  run(picks, fest, ['weekend:W2']);
+  assert.ok(reads > twice, 'a new fold rebuilds');
+  const thrice = reads;
+  assert.equal(run(picks, counted(FEST)).length, 3);
+  assert.ok(reads > thrice, 'a new file (a set-times drop is a new object) rebuilds');
+  const settled = reads;
+  assert.equal(run({ ...picks, Fisher: { Kevin: 2, Drew: 4 } }).length, 3);
+  assert.equal(reads, settled, 'a friend’s pick changes nothing of yours: nothing rebuilt');
+
+  // Over by the catalog: archived, or a last day two days gone. Not read at all.
+  const now = Z('2026-12-18T18:00:00Z');
+  assert.equal(alerts.catalogSaysOver({ status: 'archived' }, now), true);
+  assert.equal(alerts.catalogSaysOver({ status: 'scheduled', endsOn: '2026-12-15' }, now), true);
+  assert.equal(alerts.catalogSaysOver({ status: 'scheduled', endsOn: '2026-12-17' }, now), false, 'a day of grace for zones and sets past midnight');
+  assert.equal(alerts.catalogSaysOver({ status: 'lineup', startsOn: '2027-04-09' }, now), false);
+  assert.equal(alerts.catalogSaysOver(null, now), false, 'a festival the catalog does not know is read');
+  const asked = [];
+  const festOf = async (fid) => { asked.push(fid); return FEST; };
+  const meta = (fid) => (fid === FID ? { id: FID, status: 'archived' } : null);
+  assert.deepEqual(await alerts.sourcesOf([{ doc: DOC, me: 'Kevin' }], 'picks', festOf, { meta, now }), []);
+  assert.deepEqual(asked, [], 'an archived festival’s file is never read');
+  const two = await alerts.sourcesOf([{ doc: DOC, me: 'Kevin' }, { doc: DOC, me: 'Kevin' }], 'picks', festOf, { now });
+  assert.equal(two.length, 2);
+  assert.deepEqual(asked, [FID], 'two crews at one festival: its file is read once');
 });
 
 test('nothing on the web: no plugin is used even when one is on the page, and nothing is wired', () => {

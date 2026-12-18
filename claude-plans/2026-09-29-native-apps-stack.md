@@ -203,6 +203,9 @@ system browser, whose checkout handles payment. US apps may currently link
 out to purchases with no Apple commission (Epic v. Apple; the Supreme
 Court has the appeal, so revisit before an App Store listing). No in-app
 purchase this year.
+2026-12-18, the revisit: the App Store build (v128) hides the link in the
+app until the app is approved, because outside the US storefront a link
+out to pay is refused under guideline 3.1.1. The website keeps it.
 
 **Store art:** TestFlight needs no screenshots. This year the "ad" is a
 sticker with the public TestFlight link as a QR code, for the crew.
@@ -258,3 +261,5 @@ testing once the account clears.
   home-screen name: "Festival" (manifest short_name) or "Festival Navigator"?
 
 - Whether alerts are opt-in per pick, or on for musts only.
+  2026-12-18: answered by v128 as a per-phone choice in Settings, Off,
+  Musts or All my picks, off by default.

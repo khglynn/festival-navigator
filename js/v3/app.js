@@ -84,6 +84,7 @@ import { footTop, measureFoot, measureOffer } from './foot.js';
 import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
 import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { getLS } from '../util.js';
+import { deepMerge } from '../merge.js'; // another crew's saved doc plus its unsent picks, as state.js reads its own
 
 // This module's body is running, so every file it imports arrived and linked.
 // index.html's watchdog reads it: an app that never got here is a black page,
@@ -1394,13 +1395,16 @@ function applyLocalPick(artist, person, level) {
 // Wired once, after the first wall is drawn and landed, so a tap on an alert
 // that launched the app finds the wall to land on (alerts.js: the plugin
 // holds that tap until this asks). Off the app it does nothing at all.
-// YOUR picks in the crew on screen; a festival this page has not opened is
-// read from this phone's copy without opening it (festivals.js peekFestival).
+// YOUR picks in every crew this phone has a name in (alertCrews), each
+// festival's fold as the show menu left it; a festival this page has not
+// opened is read from this phone's copy without opening it (festivals.js
+// peekFestival), and one the catalog calls over is not read at all.
 function wireAlerts() {
   startAlerts({
-    doc: () => state.crewDoc,
-    me: () => crew.me(state.getCrewToken()),
+    crews: alertCrews,
     festOf: (fid) => peekFestival(fid),
+    folded: (fid) => loadFolded(fid),
+    meta: (fid) => FESTIVAL_INDEX.find((f) => f.id === fid) || null,
     // Landing on the set: only on the festival on screen, with the wall up and
     // nothing over it. Anything else just opens the app, as iOS already has.
     onTap: ({ fid, artist }) => {
@@ -1409,6 +1413,24 @@ function wireAlerts() {
       landOnPicks([artist]);
     },
   });
+}
+
+// The crews the alerts read: the one on screen as it stands (its unsent
+// picks too), then every other crew this phone has a name in, from its saved
+// copy plus its unsent picks (state.js keeps both per crew). A crew where
+// this phone is a guest has no name here and adds nothing, so a friend's
+// link opened as a guest, or a switch of crew, never cancels your alerts.
+function alertCrews() {
+  const active = state.getCrewToken();
+  const out = active && state.crewDoc ? [{ doc: state.crewDoc, me: crew.me(active) }] : [];
+  for (const c of crew.knownCrews()) {
+    if (!c || !c.token || c.token === active) continue;
+    const me = crew.me(c.token);
+    if (!me) continue;
+    const saved = state.cachedDoc(c.token);
+    if (saved) out.push({ doc: deepMerge(saved, state.cachedPending(c.token)), me });
+  }
+  return out;
 }
 
 // ---- header / toolbar / dock ------------------------------------------------------

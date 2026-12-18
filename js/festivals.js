@@ -209,9 +209,17 @@ export async function festivalFromCache(id) {
 // FESTIVALS, so opening that festival later still asks for the live file
 // (loadFestival answers from FESTIVALS first). The set-time alerts read the
 // crew's other festivals this way (js/v3/alerts.js). Null when neither.
+// A copy once read is kept for this page (`peeked`), so a refresh does not
+// parse it again, and a file the page opens later wins over it: this phone's
+// copy of a festival changes only when the page fetches that file, and the
+// page fetches only what it opens, which lands in FESTIVALS.
+const peeked = new Map();
 export async function peekFestival(id) {
   if (FESTIVALS[id]) return FESTIVALS[id];
-  return cachedJSON(`/data/festivals/${id}.json`);
+  if (peeked.has(id)) return peeked.get(id);
+  const fest = await cachedJSON(`/data/festivals/${id}.json`);
+  if (fest && typeof fest === 'object') peeked.set(id, fest);
+  return FESTIVALS[id] || fest || null;
 }
 
 // The live festival file (network-first through the worker, as always) for

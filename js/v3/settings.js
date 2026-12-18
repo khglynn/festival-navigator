@@ -25,6 +25,8 @@ import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cance
 // crash reporter reads Off and Stay offline before any other module runs.
 const LS_SETTINGS = SETTINGS_KEY;
 export const SUPPORT_URL = 'https://buymeacoffee.com/kevinhg'; // Kevin's page (also list-maker's), 2026-09-02
+export const PRIVACY_URL = 'https://fest.kevinhg.com/privacy'; // privacy.html, the policy the App Store listing names
+export const HELP_URL = 'https://fest.kevinhg.com/support'; // support.html: SUPPORT_URL was already the coffee's name
 
 export function appSettings() { return loadJSON(LS_SETTINGS, {}); }
 // A write that does not land (storage blocked or full) still reaches the crash
@@ -981,8 +983,10 @@ function alertsRow() {
       const turn = ++asking;
       mark(level);
       if (level !== 'off') sub.textContent = 'Checking with your iPhone…';
-      track('setting', { setting: 'set_alerts', on: level !== 'off' });
       const r = await chooseAlerts(level, { save: (v) => saveAppSettings({ ...appSettings(), alerts: v }) });
+      // Counted after iOS has answered, with the level that took: a refusal
+      // counts as Off, never as turned on.
+      track('setting', { setting: 'set_alerts', on: r.level !== 'off', level: r.level });
       if (turn === asking) { asking = 0; say(r); }
     });
   }
@@ -1038,8 +1042,9 @@ export function renderSettings(root, ctx, actions) {
   const list = el('div'); list.className = 'settings-list';
   list.appendChild(linkRow('How it works', () => openSub('sub:how')));
   // Set alerts, in the iOS app only, for someone with picks to be alerted
-  // about (a guest has none).
-  if (ctx.meName && alertsHere()) list.appendChild(alertsRow());
+  // about: a name in this crew or in any crew on this phone (the alerts read
+  // every one, so a guest view of a friend's crew still shows your own).
+  if (alertsHere() && (ctx.meName || crew.knownCrews().some((c) => c && c.token && crew.me(c.token)))) list.appendChild(alertsRow());
   const s = appSettings();
   list.appendChild(toggleRow('Low power', 'no animation · sync every 5 min', s.lowPower, (on) => {
     track('setting', { setting: 'low_power', on });
@@ -1098,10 +1103,20 @@ export function renderSettings(root, ctx, actions) {
     setTimeout(() => { t.textContent = errCount ? `Diagnostics · ${errCount} recent errors` : 'Diagnostics'; }, 2200);
   });
   list.appendChild(diagRow);
+  // The privacy policy and the support page, everywhere, web and app: Apple
+  // asks that the policy be reachable inside the app (guideline 5.1.1(i)),
+  // and the support page is how anyone reaches Kevin. Crew links claim only
+  // `/` and `/f/…`, so in the app these open in Safari, not back in the app.
+  list.appendChild(externalRow('Privacy', PRIVACY_URL, 'Privacy — opens the privacy policy in a new tab'));
+  list.appendChild(externalRow('Support', HELP_URL, 'Support — opens the support page in a new tab'));
   // The one ask this free app makes, at the foot of its own list (Kevin,
-  // 2026-09-02): a coffee, never a paywall, never in the way of a pick. The
-  // website only: in the iOS app a link out to pay is what App Review refuses
-  // outside Apple's own purchases (guideline 3.1.1), 2026-12-18.
+  // 2026-09-02): a coffee, never a paywall, never in the way of a pick.
+  // On the website only, for now. The app plan (claude-plans/
+  // 2026-09-29-native-apps-stack.md, "Buy me a coffee") kept the link
+  // unchanged but said to revisit before an App Store listing; the
+  // 2026-12-18 App Store build is that revisit, and it hides the link in the
+  // app until the app is approved: outside the US storefront, a link out to
+  // pay is what App Review refuses under guideline 3.1.1.
   if (hostKind() !== 'app') list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
   main.appendChild(list);
 
