@@ -1079,8 +1079,10 @@ export function renderSettings(root, ctx, actions) {
   // offers no day image rather than one saying "no lineup yet".
   if (!isSeason(state.fest())) list.appendChild(linkRow('Day image', () => openSub('sub:day-image')));
   // Which build this phone runs, and the way to a newer one (v90) — beside
-  // Diagnostics, the other row a "still broken?" conversation needs.
-  list.appendChild(updateRow());
+  // Diagnostics, the other row a "still broken?" conversation needs. Not in
+  // the iOS app: its code changes only with a new build from the App Store,
+  // and it has no worker to ask (Diagnostics still names the build).
+  if (hostKind() !== 'app') list.appendChild(updateRow());
   // The crash journal's one door (2026-08-31): a tap copies a shareable dump
   // (build, device, the last 20 recorded errors — never anything private).
   // Exists so "it broke on my phone" can travel as text instead of a video.
@@ -1097,8 +1099,10 @@ export function renderSettings(root, ctx, actions) {
   });
   list.appendChild(diagRow);
   // The one ask this free app makes, at the foot of its own list (Kevin,
-  // 2026-09-02): a coffee, never a paywall, never in the way of a pick.
-  list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
+  // 2026-09-02): a coffee, never a paywall, never in the way of a pick. The
+  // website only: in the iOS app a link out to pay is what App Review refuses
+  // outside Apple's own purchases (guideline 3.1.1), 2026-12-18.
+  if (hostKind() !== 'app') list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
   main.appendChild(list);
 
   root.append(sub, main);
