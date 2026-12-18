@@ -249,6 +249,16 @@ export function recordNote(fid, scope, target, noteId, note) {
   editSeq++; persistPending(); persist();
 }
 
+// A pin goes up or comes down for the whole crew (model.js pinsOf).
+export function recordPin(fid, noteId, pin) {
+  for (const root of [pendingChanges, crewDoc]) {
+    const f = (root.festivals = root.festivals || {});
+    const entry = (f[fid] = f[fid] || {});
+    (entry.pins = entry.pins || {})[noteId] = pin;
+  }
+  editSeq++; persistPending(); persist();
+}
+
 export function recordPerson(name, obj) {
   const pe = (pendingChanges.people = pendingChanges.people || {});
   pe[name] = obj;
@@ -362,7 +372,12 @@ const NOTE_IS_ATOMIC = (path) => {
 // (gate find, 2026-08-23 — reproduced against the real modules).
 const PLAYLIST_IS_ATOMIC = (path) => path[0] === 'spotify' && path[1] === 'playlists' && path.length === 3;
 
-const IS_ATOMIC = (path) => NOTE_IS_ATOMIC(path) || PLAYLIST_IS_ATOMIC(path);
+// path: festivals.<fid>.pins.<noteId> — a pin is {by, ts, on}, all three or
+// refused: pin, then unpin while the first is in flight, and subtraction would
+// leave {ts, on} (found reading the server half against this, 2026-12-18).
+const PIN_IS_ATOMIC = (path) => path[0] === 'festivals' && path[2] === 'pins' && path.length === 4;
+
+const IS_ATOMIC = (path) => NOTE_IS_ATOMIC(path) || PLAYLIST_IS_ATOMIC(path) || PIN_IS_ATOMIC(path);
 
 export function clearPending(pushed) {
   if (!pushed) {
@@ -426,6 +441,7 @@ export function applyRemoteDoc(remote) {
     p: crewDoc.people,
     s: (crewDoc.festivals[activeFestivalId] || {}).selections || {},
     n: (crewDoc.festivals[activeFestivalId] || {}).notes || {},
+    pin: (crewDoc.festivals[activeFestivalId] || {}).pins || {},
     a: crewDoc.affinity || {},
     m: crewDoc.meta || {},
   }, sorted);

@@ -1328,7 +1328,7 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 /* ---- threads + the grown card (2026-08-29 round) --------------------------------- */
 /* Aura notes: no boxes — a note is text on a wash of its author's hue (set as
  * --wash per note by notes.js), name above the words, one left gutter, replies
- * one gutter in. Pinned = a stronger wash, never a stroke. */
+ * one gutter in. A pinned note says so in words (.n-pinned). */
 .n-list { display: flex; flex-direction: column; }
 .n-thread { display: flex; flex-direction: column; gap: 6px; }
 .n-thread + .n-thread { margin-top: 14px; }
@@ -1384,9 +1384,9 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
  * stop the list shoving itself around under the cursor. */
 .n-head .note-action { text-decoration: none; font-size: 10.5px; }
 .n-head .note-action.on { color: var(--tonal-text); }
-/* The reply count is a FACT about the note, sitting with the name and the time
- * — brighter than an action, never hidden, and still the way into the fold. */
-.n-head .n-count { color: var(--text-secondary); font-weight: 700; }
+/* Who pinned it: a fact about the note, with the name and the time, said with
+ * a mark and words (never colour alone). */
+.n-pinned { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; color: var(--tonal-text); font-weight: 700; }
 .n-acts { margin-left: auto; display: inline-flex; align-items: baseline; gap: 6px;
           opacity: 0; transform: translateY(-2px); pointer-events: none;
           transition: opacity .14s cubic-bezier(.4, 0, .2, 1),
@@ -1554,6 +1554,112 @@ button.f-chip.notes { cursor: pointer; }
  * state retired 2026-08-30 when replying moved inline, to the thread you
  * pressed. It can no longer re-aim a typed draft at a root you scrolled past. */
 .composer-wrap { display: flex; flex-direction: column; gap: 4px; }
+
+/* ---- files, links and pins (2026-12-18) ----------------------------------------
+ * claude-plans/2026-12-18-pins-photos.md. A file draws inside its note, a link
+ * reads as its name, and a pin is a tile on the wall. One set of line marks
+ * (media.js) says what a thing is; the word beside it says it again. */
+.mark { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark-video { stroke: none; }
+.n-link { color: var(--tonal-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+.n-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; max-width: 100%; }
+.n-text[hidden] + .n-file { margin-top: 4px; }
+.n-file-open { display: block; max-width: 100%; padding: 0; border: none; border-radius: 12px; overflow: hidden;
+               background: var(--card); color: var(--text-tertiary); cursor: pointer; text-align: left; font-family: var(--font-ui); }
+.n-pic-box { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; width: 100%; overflow: hidden; }
+.n-miss { font-size: 11px; font-weight: 600; }
+.n-miss:empty { display: none; }
+.n-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .2s ease; }
+.n-pic.coming { opacity: 0; }
+/* A PDF and a long screenshot say what they are at the top. */
+.k-pdf .n-pic, .k-photo .n-pic { object-position: 50% 0; }
+.n-tag { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+         border-radius: var(--r-pill); background: rgba(10, 8, 18, .78); color: var(--text-primary);
+         font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.n-cap { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px 10px; border-top: 1px solid var(--hairline); }
+.n-cap .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+               color: var(--text-primary); font-size: 12.5px; font-weight: 700; }
+.n-cap .fact { flex: none; color: var(--text-tertiary); font-size: 11px; font-weight: 600; }
+.n-sending { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--text-secondary); font-size: 11.5px; font-weight: 600;
+             font-variant-numeric: tabular-nums; }
+.n-sending .note-action { font-size: 11.5px; color: var(--tonal-text); text-decoration: none; }
+
+/* Adding one: the + beside the field, and the strip above it that says what
+ * you added — or, in the same place and the same quiet, what works instead. */
+.f-add { width: 40px; height: 40px; flex: none; padding: 0; border: none; border-radius: var(--r-pill); cursor: pointer;
+         display: inline-flex; align-items: center; justify-content: center;
+         background: var(--tonal-fill); color: var(--tonal-text); }
+.n-inline .f-add { width: 34px; height: 34px; }
+.f-strip { display: flex; align-items: center; gap: 11px; padding: 8px 4px 8px 8px; margin-bottom: 4px;
+           border-radius: 12px; background: var(--card); }
+.f-strip[hidden] { display: none; }
+.f-face { position: relative; width: 48px; height: 48px; flex: none; border-radius: 8px; overflow: hidden;
+          display: flex; align-items: center; justify-content: center; background: var(--card-unpicked); color: var(--notes-stroke); }
+.f-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.f-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.f-title { color: var(--text-primary); font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-body { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; line-height: 1.4; }
+.f-strip.instead { align-items: flex-start; }
+.f-strip.instead .f-title { white-space: normal; }
+.f-strip.instead .f-body { font-size: 12.5px; font-weight: 500; color: var(--text-body); }
+.f-x { width: 36px; height: 36px; flex: none; border: none; background: none; color: var(--text-secondary); font-size: 13px; cursor: pointer; }
+.n-fieldbar[hidden] { display: none; }
+.composer-wrap > .n-fieldbar { align-items: center; padding: 5px 2px 0; }
+.n-fieldbar .n-pinner { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+.n-pinner.on .mark { fill: currentColor; }
+.composer-wrap.over .n-field, .n-inline.over .n-field { border-color: rgb(var(--brand)); }
+.composer .btn-tonal:disabled, .n-fieldbar .note-action:disabled { opacity: .45; cursor: default; }
+
+/* The wall's pins: one tile has the row, several stand in a line you can
+ * swipe. The wall's own gutter is bled through, so a tile leaves at the
+ * screen's edge and not at an invisible wall. */
+.pins { display: flex; gap: 8px; margin: -2px calc(-1 * var(--sp-gutter)) 2px; padding: 0 var(--sp-gutter);
+        overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; align-items: stretch; }
+.pins::-webkit-scrollbar { display: none; }
+#wall-root > .pins, .day-block > .pins { margin-bottom: 6px; }
+.pin-tile { display: flex; align-items: center; gap: 10px; flex: none; max-width: 236px; min-height: 54px; padding: 6px 14px 6px 6px;
+            border: 1px solid var(--border-card); border-radius: 12px; background: var(--card); cursor: pointer;
+            text-align: left; font-family: var(--font-ui); }
+.pins.one .pin-tile { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.pin-face { position: relative; width: 42px; height: 42px; flex: none; border-radius: 8px; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; background: var(--card-unpicked); color: var(--notes-stroke); }
+.pin-face .n-pic + .mark { position: relative; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)); }
+.pin-words { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pin-title { color: var(--text-primary); font-size: 13.5px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pins.one .pin-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.pin-sub { color: var(--text-tertiary); font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin-more { flex: none; padding: 0 10px; border: none; background: none; color: var(--text-tertiary); cursor: pointer;
+            font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .pin-tile:hover, .n-file-open:hover { background-color: var(--card-unpicked); }
+  .pin-more:hover { color: var(--text-secondary); }
+}
+
+/* A file, full screen (viewer.js), above the sheets it may stand on. The stage
+ * is a plain scroller and the picture a wide thing in it, so a pan is the
+ * phone's own. */
+.viewer { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #05040A; color: var(--text-body); }
+.v-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
+.v-by { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+.v-who { color: var(--text-primary); font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-when { color: var(--text-tertiary); font-size: 11px; font-weight: 600; flex: none; }
+.v-stage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; scrollbar-width: none; touch-action: pan-x pan-y; }
+.v-stage::-webkit-scrollbar { display: none; }
+.v-track { margin: auto; flex: none; display: flex; flex-direction: column; gap: 8px; transform-origin: 50% 50%; }
+.v-track.film { width: 100%; max-height: 100%; align-items: center; }
+.v-pic { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
+.film .v-pic { max-height: 100%; background: #000; }
+.v-say { min-height: 18px; padding: 4px 16px 0; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: center; }
+.v-foot { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.v-words { max-height: 5.7em; overflow-y: auto; color: var(--text-primary); font-size: 14px; line-height: 1.42; overflow-wrap: anywhere; }
+.v-doors { display: flex; gap: 8px; }
+.v-doors .btn-tonal { flex: 1; font-size: 13px; padding: 11px 10px; }
+@media (min-width: 720px) {
+  .v-foot { align-items: center; }
+  .v-words { max-width: 560px; }
+  .v-doors .btn-tonal { flex: none; min-width: 120px; }
+}
 
 /* The day whisper: nothing until someone writes, then the newest note as one
  * soft wash pinned directly under the room head that opens its thread; the

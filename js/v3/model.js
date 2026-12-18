@@ -106,7 +106,9 @@ export function nextTapLevel(current) {
 
 // ---- notes ---------------------------------------------------------------------
 // Storage: festivals[fid].notes[scope][targetId][noteId] = {author, ts, text,
-// deleted?} for scope 'artist'|'day'; scope 'fest' skips targetId.
+// re?, file?, deleted?} for scope 'artist'|'day'; scope 'fest' skips targetId.
+// `file` is the one photo, PDF or video a note may carry (2026-12-18): what it
+// is and how big, never the bytes (those live in private storage, outbox.js).
 
 export function makeNoteId(author, ts, nonce) {
   const n = nonce ?? Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0');
@@ -269,8 +271,10 @@ export function sectionNoteKeys(doc, fid, fest, dates) {
 // live replies oldest-first. A reply whose root is missing or tombstoned
 // keeps its context under a stub thread (root: null; stubAuthor names the
 // deleted root's author when the tombstone is still readable).
-export function threadsFor(doc, fid, scope, target, pinnedIds = []) {
-  const live = notesFor(doc, fid, scope, target);
+// `extra`: notes this phone has written that are not in the doc yet (a photo
+// waiting for signal, outbox.js), threaded like any other.
+export function threadsFor(doc, fid, scope, target, pinnedIds = [], extra = []) {
+  const live = [...notesFor(doc, fid, scope, target), ...extra];
   const raw = doc?.festivals?.[fid]?.notes?.[scope];
   const map = (scope === 'fest' ? raw : raw?.[target]) || {};
   const pinned = new Set(pinnedIds);
@@ -295,23 +299,43 @@ export function threadsFor(doc, fid, scope, target, pinnedIds = []) {
   return threads;
 }
 
-// ---- pins (device-local, never synced) -------------------------------------------
-// pins[fid] = [noteId, ...] in localStorage key fn_pins_v1.
-
-export function togglePin(pins, fid, noteId) {
-  const list = new Set(pins?.[fid] || []);
-  if (list.has(noteId)) list.delete(noteId);
-  else list.add(noteId);
-  return { ...pins, [fid]: [...list] };
+// ---- pins, shared by the crew (2026-12-18) ------------------------------------------
+// festivals[fid].pins[noteId] = {by, ts, on}: anyone in the crew may pin or
+// unpin any root note. Beside the notes and not inside them, because a note can
+// only be written by its author. An unpin writes on:false (the merge never
+// deletes a key), and a pin whose note is gone is simply never drawn.
+export function pinsOf(doc, fid) {
+  const out = new Map();
+  for (const [id, p] of Object.entries(doc?.festivals?.[fid]?.pins || {})) {
+    if (p && p.on === true) out.set(id, p);
+  }
+  return out;
 }
 
-export function sortWithPins(notes, pinnedIds) {
-  const pinned = new Set(pinnedIds || []);
-  return [...notes].sort((a, b) => {
-    const pa = pinned.has(a.id) ? 0 : 1;
-    const pb = pinned.has(b.id) ? 0 : 1;
-    return pa - pb || Date.parse(a.ts) - Date.parse(b.ts);
-  });
+// One target's pinned notes, the first pinned first: the order the crew put
+// them up, so a new pin never moves the one you know is there.
+export function pinnedNotes(doc, fid, scope, target) {
+  const pins = pinsOf(doc, fid);
+  if (!pins.size) return [];
+  return notesFor(doc, fid, scope, target)
+    .filter((n) => !n.re && pins.has(n.id))
+    .sort((a, b) => Date.parse(pins.get(a.id).ts) - Date.parse(pins.get(b.id).ts));
+}
+
+// A note anywhere in a festival, by its id: what a history entry or a pin has.
+export function findNote(doc, fid, noteId) {
+  const notes = doc?.festivals?.[fid]?.notes || {};
+  const at = (scope, target) => {
+    const note = notesFor(doc, fid, scope, target).find((n) => n.id === noteId);
+    return note ? { note, scope, target } : null;
+  };
+  if (notes.fest && notes.fest[noteId]) return at('fest', null);
+  for (const scope of ['day', 'artist']) {
+    for (const target of Object.keys(notes[scope] || {})) {
+      if (notes[scope][target] && notes[scope][target][noteId]) return at(scope, target);
+    }
+  }
+  return null;
 }
 
 // ---- fests × circles × you (2026-07-14) -------------------------------------------

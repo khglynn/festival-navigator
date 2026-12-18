@@ -583,7 +583,7 @@
         // use — focused, or holding words — that is on screen and editable.
         function quiet() {
           if (document.body.dataset.busy || document.body.dataset.sharing) return false;
-          if (document.getElementById('sheet-backdrop') || document.querySelector('#zoom-layer .zoom-slot')) return false;
+          if (document.getElementById('sheet-backdrop') || document.getElementById('file-view') || document.querySelector('#zoom-layer .zoom-slot')) return false;
           var fields = document.querySelectorAll('input, textarea');
           for (var i = 0; i < fields.length; i++) {
             var f = fields[i];

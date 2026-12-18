@@ -50,6 +50,15 @@ const APP_CORE = [
   '/js/v3/card-facts.js',
   '/js/v3/who-motion.js',
   '/js/v3/notes.js',
+  '/js/v3/links.js',
+  '/js/v3/media.js',
+  '/js/v3/pins.js',
+  '/js/v3/pick-file.js',
+  '/js/v3/outbox.js',
+  '/js/v3/viewer.js',
+  // Adding a photo with no signal is the point of the outbox, so the code that
+  // makes one ready is core too, though app.js reaches it only by import().
+  '/js/v3/attach.js',
   '/js/v3/settings.js',
   '/js/v3/tools.js',
   '/js/v3/import.js',

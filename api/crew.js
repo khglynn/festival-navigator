@@ -19,14 +19,16 @@ import {
 } from './_lib/crew-shared.mjs';
 import { rateLimited, crossSite } from './_lib/guard.mjs';
 import { MERGE_SQL, DIAGNOSE_SQL } from './_lib/crew-sql.mjs';
+import { blobStore, removeOrphans } from './_lib/files.mjs';
 
-
-export default async function handler(req, res) {
+// `deps` is the tests' way in (a local Postgres, a pretend file store); Vercel
+// calls this with the request and the response alone.
+export default async function handler(req, res, deps = {}) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (crossSite(req)) return res.status(403).json({ error: 'Cross-origin requests are not allowed' });
   if (!process.env.DATABASE_URL) return res.status(500).json({ error: 'Store not configured (DATABASE_URL missing)' });
 
-  const sql = neon(process.env.DATABASE_URL);
+  const sql = deps.sql || neon(process.env.DATABASE_URL);
 
   try {
     const token = (req.query.t || '').toString();
@@ -142,7 +144,12 @@ export default async function handler(req, res) {
       // THESE EXACT BYTES against a real Postgres (tests/db-merge.test.mjs).
       // It used to be inline here, where nothing but production could reach it.
       const rows = await sql.query(MERGE_SQL, [token, deltaV4, delta, LIMITS.docBytes, LIMITS.activePeople]);
-      if (rows.length) return res.status(200).json(rows[0].doc);
+      if (rows.length) {
+        // The write is in. If it removed a note that had a photo, the photo
+        // goes too, behind the answer (_lib/files.mjs).
+        await removeOrphans(token, incoming, rows[0].doc, deps.store || blobStore);
+        return res.status(200).json(rows[0].doc);
+      }
 
       // No row updated: the crew is gone, or one of the three invariants
       // refused the write. Ask WHICH — a blanket "would exceed limits" told a

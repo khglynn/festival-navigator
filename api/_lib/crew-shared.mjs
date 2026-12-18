@@ -9,6 +9,7 @@
 // create forms validate with exactly the rule this validator enforces, so a
 // name can never pass the UI and fail the write (FLOW-5).
 import { SAFE_NAME_RE, NAME_LIMITS, FORBIDDEN_NAME_KEYS, validName, ACTIVE_PEOPLE_MAX } from '../../js/name-rules.mjs';
+import { fileProblem } from './files.mjs';
 
 export const LIMITS = {
   docBytes: 256 * 1024,   // hard cap on the stored crew document
@@ -20,6 +21,7 @@ export const LIMITS = {
   affinitySongs: 99999,
   noteText: 500,
   noteId: 80,
+  pinsPerWrite: 200,      // one write's, per festival; a phone sends the pin it just moved
   isoTs: 32,
   colorIndexMax: 23,      // the 24-board (js/v3/palette.js)
   spotifyCount: 999999,
@@ -152,10 +154,17 @@ function validateNote(note, where) {
       // client rule (the composer always passes the root's id); the server
       // guarantees only the shape.
       if (typeof v !== 'string' || !NOTE_ID_RE.test(v)) return fail(`${where}: bad re`);
+    } else if (k === 'file') {
+      // The photo, PDF or video in the note (files.mjs): what it is, never the
+      // bytes. A tombstone may keep it, so the server knows what to remove.
+      const problem = fileProblem(v);
+      if (problem) return fail(`${where}: ${problem.error}`);
     } else return fail(`${where}: unknown key ${k}`);
   }
   if (typeof note.text !== 'string') return fail(`${where}: text required`);
-  if (note.text.length === 0 && note.deleted !== true) return fail(`${where}: empty text`);
+  // A picture needs no words. Judged on this write alone: an older phone edits
+  // a photo's note without `file` (the merge keeps it), and never to nothing.
+  if (note.text.length === 0 && note.deleted !== true && !note.file) return fail(`${where}: empty text`);
   return OK;
 }
 
@@ -222,6 +231,25 @@ function validateNotes(notes, fid) {
   return OK;
 }
 
+// Shared pins: festivals[fid].pins[noteId] = {by, ts, on}. Anyone in the crew
+// may move any pin, so the id carries no owner rule, and whether the note
+// exists is not asked (a pin can arrive a beat before it). All three keys every
+// time: a half-written pin would merge into someone else's.
+function validatePins(pins, where) {
+  if (!isPlainObject(pins)) return fail(`${where} must be an object`);
+  const entries = Object.entries(pins);
+  if (entries.length > LIMITS.pinsPerWrite) return fail(`${where}: too many`);
+  for (const [noteId, pin] of entries) {
+    if (!NOTE_ID_RE.test(noteId) || FORBIDDEN_KEYS.has(noteId)) return fail(`${where}: bad note id`);
+    if (!isPlainObject(pin)) return fail(`${where}: pin must be an object`);
+    for (const k of Object.keys(pin)) if (k !== 'by' && k !== 'ts' && k !== 'on') return fail(`${where}: unknown key ${safeKey(k)}`);
+    if (!validName(pin.by, LIMITS.personName)) return fail(`${where}: bad by`);
+    if (!validNoteTs(pin.ts)) return fail(`${where}: bad ts`);
+    if (typeof pin.on !== 'boolean') return fail(`${where}: on must be boolean`);
+  }
+  return OK;
+}
+
 function validateFestivals(festivals) {
   if (!isPlainObject(festivals)) return fail('festivals must be an object');
   for (const [fid, entry] of Object.entries(festivals)) {
@@ -233,6 +261,9 @@ function validateFestivals(festivals) {
         if (!r.ok) return r;
       } else if (k === 'notes') {
         const r = validateNotes(v, fid);
+        if (!r.ok) return r;
+      } else if (k === 'pins') {
+        const r = validatePins(v, `festivals[${fid}].pins`);
         if (!r.ok) return r;
       } else return fail(`festivals[${fid}]: unknown key ${k}`);
     }

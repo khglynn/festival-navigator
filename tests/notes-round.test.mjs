@@ -4,7 +4,7 @@
 // 2026-08-30 — the always-visible Reply row that ends every thread, the two
 // quiet actions revealed at the head line (Pin for anyone, Edit on your own),
 // editing in place with Save · Cancel and Delete kept apart inside it, and a
-// folded pinned root that shows a count and no door until it is opened.
+// pinned root that says who pinned it, its whole thread open under it.
 //
 // Two of this surface's rules are invisible to Node (AGENTS.md's standing
 // lesson): the hover / focus-within reveal is CSS, and Element.animate does
@@ -197,7 +197,7 @@ test('editing happens in place: Save and Cancel at the head, Delete kept apart b
 
 test('Delete lives only inside editing, keeps its two-tap arm, and the arm survives a repaint', () => {
   notes.openArtistSheet('GRiZ', ctx, () => {});
-  assert.equal(sheet().querySelector('.n-fieldbar'), null, 'no Delete anywhere until you are editing');
+  assert.equal(sheet().querySelector('.n-note .n-fieldbar'), null, 'no Delete anywhere until you are editing');
   click(act('Edit', mine()));
   const del = () => rows().find((r) => r.querySelector('textarea[data-editing]')).querySelector('.n-fieldbar button');
 
@@ -218,29 +218,27 @@ test('Delete lives only inside editing, keeps its two-tap arm, and the arm survi
   notes.closeSheet();
 });
 
-test('a folded pinned root shows a count and NO door until it is opened', () => {
-  // Rebuild a thread so pinning folds something.
+test('a pin is the crew’s: it says who pinned it, and the thread stays open under it', () => {
   const tr = '2026-09-26T21:20:00.000Z';
   state.recordNote(FID, 'artist', 'GRiZ', model.makeNoteId('Drew', tr, 'dddddd'),
     { author: 'Drew', ts: tr, text: 'bring the flag', re: model.makeNoteId('Drew', '2026-09-26T21:00:00.000Z', 'cccccc') });
   notes.openArtistSheet('GRiZ', ctx, () => {});
 
   click(act('Pin'));
-  assert.equal(sheet().querySelector('.n-replies'), null, 'pinned: the thread folds to a count');
-  assert.equal(doors().length, 0, 'and the door folds away with it — the count is the one way in');
-  const count = sheet().querySelector('.n-head .n-count');
-  assert.ok(count, 'the count sits with the name and the time — a fact, not an action');
-  assert.equal(count.textContent, '1 reply');
-
-  click(count);
-  assert.ok(sheet().querySelector('.n-replies .n-note'), 'tapped open in place');
-  assert.equal(doors().length, 1, 'and the door is back at the foot of the thread');
+  assert.equal(sheet().querySelector('.n-pinned').textContent, 'Pinned by you');
+  const id = rows()[0].dataset.note;
+  const pin = state.crewDoc.festivals[FID].pins[id];
+  assert.deepEqual([pin.by, pin.on], ['Kevin', true], 'in the crew doc, so everyone sees it');
+  assert.equal(validateIncoming(state.pendingChanges).ok, true);
+  assert.equal(sheet().querySelectorAll('.n-replies .n-note').length, 1, 'its replies are right there');
+  assert.equal(doors().length, 1, 'and so is the door');
   click(doors()[0]);
   send(sheet().querySelector('.n-inline'), 'got it');
   assert.equal(sheet().querySelectorAll('.n-replies .n-note').length, 2, 'the reply landed, thread still open');
-  assert.ok(act('Unpin'), 'and Pin became Unpin on the same head line');
+  click(act('Unpin'));
+  assert.equal(sheet().querySelector('.n-pinned'), null);
+  assert.equal(state.crewDoc.festivals[FID].pins[id].on, false, 'an unpin is a write, never a missing key');
   notes.closeSheet();
-  localStorage.setItem('fn_pins_v1', '{}');
 });
 
 test('a deleted root leaves a stub, and its thread keeps its door', () => {

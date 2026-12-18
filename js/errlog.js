@@ -918,6 +918,7 @@ const SECS = 's'; // a long duration: whole seconds, at most a day
 const PATHS = ['warm', 'cold', 'landing', 'join', 'badlink', 'create', 'fatal', 'offline'];
 const DAY_KINDS = ['grid', 'stack', 'dated'];
 const NOTE_TARGETS = ['fest', 'date', 'section', 'artist', 'all'];
+const FILE_KINDS = ['photo', 'gif', 'pdf', 'video', 'other'];
 const SYNC_WORDS = ['online', 'syncing', 'offline', 'error', 'blocked'];
 export const USAGE = {
   app_open: { path: PATHS, page_load: B, build_changed: B }, // page_load false: a retry or crew switch in an open page
@@ -932,6 +933,12 @@ export const USAGE = {
   zoom_close: { why: ['escape', 'away', 'scroll', 'door', 'other'], dwell_ms: MS },
   notes_open: { target: NOTE_TARGETS },
   note_write: { target: NOTE_TARGETS, kind: ['new', 'reply', 'edit', 'delete'], len: ['short', 'medium', 'long'] },
+  pin: { on: B, target: NOTE_TARGETS },
+  // Files in notes (2026-12-18): what kind, and how it went. Never a name, a
+  // size or a word about what is in one.
+  file_add: { kind: FILE_KINDS, result: ['ok', 'big', 'kind', 'unreadable'] },
+  file_sent: { kind: FILE_KINDS },
+  file_open: { kind: FILE_KINDS, from: ['pin', 'thread'] },
   plan_open: { via: ['peek', 'link', 'menu', 'drag'] },
   spotify: { action: ['connect_start', 'scan_start', 'scan_done', 'scan_fail', 'playlist_make', 'access_request'] },
   sync_state: { from: SYNC_WORDS, to: SYNC_WORDS, secs_in_from: SECS }, // offline can last hours

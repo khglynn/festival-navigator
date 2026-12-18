@@ -67,14 +67,17 @@ export function createRouter(hist) {
   return {
     registerKind(prefix, open, close) { kinds.push({ prefix, open, close }); },
 
-    // Record a layer the UI just opened. Sheets never sit under anything —
-    // opening while a sheet is on top swaps it instead of stacking (the UI
-    // open path already closed the old sheet).
+    // Record a layer the UI just opened. A sheet opened over a sheet swaps it
+    // instead of stacking (the UI open path already closed the old one), and
+    // so does a sheet opened from a full-screen file (`view:`): its thread
+    // takes its place, and Back from there is the wall. The one thing that
+    // stands ON a sheet is a file opened from its thread: Back returns to it.
     push(key) {
       if (navigating) return;
       const top = stack[stack.length - 1];
       if (top === key) return;
-      if (top && top.startsWith('sheet:')) {
+      const swaps = top && (top.startsWith('view:') || (top.startsWith('sheet:') && !key.startsWith('view:')));
+      if (swaps) {
         stack[stack.length - 1] = key;
         hist.replaceState({ layers: [...stack] }, '');
       } else {
