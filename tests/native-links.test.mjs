@@ -119,8 +119,13 @@ test('your own me link opens the app, on every host the app claims, and the page
   assert.match(read('js/v3/app.js'), /if \(personToken \|\| personLinkBroken\) \{\n\s+history\.replaceState\(null, '', hopCrewToken \? `\/#g=\$\{hopCrewToken\}` : '\/'\);/);
 });
 
-test('Capacitor logs nothing from the bridge, so the me link’s token never reaches the phone’s log', () => {
-  assert.equal(JSON.parse(read('native/capacitor.config.json')).loggingBehavior, 'none');
+test('a TestFlight or App Store build logs nothing from the bridge, so the me link’s token never reaches the phone’s log', () => {
+  // Capacitor's default ('debug') logs in Debug builds only: the Simulator
+  // self-check (ci/simulator.sh, a Debug build) reads its results from that
+  // log, and ci/testflight.sh archives Release. 'production' would log there.
+  const logging = JSON.parse(read('native/capacitor.config.json')).loggingBehavior;
+  assert.ok(logging === undefined || logging === 'debug' || logging === 'none', `loggingBehavior ${logging}`);
+  assert.match(read('native/ci/testflight.sh'), /-configuration Release/);
   assert.doesNotMatch(SHELL, /console\./, 'shell.js logs nothing, links least of all');
 });
 

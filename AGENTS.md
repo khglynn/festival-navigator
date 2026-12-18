@@ -78,8 +78,9 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   param (platform logs), never in a crew doc (crew-readable). The one link
   that carries it is the me link (`/#p=`, stripped from the address before
   boot's first await), and that is the one person-token link the iOS app
-  takes (Kevin, 2026-12-18: someone who used the site first arrives in the
-  app as themselves); every other link with `p=` stays in the browser.
+  takes (Kevin's pick, 2026-12-18, so someone who used the site first
+  arrives in the app as themselves); every other link with `p=` stays in
+  the browser.
   Crew docs carry the public `pid` only; PID_RE/TOKEN_RE length ranges are
   deliberately disjoint so one can never pass as the other.
 

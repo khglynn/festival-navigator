@@ -27,7 +27,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 ## How the app differs from the web, and where each difference lives
 
 1. **No service worker** (a WKWebView on `capacitor://localhost` has none).
-   `shell.js` does its two jobs. The app shell cannot go stale: it is in the
+   `shell.js` does its jobs (and opens links: "Crew links"). The app shell cannot go stale: it is in the
    binary.
 2. **Server calls cross origins.** The server lets exactly this origin in:
    `api/_lib/guard.mjs` `APP_ORIGIN` and the `/api` headers in `vercel.json`
@@ -119,9 +119,10 @@ them together (`tests/native-links.test.mjs`):
 4. **The page opens it**: `shell.js` puts the link's hash on the page, and
    the app's own boot does the rest, as a browser would; a me link's token
    is stripped from the address before boot's first await and goes to the
-   server only in its header. Nothing logs it: `shell.js` writes no log,
-   and Capacitor's bridge logging is off (`loggingBehavior: "none"` in
-   `capacitor.config.json`).
+   server only in its header. `shell.js` writes no log, and Capacitor's
+   bridge logs only in Debug builds (its default; the Simulator self-check
+   reads that log), never in a TestFlight or App Store build (Release).
+   `capacitor.config.json` must never set `loggingBehavior: "production"`.
 
 Apple's servers read the association file when the app is installed or
 updated, not when it changes, so the file has to be live before the build

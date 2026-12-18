@@ -199,7 +199,9 @@ for (const [name, browser] of engines) {
       try {
         await ctx.route(`${HOME}/api/person**`, (route) => {
           const req = route.request();
-          asked.push({ url: req.url(), person: req.headers()['x-person-token'] || null });
+          // The header makes it a cross-origin preflight first: answered, not counted.
+          if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+          asked.push({ url: req.url(), method: req.method(), person: req.headers()['x-person-token'] || null });
           return route.abort('internetdisconnected');
         });
         await withPlugin(ctx, { coldLink: cold ? ME_LINK : null });
@@ -207,7 +209,7 @@ for (const [name, browser] of engines) {
         await appRan(page);
         if (!cold) await page.evaluate((u) => window.__fnTapLink(u), ME_LINK);
         for (let i = 0; i < 100 && !asked.length; i++) await new Promise((r) => setTimeout(r, 100));
-        assert.deepEqual(asked[0], { url: `${HOME}/api/person`, person: ME_TOKEN }, 'the person, asked for with the token in its header');
+        assert.deepEqual(asked[0], { url: `${HOME}/api/person`, method: 'GET', person: ME_TOKEN }, 'the person, asked for with the token in its header');
         assert.ok(!seen.some((u) => u.includes(ME_TOKEN)) && !asked.some((a) => a.url.includes(ME_TOKEN)), 'no address the app called carries the token');
         assert.ok(!(await page.evaluate(() => location.href)).includes(ME_TOKEN), 'and the page’s own address no longer does');
       } finally { await ctx.close(); }
