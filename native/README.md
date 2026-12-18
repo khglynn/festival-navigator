@@ -197,11 +197,16 @@ ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing
 ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs --write   # changes it
 ```
 
-Two things it never does: the App Privacy answers (Apple has no API for
-them; typed in once by hand, from `listing.json`), and Submit for Review,
-which publishes the app and is Kevin's press. `tests/native-store.test.mjs`
-holds the listing to Apple's limits and the script to having no way to
-submit.
+What it leaves to Kevin, and says so in its last lines: the App Privacy
+answers (Apple has no API for them; typed in once, from `listing.json`),
+the reviewer's contact (name, phone, email; typed in once under App Review
+Information, or sent from `ASC_REVIEW_*`), and Submit for Review, which
+publishes the app. While a version is with Apple (waiting for or in
+review, approved and not yet out), Apple locks the listing and refuses a
+new version: a run then leaves the listing alone and ends green, its build
+in TestFlight all the same. `tests/native-store.test.mjs` holds the
+listing to Apple's limits, the script to having no way to submit, and its
+version rules against a stand-in for Apple's API.
 
 ## On GitHub's macOS runners
 
