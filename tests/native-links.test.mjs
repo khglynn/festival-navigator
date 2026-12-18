@@ -4,8 +4,9 @@
 // take), the app's entitlement (which hosts it claims), the link builder
 // (js/crew.js crewLink, what a link looks like), and native/shell.js (what
 // the app does with one). These hold them together, so none can drift, and
-// keep the two links that must never open the app (the person token's and
-// Spotify's hop) in the browser.
+// keep Spotify's hop and every other link carrying a person token in the
+// browser: the one person-token link the app takes is your own me link
+// (Kevin's yes, 2026-12-18; AGENTS.md, the person token).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -66,16 +67,18 @@ const crewLinks = [
   crew.crewLink(TOKEN, 'portola-2026', null, null, null, { plan: '2026-09-26' }),
 ];
 
-test('the association file names this app, and only crew links', () => {
+test('the association file names this app, and only crew links and the me link', () => {
   assert.deepEqual(Object.keys(aasa), ['applinks'], 'universal links only: no webcredentials, no other service');
   const team = read('native/ci/testflight.sh').match(/APPLE_TEAM_ID:-([A-Z0-9]{10})/)[1];
   const appId = JSON.parse(read('native/capacitor.config.json')).appId;
   assert.equal(aasa.applinks.details.length, 1);
   assert.deepEqual(aasa.applinks.details[0].appIDs, [`${team}.${appId}`], 'the team testflight.sh signs with, and the bundle ID');
-  for (const c of aasa.applinks.details[0].components) {
-    if (c.exclude) continue;
-    assert.equal(c['#'], 'g=?*', 'every link the app takes is a crew link: its hash starts with the crew token');
+  const taken = aasa.applinks.details[0].components.filter((c) => !c.exclude);
+  for (const c of taken) {
+    if (c['#'] === 'p=?*') assert.equal(c['/'], '/', 'the me link is only ever the bare site (js/crew.js meLink)');
+    else assert.equal(c['#'], 'g=?*', 'every other link the app takes is a crew link: its hash starts with the crew token');
   }
+  assert.equal(taken.filter((c) => c['#'] === 'p=?*').length, 1, 'one me-link pattern');
 });
 
 test('every crew link the app builds opens the app, on every host the app claims', () => {
@@ -92,7 +95,41 @@ test('every crew link the app builds opens the app, on every host the app claims
   assert.ok(opensApp(crew.shareLink(TOKEN, 'portola-2026')), 'shareLink, the one a person is handed');
 });
 
-test('a link carrying a person token, and Spotify’s hop, stay in the browser', () => {
+test('your own me link opens the app, on every host the app claims, and the page strips it there', () => {
+  // js/crew.js meLink, as a person copies it (in the app too: pageOrigin is the
+  // canonical host there).
+  globalThis.localStorage.getItem = (k) => (k === 'fn_person_v1' ? JSON.stringify({ token: PERSON, id: 'pid_x', name: 'Drew' }) : null);
+  let me;
+  try { me = crew.meLink(); } finally { globalThis.localStorage.getItem = () => null; }
+  assert.equal(me, `https://fest.kevinhg.com/#p=${PERSON}`);
+  const s = shell();
+  for (const host of entitled) {
+    const onHost = me.replace('https://fest.kevinhg.com', `https://${host}`);
+    assert.ok(opensApp(onHost), `the association file lets ${onHost} open the app`);
+    assert.equal(s.linkHash(onHost), `#p=${PERSON}`, `the app takes ${onHost}'s hash`);
+  }
+  // Cut short, it still comes in, so the app says so (hashHasBrokenPersonLink).
+  assert.ok(opensApp('https://fest.kevinhg.com/#p=abc'));
+  assert.equal(s.linkHash('https://fest.kevinhg.com/#p=abc'), '#p=abc');
+  // Only on the bare site, the way meLink makes it.
+  assert.equal(opensApp(`https://fest.kevinhg.com/f/portola-2026#p=${PERSON}`), false);
+  assert.equal(s.linkHash(`https://fest.kevinhg.com/f/portola-2026#p=${PERSON}`), null);
+  // The page strips it before its first await, so it never sits in the address
+  // or the history inside the app either (js/v3/app.js boot).
+  assert.match(read('js/v3/app.js'), /if \(personToken \|\| personLinkBroken\) \{\n\s+history\.replaceState\(null, '', hopCrewToken \? `\/#g=\$\{hopCrewToken\}` : '\/'\);/);
+});
+
+test('a TestFlight or App Store build logs nothing from the bridge, so the me link’s token never reaches the phone’s log', () => {
+  // Capacitor's default ('debug') logs in Debug builds only: the Simulator
+  // self-check (ci/simulator.sh, a Debug build) reads its results from that
+  // log, and ci/testflight.sh archives Release. 'production' would log there.
+  const logging = JSON.parse(read('native/capacitor.config.json')).loggingBehavior;
+  assert.ok(logging === undefined || logging === 'debug' || logging === 'none', `loggingBehavior ${logging}`);
+  assert.match(read('native/ci/testflight.sh'), /-configuration Release/);
+  assert.doesNotMatch(SHELL, /console\./, 'shell.js logs nothing, links least of all');
+});
+
+test('every other link carrying a person token, and Spotify’s hop, stay in the browser', () => {
   const s = shell();
   // js/spotify.js canonicalHopUrl and connect's returnTo: both carry &sp=, the
   // hop carries the person token too. The file still builds them that way:
@@ -103,8 +140,9 @@ test('a link carrying a person token, and Spotify’s hop, stay in the browser',
     `https://fest.kevinhg.com/#g=${TOKEN}&f=portola-2026&p=${PERSON}&sp=connect`,
     `https://fest.kevinhg.com/#g=${TOKEN}&f=portola-2026&sp=1`,
     `https://fest.kevinhg.com/#g=${TOKEN}&f=portola-2026&p=${PERSON}`,
-    `https://fest.kevinhg.com/#p=${PERSON}`, // the me link (js/crew.js meLink)
-    `https://fest.kevinhg.com/#p=${PERSON}&g=${TOKEN}`,
+    `https://fest.kevinhg.com/#p=${PERSON}&g=${TOKEN}`, // a person token with more after it is not a me link
+    `https://fest.kevinhg.com/#p=${PERSON}&sp=connect`,
+    `https://fest.kevinhg.com/#p=${PERSON}#g=${TOKEN}`,
     // A second # inside the hash: split on & it has no p part, but the page
     // reads the person token (js/crew.js personFromHash) and the hop flag
     // straight out of it.
@@ -164,8 +202,10 @@ test('opening a link puts its hash on the page, once', () => {
   assert.equal(s.openLink(link), new URL(link).hash);
   assert.equal(loc.hash, new URL(link).hash);
   assert.equal(s.openLink(link), null, 'the page is already there: nothing changes');
-  assert.equal(s.openLink(`https://fest.kevinhg.com/#p=${PERSON}`), null);
+  assert.equal(s.openLink(`https://fest.kevinhg.com/#g=${TOKEN}&p=${PERSON}&sp=connect`), null);
   assert.equal(loc.hash, new URL(link).hash, 'a refused link leaves the page as it was');
+  assert.equal(s.openLink(`https://fest.kevinhg.com/#p=${PERSON}`), `#p=${PERSON}`, 'the me link opens');
+  assert.equal(loc.hash, `#p=${PERSON}`);
 });
 
 // The page itself: Capacitor's App plugin as the bridge injects it
@@ -195,7 +235,9 @@ test('in the app’s page, a link from the App plugin opens the crew', () => {
   open({ url: crewLinks[1] });
   assert.equal(win.location.hash, new URL(crewLinks[1]).hash);
   open({ url: `https://fest.kevinhg.com/#g=${TOKEN}&p=${PERSON}&sp=connect` });
-  assert.equal(win.location.hash, new URL(crewLinks[1]).hash, 'the person token never comes in');
+  assert.equal(win.location.hash, new URL(crewLinks[1]).hash, 'the Spotify hop’s person token never comes in');
+  open({ url: `https://fest.kevinhg.com/#p=${PERSON}` });
+  assert.equal(win.location.hash, `#p=${PERSON}`, 'your own me link does');
   assert.doesNotThrow(() => { open(null); open({}); open({ url: 7 }); }, 'a malformed event changes nothing');
 });
 

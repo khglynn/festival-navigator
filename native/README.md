@@ -27,7 +27,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 ## How the app differs from the web, and where each difference lives
 
 1. **No service worker** (a WKWebView on `capacitor://localhost` has none).
-   `shell.js` does its two jobs. The app shell cannot go stale: it is in the
+   `shell.js` does its jobs (and opens links: "Crew links"). The app shell cannot go stale: it is in the
    binary.
 2. **Server calls cross origins.** The server lets exactly this origin in:
    `api/_lib/guard.mjs` `APP_ORIGIN` and the `/api` headers in `vercel.json`
@@ -95,13 +95,18 @@ The tests for all of this run with the rest of the suite (`npm test`):
 A crew link is `https://fest.kevinhg.com/#g=<crew token>`, or
 `/f/<festival>#g=<crew token>&f=<festival>` with a name, a view or a plan
 night after it (`js/crew.js` `crewLink`). On a phone with the app, tapping
-one opens the app and joins the crew there. Four pieces, one test holding
+one opens the app and joins the crew there. A person's own me link
+(`https://fest.kevinhg.com/#p=<person token>`, `js/crew.js` `meLink`) opens
+the app too, so someone who used the site first arrives as themselves
+(Kevin, 2026-12-18); on a phone without the app, every one of these links
+opens in the browser as before. Four pieces, one test holding
 them together (`tests/native-links.test.mjs`):
 
 1. **The site says which links are the app's**:
    `/.well-known/apple-app-site-association` in the repo root, served as
    JSON (`vercel.json`). Only links whose hash starts with a crew token, on
-   `/` or `/f/…`. Two stay in the browser: a link carrying a person token
+   `/` or `/f/…`, and the me link: `/` with the person token and nothing
+   after it. Two stay in the browser: a crew link carrying a person token
    (`&p=`, the Spotify hop) and Spotify's sign-in return (`&sp=`).
 2. **The app claims the hosts**: `ios/App/App/App.entitlements`, the
    Associated Domains capability for fest., festival. and crew.kevinhg.com
@@ -112,7 +117,12 @@ them together (`tests/native-links.test.mjs`):
    Capacitor, and the App plugin hands it to the page as `appUrlOpen`; on a
    cold start the plugin holds it until the page asks.
 4. **The page opens it**: `shell.js` puts the link's hash on the page, and
-   the app's own boot does the rest, as a browser would.
+   the app's own boot does the rest, as a browser would; a me link's token
+   is stripped from the address before boot's first await and goes to the
+   server only in its header. `shell.js` writes no log, and Capacitor's
+   bridge logs only in Debug builds (its default; the Simulator self-check
+   reads that log), never in a TestFlight or App Store build (Release).
+   `capacitor.config.json` must never set `loggingBehavior: "production"`.
 
 Apple's servers read the association file when the app is installed or
 updated, not when it changes, so the file has to be live before the build

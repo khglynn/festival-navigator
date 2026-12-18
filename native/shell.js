@@ -22,15 +22,20 @@
 //   3. sendBeacon for those server paths becomes a keepalive fetch without
 //      credentials: a beacon always sends credentials, and a credentialed
 //      cross-origin request needs a looser CORS answer than this API gives.
-//   4. A crew link a friend taps opens here (Universal Links). iOS hands the
+//   4. A crew link a friend taps opens here (Universal Links), and so does
+//      a person's own me link. iOS hands the
 //      app the https link (the site's /.well-known/apple-app-site-association
 //      and ios/App/App/App.entitlements name which ones); Capacitor's App
 //      plugin passes it to the page as `appUrlOpen`, and this script puts the
 //      link's hash on the page, so the app's own boot reads it exactly as a
 //      browser opening the link would. The same on a cold start: a link that
 //      launches the app is held by the plugin until this listener asks.
-//      Only a crew link's hash comes in, and never one carrying a person
-//      token (AGENTS.md: the master key never travels in a URL).
+//      Only a crew link's hash comes in, or the me link's (`#p=<person token>`
+//      alone, on `/`: Kevin's yes, 2026-12-18, so someone who used the site
+//      first arrives in the app as themselves; the page strips it from the
+//      address before its first await, as on the web). No other link with a
+//      person token: the Spotify hop and any crew link carrying one stay in
+//      the browser (AGENTS.md, the person token).
 //
 // Everything else (the app's own files, other hosts) passes through untouched.
 // tests/native-shell.test.mjs runs this file's own bytes.
@@ -59,6 +64,12 @@
   // so `#g=…&me=x#p=<token>` has no `p` part when split, yet the page reads
   // the person token straight out of it.
   var PERSON_OR_HOP_RE = /[#&](?:p|sp)=/;
+  // The me link's hash, and nothing after it (js/crew.js meLink: `/#p=<token>`).
+  // No `&` and no second `#`: a hash that carries more than the person token
+  // is not a me link, and the association file keeps it in the browser too
+  // (its `p=*&*` and `*#*` excludes). A token cut short still comes in, so
+  // the app says the link looks cut off (js/crew.js hashHasBrokenPersonLink).
+  var ME_HASH_RE = /^#p=[^&#]+$/;
 
   function make(env) {
     var loc = env.location;
@@ -244,7 +255,9 @@
     // cut off, as the web does (js/crew.js hashHasBrokenToken). A link with a
     // person token (`p=`, the Spotify hop) or the Spotify flag (`sp=`) never
     // does: the site's association file keeps those in the browser, and this
-    // is the second lock on the same door.
+    // is the second lock on the same door. The one exception is the me link
+    // itself, on `/` and holding nothing but the person token (ME_HASH_RE).
+    // The hash is never logged here: it is the master key.
     function linkHash(raw) {
       if (typeof raw !== 'string' || !raw) return null;
       var u;
@@ -253,7 +266,9 @@
       if (LINK_HOSTS.indexOf(u.hostname.toLowerCase()) < 0) return null;
       if (!LINK_PATH_RE.test(u.pathname)) return null;
       var hash = u.hash;
-      if (!hash || hash.length > LINK_HASH_MAX || hash.indexOf('#g=') !== 0) return null;
+      if (!hash || hash.length > LINK_HASH_MAX) return null;
+      if (u.pathname === '/' && ME_HASH_RE.test(hash)) return hash;
+      if (hash.indexOf('#g=') !== 0) return null;
       if (PERSON_OR_HOP_RE.test(hash)) return null;
       return hash;
     }

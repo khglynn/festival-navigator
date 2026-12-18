@@ -76,7 +76,8 @@ workflows that run them: `native/README.md`).
   then Submit for Review, which publishes the app. While a version is with
   Apple, a run leaves the listing alone and the build goes to TestFlight.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
-  friend's link opens the app and joins there. Proven only once a
+  friend's link opens the app and joins there, and your own me link opens
+  it as you (Kevin's yes, 2026-12-18). Proven only once a
   TestFlight build is on a phone (`native/README.md`, "Crew links").
 - **Set alerts** (built 2026-12-18, v128): Settings › Alerts before your
   sets, Off · Musts · All my picks, 15 minutes before each start, on the
