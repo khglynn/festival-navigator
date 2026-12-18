@@ -74,10 +74,14 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   viewer-side only (device/person record), NEVER written to the shared doc.
   Direction doc: `claude-plans/2026-07-14-fests-circles-you-direction.md`.
 - **The person token is a master key** (its doc lists every crew token): it
-  travels ONLY in the `X-Person-Token` header — never a query param
-  (platform logs), never in a crew doc (crew-readable). Crew docs carry the
-  public `pid` only; PID_RE/TOKEN_RE length ranges are deliberately disjoint
-  so one can never pass as the other.
+  reaches the server ONLY in the `X-Person-Token` header — never a query
+  param (platform logs), never in a crew doc (crew-readable). The one link
+  that carries it is the me link (`/#p=`, stripped from the address before
+  boot's first await), and that is the one person-token link the iOS app
+  takes (Kevin, 2026-12-18: someone who used the site first arrives in the
+  app as themselves); every other link with `p=` stays in the browser.
+  Crew docs carry the public `pid` only; PID_RE/TOKEN_RE length ranges are
+  deliberately disjoint so one can never pass as the other.
 
 - **Crew store is Neon Postgres**, project `floral-meadow-70237530` (Kevin's
   personal org). Merges MUST stay a single inline atomic `UPDATE` through
@@ -212,9 +216,9 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
 - **The iOS app (`native/`) is the web app copied into a Capacitor shell,
   never a second app** (2026-12-02; `native/README.md`). Its page runs on
   `capacitor://localhost` with no service worker: `native/shell.js` does the
-  worker's two jobs, and the API lets that one origin in (`api/_lib/guard.mjs`
-  APP_ORIGIN and vercel.json's `/api` headers: one string, two places, a
-  test between them). Code that asks where it runs asks `hostKind()`
+  worker's jobs and opens links, and the API lets that one origin in
+  (`api/_lib/guard.mjs` APP_ORIGIN and vercel.json's `/api` headers: one
+  string, two places, a test between them). Code that asks where it runs asks `hostKind()`
   (`'app'`), never `location.origin`. A branch preview sits behind Vercel's
   login, so the app is only ever tried against production.
 - Deploy is gated: branch pushes = preview only. A release reaches

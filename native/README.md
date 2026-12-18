@@ -95,13 +95,18 @@ The tests for all of this run with the rest of the suite (`npm test`):
 A crew link is `https://fest.kevinhg.com/#g=<crew token>`, or
 `/f/<festival>#g=<crew token>&f=<festival>` with a name, a view or a plan
 night after it (`js/crew.js` `crewLink`). On a phone with the app, tapping
-one opens the app and joins the crew there. Four pieces, one test holding
+one opens the app and joins the crew there. A person's own me link
+(`https://fest.kevinhg.com/#p=<person token>`, `js/crew.js` `meLink`) opens
+the app too, so someone who used the site first arrives as themselves
+(Kevin, 2026-12-18); on a phone without the app, every one of these links
+opens in the browser as before. Four pieces, one test holding
 them together (`tests/native-links.test.mjs`):
 
 1. **The site says which links are the app's**:
    `/.well-known/apple-app-site-association` in the repo root, served as
    JSON (`vercel.json`). Only links whose hash starts with a crew token, on
-   `/` or `/f/…`. Two stay in the browser: a link carrying a person token
+   `/` or `/f/…`, and the me link: `/` with the person token and nothing
+   after it. Two stay in the browser: a crew link carrying a person token
    (`&p=`, the Spotify hop) and Spotify's sign-in return (`&sp=`).
 2. **The app claims the hosts**: `ios/App/App/App.entitlements`, the
    Associated Domains capability for fest., festival. and crew.kevinhg.com
@@ -112,7 +117,11 @@ them together (`tests/native-links.test.mjs`):
    Capacitor, and the App plugin hands it to the page as `appUrlOpen`; on a
    cold start the plugin holds it until the page asks.
 4. **The page opens it**: `shell.js` puts the link's hash on the page, and
-   the app's own boot does the rest, as a browser would.
+   the app's own boot does the rest, as a browser would; a me link's token
+   is stripped from the address before boot's first await and goes to the
+   server only in its header. Nothing logs it: `shell.js` writes no log,
+   and Capacitor's bridge logging is off (`loggingBehavior: "none"` in
+   `capacitor.config.json`).
 
 Apple's servers read the association file when the app is installed or
 updated, not when it changes, so the file has to be live before the build

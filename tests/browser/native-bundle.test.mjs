@@ -139,6 +139,8 @@ for (const [name, browser] of engines) {
 const LINK_TOKEN = 'linktesttoken_0123456789012'; // made up, in the token's shape
 const linkFid = bundledIndex.find((f) => f.kind !== 'season').id;
 const LINK = `${HOME}/f/${linkFid}#g=${LINK_TOKEN}&f=${linkFid}`;
+const ME_TOKEN = 'persontesttoken_012345678901'; // made up, in the person token's shape
+const ME_LINK = `${HOME}/#p=${ME_TOKEN}`;
 
 async function withPlugin(ctx, { coldLink = null } = {}) {
   await ctx.addInitScript((cold) => {
@@ -170,7 +172,7 @@ for (const [name, browser] of engines) {
     } finally { await ctx.close(); }
   });
 
-  test(`${name}: a crew link tapped while the app is open opens that crew; a person-token link changes nothing`, { skip }, async () => {
+  test(`${name}: a crew link tapped while the app is open opens that crew; the Spotify hop, person token and all, changes nothing`, { skip }, async () => {
     const { ctx, page, seen } = await open(browser);
     try {
       await withPlugin(ctx);
@@ -185,4 +187,30 @@ for (const [name, browser] of engines) {
       assert.ok(seen.includes(crewAsked), `the app's boot asked for the linked crew: ${seen}`);
     } finally { await ctx.close(); }
   });
+
+  // Your own me link opens the app too (Kevin's yes, 2026-12-18): boot reads
+  // the person token, strips it from the address before its first await, and
+  // asks the server for the person with the token in its header, never in the
+  // address it calls.
+  for (const cold of [true, false]) {
+    test(`${name}: a me link ${cold ? 'that launches the app' : 'tapped while the app is open'} asks for that person, token in the header only`, { skip }, async () => {
+      const { ctx, page, seen } = await open(browser);
+      const asked = [];
+      try {
+        await ctx.route(`${HOME}/api/person**`, (route) => {
+          const req = route.request();
+          asked.push({ url: req.url(), person: req.headers()['x-person-token'] || null });
+          return route.abort('internetdisconnected');
+        });
+        await withPlugin(ctx, { coldLink: cold ? ME_LINK : null });
+        await page.goto(`${server.origin}/`, { waitUntil: 'load' });
+        await appRan(page);
+        if (!cold) await page.evaluate((u) => window.__fnTapLink(u), ME_LINK);
+        for (let i = 0; i < 100 && !asked.length; i++) await new Promise((r) => setTimeout(r, 100));
+        assert.deepEqual(asked[0], { url: `${HOME}/api/person`, person: ME_TOKEN }, 'the person, asked for with the token in its header');
+        assert.ok(!seen.some((u) => u.includes(ME_TOKEN)) && !asked.some((a) => a.url.includes(ME_TOKEN)), 'no address the app called carries the token');
+        assert.ok(!(await page.evaluate(() => location.href)).includes(ME_TOKEN), 'and the page’s own address no longer does');
+      } finally { await ctx.close(); }
+    });
+  }
 }

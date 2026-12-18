@@ -353,7 +353,10 @@ not a broken page. /api/ never served from cache.
    link. Its copy carries the consequence: sharing it makes someone else you.
 3. Open the me link on a new device → every crew on the record registers
    (union — never removes), names come pre-claimed, landing shows the lot,
-   and the hash is stripped from the URL immediately.
+   and the hash is stripped from the URL immediately. On an iPhone with the
+   app, tapping the me link opens the app and does the same there (Kevin,
+   2026-12-18); without the app it opens in the browser, as ever. The
+   Spotify hop below never opens the app.
 4. A broken (truncated) me link says so; a deleted/unknown one says "doesn't
    work anymore"; offline says try again online.
 5. The Spotify canonical-host hop is a me link in disguise: it announces
