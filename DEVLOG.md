@@ -2,6 +2,34 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-18 — v128: an alert before a set you picked (the iOS app)
+
+- **Why.** The app plan's first native piece ("alerts before a set"), and
+  part of what earns the App Store listing (#131).
+- **What.** Settings › Alerts before your sets, in the app only: Off ·
+  Musts · All my picks, off by default, and iOS asks for permission at that
+  tap, never at launch. Local notifications 15 minutes before each start,
+  scheduled by the phone itself (Capacitor's Local Notifications 8.3.1): no
+  server, no push certificate. Times are Our plan's places in the
+  festival's own zone (`now.js` `zonedInstant`), so an alert says what the
+  card says; the soonest 64 (iOS's limit), rolled forward on each open.
+  The rules: `js/v3/alerts.js`; the tests: `tests/native-alerts.test.mjs`.
+- **Whose picks.** Yours, in every crew this phone has a name in, so a
+  friend's link opened as a guest or a switch of crew never cancels them
+  (review round 1). What the show menu hides is skipped, as Our plan skips
+  it: at ACL or Coachella the weekend you hid buzzes nothing.
+- **Cheap to keep true.** A festival the catalog calls over is never read;
+  one festival's alerts are rebuilt only when its file, your picks there or
+  its fold changed.
+- **The app differs from the site** (`native/README.md`): no coffee link
+  until the app is approved (the plan's "revisit before an App Store
+  listing"; 3.1.1 outside the US), no "Get the latest version" (a new build
+  is the update), and the reports line drops "rough location" (Vercel's
+  visit count runs only on the web hosts). Privacy and Support rows, web
+  and app, link the pages #131 adds (Apple's 5.1.1(i)).
+- **Proven** only once a TestFlight build is on a phone: the Simulator run
+  checks the plugin is on the bridge and answers; nothing there fires.
+
 ## 2026-12-17 — v127: Gemini in dollars, a $20 heads-up and a $50 stop
 
 - **Why.** Kevin, on #128's "20 second looks a month": "I think we need to

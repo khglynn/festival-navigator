@@ -64,17 +64,28 @@ Kevin's: `native/ci/simulator.sh` runs it in the Simulator and takes its
 picture, `native/ci/testflight.sh` sends a build to TestFlight (the two
 workflows that run them: `native/README.md`).
 
-- **Proposed, his to veto:** app ID `com.kevinhg.festival`, name "Festival".
-- **Waits on Kevin:** the app's record in App Store Connect and an API key
-  as three repo secrets (the steps: `native/README.md`, TestFlight). The
-  TestFlight script has never run; its first run is its test.
+- **On the way to the App Store** (2026-12-18), so friends install it like
+  any app, no TestFlight: "Festival Navigator", `com.kevinhg.festival`,
+  iPhone only. The listing, its screenshots and the reviewer notes are
+  `native/store/`; `/privacy` and `/support` are the site's pages for it.
+  A TestFlight run (by hand: Actions, iOS TestFlight; Gabby's rails leave
+  that press to Kevin) builds, uploads, sends the listing and puts the
+  build on the version Apple reviews, signed with the team's API key (repo
+  secrets `ASC_*`). Then only Kevin, typed once in App Store Connect: the
+  App Privacy answers (from `listing.json`) and the reviewer's contact;
+  then Submit for Review, which publishes the app. While a version is with
+  Apple, a run leaves the listing alone and the build goes to TestFlight.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
-  friend's link opens the app and joins there. Proven only once a
+  friend's link opens the app and joins there, and your own me link opens
+  it as you (Kevin's yes, 2026-12-18). Proven only once a
   TestFlight build is on a phone (`native/README.md`, "Crew links").
+- **Set alerts** (built 2026-12-18, v128): Settings › Alerts before your
+  sets, Off · Musts · All my picks, 15 minutes before each start, on the
+  phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
+  on a phone: the Simulator run builds it, nothing there fires an alert.
 - **Not in the app yet**, each a part of its own, in this order: updates
-  without a new build, Spotify sign-in, the person token in the Keychain. Then the
-  native pieces: an alert before a picked set, and the widget he is "not
-  convinced about" (2026-09-29).
+  without a new build, Spotify sign-in, the person token in the Keychain,
+  and the widget he is "not convinced about" (2026-09-29).
 
 ## Open with Kevin
 

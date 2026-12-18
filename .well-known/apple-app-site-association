@@ -7,7 +7,12 @@
           {
             "#": "*&p=*",
             "exclude": true,
-            "comment": "A link carrying a person token (the Spotify hop) stays in the browser: the person token never rides into the app in a URL"
+            "comment": "A crew link carrying a person token (the Spotify hop) stays in the browser: only the me link takes the person token into the app"
+          },
+          {
+            "#": "p=*&*",
+            "exclude": true,
+            "comment": "A person token with anything after it is not a me link: it stays in the browser"
           },
           {
             "#": "*&sp=*",
@@ -18,6 +23,11 @@
             "#": "*#*",
             "exclude": true,
             "comment": "A hash holding a second # stays in the browser: no link the site makes has one, and the page reads #p= anywhere in the hash"
+          },
+          {
+            "/": "/",
+            "#": "p=?*",
+            "comment": "Your own me link: /#p=<person token> alone, so someone who used the site first arrives in the app as themselves (Kevin, 2026-12-18)"
           },
           {
             "/": "/",

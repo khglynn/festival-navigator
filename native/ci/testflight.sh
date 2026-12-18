@@ -1,9 +1,10 @@
 #!/bin/bash
-# Build the app from this checkout, sign it, and send it to TestFlight.
-# Meant for a GitHub macOS runner, started by hand and from main only
-# (native/README.md, "On GitHub's macOS runners"). NOT YET RUN: it waits on
-# the Apple key below, and its first run is its test (native/README.md,
-# "TestFlight").
+# Build the app from this checkout, sign it, and send it to TestFlight; then
+# bring the App Store listing up to date and put this build on the version
+# Apple reviews (native/store/push-listing.mjs), so one run leaves it ready
+# for Submit for Review, which stays Kevin's press. Meant for a GitHub macOS
+# runner, started by hand and from main only (native/README.md, "On GitHub's
+# macOS runners"). Its first run is its test.
 #
 # Signing is Xcode's own, with no certificate or profile kept anywhere: given
 # an App Store Connect API key, xcodebuild makes what it needs
@@ -79,3 +80,13 @@ xcodebuild -exportArchive -archivePath "$WORK/App.xcarchive" -exportPath "$WORK/
   || { grep -n -i "error" "$WORK/export.log" | head -n 40; tail -n 40 "$WORK/export.log"; echo "testflight.sh: the upload failed"; exit 1; }
 tail -n 8 "$WORK/export.log"
 echo "testflight.sh: $VERSION ($BUILD_NUMBER) is with Apple. It shows in TestFlight once Apple has processed it, usually within the hour."
+
+# The listing, from the repo (native/store/listing.json), with screenshots
+# drawn from this same code. A failure here is the listing's, not the
+# build's: the upload above already landed, so say which and stop red.
+echo "== the App Store listing and this build on its version"
+npx --prefix "$ROOT" playwright install chromium > "$WORK/playwright.log" 2>&1 || { tail -n 20 "$WORK/playwright.log"; echo "testflight.sh: uploaded, but no browser to draw the screenshots"; exit 1; }
+node "$NATIVE/store/screenshots.mjs" "$NATIVE/store/screenshots" \
+  || { echo "testflight.sh: uploaded, but the screenshots failed to draw"; exit 1; }
+node "$NATIVE/store/push-listing.mjs" --write --build "$BUILD_NUMBER" --wait \
+  || { echo "testflight.sh: uploaded, but the listing push failed (above)"; exit 1; }

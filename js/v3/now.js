@@ -67,6 +67,27 @@ export function festivalClock(date = new Date(), timeZone = null) {
   return { iso: `${y}-${pad(mo)}-${pad(d)}`, minutes };
 }
 
+// The other way round: the instant (ms since the epoch) at which the
+// festival's clock reads `minutes` on the night of `iso` — the timetable's
+// own axis, so 25:30 is 1:30 AM the next morning. The set-time alerts ask it
+// (js/v3/alerts.js): a phone has to be told WHEN, not "9 PM in Chicago".
+// Built on wallClock, so it reads a zone exactly as the now line does and
+// falls back to the device clock the same way: guess the instant as if the
+// zone were UTC, see what the zone's clock says then, and correct by the
+// difference — twice, so a guess that straddles a daylight-saving change
+// lands on the far side's offset. Null when `iso` is not a date.
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+export function zonedInstant(iso, minutes, timeZone = null) {
+  const m = ISO_DAY.exec(String(iso || ''));
+  if (!m || !Number.isFinite(minutes)) return null;
+  const want = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + Math.round(minutes) * 60000;
+  if (Number.isNaN(want)) return null;
+  const readsAt = (t) => { const p = wallClock(new Date(t), timeZone); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi); };
+  let t = want;
+  for (let i = 0; i < 2; i++) t += want - readsAt(t);
+  return t;
+}
+
 // A grid day's calendar date, from dayMeta: `iso` for a single-weekend fest,
 // `isos: {W1, W2}` for a two-weekend one. Null when the file doesn't say —
 // no line, no scroll, no guess.

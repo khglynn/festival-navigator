@@ -5,8 +5,9 @@ around the web app in the repo root. The web app is the product; this folder
 wraps it, unchanged, so it can grow the things only an app can do. Why
 Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md`.
 
-- **App ID** `com.kevinhg.festival`, **name on the home screen** "Festival"
-  (both proposed 2026-12-02; the ID is permanent only once Apple has it).
+- **App ID** `com.kevinhg.festival`, **name on the home screen** "Festival".
+  Its App Store record is "Festival Navigator" (Apple ID 6846544319, made by
+  Kevin on 2026-12-12). iPhone only: on an iPad it runs as the iPhone app.
 - **The web code ships inside the app.** It never loads fest.kevinhg.com as
   its page; a test (`tests/native-bundle.test.mjs`) holds that.
 
@@ -18,14 +19,15 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode. |
-| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight. Not yet run: see TestFlight below. |
-| `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its App plugin (8.1.2, the plugin line for Capacitor 8; plugins number their own releases), pinned exactly too. Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with five hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, and the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file). |
+| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
+| `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
+| `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
+| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
 
 ## How the app differs from the web, and where each difference lives
 
 1. **No service worker** (a WKWebView on `capacitor://localhost` has none).
-   `shell.js` does its two jobs. The app shell cannot go stale: it is in the
+   `shell.js` does its jobs (and opens links: "Crew links"). The app shell cannot go stale: it is in the
    binary.
 2. **Server calls cross origins.** The server lets exactly this origin in:
    `api/_lib/guard.mjs` `APP_ORIGIN` and the `/api` headers in `vercel.json`
@@ -40,6 +42,18 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 4. **A link opens the app, not a page.** A friend's crew link is an https
    link to the site; on a phone with the app, iOS hands it to the app
    instead of Safari (Crew links, below).
+5. **Set alerts exist only here** (Set alerts, below): the website shows and
+   schedules nothing.
+6. **Settings hides two rows and words one differently** (`js/v3/settings.js`,
+   each behind `hostKind() !== 'app'`). The coffee link is hidden until the
+   app is approved (outside the US storefront a link out to pay is refused
+   under guideline 3.1.1; the app plan's "Buy me a coffee" entry says so).
+   "Get the latest version" is hidden: the app's code changes only with a
+   new build, and it has no worker to ask (Diagnostics still names the
+   build). The reports switch's line drops "rough location"
+   (`reportsLine`): Vercel's visit count, the only thing that reads one,
+   runs on the web hosts only. Privacy and Support are the same rows on
+   both, and open in Safari.
 
 ## Not in the app yet
 
@@ -51,7 +65,7 @@ Each is a part of its own, in the order they matter to a crew:
 2. **Spotify sign-in.** It needs the system sign-in sheet and a redirect of
    the app's own, so Settings does not offer Spotify in the app
    (`js/spotify.js` `availableHere`).
-3. **The person token in the Keychain**, alerts before a set, a widget.
+3. **The person token in the Keychain**, then a widget.
 
 ## Build it
 
@@ -73,20 +87,26 @@ xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
 The tests for all of this run with the rest of the suite (`npm test`):
 `tests/native-shell.test.mjs`, `tests/native-bundle.test.mjs`,
 `tests/native-server.test.mjs`, `tests/native-host.test.mjs`,
-`tests/native-links.test.mjs`.
+`tests/native-links.test.mjs`, `tests/native-alerts.test.mjs`,
+`tests/native-store.test.mjs`.
 
 ## Crew links
 
 A crew link is `https://fest.kevinhg.com/#g=<crew token>`, or
 `/f/<festival>#g=<crew token>&f=<festival>` with a name, a view or a plan
 night after it (`js/crew.js` `crewLink`). On a phone with the app, tapping
-one opens the app and joins the crew there. Four pieces, one test holding
+one opens the app and joins the crew there. A person's own me link
+(`https://fest.kevinhg.com/#p=<person token>`, `js/crew.js` `meLink`) opens
+the app too, so someone who used the site first arrives as themselves
+(Kevin, 2026-12-18); on a phone without the app, every one of these links
+opens in the browser as before. Four pieces, one test holding
 them together (`tests/native-links.test.mjs`):
 
 1. **The site says which links are the app's**:
    `/.well-known/apple-app-site-association` in the repo root, served as
    JSON (`vercel.json`). Only links whose hash starts with a crew token, on
-   `/` or `/f/…`. Two stay in the browser: a link carrying a person token
+   `/` or `/f/…`, and the me link: `/` with the person token and nothing
+   after it. Two stay in the browser: a crew link carrying a person token
    (`&p=`, the Spotify hop) and Spotify's sign-in return (`&sp=`).
 2. **The app claims the hosts**: `ios/App/App/App.entitlements`, the
    Associated Domains capability for fest., festival. and crew.kevinhg.com
@@ -97,7 +117,12 @@ them together (`tests/native-links.test.mjs`):
    Capacitor, and the App plugin hands it to the page as `appUrlOpen`; on a
    cold start the plugin holds it until the page asks.
 4. **The page opens it**: `shell.js` puts the link's hash on the page, and
-   the app's own boot does the rest, as a browser would.
+   the app's own boot does the rest, as a browser would; a me link's token
+   is stripped from the address before boot's first await and goes to the
+   server only in its header. `shell.js` writes no log, and Capacitor's
+   bridge logs only in Debug builds (its default; the Simulator self-check
+   reads that log), never in a TestFlight or App Store build (Release).
+   `capacitor.config.json` must never set `loggingBehavior: "production"`.
 
 Apple's servers read the association file when the app is installed or
 updated, not when it changes, so the file has to be live before the build
@@ -105,6 +130,35 @@ that relies on it is installed. If a link opens Safari anyway: the person
 once tapped the site's name at the top of the app, which tells iOS to
 prefer Safari for that site; a long press on the link, "Open in Festival",
 turns it back.
+
+## Set alerts
+
+A notification 15 minutes before a set you picked starts: "Dog Blood" over
+"Pier Stage at 9:00 PM". Settings › App › Alerts before your sets: Off ·
+Musts · All my picks, Off until the person picks one. The rules and the
+reasons are at the top of `js/v3/alerts.js`; the short of it:
+
+- **Asked once, at that tap.** iOS asks for permission when someone turns
+  alerts on, never at launch (nothing schedules without permission, and the
+  plugin's schedule() would otherwise ask). A refusal leaves it Off, and the
+  row says where to turn notifications back on (the Settings app). No
+  `Info.plist` key: local notifications need none.
+- **Your picks in every crew this phone has a name in**, at every festival
+  of each, on the wall's own times in the festival's own zone. A guest view
+  of a friend's crew adds nothing and cancels nothing. What the show menu
+  hides (the weekend you are not at) is skipped, as Our plan skips it. The soonest 64 (iOS's
+  limit), rolled forward on each open; a clash gets two, a cancelled act
+  none, an act with no time of its own none, a guessed start says "~".
+- **Kept true** whenever picks, a friend's picks, a festival file or the
+  crew change, on every return to the app, and when the setting changes.
+- **Nothing leaves the phone.** The phone schedules them itself: no server,
+  no push certificate.
+- **A tap** opens the app and lands on the set when it is on the festival
+  on screen; otherwise it just opens the app.
+
+Only a real phone shows one. The Simulator run builds the plugin in and its
+self-check asks that the plugin is on the bridge and answers; the first
+TestFlight build on a phone is the test of an alert itself.
 
 ## The Simulator run
 
@@ -118,18 +172,41 @@ lets the app's origin in is live (v122).
 
 ## TestFlight
 
-`native/ci/testflight.sh` has not run yet: it waits on an App Store Connect
-API key, which only Kevin can make, and its first run is its test. What it
-needs, once:
+`native/ci/testflight.sh` signs with an App Store Connect API key: the
+team's own key (Admin, which Xcode's signing needs; one key serves every app
+on the team), kept on the Air in `~/.appstoreconnect` and in this repo's
+secrets as `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`. Run it with the
+TestFlight workflow, by hand (next section). The version people see is
+`1.<web build>` (1.127 is v127's code); the build number is the run's.
 
-1. The app exists in App Store Connect (My Apps, New App, bundle ID
-   `com.kevinhg.festival`).
-2. An API key (Users and Access, Integrations, App Store Connect API; role
-   Admin, which Xcode's own signing needs), saved as three repo secrets:
-   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
+## The App Store
 
-Then the TestFlight workflow, run by hand (next section). The version people
-see is `1.<web build>` (1.122 is v122's code); the build number is the run's.
+The listing lives in `store/listing.json`, one copy: the words, the links
+(`/privacy` and `/support`, two plain pages on the site), the category, the
+age-rating answers, the notes for Apple's reviewer, and the App Privacy
+answers. Every TestFlight run sends it: after the upload, `ci/testflight.sh`
+draws the screenshots from the same code, brings App Store Connect up to
+date with `listing.json`, waits for Apple to process the build and puts it on
+the version Apple reviews. So to change what the store shows, change
+`listing.json` (or the shots in `screenshots.mjs`), merge, and run the
+TestFlight workflow. By hand, with the key:
+
+```sh
+node native/store/screenshots.mjs          # draws store/screenshots/*.jpg (not checked in)
+ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs           # says what it would change
+ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs --write   # changes it
+```
+
+What it leaves to Kevin, and says so in its last lines: the App Privacy
+answers (Apple has no API for them; typed in once, from `listing.json`),
+the reviewer's contact (name, phone, email; typed in once under App Review
+Information, or sent from `ASC_REVIEW_*`), and Submit for Review, which
+publishes the app. While a version is with Apple (waiting for or in
+review, approved and not yet out), Apple locks the listing and refuses a
+new version: a run then leaves the listing alone and ends green, its build
+in TestFlight all the same. `tests/native-store.test.mjs` holds the
+listing to Apple's limits, the script to having no way to submit, and its
+version rules against a stand-in for Apple's API.
 
 ## On GitHub's macOS runners
 

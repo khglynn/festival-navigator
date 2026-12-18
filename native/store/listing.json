@@ -1,0 +1,69 @@
+{
+  "note": "The App Store listing, one copy. native/store/push-listing.mjs sends everything here except `privacy` (Apple has no API for those answers: they are typed into App Store Connect, App Privacy, once). privacy.html says the same things as `privacy` in words; change one, change the other. Limits Apple enforces: name and subtitle 30 characters, promotionalText 170, keywords 100, description 4000. Never a festival's or another app's name in keywords (guideline 2.3.7).",
+  "bundleId": "com.kevinhg.festival",
+  "appleId": "6846544319",
+  "locale": "en-US",
+  "name": "Festival Navigator",
+  "subtitle": "Your crew’s picks, every set",
+  "promotionalText": "Pick your sets, see your friends’ picks on the same schedule, and keep the night’s plan in one place. Works with no signal.",
+  "description": "Festival Navigator is the festival schedule your whole crew shares.\n\nPick the sets you want to see, and see everyone else’s picks right on the schedule: who’s going to what, who can’t miss it, and where the crew is headed next.\n\n• Every stage on one clock. See the clashes at a glance and pick your way through the day.\n• Your crew’s picks on every set. Tap a set and pick it, all the way up to a must.\n• Notes where they matter. Leave one on a set, a day or the whole festival: the meeting spot, who’s bringing what.\n• Tonight’s plan. The crew’s picks, stop by stop, with what’s on now at the top.\n• Works with no signal. The schedule lives on your phone, so one bar in a field is fine, and your changes go out when you’re back.\n• Your city’s shows, too. Between festivals, follow Austin’s season of shows with the same crew.\n• Bring picks in from a photo of a schedule, or add a festival that isn’t listed yet.\n\nNo accounts and no ads. Start a crew, send your friends the link, and everyone’s looking at the same plan.\n\nMade by one person for his friends, and theirs.",
+  "keywords": "festival,lineup,set times,schedule,crew,friends,concert,planner,stages,clash,music,picks,group",
+  "supportUrl": "https://fest.kevinhg.com/support",
+  "marketingUrl": "https://fest.kevinhg.com",
+  "privacyPolicyUrl": "https://fest.kevinhg.com/privacy",
+  "copyright": "2026 Kevin HG",
+  "primaryCategory": "MUSIC",
+  "secondaryCategory": "ENTERTAINMENT",
+  "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
+  "price": "free",
+  "ageRating": {
+    "note": "Apple's questions (App Store Connect API, ageRatingDeclarations), each answered here by a person. Two yeses: crews share notes (messaging between people who hold one private link) and members write them (user-generated content). push-listing.mjs sends these and stops on any question Apple asks that this list doesn't answer, so a new question is read before it is answered.",
+    "answers": {
+      "advertising": false,
+      "ageAssurance": false,
+      "gambling": false,
+      "healthOrWellnessTopics": false,
+      "lootBox": false,
+      "messagingAndChat": true,
+      "parentalControls": false,
+      "unrestrictedWebAccess": false,
+      "userGeneratedContent": true,
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "gunsOrOtherWeapons": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE"
+    }
+  },
+  "review": {
+    "demoAccountRequired": false,
+    "notes": "No sign-in is needed, and there is nothing to buy.\n\nTo try it: open the app, choose a festival and type any name; you are on its schedule. For a full stage-by-stage schedule, open \"Past festivals\" on the start screen and choose Portola 2026 (ACL and Electric Forest 2026 have one too); 2027 festivals show their lineups until set times are published. Tap a set, then + to pick it. Settings > Share invite makes a crew link; opening that link on a second device joins the same crew, and its picks and notes appear on both.\n\nNotes are seen only by the small group holding that crew's private link. There is no public feed, no search for people and no way to find strangers: a crew is friends who sent each other the link. Anyone can leave a crew (Settings > Forget this crew on this device) and delete their own notes, and the support page (fest.kevinhg.com/support) reaches the developer.\n\nThe app ships its own code and every festival's schedule, so it works fully offline (try it in Airplane Mode). It talks to fest.kevinhg.com only to sync a crew's shared picks and notes."
+  },
+  "screenshots": {
+    "note": "Made by native/store/screenshots.mjs (the 6.9-inch iPhone size, 1320 x 2868; App Store Connect scales it for smaller iPhones). The app is iPhone-only, so no iPad set.",
+    "displayType": "APP_IPHONE_67",
+    "files": ["1-board.jpg", "2-notes.jpg", "3-plan.jpg", "4-city.jpg"]
+  },
+  "privacy": {
+    "note": "Typed into App Store Connect, App Privacy (no API). From the code: crew docs (api/crew.js), crash reports and usage (js/errlog.js), the schedule photo (api/import-schedule.js). Tracking: none of it.",
+    "tracking": false,
+    "collected": [
+      { "type": "Name", "why": "the name a person goes by in a crew", "purposes": ["App Functionality", "Analytics"], "linked": true },
+      { "type": "Other User Content", "why": "picks, notes and plans in a crew", "purposes": ["App Functionality"], "linked": true },
+      { "type": "Photos or Videos", "why": "a schedule photo the person picks, read by Gemini and not kept", "purposes": ["App Functionality"], "linked": false },
+      { "type": "User ID", "why": "the public person id and a random id for the phone, on crash reports", "purposes": ["App Functionality", "Analytics"], "linked": true },
+      { "type": "Product Interaction", "why": "which features get used (errlog.js USAGE)", "purposes": ["Analytics"], "linked": true },
+      { "type": "Crash Data", "why": "crash reports", "purposes": ["App Functionality"], "linked": true },
+      { "type": "Performance Data", "why": "how long the app takes to open", "purposes": ["App Functionality", "Analytics"], "linked": true },
+      { "type": "Other Diagnostic Data", "why": "phone model, system version and screen size on reports", "purposes": ["App Functionality"], "linked": true }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+// The App Store listing (native/store/): its words fit Apple's limits, its
+// links name pages the site serves, its screenshots are the ones the script
+// draws, the push script can sign Apple's token and can never submit the app,
+// and the build is the iPhone-only app the listing describes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { generateKeyPairSync, verify } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { main, token } from '../native/store/push-listing.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
+const L = JSON.parse(read('native/store/listing.json'));
+
+test('the listing fits Apple\'s limits', () => {
+  assert.ok(L.name.length <= 30, 'name');
+  assert.ok(L.subtitle.length <= 30, `subtitle is ${L.subtitle.length}`);
+  assert.ok(L.promotionalText.length <= 170, `promotional text is ${L.promotionalText.length}`);
+  assert.ok(L.description.length <= 4000, 'description');
+  assert.ok(Buffer.byteLength(L.keywords) <= 100, `keywords are ${Buffer.byteLength(L.keywords)} bytes`);
+  assert.ok(L.review.notes.length <= 4000, 'review notes');
+  assert.equal(L.bundleId, JSON.parse(read('native/capacitor.config.json')).appId, 'the same app as the shell');
+});
+
+test('no festival\'s name in the keywords (guideline 2.3.7)', () => {
+  const words = L.keywords.toLowerCase().split(',').map((w) => w.trim());
+  const fests = JSON.parse(read('data/festivals/index.json')).map((f) => String(f.name).toLowerCase());
+  for (const w of words) assert.ok(!fests.some((n) => n === w || n.split(/\s+/)[0] === w), `"${w}" is a festival's name`);
+});
+
+test('the listing\'s links are pages the site serves (cleanUrls: /privacy is privacy.html)', () => {
+  const vercel = JSON.parse(read('vercel.json'));
+  assert.equal(vercel.cleanUrls, true);
+  for (const [field, file] of [['privacyPolicyUrl', 'privacy.html'], ['supportUrl', 'support.html']]) {
+    assert.equal(new URL(L[field]).pathname, `/${file.replace('.html', '')}`, field);
+    assert.ok(existsSync(path.join(ROOT, file)), `${file} exists`);
+  }
+  assert.match(read('privacy.html'), /href="\/support"/);
+  assert.match(read('support.html'), /href="\/privacy"/);
+});
+
+test('the screenshots listed are the ones screenshots.mjs draws, in its order', () => {
+  const drawn = [...read('native/store/screenshots.mjs').matchAll(/name: '(\d+-[a-z]+)'/g)].map((m) => `${m[1]}.jpg`);
+  assert.deepEqual(L.screenshots.files, drawn);
+});
+
+test('push-listing signs an ES256 token Apple can check, and has no way to submit the app', () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const p8 = privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const jwt = token({ keyId: 'KEY123', issuer: 'issuer-uuid', p8, now: Date.UTC(2026, 11, 18) });
+  const [h, b, s] = jwt.split('.');
+  assert.deepEqual(JSON.parse(Buffer.from(h, 'base64url')), { alg: 'ES256', kid: 'KEY123', typ: 'JWT' });
+  const body = JSON.parse(Buffer.from(b, 'base64url'));
+  assert.equal(body.aud, 'appstoreconnect-v1');
+  assert.ok(body.exp - body.iat <= 1200, 'Apple refuses a token that lives over 20 minutes');
+  assert.ok(verify('sha256', Buffer.from(`${h}.${b}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')));
+  // Submitting publishes the app: that press is Kevin's, never this script's.
+  const src = read('native/store/push-listing.mjs');
+  for (const door of ['reviewSubmission', 'appStoreVersionSubmission', 'betaAppReviewSubmission']) assert.ok(!src.includes(door), `no ${door}`);
+});
+
+test('the build is iPhone-only, on 64-bit phones, as the listing (no iPad screenshots) says', () => {
+  const pbx = read('native/ios/App/App.xcodeproj/project.pbxproj');
+  const families = [...pbx.matchAll(/TARGETED_DEVICE_FAMILY = ([^;]+);/g)].map((m) => m[1]);
+  assert.ok(families.length >= 2 && families.every((f) => f === '1'), `device family: ${families}`);
+  const plist = read('native/ios/App/App/Info.plist');
+  assert.match(plist, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>/);
+  assert.doesNotMatch(plist, /~ipad/);
+});
+
+// push-listing against a stand-in for Apple's API (no network): what a run
+// does with each state the App Store version can be in. Read-only mode, so it
+// says what it would set; every request is answered here and recorded.
+async function runAgainst(versions) {
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const env = { ...process.env };
+  Object.assign(process.env, { ASC_KEY_ID: 'KEY123', ASC_ISSUER_ID: 'issuer', ASC_KEY_P8: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+  const seen = [];
+  const lines = [];
+  const realFetch = globalThis.fetch;
+  const realLog = console.log;
+  const ok = (data, links = {}) => new Response(JSON.stringify({ data, links }), { status: 200 });
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    const p = u.pathname;
+    seen.push(`${init.method || 'GET'} ${p}`);
+    if (p === '/v1/apps') return ok([{ id: 'app1', attributes: { bundleId: L.bundleId, name: L.name, contentRightsDeclaration: L.contentRightsDeclaration } }]);
+    if (p === '/v1/apps/app1/appStoreVersions') return ok(versions);
+    if (p === '/v1/apps/app1/appInfos') return ok([{ id: 'info1', attributes: { state: 'PREPARE_FOR_SUBMISSION' }, relationships: { primaryCategory: { data: { id: L.primaryCategory } }, secondaryCategory: { data: { id: L.secondaryCategory } } } }]);
+    if (p === '/v1/appInfos/info1/appInfoLocalizations') return ok([{ id: 'il1', attributes: { locale: L.locale, name: L.name, subtitle: L.subtitle, privacyPolicyUrl: L.privacyPolicyUrl } }]);
+    if (p === '/v1/appInfos/info1/ageRatingDeclaration') return ok({ id: 'age1', attributes: { ...L.ageRating.answers } });
+    if (/^\/v1\/appStoreVersions\/[^/]+\/appStoreVersionLocalizations$/.test(p)) return ok([]);
+    if (/appStoreReviewDetail$/.test(p)) return new Response('{"errors":[]}', { status: 404 });
+    if (p === '/v1/apps/app1/appPriceSchedule') return ok({ id: 'ps1' });
+    if (p === '/v1/appPriceSchedules/ps1/manualPrices') return ok([{ id: 'pr1' }]);
+    if (p === '/v1/apps/app1/betaGroups') return ok([{ id: 'g1', attributes: { name: 'Kevin', isInternalGroup: true } }]);
+    if (p === '/v1/users') return ok([{ attributes: { username: 'k@example.com', firstName: 'K', lastName: 'H' } }]);
+    if (p === '/v1/betaGroups/g1/betaTesters') return ok([{ attributes: { email: 'k@example.com' } }]);
+    return new Response(JSON.stringify({ errors: [{ title: 'unexpected', detail: p }] }), { status: 500 });
+  };
+  console.log = (...a) => { lines.push(a.join(' ')); };
+  const exitCode = process.exitCode;
+  try { await main(); } finally {
+    globalThis.fetch = realFetch;
+    console.log = realLog;
+    process.env = env;
+  }
+  const code = process.exitCode;
+  process.exitCode = exitCode;
+  return { seen, out: lines.join('\n'), code };
+}
+const web = read('index.html').match(/<meta name="fn-build" content="v(\d+)">/)[1];
+
+test('a version waiting for Apple\'s review: the listing is left alone, no new version is asked for, the run ends green', async () => {
+  const r = await runAgainst([{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'WAITING_FOR_REVIEW' } }]);
+  assert.match(r.out, /is with Apple \(WAITING_FOR_REVIEW\): the listing is left alone/);
+  assert.doesNotMatch(r.out, /a new version/);
+  assert.ok(!r.seen.some((s) => s.includes('appInfoLocalizations') || s.includes('ageRatingDeclaration')), 'the locked listing is not even read');
+  assert.ok(!r.code, 'no red run');
+});
+
+test('an editable version: the listing is read and the reviewer\'s missing contact is named as still to type, not a failure', async () => {
+  const r = await runAgainst([{ id: 'v1', attributes: { versionString: '1.0', appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }]);
+  assert.match(r.out, new RegExp(`would set: version: versionString 1\\.${web}`), 'Apple\'s waiting 1.0 takes the build\'s number');
+  assert.match(r.out, /Still yours in App Store Connect, by design: .*reviewer's contact \(first name, last name, phone, email\)/);
+  assert.ok(!r.code);
+});
+
+test('every version out: a new one only for a new build number', async () => {
+  const same = await runAgainst([{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'READY_FOR_DISTRIBUTION' } }]);
+  assert.match(same.out, /already out/);
+  assert.doesNotMatch(same.out, /a new version/);
+  const older = await runAgainst([{ id: 'v1', attributes: { versionString: '1.100', appVersionState: 'READY_FOR_DISTRIBUTION' } }]);
+  assert.match(older.out, new RegExp(`would set: a new version 1\\.${web}`));
+});
