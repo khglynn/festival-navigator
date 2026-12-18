@@ -33,13 +33,13 @@ const BUILD = args.includes('--build') ? args[args.indexOf('--build') + 1] : nul
 const SHOTS_DIR = path.resolve(args.includes('--shots') ? args[args.indexOf('--shots') + 1] : path.join(HERE, 'screenshots'));
 const API = 'https://api.appstoreconnect.apple.com';
 // Versions Apple still lets us edit; anything else is live or in review.
-// Age rating: the questions answered yes or no (an unanswered one reads null,
-// so its type can't be told from its value); every other question is a
-// how-often (NONE, INFREQUENT_OR_MILD, FREQUENT_OR_INTENSE). The overrides
-// and the kids band are settings, not questions about the content.
-const YES_NO = new Set(['advertising', 'ageAssurance', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat',
-  'parentalControls', 'unrestrictedWebAccess', 'userGeneratedContent', 'seventeenPlus']);
+// Age rating: the overrides and the kids band are settings, not questions
+// about the content; the retired ones Apple still reads out but no longer asks.
 const NOT_A_QUESTION = /override|kidsAgeBand|koreaAgeRating|developerAgeRatingInfoUrl/i;
+const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
+// What App Store Connect still needs that this script won't answer for a
+// person: said at the end, and the run ends red.
+const unanswered = [];
 const EDITABLE = new Set(['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']);
 
 // ---- the key and Apple's token (ES256 JWT, 20 minutes) -------------------
@@ -73,7 +73,8 @@ async function api(method, url, body) {
   });
   if (res.status === 204) return null;
   const text = await res.text();
-  const json = text ? JSON.parse(text) : null;
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch { if (res.ok) throw new Error(`${method} ${url} → ${res.status}, not JSON`); }
   if (!res.ok) {
     const why = (json && json.errors || []).map((e) => `${e.title}: ${e.detail}${e.source && e.source.pointer ? ` [${e.source.pointer}]` : ''}`).join('; ') || text.slice(0, 300);
     throw new Error(`${method} ${url} → ${res.status} ${why}`);
@@ -134,30 +135,22 @@ async function main() {
     if (Object.keys(d).length) await change(`app info: ${Object.keys(d).join(', ')}`, () => api('PATCH', `/v1/appInfoLocalizations/${infoLoc.id}`, { data: { type: 'appInfoLocalizations', id: infoLoc.id, attributes: d } }));
   }
 
-  // Age rating: Apple's questions as it asks them today, each answered no or
-  // none except the ones listing.json says yes to. Read the declaration's own
-  // attribute names, so a question Apple adds or renames is answered too.
+  // Age rating: the answers listing.json gives, a person's statement to Apple.
+  // A question Apple asks that the list doesn't answer is never answered here:
+  // the run says which and ends red once the rest is done, so someone reads it
+  // and adds it to listing.json.
   const age = (await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
-  const yes = new Set(L.ageRating.yes);
-  const ageWant = {};
+  const answers = L.ageRating.answers;
+  const ageWant = Object.fromEntries(Object.entries(answers).filter(([k]) => k in age.attributes));
+  for (const k of Object.keys(answers)) if (!(k in age.attributes)) console.log(`age rating: Apple no longer asks "${k}"; take it out of listing.json`);
   for (const [k, v] of Object.entries(age.attributes)) {
-    if (NOT_A_QUESTION.test(k)) continue;
-    if (typeof v === 'boolean' || YES_NO.has(k)) ageWant[k] = yes.has(k);
-    else if (typeof v === 'string' || v === null) ageWant[k] = yes.has(k) ? 'INFREQUENT_OR_MILD' : 'NONE';
+    if (k in answers || NOT_A_QUESTION.test(k) || RETIRED.has(k)) continue;
+    if (v === null) unanswered.push(`age-rating question "${k}"`);
   }
-  for (const k of yes) if (!(k in age.attributes)) throw new Error(`Apple's age-rating questions have no "${k}" any more: update listing.json ageRating.yes`);
   const ageD = differing(age.attributes, ageWant);
   // The declaration still reads out questions Apple has retired, and a PATCH
   // naming one is refused, pointing at it: drop each one it names and resend.
-  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).length} answers (yes: ${[...yes].join(', ')})`, async () => {
-    for (let tries = 0; ; tries++) {
-      try { return await api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }); } catch (e) {
-        const named = [...e.message.matchAll(/\/data\/attributes\/(\w+)/g)].map((m) => m[1]).filter((k) => k in ageD && !yes.has(k));
-        if (!named.length || tries > 10) throw e;
-        for (const k of named) { console.log(`age rating: Apple no longer takes "${k}"; left out`); delete ageD[k]; }
-      }
-    }
-  });
+  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }));
 
   // The version: 1.<web build>, as testflight.sh numbers builds.
   const web = readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<meta name="fn-build" content="v(\d+)">/);
@@ -220,6 +213,10 @@ async function main() {
 
   console.log(changes.length ? `${changes.length} ${WRITE ? 'changed' : 'to change (run with --write)'}.` : 'Nothing to change: App Store Connect matches listing.json.');
   console.log('Not done here, by design: the App Privacy answers (typed in once, listing.json "privacy") and Submit for Review (Kevin\'s press).');
+  if (unanswered.length) {
+    console.error(`push-listing: Apple asks what listing.json doesn't answer: ${unanswered.join('; ')}. A person answers it there, then run again.`);
+    process.exitCode = 1;
+  }
 }
 
 // Screenshots: the set for listing.json's display type holds exactly the
@@ -255,6 +252,19 @@ async function screenshots(loc) {
       ids.push(shot.id);
     }
     await api('PATCH', `/v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map((id) => ({ type: 'appScreenshots', id })) });
+    // Apple checks each upload after it lands: wait for its word, and say
+    // what it refused (a run that left a refused shot is not done).
+    const until = Date.now() + 5 * 60 * 1000;
+    for (const id of ids) {
+      for (;;) {
+        const s = (await get(`/v1/appScreenshots/${id}`)).data.attributes;
+        const d = s.assetDeliveryState || {};
+        if (d.state === 'COMPLETE') break;
+        if (d.state === 'FAILED') throw new Error(`Apple refused screenshot ${s.fileName}: ${(d.errors || []).map((e) => e.description || e.code).join('; ')}`);
+        if (Date.now() > until) throw new Error(`screenshot ${s.fileName}: Apple still ${d.state} after 5 minutes`);
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
   });
 }
 
@@ -267,9 +277,11 @@ async function price(app) {
     const prices = await getAll(`/v1/appPriceSchedules/${schedule.id}/manualPrices?include=appPricePoint`).catch(() => []);
     if (prices.length) return; // already priced; this script never changes a price once set
   }
-  const points = await getAll(`/v1/apps/${app.id}/appPricePoints?filter[territory]=USA`);
+  const points = await getAll(`/v1/apps/${app.id}/appPricePoints?filter[territory]=USA&limit=200`);
   const free = points.find((p) => Number(p.attributes.customerPrice) === 0);
   if (!free) throw new Error('no free price point for the US');
+  // '${free}' is Apple's own syntax for a resource made in the same request
+  // (a local id the `included` block defines), not a template string.
   await change('price: free', () => api('POST', '/v1/appPriceSchedules', {
     data: { type: 'appPriceSchedules', relationships: {
       app: { data: { type: 'apps', id: app.id } },

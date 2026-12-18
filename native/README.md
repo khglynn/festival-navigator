@@ -22,7 +22,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its App plugin (8.1.2, the plugin line for Capacitor 8; plugins number their own releases), pinned exactly too. Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with five hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, and the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file). |
+| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
 
 ## How the app differs from the web, and where each difference lives
 
@@ -75,7 +75,7 @@ xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
 The tests for all of this run with the rest of the suite (`npm test`):
 `tests/native-shell.test.mjs`, `tests/native-bundle.test.mjs`,
 `tests/native-server.test.mjs`, `tests/native-host.test.mjs`,
-`tests/native-links.test.mjs`.
+`tests/native-links.test.mjs`, `tests/native-store.test.mjs`.
 
 ## Crew links
 
@@ -140,7 +140,7 @@ the version Apple reviews. So to change what the store shows, change
 TestFlight workflow. By hand, with the key:
 
 ```sh
-node native/store/screenshots.mjs          # draws store/screenshots/*.png (not checked in)
+node native/store/screenshots.mjs          # draws store/screenshots/*.jpg (not checked in)
 ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs           # says what it would change
 ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs --write   # changes it
 ```

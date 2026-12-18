@@ -42,7 +42,7 @@ test('the listing\'s links are pages the site serves (cleanUrls: /privacy is pri
 });
 
 test('the screenshots listed are the ones screenshots.mjs draws, in its order', () => {
-  const drawn = [...read('native/store/screenshots.mjs').matchAll(/name: '(\d+-[a-z]+)'/g)].map((m) => `${m[1]}.png`);
+  const drawn = [...read('native/store/screenshots.mjs').matchAll(/name: '(\d+-[a-z]+)'/g)].map((m) => `${m[1]}.jpg`);
   assert.deepEqual(L.screenshots.files, drawn);
 });
 

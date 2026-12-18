@@ -77,11 +77,10 @@ async function phone({ fid = FID, at = AT } = {}) {
     localStorage.setItem('fn_crews_v3', JSON.stringify([{ token: t, name: 'Portola crew' }]));
     localStorage.setItem(`fn_me_v3_${t}`, 'Gus');
     localStorage.setItem(`fn_crew_fest_v3_${t}`, fid);
-    localStorage.setItem('fn_coach_v1', '1');
     localStorage.setItem('fn_welcome_v1', '1');
     localStorage.setItem('fn_welcome_joined_v1', '1');
-    localStorage.setItem('fn_errlog_off_v1', '1');
     localStorage.setItem('fn_tap_news_v1', '1');
+    localStorage.setItem('fn_settings_v1', JSON.stringify({ crashReports: false })); // errlog.js SETTINGS_KEY
   }, [token, fid]);
   const page = await ctx.newPage();
   await page.clock.setFixedTime(at);
@@ -155,8 +154,9 @@ for (const s of SHOTS) {
     await img.decode();
     await document.fonts.ready;
   }, { title: s.title, sub: s.sub, src: `data:image/png;base64,${png.toString('base64')}` });
-  const file = path.join(OUT, `${s.name}.png`);
-  await frame.screenshot({ path: file });
+  // JPEG: no alpha channel for App Store Connect to refuse.
+  const file = path.join(OUT, `${s.name}.jpg`);
+  await frame.screenshot({ path: file, type: 'jpeg', quality: 92 });
   made.push(file);
 }
 

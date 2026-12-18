@@ -17,17 +17,40 @@
   "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
   "price": "free",
   "ageRating": {
-    "note": "Every question answered no or none, except these two: crews share notes (messaging between people who hold one private link) and members write them (user-generated content). push-listing.mjs reads the questions Apple asks today and answers each that way, so a renamed or new question is answered too, as none.",
-    "yes": ["messagingAndChat", "userGeneratedContent"]
+    "note": "Apple's questions (App Store Connect API, ageRatingDeclarations), each answered here by a person. Two yeses: crews share notes (messaging between people who hold one private link) and members write them (user-generated content). push-listing.mjs sends these and stops on any question Apple asks that this list doesn't answer, so a new question is read before it is answered.",
+    "answers": {
+      "advertising": false,
+      "ageAssurance": false,
+      "gambling": false,
+      "healthOrWellnessTopics": false,
+      "lootBox": false,
+      "messagingAndChat": true,
+      "parentalControls": false,
+      "unrestrictedWebAccess": false,
+      "userGeneratedContent": true,
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "gunsOrOtherWeapons": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE"
+    }
   },
   "review": {
     "demoAccountRequired": false,
-    "notes": "No sign-in is needed, and there is nothing to buy.\n\nTo try it: open the app, choose a festival and type any name; you are on its schedule. Festivals from 2026 (Portola, ACL, Electric Forest) show full stage-by-stage schedules; 2027 festivals show their lineups until set times are published. Tap a set, then + to pick it. Settings > Share invite makes a crew link; opening that link on a second device joins the same crew, and its picks and notes appear on both.\n\nNotes are seen only by the small group holding that crew's private link. There is no public feed, no search for people and no way to find strangers: a crew is friends who sent each other the link. Anyone can leave a crew (Settings > Forget this crew on this device) and delete their own notes, and the support page (fest.kevinhg.com/support) reaches the developer.\n\nThe app ships its own code and every festival's schedule, so it works fully offline (try it in Airplane Mode). It talks to fest.kevinhg.com only to sync a crew's shared picks and notes."
+    "notes": "No sign-in is needed, and there is nothing to buy.\n\nTo try it: open the app, choose a festival and type any name; you are on its schedule. For a full stage-by-stage schedule, open \"Past festivals\" on the start screen and choose Portola 2026 (ACL and Electric Forest 2026 have one too); 2027 festivals show their lineups until set times are published. Tap a set, then + to pick it. Settings > Share invite makes a crew link; opening that link on a second device joins the same crew, and its picks and notes appear on both.\n\nNotes are seen only by the small group holding that crew's private link. There is no public feed, no search for people and no way to find strangers: a crew is friends who sent each other the link. Anyone can leave a crew (Settings > Forget this crew on this device) and delete their own notes, and Settings links the privacy policy and the support page (fest.kevinhg.com/support), which reaches the developer.\n\nThe app ships its own code and every festival's schedule, so it works fully offline (try it in Airplane Mode). It talks to fest.kevinhg.com only to sync a crew's shared picks and notes."
   },
   "screenshots": {
     "note": "Made by native/store/screenshots.mjs (the 6.9-inch iPhone size, 1320 x 2868; App Store Connect scales it for smaller iPhones). The app is iPhone-only, so no iPad set.",
     "displayType": "APP_IPHONE_67",
-    "files": ["1-board.png", "2-notes.png", "3-plan.png", "4-city.png"]
+    "files": ["1-board.jpg", "2-notes.jpg", "3-plan.jpg", "4-city.jpg"]
   },
   "privacy": {
     "note": "Typed into App Store Connect, App Privacy (no API). From the code: crew docs (api/crew.js), crash reports and usage (js/errlog.js), the schedule photo (api/import-schedule.js). Tracking: none of it.",
