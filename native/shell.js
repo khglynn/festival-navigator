@@ -53,6 +53,12 @@
   // dropped on the floor; the app reads the festival from the hash anyway.
   var LINK_PATH_RE = /^\/(?:f\/.+)?$/;
   var LINK_HASH_MAX = 2048;
+  // A person token or the Spotify flag anywhere the page would find one. This
+  // is the page's own reading (js/crew.js personFromHash, `[#&]p=`; js/v3/
+  // app.js, `[#&]sp=`), not a split on `&`: a fragment can hold a second `#`,
+  // so `#g=…&me=x#p=<token>` has no `p` part when split, yet the page reads
+  // the person token straight out of it.
+  var PERSON_OR_HOP_RE = /[#&](?:p|sp)=/;
 
   function make(env) {
     var loc = env.location;
@@ -248,11 +254,7 @@
       if (!LINK_PATH_RE.test(u.pathname)) return null;
       var hash = u.hash;
       if (!hash || hash.length > LINK_HASH_MAX || hash.indexOf('#g=') !== 0) return null;
-      var parts = hash.slice(1).split('&');
-      for (var i = 0; i < parts.length; i++) {
-        var key = parts[i].split('=')[0];
-        if (key === 'p' || key === 'sp') return null;
-      }
+      if (PERSON_OR_HOP_RE.test(hash)) return null;
       return hash;
     }
 

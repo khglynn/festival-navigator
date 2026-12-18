@@ -105,6 +105,12 @@ test('a link carrying a person token, and Spotify’s hop, stay in the browser',
     `https://fest.kevinhg.com/#g=${TOKEN}&f=portola-2026&p=${PERSON}`,
     `https://fest.kevinhg.com/#p=${PERSON}`, // the me link (js/crew.js meLink)
     `https://fest.kevinhg.com/#p=${PERSON}&g=${TOKEN}`,
+    // A second # inside the hash: split on & it has no p part, but the page
+    // reads the person token (js/crew.js personFromHash) and the hop flag
+    // straight out of it.
+    `https://fest.kevinhg.com/#g=${TOKEN}&me=Drew#p=${PERSON}`,
+    `https://fest.kevinhg.com/f/portola-2026#g=${TOKEN}#p=${PERSON}`,
+    `https://fest.kevinhg.com/#g=${TOKEN}&f=portola-2026#sp=1`,
   ];
   for (const link of browserOnly) {
     assert.equal(opensApp(link), false, `${link} stays in the browser`);

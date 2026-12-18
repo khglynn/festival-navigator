@@ -15,6 +15,11 @@
             "comment": "The Spotify sign-in hop and return stay in the browser: Spotify is not in the app yet"
           },
           {
+            "#": "*#*",
+            "exclude": true,
+            "comment": "A hash holding a second # stays in the browser: no link the site makes has one, and the page reads #p= anywhere in the hash"
+          },
+          {
             "/": "/",
             "#": "g=?*",
             "comment": "A crew link: /#g=<crew token>"
