@@ -58,7 +58,9 @@ export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 // is exactly what it always was. The image goes before the prompt (Google's
 // own advice for one image and a question), and a schema cannot ride with
 // grounding (see below), so no caller asks for both.
-export async function callGemini(promptText, { grounded = false, image = null, schema = null } = {}) {
+// `model` is the desk's (scripts/festival-asks.mjs, 2026-12-17): its second
+// look asks a stronger model than the app's. The app's callers never set it.
+export async function callGemini(promptText, { grounded = false, image = null, schema = null, model = GEMINI_MODEL } = {}) {
   const KEY = process.env.GEMINI_API_KEY;
   if (!KEY) return { error: 'API key not configured', status: 500 };
   const parts = [{ text: promptText }];
@@ -69,13 +71,14 @@ export async function callGemini(promptText, { grounded = false, image = null, s
   // be combined with responseMimeType JSON — grounded callers parse JSON out
   // of the text themselves and validate hard.
   //
-  // RATE LIMITS (Ray's field note, 2026-07-24): grounding works on the free
-  // tier, but grounded calls trip its limits first — a burst can answer 429
-  // "check your plan and billing details", which reads as a billing wall and
-  // is not one. The endpoint's own 5/hour rate limit spaces real users out.
+  // Grounding is paid-tier only on every Gemini 3 and newer model
+  // (aistudio.google.com/docs/pricing, read 2026-12-17: "Not available" on
+  // the free tier), so a key that gets grounded answers is a billed one, and
+  // the app's calls go through the dollar meter in gemini-spend.mjs. A 429 is a rate or quota
+  // limit (Ray's field note, 2026-07-24, from when grounding was free).
   if (grounded) body.tools = [{ google_search: {} }];
   const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${KEY}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -90,11 +93,11 @@ export async function callGemini(promptText, { grounded = false, image = null, s
     try {
       const j = await r.json();
       const st = j?.error?.status;
-      if (r.status === 404) detail = ' — model unavailable to this key; update GEMINI_MODEL';
+      if (r.status === 404) detail = ` — model ${model} unavailable to this key; update GEMINI_MODEL (DESK_GEMINI_MODEL for the desk's)`;
       else if (r.status === 429) detail = ' — quota exceeded; grounded calls trip free-tier limits first';
       else if (st) detail = ' — ' + st;
     } catch { /* non-JSON body */ }
-    return { error: 'Gemini request failed: ' + r.status + detail, status: 502 };
+    return { error: 'Gemini request failed: ' + r.status + detail, status: 502, upstream: r.status };
   }
   const data = await r.json();
   const cand = data?.candidates?.[0];
@@ -111,5 +114,10 @@ export async function callGemini(promptText, { grounded = false, image = null, s
     ...chunks.map((c) => c?.web?.uri || c?.sourceId?.web?.uri),
     ...cites.map((c) => c?.uri),
   ].filter(Boolean).slice(0, 12);
-  return { text, sources };
+  // What the answer cost (api/_lib/gemini-spend.mjs prices it): Google's
+  // token counts, the model that actually served it (an alias names its
+  // release here), and how many searches grounding ran.
+  const usage = data?.usageMetadata || null;
+  const searches = (cand?.groundingMetadata?.webSearchQueries || []).length;
+  return { text, sources, usage, model: data?.modelVersion || model, searches };
 }

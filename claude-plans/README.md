@@ -36,6 +36,8 @@ code, tests or AGENTS.md cite stay at this level; finished arcs move to
   seasons, the 2027 festival list with lineup drop dates, the three upkeep
   loops, and making a festival a data change instead of a release. Building
   since Kevin's Go (2026-11-29); the Austin seasons are PR #108.
+- `2026-12-16-add-yours/`: people add a missing festival (and later a
+  voting-guide city) one way for both apps; a look waiting on his Go.
 
 ## The 2026 season
 

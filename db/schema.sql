@@ -71,6 +71,54 @@ CREATE TABLE IF NOT EXISTS custom_festivals (
   PRIMARY KEY (token, fest_id)
 );
 
+-- Add yours (2026-12-16, claude-plans/2026-12-16-add-yours/README.md; the SQL
+-- that writes these is api/_lib/add-asks.mjs). A festival a crew saved "for
+-- everyone": the festival alone, never the crew or the person, for Gabby's
+-- desk on the Air to check again and add to data/festivals through a PR.
+-- status: new until the desk settles it, then published or refused; tries
+-- counts the desk's looks that couldn't finish (a lookup that failed), so a
+-- festival it can't settle stops costing a lookup after a few.
+CREATE TABLE IF NOT EXISTS festival_asks (
+  fest_id TEXT PRIMARY KEY CHECK (fest_id ~ '^[a-z0-9-]{1,64}$'),
+  doc JSONB NOT NULL,
+  source_urls JSONB,
+  model TEXT,
+  asks INTEGER NOT NULL DEFAULT 1,
+  tries INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'published', 'refused')),
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- How many lookups a crew made today (crew:, keyed by a hash of its token,
+-- never the token); how many copies for everyone were kept today
+-- (share-day) and by each crew this month (share:, the same hash); and what
+-- the app spent on Gemini this month (spend-*: dollars in millionths, calls,
+-- searches, and whether the $20 and $50 messages went out). Limits and why:
+-- api/_lib/add-asks.mjs and api/_lib/gemini-spend.mjs.
+CREATE TABLE IF NOT EXISTS ask_counts (
+  bucket DATE NOT NULL,
+  key TEXT NOT NULL CONSTRAINT ask_counts_key_check
+    CHECK (key ~ '^(app-day|app-month|desk-month|share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$'),
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (bucket, key)
+);
+-- The keys changed after the table was made (2026-12-17: the desk's share:,
+-- then dollars in place of the app's and desk's call counts), so the CHECK is
+-- re-applied for a table made with an older one. Drop-then-add in one block,
+-- safely re-runnable (the persons_pid_mig pattern above). It only ever
+-- widens: app-day, app-month and desk-month are retired (no code writes
+-- them) but still allowed, so this file can go to the live database before
+-- the code that needs spend-* is deployed, without refusing the code still
+-- running. Narrowing them out is a later release's (review by 2027-02-01,
+-- once the 40-day prune has let their rows go).
+DO $ask_counts_key_mig$ BEGIN
+  ALTER TABLE ask_counts DROP CONSTRAINT IF EXISTS ask_counts_key_check;
+  ALTER TABLE ask_counts ADD CONSTRAINT ask_counts_key_check
+    CHECK (key ~ '^(app-day|app-month|desk-month|share-day|spend-(usd|calls|searches|warned|stopped)|(crew|share):[0-9a-f]{32})$');
+END $ask_counts_key_mig$;
+
 -- Spotify allowlist requests (the recordOS-style Slack flow, api/access.js).
 -- Two separate gates by design: this table only drives in-app UI state; the
 -- REAL gate is the owner pasting the email into the Spotify dev dashboard.

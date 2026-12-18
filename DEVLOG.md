@@ -2,6 +2,96 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-17 — v127: Gemini in dollars, a $20 heads-up and a $50 stop
+
+- **Why.** Kevin, on #128's "20 second looks a month": "I think we need to
+  think in dollar amounts ... notify me if Festival Navigator has spent more
+  than $20 and cap it at ... $50 a month." Counts meant nothing to him.
+- **What.** `api/_lib/gemini-spend.mjs` is the one door for a paid Gemini
+  call (the lookup, its cut-off retry, the schedule read, the desk's second
+  look). Each answer is priced from its own `usageMetadata` at the pricing
+  page's rates (read 2026-12-17; Flash doubles on 2027-01-01, and the table
+  says so), searches past the month's free 5,000 included, and added to
+  `ask_counts` as `spend-usd` (millionths of a dollar). Past $20 one Slack
+  heads-up through the app's existing hook (the Spotify requests'); at $50
+  every paid call is refused until the 1st, and one more message. The desk
+  stops at $20, since its looks can wait a month and a crew's can't.
+- **Cut.** The app's 30-a-day and 120-a-month lookup counts, the desk's
+  20-a-month calls, `spendDesk`/`refundDesk` (a refused call bills nothing,
+  so the meter never counts it: no refund needed), the cut-off retry's
+  separate count. Kept: three lookups per crew a day, three shared copies per
+  crew a month, 30 shared copies a day (fairness, not money). The CHECK
+  only widens (the retired keys stay allowed), so `db/schema.sql` can go
+  to the live database before the deploy; narrowing is a later release's.
+- **Priced only from listed models.** The answer's `modelVersion` is matched
+  to the page's exact models; anything else (a new release behind the
+  alias) is priced at the dearest row and named in the log, so the meter
+  never runs low.
+- **The phone's import** says "Reading is off until the 1st", with no
+  retry, when the server answers 429 with `stopped` (stamped v127).
+- **Read it:** `node scripts/gemini-spend.mjs` (this month and last); the
+  desk's report carries the same line. The months' spend rows are never
+  pruned.
+
+## 2026-12-17 — v126: add yours, the desk's half
+
+- **What.** `scripts/festival-asks.mjs check` looks a crew's festival up
+  again on its own with a stronger model, adds it for everyone with
+  add-festival when the two agree, refuses it with the reason when they
+  don't; `settle` marks it published once Gabby's job has opened the PR.
+  Written on branch `gabby/fest-add-desk` before #127's last round and
+  replayed onto main after its merge.
+- **The #127 review's finding 4, closed.** Each copy for everyone costs a
+  second look, and the app took 30 a day (about 900 a month) with no
+  per-crew limit. Now the desk spends at most 20 Gemini calls a month
+  (`desk-month`, about $4 at worst on `gemini-4-neon`), and a crew sends
+  at most three festivals for everyone a month (`share:<hash>`), so one
+  crew can't fill the month. Both are keys in `ask_counts`, whose CHECK
+  `db/schema.sql` now widens in a re-runnable block.
+- **Failures sorted by whose they are.** Research says which kind it hit:
+  a festival it can't find is refused at once (no three paid retries); an
+  unusable answer counts a try; Gemini failing or the month spent ends
+  the run with nothing counted against the festival. A key that can't
+  reach the desk's model falls back to the app's.
+- **The app's line** for a copy that couldn't go out now says "this time",
+  not "today", since the crew's cap is a month.
+- **What goes public is what was checked** (the gate's second round). A
+  crew's copy rarely has a first day, so its dates were never compared and
+  went out beside the second look's first day; now the months its dates
+  name must agree, and the list takes the second look's dates, place, time
+  zone and watch page, with none of the crew's subtitle, links or notes.
+  Acts match the way a schedule matches a lineup (`nameKey` in
+  `api/_lib/festival-research.mjs`), so "Tiesto" never joins "Tiësto" as a
+  second pick key. The first crew's waiting copy stands; one odd answer is
+  held with a try instead of losing the run's report; the desk asks for the
+  lineup alone; a 404 on its model hands the call back.
+- **Third round (Codex):** choosing between the crew's date text and the
+  second look's let a wrong one through twice, so that choice is gone: the
+  printed dates must name the checked first day (`datesFor`), or are written
+  from it ("Starts May 21, 2027"). A network or database outage ends the run
+  with no try counted, like a Gemini failure, and a festival refused on its
+  last try is reported refused.
+
+## 2026-12-16 — v125: add yours, the app's part (#127)
+
+- **What.** Kevin's Go on "add yours" (`claude-plans/2026-12-16-add-yours/`):
+  the add's preview has "Add it for everyone", ticked, and the save keeps a
+  copy of the festival alone (`festival_asks`, no crew or person) for
+  Gabby's desk to check again and add to the list. "Already here" answers a
+  name the list has, before a lookup is spent and again on what the lookup
+  found (`js/festival-match.mjs`). Lookups are counted in the database
+  (`ask_counts`, `api/_lib/add-asks.mjs`): three per crew a day, 30 Gemini
+  calls a day and 120 a month for the app, 30 shared copies a day.
+- **Why the database.** The old limit lived in each server instance's
+  memory and started over whenever one started, so it bounded nothing.
+- **Order-proof.** Until `db/schema.sql` reaches the live database
+  (Postgres answers 42P01), the add runs as it did: nothing shared, the
+  in-memory limit only. The two tables wait for Kevin's tap at merge.
+- **Review round 1** (the gate's dry run) found a copy of a listed festival
+  could still be shared after a retried save, shares spent no lookup, and a
+  cut-off answer's second call went uncounted; all three are closed and
+  tested.
+
 ## 2026-12-16 — v124: NOW's pulse waits for the glide to land (#125)
 
 - **What.** NOW pulsed its cards on `scrollend` or after a fixed 750 ms,

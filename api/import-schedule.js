@@ -17,11 +17,15 @@
 // they reached the wall), so the check costs them nothing. It rides a HEADER,
 // never the query: platform logs keep URLs (the person token's rule).
 //
+// Its Gemini call goes through the app's dollar meter (_lib/gemini-spend.mjs).
+//
 // Status codes the phone reads: 400 not an image (or no body), 401 no crew
-// we know, 403 cross-site, 405, 413 too big, 429 slow down, 502 the model
-// failed or read nothing usable, 500 unconfigured.
+// we know, 403 cross-site, 405, 413 too big, 429 slow down (or the month's
+// Gemini money is spent, said in words), 502 the model failed or read
+// nothing usable, 500 unconfigured.
 import { neon } from '@neondatabase/serverless';
-import { rateLimited, crossSite, callGemini } from './_lib/guard.mjs';
+import { rateLimited, crossSite } from './_lib/guard.mjs';
+import { meteredGemini } from './_lib/gemini-spend.mjs';
 import { TOKEN_RE } from './_lib/crew-shared.mjs';
 
 // Vercel refuses a request body over 4.5 MB before this code runs. The phone
@@ -118,15 +122,21 @@ export function shapeRead(parsed) {
   return { festival: clean(parsed.festival, 80), day: clean(parsed.day, 60), items };
 }
 
-async function crewExistsInStore(token) {
+function storeQuery() {
   if (!process.env.DATABASE_URL) throw Object.assign(new Error('Store not configured'), { status: 500 });
   const sql = neon(process.env.DATABASE_URL);
-  const rows = await sql`SELECT 1 FROM crews WHERE token = ${token}`;
+  return (text, params) => sql.query(text, params);
+}
+
+async function crewExistsInStore(token) {
+  const rows = await storeQuery()('SELECT 1 FROM crews WHERE token = $1', [token]);
   return rows.length > 0;
 }
 
-async function readWithGemini(image) {
-  const result = await callGemini(READ_PROMPT, { image, schema: READ_SCHEMA });
+// `query` is the store the dollar meter counts in; the suite hands one in.
+export async function readWithGemini(image, query = storeQuery()) {
+  const result = await meteredGemini(query, READ_PROMPT, { image, schema: READ_SCHEMA });
+  if (result.stopped) return { status: 429, error: result.error, stopped: true };
   if (result.error) return { status: result.status === 500 ? 500 : 502, error: result.status === 500 ? result.error : 'Couldn’t read the image just now — try again' };
   let parsed = null;
   try { parsed = JSON.parse(result.text); } catch { /* not JSON: below */ }
@@ -157,7 +167,7 @@ export function makeImportHandler({ crewExists = crewExistsInStore, readImage = 
     try {
       if (!(await crewExists(token))) return res.status(401).json({ error: 'Open your crew’s link first' });
       const out = await readImage(image);
-      if (out.error) return res.status(out.status).json({ error: out.error });
+      if (out.error) return res.status(out.status).json({ error: out.error, ...(out.stopped ? { stopped: true } : {}) });
       return res.status(200).json(out.read);
     } catch (error) {
       // The message only — an error from a request can carry its body, and

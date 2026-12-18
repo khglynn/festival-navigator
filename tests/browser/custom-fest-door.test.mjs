@@ -27,7 +27,9 @@ const custom = (id, name) => ({
   artists: [{ name: 'Restricted', day: 'Saturday' }, { name: 'Hannah Laing', day: 'Friday' }],
 });
 
-async function wallPhone({ saved = [], research = null, readFailsAfterSave = false } = {}) {
+// shareKept: what the server says when a save asked for everyone (false is a
+// full day, or the tables not on the database yet).
+async function wallPhone({ saved = [], research = null, readFailsAfterSave = false, shareKept = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
   await ctx.addInitScript(([t, f]) => {
     navigator.serviceWorker.register = () => Promise.resolve({ update: () => Promise.resolve() });
@@ -38,6 +40,7 @@ async function wallPhone({ saved = [], research = null, readFailsAfterSave = fal
   }, [TOKEN, FID]);
   const doc = { v: 4, meta: { name: 'Door Crew', inviteFestId: FID }, spotify: {}, affinity: {}, people: { Kevin: { colorIndex: 0 } }, festivals: { [FID]: { selections: {} } } };
   const stored = [...saved];
+  const posts = []; // every POST body the add sent, in order
   let savedOnce = false;
   await ctx.route('**/api/crew**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(doc) }));
   await ctx.route('**/api/person**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -48,7 +51,8 @@ async function wallPhone({ saved = [], research = null, readFailsAfterSave = fal
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ festivals: stored }) });
     }
     const body = JSON.parse(req.postData() || '{}');
-    if (body.confirm) { stored.push(body.festival); savedOnce = true; return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ saved: true, id: body.festival.id }) }); }
+    posts.push(body);
+    if (body.confirm) { stored.push(body.festival); savedOnce = true; return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ saved: true, id: body.festival.id, shared: body.share === true && shareKept }) }); }
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ candidate: research, warnings: [], sources: [], gridNote: null, added: [] }) });
   });
   const page = await ctx.newPage();
@@ -57,7 +61,7 @@ async function wallPhone({ saved = [], research = null, readFailsAfterSave = fal
   await page.waitForSelector('#screen-app', { state: 'visible', timeout: 10000 });
   await page.waitForSelector('#wall-root .card', { timeout: 10000 });
   await motionDone(page);
-  return { ctx, page };
+  return { ctx, page, posts };
 }
 
 async function openSettings(page) {
@@ -113,5 +117,87 @@ test('a save whose follow-up read fails still lands on the festival it saved (v1
       const cur = document.querySelector('#settings-main .settings-card.current');
       return cur && /FLAKY FEST/.test(cur.textContent);
     }, null, { timeout: 6000 });
+  } finally { await ctx.close(); }
+});
+
+// Add yours (2026-12-16): a festival saved from the add goes for everyone
+// unless the crew unticks it, and one the list already has is offered before
+// a lookup is spent. Real clicks.
+async function openAdd(page) {
+  await openSettings(page);
+  await page.locator('#settings-main button', { hasText: /Research \+ add it to this board/ }).first().click();
+}
+
+// The save has landed: Settings is back and the festival on top is the one
+// just saved. Settings' current card is on the page all along (the add only
+// hides it), so the wait names the saved festival: Portola's card passes
+// nothing. The switch runs after the save's answer, so the POST is recorded
+// by then; the poll proves it rather than trusting the order.
+async function savedAs(page, posts, nameRe) {
+  await page.waitForFunction((src) => {
+    const main = document.getElementById('settings-main');
+    const cur = main && main.querySelector('.settings-card.current');
+    return main && getComputedStyle(main).display !== 'none' && cur && new RegExp(src).test(cur.textContent);
+  }, nameRe.source, { timeout: 6000 });
+  const until = Date.now() + 2000;
+  while (!posts.some((b) => b.confirm) && Date.now() < until) await new Promise((r) => setTimeout(r, 25));
+  const saved = posts.find((b) => b.confirm);
+  assert.ok(saved, 'the save was sent');
+  return saved;
+}
+
+const NOT_SHARED = /Saved for your crew — it couldn’t go out for everyone this time/;
+
+test('the save says share by default, an untick keeps it to the crew, and a share the server could not keep says so', { skip }, async () => {
+  for (const [variant, untick, shareKept] of [['a', false, true], ['b', true, true], ['c', false, false]]) {
+    const { ctx, page, posts } = await wallPhone({ research: custom(`share-fest-${variant}-2026`, 'Share Fest'), shareKept });
+    try {
+      await openAdd(page);
+      await page.fill('#settings-subview input[aria-label="Festival name"]', 'Share Fest 2026');
+      await page.locator('#settings-subview button', { hasText: /^Research$/ }).click();
+      const row = page.locator('#settings-subview label', { hasText: /Add it for everyone/ });
+      await row.waitFor({ state: 'visible' });
+      assert.equal(await row.locator('input[type="checkbox"]').isChecked(), true, 'ticked to start');
+      if (untick) await row.click();
+      await page.locator('#settings-subview button', { hasText: /Looks right/ }).click();
+      const saved = await savedAs(page, posts, /SHARE FEST/);
+      assert.equal(saved.share, !untick);
+      // Only a share that was asked for and not kept speaks; the toast is
+      // written before the switch, so it is on the page by now.
+      assert.equal(NOT_SHARED.test(await page.locator('#toast-root').textContent()), variant === 'c', `variant ${variant}`);
+    } finally { await ctx.close(); }
+  }
+});
+
+test('a festival the list has is "Already here" before any lookup, and Look it up anyway still looks', { skip }, async () => {
+  const { ctx, page, posts } = await wallPhone({ research: custom('forrest-fest-2027', 'Forrest Fest') });
+  try {
+    await openAdd(page);
+    await page.fill('#settings-subview input[aria-label="Festival name"]', 'electric forrest');
+    await page.locator('#settings-subview button', { hasText: /^Research$/ }).click();
+    const card = page.locator('#settings-subview .settings-card', { hasText: /Already here/ });
+    await card.waitFor({ state: 'visible' });
+    assert.match(await card.textContent(), /Electric Forest '27 is on the list/);
+    assert.equal(posts.length, 0, 'no lookup spent');
+    await card.locator('button', { hasText: /Look it up anyway/ }).click();
+    await page.locator('#settings-subview button', { hasText: /Looks right/ }).waitFor({ state: 'visible' });
+    assert.equal(posts.length, 1, 'one lookup, on purpose');
+  } finally { await ctx.close(); }
+});
+
+test('a lookup that finds a festival the list has offers it instead of a copy', { skip }, async () => {
+  const { ctx, page, posts } = await wallPhone({ research: { ...custom('electric-forest-2027', 'Electric Forest'), year: "'27" } });
+  try {
+    await openAdd(page);
+    await page.fill('#settings-subview input[aria-label="Festival name"]', 'that michigan forest one');
+    await page.locator('#settings-subview button', { hasText: /^Research$/ }).click();
+    const card = page.locator('#settings-subview .settings-card', { hasText: /Already here/ });
+    await card.waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#settings-subview button', { hasText: /Looks right/ }).count(), 0);
+    await card.locator('button', { hasText: /Show what it found/ }).click();
+    await page.locator('#settings-subview button', { hasText: /Looks right/ }).click();
+    const saved = await savedAs(page, posts, /ELECTRIC FOREST/);
+    assert.equal(saved.festival.id, 'electric-forest-2027-crew', 'kept as the crew\'s own copy');
+    assert.equal(saved.share, false, 'and never sent for everyone: the list already has it');
   } finally { await ctx.close(); }
 });
