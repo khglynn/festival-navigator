@@ -78,10 +78,13 @@ workflows that run them: `native/README.md`).
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there. Proven only once a
   TestFlight build is on a phone (`native/README.md`, "Crew links").
+- **Set alerts** (built 2026-12-18, v128): Settings › Alerts before your
+  sets, Off · Musts · All my picks, 15 minutes before each start, on the
+  phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
+  on a phone: the Simulator run builds it, nothing there fires an alert.
 - **Not in the app yet**, each a part of its own, in this order: updates
-  without a new build, Spotify sign-in, the person token in the Keychain. Then the
-  native pieces: an alert before a picked set, and the widget he is "not
-  convinced about" (2026-09-29).
+  without a new build, Spotify sign-in, the person token in the Keychain,
+  and the widget he is "not convinced about" (2026-09-29).
 
 ## Open with Kevin
 

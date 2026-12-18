@@ -12,9 +12,10 @@ import { BOARD, hslOf, strokeOf } from './palette.js';
 import { colorIndexOf, meterChip, crewMark, showToast } from './wall.js';
 import { meterOf, whoCorner } from './aura.js';
 import { festPlaceLine } from './card-facts.js'; // the fest's place line, shared with the wall header
-import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track } from '../errlog.js';
+import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track, hostKind } from '../errlog.js';
 import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, openDayImage, gearIcon, lineGlyph, appendPairs } from './tools.js';
 import { router } from './router.js';
+import { alertsHere, alertLevel, alertsLine, chooseAlerts, lastAlerts, refreshAlerts } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { matchFestival } from '../festival-match.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText } from '../util.js';
@@ -24,6 +25,8 @@ import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cance
 // crash reporter reads Off and Stay offline before any other module runs.
 const LS_SETTINGS = SETTINGS_KEY;
 export const SUPPORT_URL = 'https://buymeacoffee.com/kevinhg'; // Kevin's page (also list-maker's), 2026-09-02
+export const PRIVACY_URL = 'https://fest.kevinhg.com/privacy'; // privacy.html, the policy the App Store listing names
+export const HELP_URL = 'https://fest.kevinhg.com/support'; // support.html: SUPPORT_URL was already the coffee's name
 
 export function appSettings() { return loadJSON(LS_SETTINGS, {}); }
 // A write that does not land (storage blocked or full) still reaches the crash
@@ -927,6 +930,74 @@ function youSection(ctx, actions) {
   return wrap;
 }
 
+// What the reports switch says goes. The rough location is Vercel's visit
+// count's (errlog.js VISIT_HOSTS), which runs only on the production web
+// hosts, never in the iOS app — so the app's line does not claim it, and the
+// App Store privacy answers are written from the same fact (2026-12-18).
+export function reportsLine(kind) {
+  return kind === 'app'
+    ? 'with your name, phone type and what you tap · never notes or crew links'
+    : 'with your name, phone type, rough location and what you tap · never notes or crew links';
+}
+
+// ---- set alerts (the iOS app only, 2026-12-18) -----------------------------------------
+// One row: Off · Musts · All my picks, 15 minutes before each set starts
+// (js/v3/alerts.js has the rules). Off until the person picks one; iOS asks
+// for permission at that tap, never at launch. A refusal leaves it Off and the
+// second line says where notifications come back on (the Settings app) —
+// here, once, never a prompt anywhere else. This phone's choice alone:
+// appSettings().alerts, never the crew doc.
+const ALERT_CHOICES = [['off', 'Off'], ['musts', 'Musts'], ['picks', 'All my picks']];
+function alertsRow() {
+  const row = el('div', 'flex-direction: column; align-items: stretch; gap: 9px;');
+  row.className = 'list-row';
+  const words = el('div', 'display: flex; flex-direction: column; gap: 2px;');
+  const t = el('div', '', 'Alerts before your sets'); t.className = 'row-title';
+  t.id = 'alerts-title';
+  const sub = el('div', 'line-height: 1.45;', alertsLine(lastAlerts())); sub.className = 'row-sub';
+  sub.setAttribute('aria-live', 'polite');
+  words.append(t, sub);
+  const group = el('div', 'display: flex; gap: 6px; flex-wrap: wrap;');
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-labelledby', 'alerts-title');
+  const buttons = ALERT_CHOICES.map(([level, label]) => {
+    const b = el('button', '', label);
+    b.type = 'button';
+    b.className = 'seg';
+    b.dataset.alerts = level;
+    b.setAttribute('role', 'radio');
+    return b;
+  });
+  const mark = (level) => buttons.forEach((b) => {
+    const on = b.dataset.alerts === level;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  const say = (r) => { sub.textContent = alertsLine(r); if (r) mark(r.level); };
+  mark(alertLevel(appSettings()));
+  let asking = 0;
+  for (const b of buttons) {
+    b.addEventListener('click', async () => {
+      const level = b.dataset.alerts;
+      if (level === alertLevel(appSettings()) && !asking) return;
+      const turn = ++asking;
+      mark(level);
+      if (level !== 'off') sub.textContent = 'Checking with your iPhone…';
+      const r = await chooseAlerts(level, { save: (v) => saveAppSettings({ ...appSettings(), alerts: v }) });
+      // Counted after iOS has answered, with the level that took: a refusal
+      // counts as Off, never as turned on.
+      track('setting', { setting: 'set_alerts', on: r.level !== 'off', level: r.level });
+      if (turn === asking) { asking = 0; say(r); }
+    });
+  }
+  group.append(...buttons);
+  row.append(words, group);
+  // Each time Settings opens: what iOS allows now (the person may have
+  // changed it in the Settings app) and what is coming up.
+  refreshAlerts().then((r) => { if (r && !asking) say(r); }, () => {});
+  return row;
+}
+
 // ---- the settings screen --------------------------------------------------------------
 export function renderSettings(root, ctx, actions) {
   root.textContent = '';
@@ -970,6 +1041,10 @@ export function renderSettings(root, ctx, actions) {
   main.appendChild(microLabel('App'));
   const list = el('div'); list.className = 'settings-list';
   list.appendChild(linkRow('How it works', () => openSub('sub:how')));
+  // Set alerts, in the iOS app only, for someone with picks to be alerted
+  // about: a name in this crew or in any crew on this phone (the alerts read
+  // every one, so a guest view of a friend's crew still shows your own).
+  if (alertsHere() && (ctx.meName || crew.knownCrews().some((c) => c && c.token && crew.me(c.token)))) list.appendChild(alertsRow());
   const s = appSettings();
   list.appendChild(toggleRow('Low power', 'no animation · sync every 5 min', s.lowPower, (on) => {
     track('setting', { setting: 'low_power', on });
@@ -989,7 +1064,7 @@ export function renderSettings(root, ctx, actions) {
   // leaves after that. A build with no report key sends nothing, so it
   // offers nothing to switch.
   if (reportKey()) {
-    list.appendChild(toggleRow('Send crash reports and usage to Kevin', 'with your name, phone type, rough location and what you tap · never notes or crew links', reportsOn(), (on) => {
+    list.appendChild(toggleRow('Send crash reports and usage to Kevin', reportsLine(hostKind()), reportsOn(), (on) => {
       saveAppSettings({ ...appSettings(), crashReports: on });
       if (!on) clearReports();
     }));
@@ -1009,8 +1084,10 @@ export function renderSettings(root, ctx, actions) {
   // offers no day image rather than one saying "no lineup yet".
   if (!isSeason(state.fest())) list.appendChild(linkRow('Day image', () => openSub('sub:day-image')));
   // Which build this phone runs, and the way to a newer one (v90) — beside
-  // Diagnostics, the other row a "still broken?" conversation needs.
-  list.appendChild(updateRow());
+  // Diagnostics, the other row a "still broken?" conversation needs. Not in
+  // the iOS app: its code changes only with a new build from the App Store,
+  // and it has no worker to ask (Diagnostics still names the build).
+  if (hostKind() !== 'app') list.appendChild(updateRow());
   // The crash journal's one door (2026-08-31): a tap copies a shareable dump
   // (build, device, the last 20 recorded errors — never anything private).
   // Exists so "it broke on my phone" can travel as text instead of a video.
@@ -1026,9 +1103,21 @@ export function renderSettings(root, ctx, actions) {
     setTimeout(() => { t.textContent = errCount ? `Diagnostics · ${errCount} recent errors` : 'Diagnostics'; }, 2200);
   });
   list.appendChild(diagRow);
+  // The privacy policy and the support page, everywhere, web and app: Apple
+  // asks that the policy be reachable inside the app (guideline 5.1.1(i)),
+  // and the support page is how anyone reaches Kevin. Crew links claim only
+  // `/` and `/f/…`, so in the app these open in Safari, not back in the app.
+  list.appendChild(externalRow('Privacy', PRIVACY_URL, 'Privacy — opens the privacy policy in a new tab'));
+  list.appendChild(externalRow('Support', HELP_URL, 'Support — opens the support page in a new tab'));
   // The one ask this free app makes, at the foot of its own list (Kevin,
   // 2026-09-02): a coffee, never a paywall, never in the way of a pick.
-  list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
+  // On the website only, for now. The app plan (claude-plans/
+  // 2026-09-29-native-apps-stack.md, "Buy me a coffee") kept the link
+  // unchanged but said to revisit before an App Store listing; the
+  // 2026-12-18 App Store build is that revisit, and it hides the link in the
+  // app until the app is approved: outside the US storefront, a link out to
+  // pay is what App Review refuses under guideline 3.1.1.
+  if (hostKind() !== 'app') list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
   main.appendChild(list);
 
   root.append(sub, main);

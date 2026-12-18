@@ -523,6 +523,24 @@ function routeOf(nightId, slices, size, bar) {
   return items;
 }
 
+// Every place of the whole week, each with its night's date: the same places
+// Our plan seats people at, on the same windows the wall's cards glow on. The
+// set-time alerts read it (js/v3/alerts.js), so an alert says the time the
+// card says. `folded` is the show menu's fold (filters.js loadFolded), read
+// exactly as planOf reads it: every place is still here, and the ones the
+// fold hides (weekend 2 at a two-weekend festival, a hidden room) carry
+// `shown: false`. A cancelled act is not here (it is no place), and a night
+// the file gives no date has `iso: null`.
+export function placesOf(fest, folded = []) {
+  const whole = fest ? weekOf(fest, []) : null;
+  if (!whole) return [];
+  folded = Array.isArray(folded) ? folded : [];
+  const shown = (folded.length ? weekOf(fest, folded) : null) || whole;
+  const out = [];
+  for (const n of weekPlaces(fest, whole, shown).values()) for (const p of n.places) out.push({ ...p, iso: n.iso });
+  return out;
+}
+
 // ---- the plan ------------------------------------------------------------------------
 export function planOf(fest, { picks = {}, members = [], folded = [], people = [] } = {}) {
   picks = picks || {};
