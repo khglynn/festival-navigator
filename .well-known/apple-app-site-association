@@ -1,0 +1,36 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["63P283TPFT.com.kevinhg.festival"],
+        "components": [
+          {
+            "#": "*&p=*",
+            "exclude": true,
+            "comment": "A link carrying a person token (the Spotify hop) stays in the browser: the person token never rides into the app in a URL"
+          },
+          {
+            "#": "*&sp=*",
+            "exclude": true,
+            "comment": "The Spotify sign-in hop and return stay in the browser: Spotify is not in the app yet"
+          },
+          {
+            "#": "*#*",
+            "exclude": true,
+            "comment": "A hash holding a second # stays in the browser: no link the site makes has one, and the page reads #p= anywhere in the hash"
+          },
+          {
+            "/": "/",
+            "#": "g=?*",
+            "comment": "A crew link: /#g=<crew token>"
+          },
+          {
+            "/": "/f/?*",
+            "#": "g=?*",
+            "comment": "A festival's crew link: /f/<festival>#g=<crew token>&f=<festival>"
+          }
+        ]
+      }
+    ]
+  }
+}

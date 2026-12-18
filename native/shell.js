@@ -4,7 +4,7 @@
 // page's <head>, as a classic script, so it is in place before any module
 // asks for anything. It is never loaded on the web.
 //
-// Three jobs, and nothing else:
+// Four jobs, and nothing else:
 //   1. Server calls go home. The app asks for `/api/…` and `/fn-i/…` on its
 //      own origin; inside the app that origin is the bundle, so those two
 //      prefixes are sent to the canonical host (index.html's
@@ -22,6 +22,15 @@
 //   3. sendBeacon for those server paths becomes a keepalive fetch without
 //      credentials: a beacon always sends credentials, and a credentialed
 //      cross-origin request needs a looser CORS answer than this API gives.
+//   4. A crew link a friend taps opens here (Universal Links). iOS hands the
+//      app the https link (the site's /.well-known/apple-app-site-association
+//      and ios/App/App/App.entitlements name which ones); Capacitor's App
+//      plugin passes it to the page as `appUrlOpen`, and this script puts the
+//      link's hash on the page, so the app's own boot reads it exactly as a
+//      browser opening the link would. The same on a cold start: a link that
+//      launches the app is held by the plugin until this listener asks.
+//      Only a crew link's hash comes in, and never one carrying a person
+//      token (AGENTS.md: the master key never travels in a URL).
 //
 // Everything else (the app's own files, other hosts) passes through untouched.
 // tests/native-shell.test.mjs runs this file's own bytes.
@@ -34,6 +43,22 @@
   var DB_NAME = 'fn_native_data_v1';
   var STORE = 'files';
   var HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
+  // The hosts whose crew links open the app: exactly the applinks domains in
+  // ios/App/App/App.entitlements (tests/native-links.test.mjs holds the two
+  // together). The site answers on all three; links made today say fest.
+  var LINK_HOSTS = ['fest.kevinhg.com', 'festival.kevinhg.com', 'crew.kevinhg.com'];
+  // The paths a crew link has (js/crew.js crewLink): `/` for a crew-wide
+  // link, `/f/<festival id>` for a festival's. As wide as the association
+  // file's own patterns (`/` and `/f/?*`), so no link the phone sends here is
+  // dropped on the floor; the app reads the festival from the hash anyway.
+  var LINK_PATH_RE = /^\/(?:f\/.+)?$/;
+  var LINK_HASH_MAX = 2048;
+  // A person token or the Spotify flag anywhere the page would find one. This
+  // is the page's own reading (js/crew.js personFromHash, `[#&]p=`; js/v3/
+  // app.js, `[#&]sp=`), not a split on `&`: a fragment can hold a second `#`,
+  // so `#g=…&me=x#p=<token>` has no `p` part when split, yet the page reads
+  // the person token straight out of it.
+  var PERSON_OR_HOP_RE = /[#&](?:p|sp)=/;
 
   function make(env) {
     var loc = env.location;
@@ -212,7 +237,41 @@
       } catch (e) { return false; }
     }
 
-    return { fetch: shellFetch, sendBeacon: shellBeacon, route: route, home: home, held: held, keep: keep, copy: copy };
+    // ---- crew links (job 4) ----
+    // The hash a tapped link should put on this page, or null when the link
+    // is not a crew link. Its first part is `g=`, as every crew link's is; a
+    // token that is cut short still comes in, so the app says the link looks
+    // cut off, as the web does (js/crew.js hashHasBrokenToken). A link with a
+    // person token (`p=`, the Spotify hop) or the Spotify flag (`sp=`) never
+    // does: the site's association file keeps those in the browser, and this
+    // is the second lock on the same door.
+    function linkHash(raw) {
+      if (typeof raw !== 'string' || !raw) return null;
+      var u;
+      try { u = new env.URL(raw); } catch (e) { return null; }
+      if (u.protocol !== 'https:' || u.port || u.username || u.password) return null;
+      if (LINK_HOSTS.indexOf(u.hostname.toLowerCase()) < 0) return null;
+      if (!LINK_PATH_RE.test(u.pathname)) return null;
+      var hash = u.hash;
+      if (!hash || hash.length > LINK_HASH_MAX || hash.indexOf('#g=') !== 0) return null;
+      if (PERSON_OR_HOP_RE.test(hash)) return null;
+      return hash;
+    }
+
+    // Open a tapped link in this page: its hash goes on, and the app's
+    // hashchange listener boots it, as an in-app open does (js/v3/app.js
+    // sets location.hash the same way). A link to where the page already is
+    // changes nothing: the person is looking at it. Returns the hash it put
+    // on, or null.
+    function openLink(raw) {
+      var hash = linkHash(raw);
+      if (hash === null) return null;
+      if (loc.hash === hash) return null;
+      loc.hash = hash;
+      return hash;
+    }
+
+    return { fetch: shellFetch, sendBeacon: shellBeacon, route: route, home: home, held: held, keep: keep, copy: copy, linkHash: linkHash, openLink: openLink };
   }
 
   // The tests take the factory; the page installs it.
@@ -244,4 +303,20 @@
     } catch (e) { /* then a hide-time beacon goes nowhere; the edits stay pending and ride the next sync (js/sync.js flushOnHide) */ }
   }
   root.__fnNative = { home: shell.home, route: shell.route, held: shell.held, copy: shell.copy };
+
+  // Crew links (job 4). Capacitor puts its plugins on window.Capacitor before
+  // any page script runs, so the listener is in place from the first line of
+  // the page; on a cold start the plugin has held the launching link
+  // (retainUntilConsumed) and hands it over the moment this asks. The URL is
+  // never logged: its hash is a crew's key.
+  var cap = root.Capacitor;
+  var appPlugin = cap && cap.Plugins && cap.Plugins.App;
+  if (appPlugin && typeof appPlugin.addListener === 'function') {
+    try {
+      var listening = appPlugin.addListener('appUrlOpen', function (event) {
+        try { shell.openLink(event && event.url); } catch (e) { /* a link that cannot open leaves the page as it was */ }
+      });
+      if (listening && typeof listening.then === 'function') listening.then(null, function () {});
+    } catch (e) { /* no plugin bridge: links open Safari, as before */ }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

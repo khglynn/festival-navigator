@@ -68,9 +68,11 @@ workflows that run them: `native/README.md`).
 - **Waits on Kevin:** the app's record in App Store Connect and an API key
   as three repo secrets (the steps: `native/README.md`, TestFlight). The
   TestFlight script has never run; its first run is its test.
-- **Not in the app yet**, each a part of its own, in this order: crew links
-  that open the app (today a friend's link opens Safari), updates without a
-  new build, Spotify sign-in, the person token in the Keychain. Then the
+- **Crew links open the app** (built 2026-12-13, Universal Links): a
+  friend's link opens the app and joins there. Proven only once a
+  TestFlight build is on a phone (`native/README.md`, "Crew links").
+- **Not in the app yet**, each a part of its own, in this order: updates
+  without a new build, Spotify sign-in, the person token in the Keychain. Then the
   native pieces: an alert before a picked set, and the widget he is "not
   convinced about" (2026-09-29).
 
