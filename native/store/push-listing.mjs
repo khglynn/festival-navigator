@@ -1,0 +1,274 @@
+// Send the App Store listing (native/store/listing.json) and its screenshots
+// to App Store Connect, through Apple's API with the team's API key.
+//
+//   node native/store/push-listing.mjs                 read only: says what it would change
+//   node native/store/push-listing.mjs --write         makes those changes
+//   node native/store/push-listing.mjs --write --build 7
+//                                                      also puts TestFlight build 7 on the version
+//
+// The key: ASC_KEY_ID and ASC_ISSUER_ID, and the .p8 as ASC_KEY_PATH (a file)
+// or ASC_KEY_P8 (its contents), the same three the TestFlight workflow uses.
+// It needs the App Manager role or above.
+//
+// Every step reads first and writes only what differs, so a second run
+// changes nothing. It NEVER submits the app for review: that press is
+// Kevin's (it publishes the app), in App Store Connect, and nothing here
+// calls Apple's submission endpoints. What the API can't set, the App
+// Privacy answers, is typed in once by hand (listing.json `privacy`).
+import path from 'node:path';
+import { createHash, createPrivateKey, sign } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../..');
+const L = JSON.parse(readFileSync(path.join(HERE, 'listing.json'), 'utf8'));
+const args = process.argv.slice(2);
+const WRITE = args.includes('--write');
+const BUILD = args.includes('--build') ? args[args.indexOf('--build') + 1] : null;
+const SHOTS_DIR = path.resolve(args.includes('--shots') ? args[args.indexOf('--shots') + 1] : path.join(HERE, 'screenshots'));
+const API = 'https://api.appstoreconnect.apple.com';
+// Versions Apple still lets us edit; anything else is live or in review.
+// Age rating: the questions answered yes or no (an unanswered one reads null,
+// so its type can't be told from its value); every other question is a
+// how-often (NONE, INFREQUENT_OR_MILD, FREQUENT_OR_INTENSE). The overrides
+// and the kids band are settings, not questions about the content.
+const YES_NO = new Set(['advertising', 'ageAssurance', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat',
+  'parentalControls', 'unrestrictedWebAccess', 'userGeneratedContent', 'seventeenPlus']);
+const NOT_A_QUESTION = /override|kidsAgeBand|koreaAgeRating|developerAgeRatingInfoUrl/i;
+const EDITABLE = new Set(['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']);
+
+// ---- the key and Apple's token (ES256 JWT, 20 minutes) -------------------
+export function token({ keyId, issuer, p8, now = Date.now() }) {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const head = b64({ alg: 'ES256', kid: keyId, typ: 'JWT' });
+  const t = Math.floor(now / 1000);
+  const body = b64({ iss: issuer, iat: t, exp: t + 1200, aud: 'appstoreconnect-v1' });
+  const sig = sign('sha256', Buffer.from(`${head}.${body}`), { key: createPrivateKey(p8), dsaEncoding: 'ieee-p1363' });
+  return `${head}.${body}.${sig.toString('base64url')}`;
+}
+
+function key() {
+  const keyId = process.env.ASC_KEY_ID;
+  const issuer = process.env.ASC_ISSUER_ID;
+  let p8 = process.env.ASC_KEY_P8 || '';
+  if (!p8 && process.env.ASC_KEY_PATH) p8 = readFileSync(process.env.ASC_KEY_PATH, 'utf8');
+  const missing = [!keyId && 'ASC_KEY_ID', !issuer && 'ASC_ISSUER_ID', !p8 && 'ASC_KEY_PATH or ASC_KEY_P8'].filter(Boolean);
+  if (missing.length) { console.error(`push-listing: not set: ${missing.join(', ')}`); process.exit(2); }
+  return { keyId, issuer, p8 };
+}
+
+let jwt = null;
+let jwtAt = 0;
+async function api(method, url, body) {
+  if (!jwt || Date.now() - jwtAt > 15 * 60 * 1000) { jwt = token(key()); jwtAt = Date.now(); }
+  const res = await fetch(url.startsWith('http') ? url : API + url, {
+    method,
+    headers: { Authorization: `Bearer ${jwt}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return null;
+  const text = await res.text();
+  const json = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const why = (json && json.errors || []).map((e) => `${e.title}: ${e.detail}`).join('; ') || text.slice(0, 300);
+    throw new Error(`${method} ${url} → ${res.status} ${why}`);
+  }
+  return json;
+}
+const get = (url) => api('GET', url);
+async function getAll(url) {
+  const out = [];
+  for (let next = url; next;) { const page = await get(next); out.push(...page.data); next = page.links && page.links.next; }
+  return out;
+}
+
+// ---- reporting: one line per change, made or proposed ---------------------
+const changes = [];
+async function change(what, run) {
+  changes.push(what);
+  console.log(`${WRITE ? 'set' : 'would set'}: ${what}`);
+  if (WRITE) return run();
+  return null;
+}
+// The attributes of `want` that differ from `have` (strings compared as given).
+const differing = (have, want) => Object.fromEntries(Object.entries(want).filter(([k, v]) => v !== undefined && (have || {})[k] !== v));
+
+// ---- the steps ------------------------------------------------------------
+async function main() {
+  const apps = await get(`/v1/apps?filter[bundleId]=${encodeURIComponent(L.bundleId)}`);
+  const app = apps.data.find((a) => a.attributes.bundleId === L.bundleId);
+  if (!app) throw new Error(`no app with bundle ${L.bundleId} in App Store Connect`);
+  console.log(`app: ${app.attributes.name} (${app.id})`);
+
+  // The app record: content rights.
+  const rights = differing(app.attributes, { contentRightsDeclaration: L.contentRightsDeclaration });
+  if (Object.keys(rights).length) await change(`content rights: ${L.contentRightsDeclaration}`, () => api('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: rights } }));
+
+  // App info (the half that is not per version): categories, name, subtitle,
+  // privacy policy, age rating. The editable one is the one not yet live.
+  const infos = await getAll(`/v1/apps/${app.id}/appInfos?include=primaryCategory,secondaryCategory`);
+  const info = infos.find((i) => !['READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'].includes(i.attributes.state || i.attributes.appStoreState)) || infos[0];
+  const cat = (rel) => info.relationships && info.relationships[rel] && info.relationships[rel].data && info.relationships[rel].data.id;
+  if (cat('primaryCategory') !== L.primaryCategory || cat('secondaryCategory') !== L.secondaryCategory) {
+    await change(`categories: ${L.primaryCategory}, ${L.secondaryCategory}`, () => api('PATCH', `/v1/appInfos/${info.id}`, {
+      data: { type: 'appInfos', id: info.id, relationships: {
+        primaryCategory: { data: { type: 'appCategories', id: L.primaryCategory } },
+        secondaryCategory: { data: { type: 'appCategories', id: L.secondaryCategory } },
+      } },
+    }));
+  }
+  const infoLocs = await getAll(`/v1/appInfos/${info.id}/appInfoLocalizations`);
+  const infoLoc = infoLocs.find((x) => x.attributes.locale === L.locale);
+  const infoWant = { name: L.name, subtitle: L.subtitle, privacyPolicyUrl: L.privacyPolicyUrl };
+  if (!infoLoc) {
+    await change(`app info (${L.locale}): name, subtitle, privacy policy`, () => api('POST', '/v1/appInfoLocalizations', {
+      data: { type: 'appInfoLocalizations', attributes: { locale: L.locale, ...infoWant }, relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } },
+    }));
+  } else {
+    const d = differing(infoLoc.attributes, infoWant);
+    if (Object.keys(d).length) await change(`app info: ${Object.keys(d).join(', ')}`, () => api('PATCH', `/v1/appInfoLocalizations/${infoLoc.id}`, { data: { type: 'appInfoLocalizations', id: infoLoc.id, attributes: d } }));
+  }
+
+  // Age rating: Apple's questions as it asks them today, each answered no or
+  // none except the ones listing.json says yes to. Read the declaration's own
+  // attribute names, so a question Apple adds or renames is answered too.
+  const age = (await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
+  const yes = new Set(L.ageRating.yes);
+  const ageWant = {};
+  for (const [k, v] of Object.entries(age.attributes)) {
+    if (NOT_A_QUESTION.test(k)) continue;
+    if (typeof v === 'boolean' || YES_NO.has(k)) ageWant[k] = yes.has(k);
+    else if (typeof v === 'string' || v === null) ageWant[k] = yes.has(k) ? 'INFREQUENT_OR_MILD' : 'NONE';
+  }
+  for (const k of yes) if (!(k in age.attributes)) throw new Error(`Apple's age-rating questions have no "${k}" any more: update listing.json ageRating.yes`);
+  const ageD = differing(age.attributes, ageWant);
+  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).length} answers (yes: ${[...yes].join(', ')})`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }));
+
+  // The version: 1.<web build>, as testflight.sh numbers builds.
+  const web = readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<meta name="fn-build" content="v(\d+)">/);
+  if (!web) throw new Error('index.html names no build (fn-build)');
+  const versions = await getAll(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
+  let version = versions.find((v) => EDITABLE.has(v.attributes.appStoreState || v.attributes.appVersionState));
+  if (!version) {
+    const versionString = `1.${web[1]}`;
+    const made = await change(`a new version ${versionString}`, () => api('POST', '/v1/appStoreVersions', {
+      data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString, copyright: L.copyright }, relationships: { app: { data: { type: 'apps', id: app.id } } } },
+    }));
+    if (!made) { console.log('(the rest needs the version: run with --write)'); return; }
+    version = made.data;
+  }
+  console.log(`version: ${version.attributes.versionString} (${version.attributes.appStoreState || version.attributes.appVersionState})`);
+  const vD = differing(version.attributes, { copyright: L.copyright });
+  if (Object.keys(vD).length) await change(`copyright: ${L.copyright}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}`, { data: { type: 'appStoreVersions', id: version.id, attributes: vD } }));
+
+  // The words on the listing.
+  const locs = await getAll(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`);
+  let loc = locs.find((x) => x.attributes.locale === L.locale);
+  const locWant = { description: L.description, keywords: L.keywords, promotionalText: L.promotionalText, supportUrl: L.supportUrl, marketingUrl: L.marketingUrl };
+  if (!loc) {
+    const made = await change(`listing text (${L.locale})`, () => api('POST', '/v1/appStoreVersionLocalizations', {
+      data: { type: 'appStoreVersionLocalizations', attributes: { locale: L.locale, ...locWant }, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } },
+    }));
+    loc = made && made.data;
+  } else {
+    const d = differing(loc.attributes, locWant);
+    if (Object.keys(d).length) await change(`listing text: ${Object.keys(d).join(', ')}`, () => api('PATCH', `/v1/appStoreVersionLocalizations/${loc.id}`, { data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: d } }));
+  }
+
+  // Notes for the reviewer. Contact details (Apple shows them only to its
+  // reviewers) come from ASC_REVIEW_* when set, else stay as typed in App
+  // Store Connect.
+  const contact = Object.fromEntries([
+    ['contactFirstName', process.env.ASC_REVIEW_FIRST_NAME], ['contactLastName', process.env.ASC_REVIEW_LAST_NAME],
+    ['contactEmail', process.env.ASC_REVIEW_EMAIL], ['contactPhone', process.env.ASC_REVIEW_PHONE],
+  ].filter(([, v]) => v));
+  const reviewWant = { notes: L.review.notes, demoAccountRequired: L.review.demoAccountRequired, ...contact };
+  let review = null;
+  try { review = (await get(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`)).data; } catch (e) { if (!/404/.test(e.message)) throw e; }
+  if (!review) {
+    await change('notes for the reviewer', () => api('POST', '/v1/appStoreReviewDetails', {
+      data: { type: 'appStoreReviewDetails', attributes: reviewWant, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: version.id } } } },
+    }));
+  } else {
+    const d = differing(review.attributes, reviewWant);
+    if (Object.keys(d).length) await change(`reviewer details: ${Object.keys(d).join(', ')}`, () => api('PATCH', `/v1/appStoreReviewDetails/${review.id}`, { data: { type: 'appStoreReviewDetails', id: review.id, attributes: d } }));
+  }
+
+  if (loc) await screenshots(loc);
+  await price(app);
+  if (BUILD) await attachBuild(app, version);
+
+  console.log(changes.length ? `${changes.length} ${WRITE ? 'changed' : 'to change (run with --write)'}.` : 'Nothing to change: App Store Connect matches listing.json.');
+  console.log('Not done here, by design: the App Privacy answers (typed in once, listing.json "privacy") and Submit for Review (Kevin\'s press).');
+}
+
+// Screenshots: the set for listing.json's display type holds exactly the
+// files named there, in that order. A file already up with the same name and
+// checksum stays; anything else is replaced. Our own uploads only: this set
+// holds nothing but what this script put there.
+async function screenshots(loc) {
+  const files = L.screenshots.files.map((f) => path.join(SHOTS_DIR, f));
+  const absent = files.filter((f) => !existsSync(f));
+  if (absent.length) { console.log(`screenshots: skipped, not drawn yet (node native/store/screenshots.mjs): ${absent.map((f) => path.basename(f)).join(', ')}`); return; }
+  const md5 = (f) => createHash('md5').update(readFileSync(f)).digest('hex');
+  const sets = await getAll(`/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets`);
+  let set = sets.find((s) => s.attributes.screenshotDisplayType === L.screenshots.displayType);
+  const have = set ? await getAll(`/v1/appScreenshotSets/${set.id}/appScreenshots`) : [];
+  const same = have.length === files.length && have.every((s, i) => s.attributes.fileName === path.basename(files[i])
+    && s.attributes.sourceFileChecksum === md5(files[i]) && (s.attributes.assetDeliveryState || {}).state === 'COMPLETE');
+  if (same) return;
+  await change(`screenshots (${L.screenshots.displayType}): ${files.map((f) => path.basename(f)).join(', ')}`, async () => {
+    if (!set) {
+      set = (await api('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: L.screenshots.displayType }, relationships: { appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: loc.id } } } } })).data;
+    }
+    for (const s of have) await api('DELETE', `/v1/appScreenshots/${s.id}`);
+    const ids = [];
+    for (const f of files) {
+      const bytes = readFileSync(f);
+      const shot = (await api('POST', '/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName: path.basename(f), fileSize: statSync(f).size }, relationships: { appScreenshotSet: { data: { type: 'appScreenshotSets', id: set.id } } } } })).data;
+      for (const op of shot.attributes.uploadOperations) {
+        const headers = Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value]));
+        const put = await fetch(op.url, { method: op.method, headers, body: bytes.subarray(op.offset, op.offset + op.length) });
+        if (!put.ok) throw new Error(`upload of ${path.basename(f)} → ${put.status}`);
+      }
+      await api('PATCH', `/v1/appScreenshots/${shot.id}`, { data: { type: 'appScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: md5(f) } } });
+      ids.push(shot.id);
+    }
+    await api('PATCH', `/v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map((id) => ({ type: 'appScreenshots', id })) });
+  });
+}
+
+// Free, set once: a price schedule with the US free tier as its base.
+async function price(app) {
+  if (L.price !== 'free') throw new Error('listing.json price: only "free" is handled');
+  let schedule = null;
+  try { schedule = (await get(`/v1/apps/${app.id}/appPriceSchedule`)).data; } catch (e) { if (!/404/.test(e.message)) throw e; }
+  if (schedule) {
+    const prices = await getAll(`/v1/appPriceSchedules/${schedule.id}/manualPrices?include=appPricePoint`).catch(() => []);
+    if (prices.length) return; // already priced; this script never changes a price once set
+  }
+  const points = await getAll(`/v1/apps/${app.id}/appPricePoints?filter[territory]=USA`);
+  const free = points.find((p) => Number(p.attributes.customerPrice) === 0);
+  if (!free) throw new Error('no free price point for the US');
+  await change('price: free', () => api('POST', '/v1/appPriceSchedules', {
+    data: { type: 'appPriceSchedules', relationships: {
+      app: { data: { type: 'apps', id: app.id } },
+      baseTerritory: { data: { type: 'territories', id: 'USA' } },
+      manualPrices: { data: [{ type: 'appPrices', id: '${free}' }] },
+    } },
+    included: [{ type: 'appPrices', id: '${free}', attributes: { startDate: null }, relationships: { appPricePoint: { data: { type: 'appPricePoints', id: free.id } } } }],
+  }));
+}
+
+// The build on the version: a TestFlight build Apple has finished with.
+async function attachBuild(app, version) {
+  const builds = await getAll(`/v1/builds?filter[app]=${app.id}&filter[version]=${encodeURIComponent(BUILD)}`);
+  const b = builds.find((x) => x.attributes.processingState === 'VALID');
+  if (!b) throw new Error(`build ${BUILD}: not found or not processed yet`);
+  await change(`build ${BUILD} on version ${version.attributes.versionString}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { data: { type: 'builds', id: b.id } }));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(`push-listing: ${e.message}`); process.exit(1); });
+}
