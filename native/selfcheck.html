@@ -64,6 +64,17 @@
   check(window.isSecureContext === true, 'Secure context (the crypto, clipboard and camera doors)');
   check(!!(window.crypto && crypto.subtle), 'crypto.subtle');
   check(!!window.indexedDB, 'IndexedDB (the phone’s copies of festival files)');
+  // Set alerts (js/v3/alerts.js): the Local Notifications plugin is on the
+  // bridge and answers. checkPermissions only reads the state; it never shows
+  // iOS's prompt, so the run stays hands-off.
+  var ln = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  check(!!(ln && typeof ln.schedule === 'function' && typeof ln.getPending === 'function'), 'The Local Notifications plugin is on the bridge (set alerts)');
+  if (ln && typeof ln.checkPermissions === 'function') {
+    try {
+      var perm = await Promise.race([ln.checkPermissions(), new Promise(function (res) { setTimeout(function () { res(null); }, 4000); })]);
+      check(!!(perm && /^(prompt|granted|denied)$/.test(perm.display)), 'The plugin answers (notification permission)', perm ? perm.display : 'no answer in 4 s');
+    } catch (e) { check(false, 'The plugin answers (notification permission)', String(e && e.message || e)); }
+  }
   say('fyi', 'Service worker: ' + ('serviceWorker' in navigator ? 'present' : 'none, as expected'));
   say('fyi', 'Cache storage: ' + (typeof window.caches === 'object' ? 'present' : 'none'));
   say('fyi', 'Share sheet (navigator.share): ' + (typeof navigator.share === 'function' ? 'yes' : 'no'));

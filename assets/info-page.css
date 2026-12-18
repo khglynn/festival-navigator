@@ -1,0 +1,36 @@
+/* The site's two reading pages, /privacy and /support (the App Store listing
+   links both). A plain column on the app's own page colour and type; the
+   tokens and fonts come from v3-tokens.css and fonts.css, linked before this. */
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-body);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 640px; margin: 0 auto; padding: 56px 16px 80px; }
+.home {
+  font-family: var(--font-display); letter-spacing: .06em; font-size: 15px;
+  color: rgb(var(--brand)); text-decoration: none;
+}
+h1 {
+  margin: 20px 0 6px;
+  font-family: var(--font-display); font-weight: 400; letter-spacing: .03em;
+  font-size: 44px; line-height: 1.05; color: var(--text-header); text-transform: uppercase;
+}
+.updated { margin: 0 0 32px; color: var(--text-secondary); font-size: 14px; }
+h2 { margin: 36px 0 8px; font-size: 18px; line-height: 1.3; color: var(--text-header); }
+p, ul { margin: 0 0 14px; }
+ul { padding-left: 20px; }
+li { margin-bottom: 8px; }
+strong { color: var(--text-primary); font-weight: 600; }
+a { color: rgb(var(--brand)); }
+.short {
+  margin: 0 0 8px; padding: 16px 18px;
+  background: var(--card); border: 1px solid var(--border-card); border-radius: 14px;
+}
+.short ul { margin: 0; }
+.short li:last-child { margin-bottom: 0; }
+footer { margin-top: 48px; color: var(--text-secondary); font-size: 14px; }
