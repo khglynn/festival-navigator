@@ -1259,7 +1259,8 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
 function landOn(sheet, noteId, ctx) {
   const row = [...sheet.querySelectorAll('.n-note')].find((n) => n.dataset.note === noteId);
   if (!row) return;
-  sheet.scrollTop += row.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 24;
+  const to = sheet.scrollTop + row.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 24;
+  if (to > 90) sheet.scrollTop = to; // the first note is already in view, under the sheet's title
   if (canAnimate(row, ctx)) row.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], { duration: 900, easing: 'ease-out' });
 }
 
