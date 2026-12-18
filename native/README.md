@@ -131,8 +131,9 @@ reasons are at the top of `js/v3/alerts.js`; the short of it:
 - **A tap** opens the app and lands on the set when it is on the festival
   on screen; otherwise it just opens the app.
 
-Only a real phone shows one: the Simulator run builds the plugin in, and its
-first TestFlight build is its test.
+Only a real phone shows one. The Simulator run builds the plugin in and its
+self-check asks that the plugin is on the bridge and answers; the first
+TestFlight build on a phone is the test of an alert itself.
 
 ## The Simulator run
 
