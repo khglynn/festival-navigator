@@ -58,7 +58,8 @@ writes `on: false`. Anyone in the crew pins or unpins any root note. The
 device-local pins (`fn_pins_v1`) are gone; nothing private is promoted.
 
 **Where a pin shows.** It follows its note and nothing rolls up: a festival
-pin is a tile at the top of the wall, above the first day, with the count of
+pin is a tile at the top of the day the wall opens on (today, at the
+festival: above the first day it was off screen at every open), with the count of
 festival notes beside it; a date's or section's pin is a tile under that room
 head; an artist's stays first in that artist's notes. A tile says the note's
 first words, with the picture when there is one. Tap: a photo, PDF or video

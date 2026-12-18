@@ -2,6 +2,37 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-18 — v129: photos, files, links and shared pins in notes
+
+- **Why.** Kevin: "Support for image uploads ... any ability to pin a note to
+  the top ... so that people can add little things like ... an upload of the
+  map." His Go came with changes: the whole thread shows the pictures, pins
+  and links in the normal flow; "solid file type support. Heic, pdf, etc.
+  maybe video"; too big points at a shared album; no "random misc blocks".
+- **What.** The + beside every note field takes a photo, HEIC, GIF, PDF or
+  clip up to 50 MB. A pin belongs to the crew (`festivals[fid].pins`), says
+  who pinned it, and stands as a tile over its day, the festival's over the
+  day the wall opens on. Links read as where they go. Phone-only pins
+  (`fn_pins_v1`) are gone, not carried over: nobody but the phone saw them.
+- **The road.** The phone makes the file ready (`js/v3/attach.js`), the
+  server signs a link (`api/file.js`), and the bytes go straight to a private
+  store: no server in the middle, no public address. The note follows its
+  file, so nobody opens a note whose picture isn't there; with no signal both
+  wait in IndexedDB (`js/v3/outbox.js`), as ArrayBuffers because WebKit has
+  lost Blobs. A deleted note's file goes with it, after the answer is sent.
+- **Location.** A photo is drawn again. A video keeps only the boxes a player
+  needs and the bytes that are picture or sound: GoPros write GPS between the
+  frames every second. What can't be read is refused, never sent as it was.
+  A PDF goes as it is.
+- **Found on the way.** Pin, then unpin while the first is in flight, left
+  half a record the server refuses, which blocks a crew's sync (a pin is
+  atomic in the subtraction now). `.mark` was already the cards' class, and
+  drew every icon 12px tall. A photo waiting for signal didn't show in All
+  notes when it was the festival's first note.
+- **Known and left.** A file uploaded and never put in a note stays in the
+  store, uncounted. A PDF's other pages need signal the first time. Never run
+  on a real phone before the release: Low Power Mode and a 48 MP HEIC.
+
 ## 2026-12-18 — v128: an alert before a set you picked (the iOS app)
 
 - **Why.** The app plan's first native piece ("alerts before a set"), and
