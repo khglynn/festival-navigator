@@ -1,6 +1,7 @@
 # Pinned notes and photos (2026-12-18)
 
-A look waiting on Kevin's Go. Kevin's ask (Slack, 2026-12-18, dictated):
+Kevin said Go on 2026-12-18 ("All your picks", plus the notes under
+"What his answer changed"). His ask (Slack, 2026-12-18, dictated):
 "if it's a pinned note then it shows up with a little text preview above
 that day or at the top of the screen ... if they have like an upload of the
 map for the festival like that shows up at the top and it's like map right
@@ -11,9 +12,18 @@ they're using the app or website".
 - The look (private artifacts on Kevin's claude.ai): plan page
   https://claude.ai/artifact/KPwnjLsbrHwN58UtohivY3, mock-ups
   https://claude.ai/artifact/FEgem4fkEwut2PVGnmzREL.
-- Open with Kevin: where festival pins sit (top of the wall, my pick; a
-  Pinned pill above the bottom bar; or both), and his yes to keeping crew
-  photos (the PR asks again with its Approve button either way).
+- His picks: festival pins at the top of the wall; yes to keeping crew photos
+  (the PR asks again with its Approve button).
+
+**What his answer changed** (his words, 2026-12-18): "A little confused about
+the flow. Yes the top pins design, but the full notes thread should show the
+images and pins and links and stuff like in the normal flow with the ability
+to threaded comment and stuff you know? And we need solid file type support.
+Heic, pdf, etc. maybe video and if the file size is too big we suggest
+sharing a shared photo album link - ya? Thoughtful design there. Keep it
+clean elegant and intuitive. I don't want the users hitting random misc
+blocks". So: one thread shows everything in place; photos, PDFs and video;
+and nothing ever dead-ends (the share-a-link card).
 
 This replaces LEDGER 23 ("pinned notes on the wall", offered in September
 with no answer; `2026-09-25-portola-live/LEDGER.md`).
@@ -36,67 +46,78 @@ with no answer; `2026-09-25-portola-live/LEDGER.md`).
 
 ## The design
 
-**Shared pins.** `festivals[fid].pins[noteId] = { by, ts, on }`, a keyed
-object (never an array: `jsonb_deep_merge` replaces arrays), merged by the
-existing single atomic UPDATE. Unpin writes `on: false` (a tombstone, so a
-concurrent pin and unpin settle by the newer `ts` at read time). Anyone in
-the crew may pin or unpin any note; the server validates the shape, the
-note id regex and `by` as an active member name. The device-local pins are
-removed (`fn_pins_v1` read never again; nothing private is promoted).
+**The thread is the home.** A note can carry one file, and so can a reply. The
+file draws inside the note: a photo, a PDF's first page with its name and page
+count, a video's first frame with a play mark. Replies, the reply door, Edit
+and Pin work as on any note. A pinned note sits first, says "Pinned by Ross",
+and keeps its whole thread open (the old fold to a reply count is gone).
 
-**Where a pin shows.** It follows the note's target, and nothing rolls up:
-a fest note's pin is a tile in a row at the top of the wall; a date's (or a
-section-on-a-date's) pin is a line directly under that room head, above its
-whisper; an artist note's pin stays first in that artist's sheet, no tile.
-A tile is the note's first line cut to about 24 characters, with the photo
-as its thumbnail, else a link or note glyph. Tap: a photo opens the photo
-viewer (full screen, pinch zoom, Open the notes, Unpin); anything else opens
-its sheet. Pinned roots stay first in their sheet and say "Pinned by <name>".
+**Shared pins.** `festivals[fid].pins[noteId] = { by, ts, on }`, keyed objects
+(jsonb_deep_merge replaces arrays), through the existing atomic merge. Unpin
+writes `on: false`. Anyone in the crew pins or unpins any root note. The
+device-local pins (`fn_pins_v1`) are gone; nothing private is promoted.
 
-**Photos.** A note may carry `photo: { id, w, h }` (id 22 url-safe random
-chars; w/h so the bubble reserves its box). One per note.
+**Where a pin shows.** It follows its note and nothing rolls up: a festival
+pin is a tile at the top of the wall, above the first day, with the count of
+festival notes beside it; a date's or section's pin is a tile under that room
+head; an artist's stays first in that artist's notes. A tile says the note's
+first words, with the picture when there is one. Tap: a photo, PDF or video
+opens full screen, where one button goes to its thread; anything else opens
+the thread at that note.
 
-- Store: a private Vercel Blob store connected to the production project
-  (OIDC, no key to paste). Path `crews/<sha256(crew token) hex, first
-  32>/<id>.jpg`. Never a public URL: `GET /api/photo?id=` with
-  `X-Crew-Token` streams it back (`Cache-Control: private, max-age=31536000,
-  immutable`); the server derives the prefix from the token, so a guessed id
-  under another crew's prefix is unreachable. Blob is banned for the crew
-  doc for its eventually consistent reads (AGENTS.md); a write-once photo
-  under a fresh random path has no such race, and the uploader shows its own
-  local copy until the server's reads.
-- Upload: `POST /api/photo` with the crew token, body a JPEG the phone made
-  (about 2000 px long side, quality ~.8, ≤1.5 MB, magic-byte checked), under
-  the 4.5 MB function body cap. A cap of 200 photos per crew (a blob `list`
-  of the prefix on upload). Delete: the author's note delete also calls
-  `DELETE /api/photo?id=` (crew token; the id must be one of that author's
-  notes in the doc).
-- Location: the canvas re-encode is the strip. A decode failure refuses the
-  photo ("Can't open this photo"), never sends the original.
-- Offline: the shrunk JPEG and its note wait together in IndexedDB; the note
-  is written to the crew only after the upload lands, so no friend ever sees
-  a broken photo. The bubble shows "Waiting for signal: sends itself when
-  you're back".
-- Offline viewing: the service worker (and `native/shell.js` in the app)
-  keeps fetched photos in a cache of their own, and a phone pre-fetches every
-  pinned photo of its current festival, so the map opens with no signal.
-- Cost (Vercel docs, read 2026-12-18): Hobby includes 1 GB storage, 10 GB
-  Blob transfer, 10,000 simple and 2,000 advanced operations a month and
-  pauses rather than bills; about 2,000 photos at ~0.5 MB. Private reads
-  stream through a function, so they also count Fast Data Transfer (100 GB
-  on Hobby). Neon was rejected: on its free plan a full project refuses
-  writes, which would freeze picks and notes too.
+**Nothing dead-ends.** Too big, or a kind of file that cannot go in a note:
+the composer shows one quiet card that says why in a line and what works
+instead (a shared album link, a Drive link), with the field ready for the
+paste. Links in notes are tappable, and a shared album says its name.
 
-**Links.** URLs in note text become `<a>` (https and http only,
-`rel="noopener noreferrer"`, `target="_blank"`), built node by node; text
-stays textContent.
+## The contract (what each part may rely on)
 
-**Usage events** (errlog `USAGE` allowlist): `photo_add`, `pin_set`,
-`pin_clear`, booleans only.
+Store: private Vercel Blob `festival-notes-files`, connected to the production
+project (env `BLOB_READ_WRITE_TOKEN`). Measured 2026-12-18 from a real
+browser: presigned PUT and GET work cross-origin, the size cap is enforced by
+the store, XHR upload progress fires, GET answers Range, unsigned is 403.
+
+The file on a note, `note.file`:
+`{ id, k, n, w, h, pn, name?, pages?, secs? }`
+- `id`: 22 chars of `[A-Za-z0-9_-]`, random, made on the phone.
+- `k`: `photo` (jpg) | `gif` | `pdf` | `video` (always stored as mp4).
+- `n`: bytes of the file; `pn`: bytes of its preview JPEG, 0 when none.
+- `w`, `h`: pixels of the picture shown (1 to 8192), so a note reserves its box.
+- `name`: a PDF's file name, up to 80; `pages` 1 to 2000; `secs` 0 to 36000.
+A note with a file may have empty text. A tombstone keeps `file`, so the
+server knows what to delete.
+
+Paths: `f/<first 32 hex of sha256(crew token)>/<id>.<jpg|gif|pdf|mp4>` and
+`.../<id>.p.jpg` for the preview.
+
+`POST /api/file`, header `X-Crew-Token`, JSON body:
+- `{op:'put', file}` -> `{put, preview?}`: presigned PUT URLs, 1 hour, each
+  capped at the declared bytes. 413 `{error, code:'big'}` over a limit,
+  413 `code:'full'` when the crew is at 200 files or 1 GB (counted from live
+  notes in its doc), 409 `code:'taken'` when a live note already has the id,
+  404 no such crew, 503 `code:'off'` when the store is not configured.
+- `{op:'get', files:[{id,k}]}` (up to 60) -> `{urls:{<id>:{url, preview}},
+  until}`: presigned GET URLs.
+Limits, one number for everything a person picks: 50 MB; previews 2 MB.
+Deleting: when a merge tombstones a note that had a file, `api/crew.js`
+deletes the file once no live note in the merged doc names it.
+
+On the phone, `js/v3/attach.js` turns a picked File into something sendable:
+`prepare(file, { signal, onStep }) -> { ok:true, meta, blob, preview } |
+{ ok:false, why:'big'|'kind'|'unreadable', size, kind }`. It never throws.
+`meta` is `note.file` without `id`. Location is removed on the phone or the
+file is refused: photos by re-drawing them; video by blanking its metadata
+boxes. `js/v3/outbox.js` keeps what waits for signal and what was fetched
+(IndexedDB); `js/v3/viewer.js` is the full-screen view.
+
+## Cost
+
+Kevin's Vercel account is on Pro, so this is usage, not the free plan the look
+page said: about 2 cents per GB stored a month, and the transfer is inside the
+plan. A crew's ceiling (1 GB) is about 2 cents a month.
 
 ## Merge
 
 A public app starting to keep photos: the PR goes out with
-`gabby-pr-create --ask` for Kevin's Approve. No new database tables. The
-Blob store is created and connected on Kevin's Vercel account (free on
-Hobby); if creating it is refused to a worker, it becomes his one step.
+`gabby-pr-create --ask` for Kevin's Approve. No new database tables. The store
+was created 2026-12-18 (undo: `vercel blob delete-store`).

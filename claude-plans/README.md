@@ -39,7 +39,7 @@ code, tests or AGENTS.md cite stay at this level; finished arcs move to
 - `2026-12-16-add-yours/`: people add a missing festival (and later a
   voting-guide city) one way for both apps; a look waiting on his Go.
 - `2026-12-18-pins-photos.md`: shared pins that show as tiles on the wall,
-  and photos in the crew's notes; a look waiting on his Go.
+  and photos, PDFs and video in the crew's notes; building since his Go.
 
 ## The 2026 season
 
