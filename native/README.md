@@ -19,7 +19,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight. Not yet run: see TestFlight below. |
-| `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its App plugin (8.1.2, the plugin line for Capacitor 8; plugins number their own releases), pinned exactly too. Its own package, so the site's dependencies stay as they were. |
+| `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
 | `ios/` | The Xcode project Capacitor generated, with five hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, and the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file). |
 
 ## How the app differs from the web, and where each difference lives
@@ -40,6 +40,8 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 4. **A link opens the app, not a page.** A friend's crew link is an https
    link to the site; on a phone with the app, iOS hands it to the app
    instead of Safari (Crew links, below).
+5. **Set alerts exist only here** (Set alerts, below): the website shows and
+   schedules nothing.
 
 ## Not in the app yet
 
@@ -51,7 +53,7 @@ Each is a part of its own, in the order they matter to a crew:
 2. **Spotify sign-in.** It needs the system sign-in sheet and a redirect of
    the app's own, so Settings does not offer Spotify in the app
    (`js/spotify.js` `availableHere`).
-3. **The person token in the Keychain**, alerts before a set, a widget.
+3. **The person token in the Keychain**, then a widget.
 
 ## Build it
 
@@ -73,7 +75,7 @@ xcodebuild -project native/ios/App/App.xcodeproj -scheme App \
 The tests for all of this run with the rest of the suite (`npm test`):
 `tests/native-shell.test.mjs`, `tests/native-bundle.test.mjs`,
 `tests/native-server.test.mjs`, `tests/native-host.test.mjs`,
-`tests/native-links.test.mjs`.
+`tests/native-links.test.mjs`, `tests/native-alerts.test.mjs`.
 
 ## Crew links
 
@@ -105,6 +107,32 @@ that relies on it is installed. If a link opens Safari anyway: the person
 once tapped the site's name at the top of the app, which tells iOS to
 prefer Safari for that site; a long press on the link, "Open in Festival",
 turns it back.
+
+## Set alerts
+
+A notification 15 minutes before a set you picked starts: "Dog Blood" over
+"Pier Stage at 9:00 PM". Settings › App › Alerts before your sets: Off ·
+Musts · All my picks, Off until the person picks one. The rules and the
+reasons are at the top of `js/v3/alerts.js`; the short of it:
+
+- **Asked once, at that tap.** iOS asks for permission when someone turns
+  alerts on, never at launch (nothing schedules without permission, and the
+  plugin's schedule() would otherwise ask). A refusal leaves it Off, and the
+  row says where to turn notifications back on (the Settings app). No
+  `Info.plist` key: local notifications need none.
+- **Your picks in the crew on screen**, at every festival of that crew,
+  on the wall's own times in the festival's own zone. The soonest 64 (iOS's
+  limit), rolled forward on each open; a clash gets two, a cancelled act
+  none, an act with no time of its own none, a guessed start says "~".
+- **Kept true** whenever picks, a friend's picks, a festival file or the
+  crew change, on every return to the app, and when the setting changes.
+- **Nothing leaves the phone.** The phone schedules them itself: no server,
+  no push certificate.
+- **A tap** opens the app and lands on the set when it is on the festival
+  on screen; otherwise it just opens the app.
+
+Only a real phone shows one: the Simulator run builds the plugin in, and its
+first TestFlight build is its test.
 
 ## The Simulator run
 
