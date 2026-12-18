@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App Store frame</title>
+<!-- One App Store screenshot: a caption over the phone's own screen, on the
+     app's aura (v3-tokens.css). native/store/screenshots.mjs opens this at
+     1320 x 2868, fills it in and pictures it. Not part of the app. -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/v3-tokens.css">
+<style>
+  html, body { margin: 0; width: 1320px; height: 2868px; overflow: hidden; }
+  body {
+    position: relative;
+    background: var(--aura-base);
+    color: #fff;
+    font-family: var(--font-ui);
+  }
+  /* The aura's three lights, as the hero wears them: orange down the left,
+     magenta rising from the bottom, blue down the right. */
+  .aura {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 1300px at -6% 18%, hsla(var(--aura-orange), .30), transparent 70%),
+      radial-gradient(1100px 1000px at 50% 108%, hsla(var(--aura-magenta), .34), transparent 70%),
+      radial-gradient(900px 1300px at 106% 30%, hsla(var(--aura-blue), .32), transparent 70%);
+  }
+  .grain { position: absolute; inset: 0; background-image: var(--grain); opacity: .18; mix-blend-mode: overlay; }
+  /* The caption takes whatever the screen leaves, centred in it: one line or
+     two, it never reaches the screen. */
+  header {
+    position: absolute; top: 40px; left: 90px; right: 90px; height: 532px;
+    display: flex; flex-direction: column; justify-content: center; text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 132px; line-height: 1.02; letter-spacing: .035em; text-transform: uppercase;
+    white-space: pre-line; /* the script's \n is the only break */
+  }
+  p { margin: 30px 0 0; font-size: 50px; font-weight: 600; line-height: 1.25; color: rgba(255, 255, 255, .74); }
+  .screen {
+    position: absolute; left: 50%; bottom: 84px;
+    width: 998px; height: 2168px; transform: translateX(-50%); /* the phone's 440 x 956, kept */
+    border-radius: 72px; overflow: hidden;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .14), 0 40px 120px rgba(0, 0, 0, .55), 0 0 160px rgba(var(--brand), .18);
+    background: var(--page);
+  }
+  .screen img { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+  <div class="aura"></div>
+  <div class="grain"></div>
+  <header><h1 id="title"></h1><p id="sub"></p></header>
+  <div class="screen"><img id="shot" alt=""></div>
+</body>
+</html>
