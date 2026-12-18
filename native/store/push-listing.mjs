@@ -5,6 +5,10 @@
 //   node native/store/push-listing.mjs --write         makes those changes
 //   node native/store/push-listing.mjs --write --build 7
 //                                                      also puts TestFlight build 7 on the version
+//                                                      (--wait: give Apple time to process it first)
+//
+// native/ci/testflight.sh runs it after every upload, with the build it just
+// sent, so one TestFlight run leaves the version ready for Submit for Review.
 //
 // The key: ASC_KEY_ID and ASC_ISSUER_ID, and the .p8 as ASC_KEY_PATH (a file)
 // or ASC_KEY_P8 (its contents), the same three the TestFlight workflow uses.
@@ -71,7 +75,7 @@ async function api(method, url, body) {
   const text = await res.text();
   const json = text ? JSON.parse(text) : null;
   if (!res.ok) {
-    const why = (json && json.errors || []).map((e) => `${e.title}: ${e.detail}`).join('; ') || text.slice(0, 300);
+    const why = (json && json.errors || []).map((e) => `${e.title}: ${e.detail}${e.source && e.source.pointer ? ` [${e.source.pointer}]` : ''}`).join('; ') || text.slice(0, 300);
     throw new Error(`${method} ${url} → ${res.status} ${why}`);
   }
   return json;
@@ -143,7 +147,17 @@ async function main() {
   }
   for (const k of yes) if (!(k in age.attributes)) throw new Error(`Apple's age-rating questions have no "${k}" any more: update listing.json ageRating.yes`);
   const ageD = differing(age.attributes, ageWant);
-  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).length} answers (yes: ${[...yes].join(', ')})`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }));
+  // The declaration still reads out questions Apple has retired, and a PATCH
+  // naming one is refused, pointing at it: drop each one it names and resend.
+  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).length} answers (yes: ${[...yes].join(', ')})`, async () => {
+    for (let tries = 0; ; tries++) {
+      try { return await api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }); } catch (e) {
+        const named = [...e.message.matchAll(/\/data\/attributes\/(\w+)/g)].map((m) => m[1]).filter((k) => k in ageD && !yes.has(k));
+        if (!named.length || tries > 10) throw e;
+        for (const k of named) { console.log(`age rating: Apple no longer takes "${k}"; left out`); delete ageD[k]; }
+      }
+    }
+  });
 
   // The version: 1.<web build>, as testflight.sh numbers builds.
   const web = readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<meta name="fn-build" content="v(\d+)">/);
@@ -159,8 +173,12 @@ async function main() {
     version = made.data;
   }
   console.log(`version: ${version.attributes.versionString} (${version.attributes.appStoreState || version.attributes.appVersionState})`);
-  const vD = differing(version.attributes, { copyright: L.copyright });
-  if (Object.keys(vD).length) await change(`copyright: ${L.copyright}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}`, { data: { type: 'appStoreVersions', id: version.id, attributes: vD } }));
+  // The version Apple reviews is named like the builds testflight.sh makes
+  // (1.<web build>): a build attaches only to a version of its own number,
+  // and the record Apple made came with a "1.0" waiting.
+  const vD = differing(version.attributes, { copyright: L.copyright, versionString: `1.${web[1]}` });
+  if (Object.keys(vD).length) await change(`version: ${Object.entries(vD).map(([k, v]) => `${k} ${v}`).join(', ')}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}`, { data: { type: 'appStoreVersions', id: version.id, attributes: vD } }));
+  if (WRITE && vD.versionString) version.attributes.versionString = vD.versionString;
 
   // The words on the listing.
   const locs = await getAll(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`);
@@ -261,12 +279,31 @@ async function price(app) {
   }));
 }
 
-// The build on the version: a TestFlight build Apple has finished with.
+// The build on the version: a TestFlight build Apple has finished with. With
+// --wait, give Apple up to WAIT_MIN to process a build just uploaded (it
+// usually takes 5 to 30 minutes); past that, say so and leave it for the next
+// run (or --build by hand) rather than fail a run whose upload worked.
+const WAIT_MIN = 25;
 async function attachBuild(app, version) {
-  const builds = await getAll(`/v1/builds?filter[app]=${app.id}&filter[version]=${encodeURIComponent(BUILD)}`);
-  const b = builds.find((x) => x.attributes.processingState === 'VALID');
-  if (!b) throw new Error(`build ${BUILD}: not found or not processed yet`);
-  await change(`build ${BUILD} on version ${version.attributes.versionString}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { data: { type: 'builds', id: b.id } }));
+  const until = Date.now() + (args.includes('--wait') ? WAIT_MIN * 60 * 1000 : 0);
+  for (;;) {
+    const builds = await getAll(`/v1/builds?filter[app]=${app.id}&filter[version]=${encodeURIComponent(BUILD)}`);
+    const b = builds.find((x) => x.attributes.processingState === 'VALID');
+    const bad = builds.find((x) => ['FAILED', 'INVALID'].includes(x.attributes.processingState));
+    if (bad) throw new Error(`build ${BUILD}: Apple says ${bad.attributes.processingState} (its email says why)`);
+    if (b) {
+      const now = await get(`/v1/appStoreVersions/${version.id}/build`).catch(() => null);
+      if (now && now.data && now.data.id === b.id) return;
+      await change(`build ${BUILD} on version ${version.attributes.versionString}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { data: { type: 'builds', id: b.id } }));
+      return;
+    }
+    if (Date.now() >= until) {
+      console.log(`build ${BUILD}: ${builds.length ? `still ${builds[0].attributes.processingState} at Apple` : 'not at Apple yet'}; not put on the version. Next run, or: push-listing.mjs --write --build ${BUILD}`);
+      return;
+    }
+    console.log(`build ${BUILD}: waiting for Apple to finish processing it…`);
+    await new Promise((r) => setTimeout(r, 60 * 1000));
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

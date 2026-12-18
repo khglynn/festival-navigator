@@ -132,7 +132,12 @@ TestFlight workflow, by hand (next section). The version people see is
 The listing lives in `store/listing.json`, one copy: the words, the links
 (`/privacy` and `/support`, two plain pages on the site), the category, the
 age-rating answers, the notes for Apple's reviewer, and the App Privacy
-answers. To change what the store shows:
+answers. Every TestFlight run sends it: after the upload, `ci/testflight.sh`
+draws the screenshots from the same code, brings App Store Connect up to
+date with `listing.json`, waits for Apple to process the build and puts it on
+the version Apple reviews. So to change what the store shows, change
+`listing.json` (or the shots in `screenshots.mjs`), merge, and run the
+TestFlight workflow. By hand, with the key:
 
 ```sh
 node native/store/screenshots.mjs          # draws store/screenshots/*.png (not checked in)
@@ -140,11 +145,11 @@ ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing
 ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs --write   # changes it
 ```
 
-`--build <n>` also puts TestFlight build n on the version Apple reviews. Two
-things it never does: the App Privacy answers (Apple has no API for them;
-typed in once by hand, from `listing.json`), and Submit for Review, which
-publishes the app and is Kevin's press. `tests/native-store.test.mjs` holds
-the listing to Apple's limits and the script to having no way to submit.
+Two things it never does: the App Privacy answers (Apple has no API for
+them; typed in once by hand, from `listing.json`), and Submit for Review,
+which publishes the app and is Kevin's press. `tests/native-store.test.mjs`
+holds the listing to Apple's limits and the script to having no way to
+submit.
 
 ## On GitHub's macOS runners
 
