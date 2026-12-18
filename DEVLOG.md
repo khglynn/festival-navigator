@@ -29,6 +29,10 @@ Newest first. One entry per meaningful unit of work.
   atomic in the subtraction now). `.mark` was already the cards' class, and
   drew every icon 12px tall. A photo waiting for signal didn't show in All
   notes when it was the festival's first note.
+- **No big libraries in the repo.** pdf.js and libheif (4 MB, loaded only
+  when a file needs one) are npm packages that `npm install` puts in
+  `vendor/` (`vendor/place.mjs`): committed, they made the change too big
+  for any review to read.
 - **Known and left.** A file uploaded and never put in a note stays in the
   store, uncounted. A PDF's other pages need signal the first time. Never run
   on a real phone before the release: Low Power Mode and a 48 MP HEIC.

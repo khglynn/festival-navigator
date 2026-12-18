@@ -27,6 +27,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appCoreFiles } from '../scripts/sw-stamp.mjs';
+import { place } from '../vendor/place.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -49,6 +50,7 @@ export function onDemandFiles(root = ROOT) {
   const src = readFileSync(join(root, 'js/v3/attach.js'), 'utf8');
   const dirs = new Set([...src.matchAll(/vendored\('([^'/]+)\/[^']+'\)/g)].map((m) => m[1]));
   if (!dirs.size) throw new Error('js/v3/attach.js names no vendored library: how it loads them has changed');
+  place(root);
   return [...dirs].flatMap((d) => readdirSync(join(root, 'vendor', d)).map((f) => `/vendor/${d}/${f}`));
 }
 

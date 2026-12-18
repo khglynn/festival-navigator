@@ -1,8 +1,14 @@
 # Vendored libraries
 
 Upstream's bytes, unchanged unless a row says otherwise. Nothing here is built
-or minified by us. To update one, copy the same files out of the new npm
-tarball, then fix this table and the hashes in the test that pins them.
+or minified by us. The two small ones are kept here: to update one, copy the
+same file out of the new npm tarball, then fix this table and its test.
+
+pdf.js and libheif are 4 MB, so they are npm packages instead, pinned by
+`package-lock.json`, and `npm install` puts their files here (`place.mjs`; git
+ignores them). To update one, change its version in `package.json`, read what
+changed, then fix this table and the hashes in `tests/attach.test.mjs`, which
+are red until you do.
 
 | File | What | Version, source | sha256 |
 | --- | --- | --- | --- |
@@ -27,5 +33,5 @@ GHSA-hq66-cqwq-w95j, 5.6.83 to 6.2.107), and attach.js turns its `eval` path
 off as well. Move up once iOS 18 is the floor, or if an advisory names it.
 
 **Why libheif-js's wasm bundle.** The wasm rides inside the module as text, so
-there is one file, no second fetch and no binary in the repo; it has no `eval`;
+there is one file and no second fetch; it has no `eval`;
 and it is two thirds the size of heic-to, which wraps the same decoder.

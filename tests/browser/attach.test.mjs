@@ -16,8 +16,10 @@ import jpeg from 'jpeg-js';
 import { serveStatic } from '../helpers/static-server.mjs';
 import { launchBrowser, launchWebkit, NO_BROWSER } from '../helpers/browser.mjs';
 import { PLACE, turnedJpeg, TURNED_HEIC, CLIP_MOV, CLIP_VP9, gifOf, pdfOf } from '../fixtures/attach-files.mjs';
+import { place } from '../../vendor/place.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+place();
 const server = await serveStatic(ROOT);
 const engines = { chromium: await launchBrowser(), webkit: await launchWebkit() };
 test.after(async () => { for (const b of Object.values(engines)) if (b) await b.close(); await server.close(); });

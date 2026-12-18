@@ -3,6 +3,7 @@
   "private": true,
   "description": "Offline-first festival planner with live crew sync — pick your set times together, works in a field with one bar of signal",
   "scripts": {
+    "postinstall": "node vendor/place.mjs",
     "build": "echo 'No build step needed for static site'",
     "brand": "node scripts/brand-assets.mjs",
     "test": "node --import ./tests/helpers/night-clock.mjs --test tests/*.test.mjs",
@@ -12,7 +13,9 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
     "@vercel/blob": "^2.9.0",
-    "@vercel/functions": "^3.13.0"
+    "@vercel/functions": "^3.13.0",
+    "libheif-js": "1.23.5",
+    "pdfjs-dist": "4.10.38"
   },
   "keywords": [
     "festival",
@@ -27,6 +30,9 @@
   "type": "module",
   "engines": {
     "node": "24.x"
+  },
+  "overrides": {
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.13",

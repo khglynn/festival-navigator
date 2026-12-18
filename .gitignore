@@ -13,6 +13,10 @@
 # symlinks in general (AGENTS.md is a real file; CLAUDE.md imports it, 2026-10-01).
 node_modules
 node_modules/
+# The big libraries `npm install` puts in place (vendor/place.mjs).
+vendor/pdfjs/
+vendor/libheif/*
+!vendor/libheif/decode-worker.mjs
 .vercel
 .vercel/
 # `npm run coverage`'s report (coverage/lcov.info), what Gabby's nightly Map reads.

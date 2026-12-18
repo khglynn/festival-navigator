@@ -11,10 +11,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sniff, fit, cleanName, cleanGif, stripMp4, prepare, ACCEPT, MAX_BYTES } from '../js/v3/attach.js';
 import { PLACE, CLIP_MOV, CLIP_VP9, TURNED_HEIC, gifOf, pdfOf } from './fixtures/attach-files.mjs';
+import { place } from '../vendor/place.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // ---- the vendored libraries -----------------------------------------------------------
+place(); // npm install does this; a worktree on another's node_modules never ran one
 test('pdf.js and libheif are upstream\'s bytes, and vendor/README.md names the same hashes', () => {
   const notes = readFileSync(join(ROOT, 'vendor/README.md'), 'utf8');
   for (const [file, sha] of [
