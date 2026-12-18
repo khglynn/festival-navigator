@@ -937,7 +937,7 @@ export const USAGE = {
   sync_state: { from: SYNC_WORDS, to: SYNC_WORDS, secs_in_from: SECS }, // offline can last hours
   new_build: { action: ['strip_shown', 'strip_tapped', 'update_checked'] },
   share: { kind: ['invite', 'member_link', 'copy_link', 'my_link', 'export', 'day_image', 'plan', 'crew_link'] },
-  setting: { setting: ['low_power', 'stay_offline'], on: B },
+  setting: { setting: ['low_power', 'stay_offline', 'set_alerts'], on: B },
   join_shelf: { step: ['open', 'look', 'joined'] },
   calm_screen: { step: ['shown', 'retried'] },
   landing_view: { crews: N, context: ['standalone', 'browser'] },

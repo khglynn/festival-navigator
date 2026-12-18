@@ -204,6 +204,16 @@ export async function festivalFromCache(id) {
   return FESTIVALS[id] || null;
 }
 
+// A festival to read without opening it: the one this page loaded, else this
+// phone's copy — and, unlike festivalFromCache, the copy is NOT kept in
+// FESTIVALS, so opening that festival later still asks for the live file
+// (loadFestival answers from FESTIVALS first). The set-time alerts read the
+// crew's other festivals this way (js/v3/alerts.js). Null when neither.
+export async function peekFestival(id) {
+  if (FESTIVALS[id]) return FESTIVALS[id];
+  return cachedJSON(`/data/festivals/${id}.json`);
+}
+
 // The live festival file (network-first through the worker, as always) for
 // the warm open's freshness check. Null on any failure; never touches
 // FESTIVALS — the caller decides whether the fresh copy replaces the painted one.

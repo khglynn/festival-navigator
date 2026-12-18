@@ -81,7 +81,8 @@ import { thinnedWords } from './wall.js'; // the List's words for a highlight wi
 import { paintPlanShelf, planIsOpen, planShowsNow, planHere, planNight, openPlan, afterArrival, closePlan, dropPlan, hidePlanShelf, planDragging, refitPlanShelf, glyph, canShare, holdForShare, dropShares, SHARE_MARK, COPY_MARK } from './plan-shelf.js';
 import { footTop, measureFoot, measureOffer } from './foot.js';
 // The warm open (2026-09-23): paint from what this phone holds, freshen after.
-import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId } from '../festivals.js';
+import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
+import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { getLS } from '../util.js';
 
 // This module's body is running, so every file it imports arrived and linked.
@@ -280,7 +281,9 @@ function refreshCtx() {
   // Every path that changes what Our plan counts comes through here — a pick
   // (which never repaints the wall), a friend's pick, a fold, a member, a new
   // festival file — so this is where the cached plan goes stale.
-  planDirty = true;
+  planDirty = true;  // The same paths change what the iOS app's set alerts should say (a no-op
+  // until startAlerts has wired them, and everywhere but the app).
+  alertsSoon();
 }
 
 // Every date on the day axis, in the wall's order — the grid days (both
@@ -1385,6 +1388,27 @@ function applyLocalPick(artist, person, level) {
   const sels = state.crewDoc.festivals[ctx.fid].selections;
   (sels[artist] = sels[artist] || {})[person] = level;
   state.persist();
+}
+
+// ---- set alerts (the iOS app, 2026-12-18) -----------------------------------------
+// Wired once, after the first wall is drawn and landed, so a tap on an alert
+// that launched the app finds the wall to land on (alerts.js: the plugin
+// holds that tap until this asks). Off the app it does nothing at all.
+// YOUR picks in the crew on screen; a festival this page has not opened is
+// read from this phone's copy without opening it (festivals.js peekFestival).
+function wireAlerts() {
+  startAlerts({
+    doc: () => state.crewDoc,
+    me: () => crew.me(state.getCrewToken()),
+    festOf: (fid) => peekFestival(fid),
+    // Landing on the set: only on the festival on screen, with the wall up and
+    // nothing over it. Anything else just opens the app, as iOS already has.
+    onTap: ({ fid, artist }) => {
+      if (!artist || fid !== state.activeFestivalId) return;
+      if ($('screen-app').style.display === 'none' || zoomedCard()) return;
+      landOnPicks([artist]);
+    },
+  });
 }
 
 // ---- header / toolbar / dock ------------------------------------------------------
@@ -5948,6 +5972,7 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   }
   maybeOpenOnDay();
   startClock();
+  wireAlerts();
   history.replaceState(savedLayers ? { layers: savedLayers } : null, '', wallUrl(token));
   sync.pollSync();
   router.reset();

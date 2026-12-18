@@ -12,9 +12,10 @@ import { BOARD, hslOf, strokeOf } from './palette.js';
 import { colorIndexOf, meterChip, crewMark, showToast } from './wall.js';
 import { meterOf, whoCorner } from './aura.js';
 import { festPlaceLine } from './card-facts.js'; // the fest's place line, shared with the wall header
-import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track } from '../errlog.js';
+import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track, hostKind } from '../errlog.js';
 import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, openDayImage, gearIcon, lineGlyph, appendPairs } from './tools.js';
 import { router } from './router.js';
+import { alertsHere, alertLevel, alertsLine, chooseAlerts, lastAlerts, refreshAlerts } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { matchFestival } from '../festival-match.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText } from '../util.js';
@@ -927,6 +928,72 @@ function youSection(ctx, actions) {
   return wrap;
 }
 
+// What the reports switch says goes. The rough location is Vercel's visit
+// count's (errlog.js VISIT_HOSTS), which runs only on the production web
+// hosts, never in the iOS app — so the app's line does not claim it, and the
+// App Store privacy answers are written from the same fact (2026-12-18).
+export function reportsLine(kind) {
+  return kind === 'app'
+    ? 'with your name, phone type and what you tap · never notes or crew links'
+    : 'with your name, phone type, rough location and what you tap · never notes or crew links';
+}
+
+// ---- set alerts (the iOS app only, 2026-12-18) -----------------------------------------
+// One row: Off · Musts · All my picks, 15 minutes before each set starts
+// (js/v3/alerts.js has the rules). Off until the person picks one; iOS asks
+// for permission at that tap, never at launch. A refusal leaves it Off and the
+// second line says where notifications come back on (the Settings app) —
+// here, once, never a prompt anywhere else. This phone's choice alone:
+// appSettings().alerts, never the crew doc.
+const ALERT_CHOICES = [['off', 'Off'], ['musts', 'Musts'], ['picks', 'All my picks']];
+function alertsRow() {
+  const row = el('div', 'flex-direction: column; align-items: stretch; gap: 9px;');
+  row.className = 'list-row';
+  const words = el('div', 'display: flex; flex-direction: column; gap: 2px;');
+  const t = el('div', '', 'Alerts before your sets'); t.className = 'row-title';
+  t.id = 'alerts-title';
+  const sub = el('div', 'line-height: 1.45;', alertsLine(lastAlerts())); sub.className = 'row-sub';
+  sub.setAttribute('aria-live', 'polite');
+  words.append(t, sub);
+  const group = el('div', 'display: flex; gap: 6px; flex-wrap: wrap;');
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-labelledby', 'alerts-title');
+  const buttons = ALERT_CHOICES.map(([level, label]) => {
+    const b = el('button', '', label);
+    b.type = 'button';
+    b.className = 'seg';
+    b.dataset.alerts = level;
+    b.setAttribute('role', 'radio');
+    return b;
+  });
+  const mark = (level) => buttons.forEach((b) => {
+    const on = b.dataset.alerts === level;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  const say = (r) => { sub.textContent = alertsLine(r); if (r) mark(r.level); };
+  mark(alertLevel(appSettings()));
+  let asking = 0;
+  for (const b of buttons) {
+    b.addEventListener('click', async () => {
+      const level = b.dataset.alerts;
+      if (level === alertLevel(appSettings()) && !asking) return;
+      const turn = ++asking;
+      mark(level);
+      if (level !== 'off') sub.textContent = 'Checking with your iPhone…';
+      track('setting', { setting: 'set_alerts', on: level !== 'off' });
+      const r = await chooseAlerts(level, { save: (v) => saveAppSettings({ ...appSettings(), alerts: v }) });
+      if (turn === asking) { asking = 0; say(r); }
+    });
+  }
+  group.append(...buttons);
+  row.append(words, group);
+  // Each time Settings opens: what iOS allows now (the person may have
+  // changed it in the Settings app) and what is coming up.
+  refreshAlerts().then((r) => { if (r && !asking) say(r); }, () => {});
+  return row;
+}
+
 // ---- the settings screen --------------------------------------------------------------
 export function renderSettings(root, ctx, actions) {
   root.textContent = '';
@@ -970,6 +1037,9 @@ export function renderSettings(root, ctx, actions) {
   main.appendChild(microLabel('App'));
   const list = el('div'); list.className = 'settings-list';
   list.appendChild(linkRow('How it works', () => openSub('sub:how')));
+  // Set alerts, in the iOS app only, for someone with picks to be alerted
+  // about (a guest has none).
+  if (ctx.meName && alertsHere()) list.appendChild(alertsRow());
   const s = appSettings();
   list.appendChild(toggleRow('Low power', 'no animation · sync every 5 min', s.lowPower, (on) => {
     track('setting', { setting: 'low_power', on });
@@ -989,7 +1059,7 @@ export function renderSettings(root, ctx, actions) {
   // leaves after that. A build with no report key sends nothing, so it
   // offers nothing to switch.
   if (reportKey()) {
-    list.appendChild(toggleRow('Send crash reports and usage to Kevin', 'with your name, phone type, rough location and what you tap · never notes or crew links', reportsOn(), (on) => {
+    list.appendChild(toggleRow('Send crash reports and usage to Kevin', reportsLine(hostKind()), reportsOn(), (on) => {
       saveAppSettings({ ...appSettings(), crashReports: on });
       if (!on) clearReports();
     }));
