@@ -44,7 +44,7 @@ function tile(note, ctx, { scope, target, onThread }) {
   b.dataset.pin = note.id;
   const face = document.createElement('span');
   face.className = `pin-face k-${kind}`;
-  face.append(mark(kind, 20));
+  face.append(mark(kind, 22));
   const pic = note.file && picture(note.file);
   if (pic) face.append(pic);
   if (kind === 'video') face.append(mark('video', 14));

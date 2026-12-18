@@ -12,9 +12,10 @@
 //
 // What goes in is not a second list: it is the service worker's own
 // (APP_CORE and APP_EXTRAS in service-worker.js, which the suite already
-// proves complete), plus every festival file as the offline floor. So a file
-// the web app gains reaches the iOS app the same day, with nothing to
-// remember here.
+// proves complete), plus every festival file as the offline floor, plus the
+// libraries a note's file loads when it needs one (read from js/v3/attach.js:
+// the web fetches those 4 MB on first use and never ahead). So a file the web
+// app gains reaches the iOS app the same day, with nothing to remember here.
 //
 // The one addition: native/shell.js goes first in the page's <head>, where it
 // stands in for the service worker (server calls go to the canonical host,
@@ -43,13 +44,21 @@ export function appExtraFiles(sw) {
   return [...block[1].matchAll(/'(\/[^']+)'/g)].map((m) => m[1]);
 }
 
+// What attach.js loads on demand, and what those load beside themselves.
+export function onDemandFiles(root = ROOT) {
+  const src = readFileSync(join(root, 'js/v3/attach.js'), 'utf8');
+  const dirs = new Set([...src.matchAll(/vendored\('([^'/]+)\/[^']+'\)/g)].map((m) => m[1]));
+  if (!dirs.size) throw new Error('js/v3/attach.js names no vendored library: how it loads them has changed');
+  return [...dirs].flatMap((d) => readdirSync(join(root, 'vendor', d)).map((f) => `/vendor/${d}/${f}`));
+}
+
 // Every file of the bundle, as paths from the web root ('/js/sync.js').
 export function bundleFiles(root = ROOT) {
   const sw = readFileSync(join(root, 'service-worker.js'), 'utf8');
   const data = readdirSync(join(root, 'data/festivals'))
     .filter((f) => f.endsWith('.json'))
     .map((f) => `/data/festivals/${f}`);
-  const all = [...appCoreFiles(sw), ...appExtraFiles(sw), ...data]
+  const all = [...appCoreFiles(sw), ...appExtraFiles(sw), ...onDemandFiles(root), ...data]
     .filter((f) => f !== '/' && !NOT_IN_THE_APP.has(f));
   return [...new Set(all)].sort();
 }

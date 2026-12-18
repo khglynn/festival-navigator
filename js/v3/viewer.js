@@ -140,7 +140,10 @@ function pictures(file, track, say, me, on, stage) {
   let zoom = 1;
   // At rest the whole picture is on screen; a PDF of several pages fits its
   // width and reads down.
-  const many = file.k === 'pdf' && (file.pages || 1) > 1;
+  // A PDF the adder's phone couldn't draw has no preview and no page count:
+  // this phone draws all of it.
+  const bare = file.k === 'pdf' && !file.pn;
+  const many = bare || (file.k === 'pdf' && (file.pages || 1) > 1);
   const fitted = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     return many || !h ? w : Math.min(w, h * ratio);
@@ -161,7 +164,7 @@ function pictures(file, track, say, me, on, stage) {
   img.alt = '';
   img.draggable = false;
   img.style.aspectRatio = String(ratio);
-  track.append(img);
+  if (!bare) track.append(img);
   const small = readyUrl(file, 'p');
   if (small) img.src = small;
   size();
@@ -171,23 +174,28 @@ function pictures(file, track, say, me, on, stage) {
   // are drawn here as they come. A photo starts as its preview and sharpens.
   const still = () => live === me;
   const swap = (url) => { if (still()) img.src = url; };
-  const full = file.k === 'pdf' ? load(file, 'p') : load(file, 'f');
+  const full = bare ? null : load(file, file.k === 'pdf' ? 'p' : 'f');
   if (!small) say.textContent = 'Opening…';
-  full.then((url) => { swap(url); if (!many) say.textContent = ''; }).catch(() => {
+  if (!bare) full.then((url) => { swap(url); if (!many) say.textContent = ''; }).catch(() => {
     if (!still()) return;
     if (file.k !== 'pdf' && file.pn && !small) load(file, 'p').then(swap).catch(() => {});
     say.textContent = small ? 'Sharper when you have signal' : 'Opens when you have signal';
   });
   if (many) {
-    say.textContent = 'Opening the other pages…';
+    say.textContent = bare ? 'Opening…' : 'Opening the other pages…';
+    const first = bare ? 1 : 2;
     Promise.all([import('./attach.js'), load(file, 'f')]).then(async ([{ renderPdfPages }, url]) => {
       const bytes = await (await fetch(url)).blob();
-      await renderPdfPages(bytes, {
-        from: 2, to: file.pages, maxPixels: 2000000, signal: me.stop.signal,
+      const { pages, drawn } = await renderPdfPages(bytes, {
+        from: first, to: file.pages || Infinity, maxPixels: 2000000, signal: me.stop.signal,
         onPage: (canvas) => { if (still()) { canvas.className = 'v-pic'; track.append(canvas); say.textContent = ''; } },
       });
-      if (still()) say.textContent = '';
-    }).catch(() => { if (still()) say.textContent = 'The other pages open when you have signal'; });
+      if (still()) say.textContent = drawn + first - 1 < pages ? 'Save it to read the rest' : '';
+    }).catch(() => {
+      if (!still()) return;
+      if (navigator.onLine === false) say.textContent = bare ? 'Opens when you have signal' : 'The other pages open when you have signal';
+      else say.textContent = bare ? 'Save it to open it' : 'Save it to read the rest';
+    });
   }
 
   // Two fingers: ours. One finger: the scroller's own.

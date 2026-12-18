@@ -1335,6 +1335,7 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 .n-list.grouped .n-thread + .n-thread { margin-top: 10px; }
 .n-replies { display: flex; flex-direction: column; gap: 6px; margin-left: 22px; }
 .n-note { display: grid; grid-template-columns: 20px 1fr; column-gap: 10px; align-items: start;
+          scroll-margin: 12px 0 96px; /* clear of the sticky composer (notes.js, a note just added) */
           padding: 9px 12px 9px 10px; border-radius: 12px;
           background: radial-gradient(150% 200% at 0% 40%, var(--wash) 0%, transparent 68%); }
 /* A press-and-hold on a note reveals its actions (notes.js wireReveal). Safari
@@ -1386,7 +1387,9 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 .n-head .note-action.on { color: var(--tonal-text); }
 /* Who pinned it: a fact about the note, with the name and the time, said with
  * a mark and words (never colour alone). */
-.n-pinned { display: inline-flex; align-items: center; gap: 2px; margin-left: 2px; color: var(--tonal-text); font-weight: 700; }
+/* Its words sit on the name's line; the mark centres on them. */
+.n-pinned { display: inline-flex; align-items: baseline; gap: 3px; margin-left: 2px; color: var(--tonal-text); font-weight: 700; }
+.n-pinned .line-mark { align-self: center; }
 .n-acts { margin-left: auto; display: inline-flex; align-items: baseline; gap: 6px;
           opacity: 0; transform: translateY(-2px); pointer-events: none;
           transition: opacity .14s cubic-bezier(.4, 0, .2, 1),
@@ -1559,8 +1562,8 @@ button.f-chip.notes { cursor: pointer; }
  * claude-plans/2026-12-18-pins-photos.md. A file draws inside its note, a link
  * reads as its name, and a pin is a tile on the wall. One set of line marks
  * (media.js) says what a thing is; the word beside it says it again. */
-.mark { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.mark-video { stroke: none; }
+.line-mark { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.line-mark-video { stroke: none; }
 .n-link { color: var(--tonal-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 
 .n-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; max-width: 100%; }
@@ -1607,7 +1610,7 @@ button.f-chip.notes { cursor: pointer; }
 .n-fieldbar[hidden] { display: none; }
 .composer-wrap > .n-fieldbar { align-items: center; padding: 5px 2px 0; }
 .n-fieldbar .n-pinner { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
-.n-pinner.on .mark { fill: currentColor; }
+.n-pinner.on .line-mark { fill: currentColor; }
 .composer-wrap.over .n-field, .n-inline.over .n-field { border-color: rgb(var(--brand)); }
 .composer .btn-tonal:disabled, .n-fieldbar .note-action:disabled { opacity: .45; cursor: default; }
 
@@ -1624,7 +1627,7 @@ button.f-chip.notes { cursor: pointer; }
 .pins.one .pin-tile { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .pin-face { position: relative; width: 42px; height: 42px; flex: none; border-radius: 8px; overflow: hidden;
             display: flex; align-items: center; justify-content: center; background: var(--card-unpicked); color: var(--notes-stroke); }
-.pin-face .n-pic + .mark { position: relative; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)); }
+.pin-face .n-pic + .line-mark { position: relative; color: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)); }
 .pin-words { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pin-title { color: var(--text-primary); font-size: 13.5px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pins.one .pin-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }

@@ -52,7 +52,10 @@ Adding one is one command and a data push, not a release:
   picks" sends the day as a few plain lines and a link that opens on it.
 - **Notes** go where you are standing: on the festival, on a date, on a
   section on a date (the street fair on Friday), or on an artist. Replies
-  thread one level deep, and a note you pin stays on top for you.
+  thread one level deep. A note or a reply can carry a photo (HEIC too), a
+  GIF, a PDF or a video up to 50 MB; a link reads as where it goes. Anyone
+  can pin a note for the crew: the festival's pins stand at the top of the
+  wall and a day's at the top of that day, so the map is one tap away.
 - **Import from a festival's own app.** Screenshots of your schedule there
   become picks: Gemini reads only what is printed, your phone matches the
   names, nothing is saved until you add them, and the image is never kept.
@@ -135,6 +138,7 @@ that keeps the tests green, and the traps a real fork hit.
    | Variable | Required | What it does |
    |---|---|---|
    | `DATABASE_URL` | **yes** | the crew store |
+   | `BLOB_READ_WRITE_TOKEN` | no | the private Vercel Blob store that holds files in notes (`api/file.js`); without it the app says files can't be sent |
    | `GEMINI_API_KEY` | no | AI festival research (`api/festival-add.js`) and the schedule-image import (`api/import-schedule.js`); every call is metered in dollars, off for the month at $50 (`api/_lib/gemini-spend.mjs`) |
    | `GEMINI_MODEL` | no | pins a Gemini model; default `gemini-flash-latest` |
    | `OWNER_SPOTIFY_CLIENT_ID` | no | your Spotify app, offered to your crew |
@@ -179,7 +183,7 @@ indexed) and [`BACKLOG.md`](BACKLOG.md) (the list for later).
 | the repo root | The web app's pages and icons. They sit in the root, not a folder, because the site is served from the repo as it is: there is no build step, so a file's path is its address. |
 | `js/`, `assets/`, `vendor/` | The app: its code (`js/v3/` is the interface), its styles and fonts, and two small libraries kept in the repo. |
 | `data/` | What the app knows: festivals, city seasons and the venue registry, as JSON. |
-| `api/`, `db/` | The server: six small functions on Vercel, and the database schema. |
+| `api/`, `db/` | The server: seven small functions on Vercel, and the database schema. |
 | `native/` | The iOS app, a shell around the web app. |
 | `scripts/` | Commands run by hand or by CI: validate the data, stamp a release, draw the brand art. |
 | `tests/` | The suites, and `tests/browser/` for the ones that need a real browser. |
@@ -202,6 +206,14 @@ js/v3/events.js               the events model: the days, the rooms a day holds,
 js/v3/motion.js               how this app moves: the shared motion constants
 js/v3/settings.js             settings and its drills (Spotify, export, bulk paste)
 js/v3/notes.js                notes on a festival, a date, a section on a date, or an artist
+js/v3/pins.js                 pinned notes as tiles on the wall
+js/v3/links.js                the web addresses in a note, as links that say where they go
+js/v3/pick-file.js            the + beside a note field, and what it says when a file can't go
+js/v3/file-rules.js           what a note's file may be
+js/v3/attach.js               a picked file made ready on the phone: drawn smaller, its location taken out
+js/v3/outbox.js               files on their way out (they wait for signal) and kept for a field with none
+js/v3/media.js                a file drawn inside its note
+js/v3/viewer.js               a photo, PDF or video full screen
 js/v3/import.js               picks from a festival app's schedule images
 js/v3/model.js                the read model over a crew doc + festival data
 js/v3/aura.js                 how a crew's picks blend into one card's color
@@ -220,6 +232,7 @@ api/person.js                 the me link: one person across crews (public pid, 
 api/access.js                 Spotify access requests (Slack approve flow)
 api/festival-add.js           AI lineup research (set times too, once published): returns a candidate; saves it as the crew's own festival once confirmed, and a copy for everyone when the crew leaves the tick on; lookups count against limits in the database (`api/_lib/add-asks.mjs`)
 api/import-schedule.js        reads a schedule image; returns only what is printed, stores nothing
+api/file.js                   signed links for the photos, videos and PDFs in notes: the phone uploads and downloads straight to private storage, and no address is public
 api/share.js                  per-festival link previews: index.html with its OG tags swapped
 api/_lib/                     validation + guards shared by client and server
 db/schema.sql                 Neon Postgres schema incl. the atomic jsonb_deep_merge()

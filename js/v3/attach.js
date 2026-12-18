@@ -19,15 +19,9 @@
 // tests/attach.test.mjs; the app uses ACCEPT, MAX_BYTES, prepare and
 // renderPdfPages.
 
-const ua = typeof navigator === 'undefined' ? '' : (navigator.userAgent || '');
-// `image/heic` or `.heic` in this list makes an iPhone hand over the HEIC
-// itself; without it Safari converts to JPEG on the way, which every step
-// after this prefers. Windows and Linux are the other way round: their file
-// windows grey out a HEIC or a MOV that isn't named.
-export const ACCEPT = 'image/*,video/*,application/pdf,.pdf'
-  + (/Windows|X11|CrOS/.test(ua) ? ',.heic,.heif,.mov,.m4v' : '');
+import { ACCEPT, MAX_BYTES } from './file-rules.js';
 
-export const MAX_BYTES = 50 * 1024 * 1024;  // api/_lib/files.mjs FILE_LIMITS.bytes
+export { ACCEPT, MAX_BYTES };
 const PREVIEW_BYTES = 2 * 1024 * 1024;      // and previewBytes
 const MAX_PX = 8192;                        // and px: either side
 const PHOTO = { pixels: 5e6, side: 4096, readable: 1080 };
@@ -41,9 +35,9 @@ const PAGES_MAX = 2000;
 const READ_MS = 30000;
 const DECODE_MS = 30000;
 const LIBRARY_MS = 30000;  // 2 MB on one bar
-const HEIC_MS = 60000;     // the library and the decode, on an old Android
+const HEIC_MS = 120000;    // the library and the decode: 12 megapixels took 10 s on a busy Mac
 const PDF_MS = 30000;
-const VIDEO_MS = 12000;
+const VIDEO_MS = 20000;   // WebKit took 6 s to open its first clip on a busy Mac
 
 const stopped = () => Object.assign(new Error('stopped'), { name: 'AbortError' });
 const refuse = (why) => Object.assign(new Error(why), { why });
@@ -149,10 +143,30 @@ function newCanvas(w, h) {
 // iOS counts a canvas's memory until it is collected, so it goes back by hand.
 const drop = (c) => { if (c) { c.width = 0; c.height = 0; } };
 
+// Safari writes an Exif block of its own into what a canvas makes (the
+// picture's size, so far). It has no business there: only what the picture
+// needs stays, the JFIF header, the colours (ICC) and Adobe's colour flag.
+const PICTURE_PARTS = new Set([0xe0, 0xe2, 0xee]);
+async function bare(blob) {
+  const b = await readBytes(blob, 0, Math.min(blob.size, 256 * 1024));
+  const parts = [b.subarray(0, 2)];
+  let i = 2;
+  while (b[i] === 0xff && b[i + 1] !== 0xda && i + 4 < b.length) {
+    const end = i + 2 + ((b[i + 2] << 8) | b[i + 3]);
+    const words = b[i + 1] >= 0xe0 && b[i + 1] <= 0xef ? !PICTURE_PARTS.has(b[i + 1]) : b[i + 1] === 0xfe;
+    if (!words) parts.push(b.subarray(i, end));
+    i = end;
+  }
+  if (b[i] !== 0xff || b[i + 1] !== 0xda) return blob; // not laid out as any canvas writes one
+  return new Blob([...parts, blob.slice(i)], { type: 'image/jpeg' });
+}
+
 function toJpeg(canvas, quality, signal) {
-  return within(DECODE_MS, signal, () => new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b && b.size && b.type === 'image/jpeg' ? resolve(b) : reject(new Error('no jpeg'))), 'image/jpeg', quality);
-  }));
+  return within(DECODE_MS, signal, async () => {
+    const b = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', quality); });
+    if (!b || !b.size || b.type !== 'image/jpeg') throw new Error('no jpeg');
+    return bare(b);
+  });
 }
 
 // A canvas an engine could not give memory to, or a frame it never decoded,
@@ -235,7 +249,7 @@ const IMAGE_TYPE = { jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', web
 
 // The picture open, then drawn. What fails to draw is as unopened as what
 // fails to open: a HEIC goes on to libheif from either.
-async function withPicture(blob, what, signal, use) {
+async function withPicture(blob, what, signal, step, use) {
   const typed = blob.slice(0, blob.size, IMAGE_TYPE[what]);
   const attempt = async (open) => {
     const pic = await open(typed, signal);
@@ -243,13 +257,14 @@ async function withPicture(blob, what, signal, use) {
   };
   try { return await attempt(openImage); } catch (e) {
     if (what !== 'heic' || e.name === 'AbortError') throw e;
+    step('library');
     return attempt(openHeic);
   }
 }
 
 async function photo(file, what, signal, step) {
   step('draw');
-  return withPicture(file, what, signal, async ({ src, w, h }) => {
+  return withPicture(file, what, signal, step, async ({ src, w, h }) => {
     const size = fit(w, h, PHOTO);
     const c = drawn(src, size);
     try {
@@ -302,7 +317,7 @@ async function gif(file, signal, step) {
   if (frames < 2) return photo(file, 'gif', signal, step);
   const blob = new Blob(parts, { type: 'image/gif' });
   step('preview');
-  const preview = await withPicture(blob, 'gif', signal, (pic) => previewOf(pic.src, pic.w, pic.h, signal));
+  const preview = await withPicture(blob, 'gif', signal, step, (pic) => previewOf(pic.src, pic.w, pic.h, signal));
   return { meta: { k: 'gif', n: blob.size, ...held(w, h), pn: preview.size }, blob, preview };
 }
 
@@ -661,9 +676,42 @@ function pushZeros(parts, n) {
   if (n > 0) parts.push(ZEROS.subarray(0, n));
 }
 
+// The samples between `from` and `to`, with zeros wherever `keep` doesn't
+// reach. Slices of the file, never read here, unless the gaps are many: a
+// GoPro leaves one every few frames, and each slice costs Chrome about 3 ms of
+// a frozen page (2,455 of them took 9 s, 2026-12-18). Then it is read a window
+// at a time and each window handed straight to a Blob.
+const MANY_GAPS = 16;
+const WINDOW = 8 * 1024 * 1024;
+async function pushSamples(parts, file, from, to, keep) {
+  let at = from;
+  if (keep.length <= MANY_GAPS) {
+    for (const [a, z] of keep) {
+      pushZeros(parts, a - at);
+      parts.push(file.slice(a, z));
+      at = z;
+    }
+    pushZeros(parts, to - at);
+    return;
+  }
+  for (let i = 0; at < to;) {
+    const end = Math.min(to, at + WINDOW);
+    const b = await readBytes(file, at, end);
+    let clean = at; // everything before this is settled
+    for (; i < keep.length && keep[i][0] < end; i++) {
+      if (keep[i][0] > clean) b.fill(0, clean - at, keep[i][0] - at);
+      clean = Math.max(clean, Math.min(keep[i][1], end));
+      if (keep[i][1] > end) break; // it runs on into the next window
+    }
+    b.fill(0, clean - at);
+    parts.push(new Blob([b]));
+    at = end;
+  }
+}
+
 // The whole of it: a File in, a Blob of exactly the same length out, with the
-// frames, the sound and nothing else. Only the headers and the index are read;
-// the samples are slices of the file. Throws `why` when it isn't sure.
+// frames, the sound and nothing else. Only the headers and the index are read
+// (and see pushSamples). Throws `why` when it isn't sure.
 export async function stripMp4(file) {
   const boxes = [];
   for (let at = 0; at < file.size;) {
@@ -700,14 +748,9 @@ export async function stripMp4(file) {
       parts.push(b);
     } else if (box.type === 'mdat') {
       parts.push(file.slice(box.at, box.body));
-      let at = box.body;
-      while (next < keep.length && keep[next][0] < box.end) {
-        const [from, to] = keep[next++];
-        pushZeros(parts, from - at);
-        parts.push(file.slice(from, to));
-        at = to;
-      }
-      pushZeros(parts, box.end - at);
+      const first = next;
+      while (next < keep.length && keep[next][0] < box.end) next++;
+      await pushSamples(parts, file, box.body, box.end, keep.slice(first, next));
     } else if (TOP.has(box.type)) {
       const b = await readWhole(box);
       if (hasPlace(b)) throw refuse('unreadable');
@@ -759,12 +802,11 @@ async function firstFrame(blob, signal) {
     const secs = v.duration;
     if (!w || !h) return null; // the sound plays and the picture can't
     if (v.readyState < 2) {
-      // Low Power Mode holds the data back until something plays.
-      try { await step(2500, () => ready); } catch (e) {
-        if (e.name === 'AbortError') throw e;
-        await step(VIDEO_MS, () => Promise.all([ready, v.play()]));
-        v.pause();
-      }
+      // WebKit can hold the first frame back until something plays. A phone
+      // may refuse to play (Low Power Mode) and send the frame all the same.
+      v.play().catch(() => {});
+      await step(VIDEO_MS, () => ready);
+      v.pause();
     }
     // Past a fade from black, when there is one.
     const last = Number.isFinite(secs) ? secs : 0;

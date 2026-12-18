@@ -365,7 +365,7 @@ function noteRow(note, ctx, opts = {}) {
   if (opts.pinned) {
     const tag = document.createElement('span');
     tag.className = 'n-pinned';
-    tag.append(mark('pin', 10), `Pinned by ${opts.pinned.by === ctx.meName ? 'you' : opts.pinned.by}`);
+    tag.append(mark('pin', 12), `Pinned by ${opts.pinned.by === ctx.meName ? 'you' : opts.pinned.by}`);
     head.append(tag);
   }
 
@@ -591,6 +591,8 @@ function renderThreads(host, scope, target, ctx, { onChange, editing, ui, quiet 
   host.textContent = '';
   const pins = model.pinsOf(state.crewDoc, ctx.fid);
   const waiting = waitingNotes(ctx.fid, scope, target);
+  // One on its way out with its pin on already stands where it will land.
+  for (const n of waiting) if (n.sending.pin) pins.set(n.id, { by: n.author, ts: n.ts, on: true });
   const threads = model.threadsFor(state.crewDoc, ctx.fid, scope, target, [...pins.keys()], waiting);
   // What this key still has, for the sheet's own prune (see pruneEditing): one
   // host knows one key, and one key is never the whole sheet.
@@ -686,7 +688,13 @@ function renderThreads(host, scope, target, ctx, { onChange, editing, ui, quiet 
     // Not a selector: a note id may hold `.` and `|`, and CSS.escape is not
     // everywhere jsdom goes.
     const fresh = [...host.querySelectorAll('.n-note')].find((n) => n.dataset.note === ui.justAdded);
-    if (fresh) { arriveIn(fresh, ctx); ui.justAdded = null; }
+    if (fresh) {
+      arriveIn(fresh, ctx);
+      ui.justAdded = null;
+      // A pinned one leads the thread and a new one may be under the composer:
+      // what you just wrote is always on screen.
+      requestAnimationFrame(() => { if (typeof fresh.scrollIntoView === 'function') fresh.scrollIntoView({ block: 'nearest' }); });
+    }
   }
   if (ui.unfold && ui.reply && sameScope(ui.reply)) {
     const box = host.querySelector('.n-inline');
@@ -1251,8 +1259,7 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
 function landOn(sheet, noteId, ctx) {
   const row = [...sheet.querySelectorAll('.n-note')].find((n) => n.dataset.note === noteId);
   if (!row) return;
-  const to = () => { sheet.scrollTop = Math.max(0, row.offsetTop - sheet.offsetTop - 70); };
-  to();
+  sheet.scrollTop += row.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 24;
   if (canAnimate(row, ctx)) row.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], { duration: 900, easing: 'ease-out' });
 }
 
@@ -1383,7 +1390,7 @@ export function openAllNotes(ctx) {
       return host;
     };
     const section = (label, scope, target, extra = {}) => {
-      if (!model.noteCount(doc, ctx.fid, scope, target)) return;
+      if (!model.noteCount(doc, ctx.fid, scope, target) && !waitingNotes(ctx.fid, scope, target).length) return;
       any = true;
       labelRow(label);
       threadsInto(body, scope, target, extra);

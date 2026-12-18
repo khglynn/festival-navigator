@@ -96,13 +96,23 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   the SQL into a test — a test against a copy passes through exactly the
   regression it exists to catch (the suite once tested a JS "reference twin"
   that production never ran).
+- **Files in notes** (2026-12-18, `claude-plans/2026-12-18-pins-photos.md`):
+  bytes go phone to private store and back on links `api/file.js` signs for
+  that crew; there is no public address and no other door. The note's `file`
+  is numbers, never a URL. Where a photo was taken never leaves the phone:
+  `js/v3/attach.js` draws it again (a video is cut box by box) and refuses
+  what it can't, never sends it as it was. A note goes to the crew only after
+  its file has landed (`js/v3/outbox.js`). A pin is the crew's, kept beside
+  the notes (`festivals[fid].pins`), because only an author may write a note;
+  an unpin writes `on: false`.
 - **Active member names must be unique case-insensitively.** "Drew" and "drew"
   are one person to every human and two forever to the document, splitting their
   picks down the middle. Enforced in the merge's WHERE clause (the only place
   both concurrent writes are visible) as well as in validateMergedDoc.
 - **Vercel Blob is banned for the crew doc.** Its read path is eventually
   consistent even with cache-busting query params; rapid merges lost writes
-  outright (measured 2026-07-07). Old stores may still exist on the account.
+  outright (measured 2026-07-07). Files in notes live there because each is
+  written once and never changed.
 - **Sync states are online / syncing / offline / error / blocked.** `offline` is
   gray because it is a state, not a fault (you are in a field; we expected this).
   `error` and `blocked` are red because a human is needed. `blocked` means the

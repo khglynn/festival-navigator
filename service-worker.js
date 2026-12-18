@@ -2,8 +2,8 @@
 // Bump CACHE_VERSION whenever you change cached static assets — `node
 // scripts/sw-stamp.mjs` does the bump and re-stamps; the suite fails when the
 // stamp is stale, so a silent asset change can never ship under an old version.
-const CACHE_VERSION = 'festival-nav-v128'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
-const ASSET_STAMP = 'ca32d83c'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
+const CACHE_VERSION = 'festival-nav-v129'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
+const ASSET_STAMP = 'e0e3e7ca'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
 
 // Festival JSONs live in their OWN cache, outside the version-keyed shell
 // cache — because activate deletes every old version cache wholesale, and
@@ -59,6 +59,7 @@ const APP_CORE = [
   // Adding a photo with no signal is the point of the outbox, so the code that
   // makes one ready is core too, though app.js reaches it only by import().
   '/js/v3/attach.js',
+  '/js/v3/file-rules.js',
   '/js/v3/settings.js',
   '/js/v3/tools.js',
   '/js/v3/import.js',

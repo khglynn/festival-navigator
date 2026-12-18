@@ -35,7 +35,8 @@ test('pdf.js and libheif are upstream\'s bytes, and vendor/README.md names the s
 // (tests/app-shell-complete.test.mjs). 4 MB of decoders must never join it.
 test('the heavy libraries load on need, never as part of the app shell', () => {
   const src = readFileSync(join(ROOT, 'js/v3/attach.js'), 'utf8');
-  assert.doesNotMatch(src, /^\s*import\s/m, 'no static imports');
+  const statics = [...src.matchAll(/^\s*import\s.*from '([^']+)'/gm)].map((x) => x[1]);
+  assert.deepEqual(statics, ['./file-rules.js'], 'no heavy static imports');
   assert.doesNotMatch(src, /import\(\s*['"]/, 'no import() the shell walker would follow');
   assert.match(src, /isEvalSupported: false/, 'a PDF never becomes code');
 });
@@ -241,6 +242,33 @@ test('only the headers and the index are read, never the frames', async () => {
   assert.equal(out.blob.size, file.size);
   assert.ok(seen.read < 4096, `read ${seen.read} of ${file.size}`);
   assert.ok(!Buffer.from(await out.blob.arrayBuffer()).includes(Buffer.alloc(64, 0x55)), 'padding is emptied too');
+});
+
+// A GoPro's GPS sits between every few frames: past 16 gaps the samples are
+// read in 8 MB windows, so a frame and a gap each straddle a window's edge here.
+test('hundreds of gaps, across the windows they are read in: the same answer', async () => {
+  const n = 300;
+  const frame = (i) => Buffer.alloc(30011, 1 + (i % 250));
+  const fix = Buffer.alloc(30007, PLACE);
+  const head = ftyp('isom');
+  const frames = [];
+  const fixes = [];
+  const payload = [];
+  let at = head.length + 8;
+  for (let i = 0; i < n; i++) {
+    frames.push(at); payload.push(frame(i)); at += 30011;
+    fixes.push(at); payload.push(fix); at += 30007;
+  }
+  const src = join2([head, box('mdat', ...payload), box('moov', mvhd(2),
+    trak(1, 'vide', stbl(frames, Array(n).fill(30011)), { w: 640, h: 360 }),
+    trak(2, 'meta', stbl(fixes, Array(n).fill(30007))))]);
+  assert.ok(src.length > 2 * 8 * 1024 * 1024);
+  const out = await strip(src);
+  assert.equal(out.bytes.length, src.length);
+  for (let i = 0; i < n; i++) {
+    assert.ok(out.bytes.subarray(frames[i], frames[i] + 30011).equals(frame(i)), `frame ${i}`);
+    assert.ok(!out.bytes.subarray(fixes[i], fixes[i] + 30007).some(Boolean), `fix ${i}`);
+  }
 });
 
 test('real clips from ffmpeg: every tag gone, the same length, the size as seen', async () => {

@@ -115,7 +115,7 @@ for (const [engine, browser] of Object.entries(engines)) {
     near(r.seen.top, RED, 'top');
     near(r.seen.bottom, BLUE, 'bottom');
     if (engine === 'chromium') assert.ok(asked.includes('/vendor/libheif/libheif-bundle.mjs'), 'through libheif');
-    const broken = await prepare(TURNED_HEIC.subarray(0, 900));
+    const broken = await prepare(TURNED_HEIC.subarray(0, 450));
     assert.deepEqual([broken.ok, broken.why, broken.kind], [false, 'unreadable', 'photo']);
     await page.close();
   });

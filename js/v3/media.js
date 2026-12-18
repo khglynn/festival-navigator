@@ -24,7 +24,7 @@ export function mark(kind, size = 16) {
   svg.setAttribute('width', size);
   svg.setAttribute('height', size);
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', `mark mark-${kind}`);
+  svg.setAttribute('class', `line-mark line-mark-${kind}`);
   if (kind === 'video') {
     const p = document.createElementNS(NS, 'path');
     p.setAttribute('d', 'M8 5.500v13l11-6.500z');
@@ -119,7 +119,10 @@ export function noteFile(note, { who, onOpen }) {
   const wrap = el('div', 'n-file');
   const b = el('button', `n-file-open k-${file.k}`);
   b.type = 'button';
-  const ratio = Math.min(WIDEST, Math.max(TALLEST, (file.w || 4) / (file.h || 3)));
+  // No preview (an older phone couldn't draw it): a low card with its mark,
+  // never a page-tall blank.
+  const blank = !file.pn && (file.k === 'pdf' || file.k === 'video');
+  const ratio = blank ? WIDEST : Math.min(WIDEST, Math.max(TALLEST, (file.w || 4) / (file.h || 3)));
   b.style.width = `${Math.round(ratio >= 1 ? SIDE : SIDE * ratio)}px`;
   const box = el('span', 'n-pic-box');
   box.style.aspectRatio = String(ratio);
@@ -127,7 +130,7 @@ export function noteFile(note, { who, onOpen }) {
   const pic = picture(file, {
     onMiss: (gone = true) => { miss.textContent = gone ? 'Shows when you have signal' : ''; },
   });
-  box.append(mark(file.k === 'gif' ? 'photo' : file.k, 22), miss);
+  box.append(mark(file.k === 'gif' ? 'photo' : file.k, 26), miss);
   if (pic) box.append(pic);
   const fact = fileFact(file);
   if (file.k === 'video' || file.k === 'gif') {

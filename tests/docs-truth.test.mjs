@@ -19,7 +19,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { existsSync, lstatSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -72,9 +72,7 @@ test('no current doc tells anyone to run an npm script that does not exist', () 
 
 test('no current doc presents removed tech as part of the stack', () => {
   // Tailwind was dropped in the v3 redesign (styles are hand-written CSS).
-  // Vercel Blob is BANNED for the crew doc — its read path is eventually
-  // consistent and it measurably lost writes (DEVLOG 2026-07-07).
-  const banned = [/tailwind/i, /@vercel\/blob/i, /vercel blob/i];
+  const banned = [/tailwind/i];
   const bad = [];
   for (const doc of CURRENT_DOCS) {
     if (!existsSync(new URL(doc, root))) continue;
@@ -86,6 +84,17 @@ test('no current doc presents removed tech as part of the stack', () => {
     }
   }
   assert.deepEqual(bad, [], `docs present removed tech as current: ${bad.join(' | ')}`);
+});
+
+test('Vercel Blob holds files in notes and nothing else', () => {
+  // It is BANNED for the crew doc: its read path is eventually consistent and
+  // it measurably lost writes (DEVLOG 2026-07-07). A file is written once under
+  // its own id and never changed, which is the one thing it is safe for
+  // (2026-12-18), so exactly one module may touch it.
+  const users = ['api', 'api/_lib', 'scripts'].flatMap((dir) => readdirSync(new URL(dir, root))
+    .filter((f) => /\.m?js$/.test(f)).map((f) => `${dir}/${f}`))
+    .filter((f) => read(f).includes('@vercel/blob'));
+  assert.deepEqual(users, ['api/_lib/files.mjs']);
 });
 
 test('the README does not re-state the festival list — index.json is the only source', () => {

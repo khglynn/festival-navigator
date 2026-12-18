@@ -8,11 +8,10 @@
 // about why and the way that works: a shared link, pasted in the same field.
 // The phone does the shrinking and the stripping (attach.js, loaded the first
 // time anyone adds something).
+import { ACCEPT, MAX_BYTES } from './file-rules.js';
 import { mark, FILE_WORD, fileFact } from './media.js';
 import { track } from '../errlog.js';
 
-const ACCEPT = 'image/*,video/*,application/pdf,.pdf';
-export const MAX_MB = 50;
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -34,14 +33,15 @@ export function insteadOf({ why, size, kind }) {
   if (why === 'big') {
     const what = kind === 'video' ? 'That video' : kind === 'pdf' ? 'That PDF' : 'That photo';
     return {
-      title: `${what} is ${mb(size)}, and notes hold up to ${MAX_MB}`,
+      title: `${what} is ${mb(size)}, and notes hold up to ${MAX_BYTES / 1024 ** 2}`,
       body: kind === 'pdf' ? 'Share a link to it from Drive, iCloud or Dropbox, and paste it here.' : album,
     };
   }
-  if (why === 'unreadable' && kind !== 'other') {
+  // ('kind' with a video is a WebM: a clip, but not one every phone plays.)
+  if (kind !== 'other') {
     const what = kind === 'video' ? 'That video' : kind === 'pdf' ? 'That PDF' : 'That photo';
     return {
-      title: `${what} won’t open on this device`,
+      title: why === 'kind' ? `${what} won’t play on every phone` : `${what} won’t open on this device`,
       body: kind === 'pdf' ? 'If it has a password, save a copy without one. Or paste a link to it here.' : album,
     };
   }
@@ -60,7 +60,7 @@ export function filePicker({ onChange, onInstead }) {
   const button = el('button', 'f-add');
   button.type = 'button';
   button.setAttribute('aria-label', 'Add a photo, video or PDF');
-  button.append(mark('add', 18));
+  button.append(mark('add', 20));
   // The input lives in the button's own markup but is never seen or focused.
   const input = el('input');
   input.type = 'file';
@@ -99,7 +99,7 @@ export function filePicker({ onChange, onInstead }) {
   };
   const face = (kind, url) => {
     const f = el('span', `f-face k-${kind}`);
-    f.append(mark(kind === 'gif' ? 'photo' : kind, 18));
+    f.append(mark(kind === 'gif' ? 'photo' : kind, 22));
     if (url) { const i = el('img'); i.alt = ''; i.src = url; f.append(i); }
     return f;
   };
@@ -131,8 +131,10 @@ export function filePicker({ onChange, onInstead }) {
     const { meta } = res;
     const pic = res.preview || (meta.k === 'photo' ? res.blob : null);
     if (pic) shown = URL.createObjectURL(pic);
-    const fact = [fileFact(meta), mb(meta.n)].filter(Boolean).join(' · ');
-    say(face(meta.k, shown), meta.name || FILE_WORD[meta.k], /^(photo|video)$/.test(meta.k) ? `${fact} · its location is taken out` : fact);
+    // A photo was shrunk to send, so its size says nothing; a clip's is the wait.
+    const facts = [fileFact(meta), /^(pdf|video)$/.test(meta.k) && meta.n > 1024 ** 2 ? mb(meta.n) : '',
+      /^(photo|video)$/.test(meta.k) ? 'Location removed' : ''];
+    say(face(meta.k, shown), meta.name || FILE_WORD[meta.k], facts.filter(Boolean).join(' · '));
     track('file_add', { kind: meta.k, result: 'ok' });
     onChange();
   }

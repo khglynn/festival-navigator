@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo of a schedule to bring its picks in.</string>
+	<string>Take a photo or a video for a note, or a photo of a schedule to bring its picks in.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record the sound of a video you take for a note.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save a card or your plan to your photos.</string>
 	<key>UIUserInterfaceStyle</key>
