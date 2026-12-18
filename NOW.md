@@ -71,9 +71,10 @@ workflows that run them: `native/README.md`).
   A TestFlight run (by hand: Actions, iOS TestFlight; Gabby's rails leave
   that press to Kevin) builds, uploads, sends the listing and puts the
   build on the version Apple reviews, signed with the team's API key (repo
-  secrets `ASC_*`). Then two things only Kevin does: the App Privacy
-  answers (typed once, from `listing.json`) and Submit for Review, which
-  publishes the app.
+  secrets `ASC_*`). Then only Kevin, typed once in App Store Connect: the
+  App Privacy answers (from `listing.json`) and the reviewer's contact;
+  then Submit for Review, which publishes the app. While a version is with
+  Apple, a run leaves the listing alone and the build goes to TestFlight.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there. Proven only once a
   TestFlight build is on a phone (`native/README.md`, "Crew links").

@@ -40,7 +40,15 @@ const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
 // What App Store Connect still needs that this script won't answer for a
 // person: said at the end, and the run ends red.
 const unanswered = [];
+// What a person types in App Store Connect that this run found missing: said
+// at the end, not a failure.
+const stillYours = [];
+const CONTACT = [['contactFirstName', 'first name'], ['contactLastName', 'last name'], ['contactPhone', 'phone'], ['contactEmail', 'email']];
 const EDITABLE = new Set(['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']);
+// Versions Apple is done with: out, replaced or pulled. Any other state that
+// isn't EDITABLE is one Apple holds (waiting for or in review, approved and
+// waiting to go out), and while one is held Apple refuses a new version.
+const DONE_WITH = new Set(['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION', 'DEVELOPER_REMOVED_FROM_SALE', 'REMOVED_FROM_SALE']);
 
 // ---- the key and Apple's token (ES256 JWT, 20 minutes) -------------------
 export function token({ keyId, issuer, p8, now = Date.now() }) {
@@ -100,7 +108,7 @@ async function change(what, run) {
 const differing = (have, want) => Object.fromEntries(Object.entries(want).filter(([k, v]) => v !== undefined && (have || {})[k] !== v));
 
 // ---- the steps ------------------------------------------------------------
-async function main() {
+export async function main() {
   const apps = await get(`/v1/apps?filter[bundleId]=${encodeURIComponent(L.bundleId)}`);
   const app = apps.data.find((a) => a.attributes.bundleId === L.bundleId);
   if (!app) throw new Error(`no app with bundle ${L.bundleId} in App Store Connect`);
@@ -110,6 +118,50 @@ async function main() {
   const rights = differing(app.attributes, { contentRightsDeclaration: L.contentRightsDeclaration });
   if (Object.keys(rights).length) await change(`content rights: ${L.contentRightsDeclaration}`, () => api('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: rights } }));
 
+  // The version first, because it decides what Apple lets this run change.
+  // An editable one (preparing, or sent back) takes the listing. One Apple
+  // holds (waiting for or in review, approved and waiting to go out) locks
+  // the listing and refuses a new version: the run leaves the listing alone,
+  // does the app-wide steps and ends green, since the build it uploaded is in
+  // TestFlight all the same. With every version live, a new one is made for a
+  // new build number; the same number as the live one has nothing to take.
+  const web = readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<meta name="fn-build" content="v(\d+)">/);
+  if (!web) throw new Error('index.html names no build (fn-build)');
+  const versionString = `1.${web[1]}`;
+  const stateOf = (v) => v.attributes.appVersionState || v.attributes.appStoreState;
+  const versions = await getAll(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
+  let version = versions.find((v) => EDITABLE.has(stateOf(v)));
+  const held = !version && versions.find((v) => !DONE_WITH.has(stateOf(v)));
+  if (held) {
+    console.log(`version ${held.attributes.versionString} is with Apple (${stateOf(held)}): the listing is left alone this run.`);
+  } else if (!version) {
+    if (versions.some((v) => v.attributes.versionString === versionString)) {
+      console.log(`version ${versionString} is already out: a new web build number makes the next version.`);
+    } else {
+      const made = await change(`a new version ${versionString}`, () => api('POST', '/v1/appStoreVersions', {
+        data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString, copyright: L.copyright }, relationships: { app: { data: { type: 'apps', id: app.id } } } },
+      }));
+      if (made) version = made.data;
+      else console.log('(the listing needs that version first: run with --write)');
+    }
+  }
+  if (version) await listing(app, version, versionString);
+  await price(app);
+  await kevinTests(app);
+  if (BUILD && version) await attachBuild(app, version);
+  else if (BUILD) console.log(`build ${BUILD}: no version Apple lets it go on right now; it is in TestFlight all the same.`);
+
+  console.log(changes.length ? `${changes.length} ${WRITE ? 'changed' : 'to change (run with --write)'}.` : 'Nothing to change: App Store Connect matches listing.json.');
+  console.log(`Still yours in App Store Connect, by design: ${['the App Privacy answers (typed in once, listing.json "privacy")', ...stillYours, 'Submit for Review'].join('; ')}.`);
+  if (unanswered.length) {
+    console.error(`push-listing: Apple asks what listing.json doesn't answer: ${unanswered.join('; ')}. A person answers it there, then run again.`);
+    process.exitCode = 1;
+  }
+}
+
+// Everything that follows one editable version: app info, the age rating,
+// the version's own fields, the words, the reviewer notes, the screenshots.
+async function listing(app, version, versionString) {
   // App info (the half that is not per version): categories, name, subtitle,
   // privacy policy, age rating. The editable one is the one not yet live.
   const infos = await getAll(`/v1/apps/${app.id}/appInfos?include=primaryCategory,secondaryCategory`);
@@ -148,28 +200,15 @@ async function main() {
     if (v === null) unanswered.push(`age-rating question "${k}"`);
   }
   const ageD = differing(age.attributes, ageWant);
-  // The declaration still reads out questions Apple has retired, and a PATCH
-  // naming one is refused, pointing at it: drop each one it names and resend.
+  // Only listing.json's own keys are ever sent, so a question Apple has
+  // retired (it may still read out) is never named in the PATCH.
   if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }));
 
-  // The version: 1.<web build>, as testflight.sh numbers builds.
-  const web = readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<meta name="fn-build" content="v(\d+)">/);
-  if (!web) throw new Error('index.html names no build (fn-build)');
-  const versions = await getAll(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS`);
-  let version = versions.find((v) => EDITABLE.has(v.attributes.appStoreState || v.attributes.appVersionState));
-  if (!version) {
-    const versionString = `1.${web[1]}`;
-    const made = await change(`a new version ${versionString}`, () => api('POST', '/v1/appStoreVersions', {
-      data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString, copyright: L.copyright }, relationships: { app: { data: { type: 'apps', id: app.id } } } },
-    }));
-    if (!made) { console.log('(the rest needs the version: run with --write)'); return; }
-    version = made.data;
-  }
-  console.log(`version: ${version.attributes.versionString} (${version.attributes.appStoreState || version.attributes.appVersionState})`);
+  console.log(`version: ${version.attributes.versionString} (${version.attributes.appVersionState || version.attributes.appStoreState})`);
   // The version Apple reviews is named like the builds testflight.sh makes
   // (1.<web build>): a build attaches only to a version of its own number,
   // and the record Apple made came with a "1.0" waiting.
-  const vD = differing(version.attributes, { copyright: L.copyright, versionString: `1.${web[1]}` });
+  const vD = differing(version.attributes, { copyright: L.copyright, versionString });
   if (Object.keys(vD).length) await change(`version: ${Object.entries(vD).map(([k, v]) => `${k} ${v}`).join(', ')}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}`, { data: { type: 'appStoreVersions', id: version.id, attributes: vD } }));
   if (WRITE && vD.versionString) version.attributes.versionString = vD.versionString;
 
@@ -205,18 +244,14 @@ async function main() {
     const d = differing(review.attributes, reviewWant);
     if (Object.keys(d).length) await change(`reviewer details: ${Object.keys(d).join(', ')}`, () => api('PATCH', `/v1/appStoreReviewDetails/${review.id}`, { data: { type: 'appStoreReviewDetails', id: review.id, attributes: d } }));
   }
+  // Apple takes no submission without a contact for its reviewers. Typed in
+  // App Store Connect once by Kevin (or set through ASC_REVIEW_*): until it
+  // is, the run says so in its last lines, not as a failure.
+  const has = { ...(review ? review.attributes : {}), ...contact };
+  const lacking = CONTACT.filter(([k]) => !has[k]).map(([, words]) => words);
+  if (lacking.length) stillYours.push(`the reviewer's contact (${lacking.join(', ')}), under App Review Information`);
 
   if (loc) await screenshots(loc);
-  await price(app);
-  await kevinTests(app);
-  if (BUILD) await attachBuild(app, version);
-
-  console.log(changes.length ? `${changes.length} ${WRITE ? 'changed' : 'to change (run with --write)'}.` : 'Nothing to change: App Store Connect matches listing.json.');
-  console.log('Not done here, by design: the App Privacy answers (typed in once, listing.json "privacy") and Submit for Review (Kevin\'s press).');
-  if (unanswered.length) {
-    console.error(`push-listing: Apple asks what listing.json doesn't answer: ${unanswered.join('; ')}. A person answers it there, then run again.`);
-    process.exitCode = 1;
-  }
 }
 
 // Screenshots: the set for listing.json's display type holds exactly the

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { token } from '../native/store/push-listing.mjs';
+import { main, token } from '../native/store/push-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
@@ -68,4 +68,70 @@ test('the build is iPhone-only, on 64-bit phones, as the listing (no iPad screen
   const plist = read('native/ios/App/App/Info.plist');
   assert.match(plist, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>/);
   assert.doesNotMatch(plist, /~ipad/);
+});
+
+// push-listing against a stand-in for Apple's API (no network): what a run
+// does with each state the App Store version can be in. Read-only mode, so it
+// says what it would set; every request is answered here and recorded.
+async function runAgainst(versions) {
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const env = { ...process.env };
+  Object.assign(process.env, { ASC_KEY_ID: 'KEY123', ASC_ISSUER_ID: 'issuer', ASC_KEY_P8: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+  const seen = [];
+  const lines = [];
+  const realFetch = globalThis.fetch;
+  const realLog = console.log;
+  const ok = (data, links = {}) => new Response(JSON.stringify({ data, links }), { status: 200 });
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    const p = u.pathname;
+    seen.push(`${init.method || 'GET'} ${p}`);
+    if (p === '/v1/apps') return ok([{ id: 'app1', attributes: { bundleId: L.bundleId, name: L.name, contentRightsDeclaration: L.contentRightsDeclaration } }]);
+    if (p === '/v1/apps/app1/appStoreVersions') return ok(versions);
+    if (p === '/v1/apps/app1/appInfos') return ok([{ id: 'info1', attributes: { state: 'PREPARE_FOR_SUBMISSION' }, relationships: { primaryCategory: { data: { id: L.primaryCategory } }, secondaryCategory: { data: { id: L.secondaryCategory } } } }]);
+    if (p === '/v1/appInfos/info1/appInfoLocalizations') return ok([{ id: 'il1', attributes: { locale: L.locale, name: L.name, subtitle: L.subtitle, privacyPolicyUrl: L.privacyPolicyUrl } }]);
+    if (p === '/v1/appInfos/info1/ageRatingDeclaration') return ok({ id: 'age1', attributes: { ...L.ageRating.answers } });
+    if (/^\/v1\/appStoreVersions\/[^/]+\/appStoreVersionLocalizations$/.test(p)) return ok([]);
+    if (/appStoreReviewDetail$/.test(p)) return new Response('{"errors":[]}', { status: 404 });
+    if (p === '/v1/apps/app1/appPriceSchedule') return ok({ id: 'ps1' });
+    if (p === '/v1/appPriceSchedules/ps1/manualPrices') return ok([{ id: 'pr1' }]);
+    if (p === '/v1/apps/app1/betaGroups') return ok([{ id: 'g1', attributes: { name: 'Kevin', isInternalGroup: true } }]);
+    if (p === '/v1/users') return ok([{ attributes: { username: 'k@example.com', firstName: 'K', lastName: 'H' } }]);
+    if (p === '/v1/betaGroups/g1/betaTesters') return ok([{ attributes: { email: 'k@example.com' } }]);
+    return new Response(JSON.stringify({ errors: [{ title: 'unexpected', detail: p }] }), { status: 500 });
+  };
+  console.log = (...a) => { lines.push(a.join(' ')); };
+  const exitCode = process.exitCode;
+  try { await main(); } finally {
+    globalThis.fetch = realFetch;
+    console.log = realLog;
+    process.env = env;
+  }
+  const code = process.exitCode;
+  process.exitCode = exitCode;
+  return { seen, out: lines.join('\n'), code };
+}
+const web = read('index.html').match(/<meta name="fn-build" content="v(\d+)">/)[1];
+
+test('a version waiting for Apple\'s review: the listing is left alone, no new version is asked for, the run ends green', async () => {
+  const r = await runAgainst([{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'WAITING_FOR_REVIEW' } }]);
+  assert.match(r.out, /is with Apple \(WAITING_FOR_REVIEW\): the listing is left alone/);
+  assert.doesNotMatch(r.out, /a new version/);
+  assert.ok(!r.seen.some((s) => s.includes('appInfoLocalizations') || s.includes('ageRatingDeclaration')), 'the locked listing is not even read');
+  assert.ok(!r.code, 'no red run');
+});
+
+test('an editable version: the listing is read and the reviewer\'s missing contact is named as still to type, not a failure', async () => {
+  const r = await runAgainst([{ id: 'v1', attributes: { versionString: '1.0', appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }]);
+  assert.match(r.out, new RegExp(`would set: version: versionString 1\\.${web}`), 'Apple\'s waiting 1.0 takes the build\'s number');
+  assert.match(r.out, /Still yours in App Store Connect, by design: .*reviewer's contact \(first name, last name, phone, email\)/);
+  assert.ok(!r.code);
+});
+
+test('every version out: a new one only for a new build number', async () => {
+  const same = await runAgainst([{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'READY_FOR_DISTRIBUTION' } }]);
+  assert.match(same.out, /already out/);
+  assert.doesNotMatch(same.out, /a new version/);
+  const older = await runAgainst([{ id: 'v1', attributes: { versionString: '1.100', appVersionState: 'READY_FOR_DISTRIBUTION' } }]);
+  assert.match(older.out, new RegExp(`would set: a new version 1\\.${web}`));
 });
