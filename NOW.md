@@ -67,10 +67,13 @@ workflows that run them: `native/README.md`).
 - **On the way to the App Store** (2026-12-18), so friends install it like
   any app, no TestFlight: "Festival Navigator", `com.kevinhg.festival`,
   iPhone only. The listing, its screenshots and the reviewer notes are
-  `native/store/` (pushed to Apple by its script); `/privacy` and
-  `/support` are the site's pages for it. Submit for Review publishes the
-  app, so that press is Kevin's. TestFlight signs with the team's API key
-  (repo secrets `ASC_*`).
+  `native/store/`; `/privacy` and `/support` are the site's pages for it.
+  A TestFlight run (by hand: Actions, iOS TestFlight; Gabby's rails leave
+  that press to Kevin) builds, uploads, sends the listing and puts the
+  build on the version Apple reviews, signed with the team's API key (repo
+  secrets `ASC_*`). Then two things only Kevin does: the App Privacy
+  answers (typed once, from `listing.json`) and Submit for Review, which
+  publishes the app.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there. Proven only once a
   TestFlight build is on a phone (`native/README.md`, "Crew links").
