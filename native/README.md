@@ -5,8 +5,9 @@ around the web app in the repo root. The web app is the product; this folder
 wraps it, unchanged, so it can grow the things only an app can do. Why
 Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md`.
 
-- **App ID** `com.kevinhg.festival`, **name on the home screen** "Festival"
-  (both proposed 2026-12-02; the ID is permanent only once Apple has it).
+- **App ID** `com.kevinhg.festival`, **name on the home screen** "Festival".
+  Its App Store record is "Festival Navigator" (Apple ID 6846544319, made by
+  Kevin on 2026-12-12). iPhone only: on an iPad it runs as the iPhone app.
 - **The web code ships inside the app.** It never loads fest.kevinhg.com as
   its page; a test (`tests/native-bundle.test.mjs`) holds that.
 
@@ -18,7 +19,8 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode. |
-| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight. Not yet run: see TestFlight below. |
+| `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
+| `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its App plugin (8.1.2, the plugin line for Capacitor 8; plugins number their own releases), pinned exactly too. Its own package, so the site's dependencies stay as they were. |
 | `ios/` | The Xcode project Capacitor generated, with five hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, and the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file). |
 
@@ -118,18 +120,31 @@ lets the app's origin in is live (v122).
 
 ## TestFlight
 
-`native/ci/testflight.sh` has not run yet: it waits on an App Store Connect
-API key, which only Kevin can make, and its first run is its test. What it
-needs, once:
+`native/ci/testflight.sh` signs with an App Store Connect API key: the
+team's own key (Admin, which Xcode's signing needs; one key serves every app
+on the team), kept on the Air in `~/.appstoreconnect` and in this repo's
+secrets as `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`. Run it with the
+TestFlight workflow, by hand (next section). The version people see is
+`1.<web build>` (1.127 is v127's code); the build number is the run's.
 
-1. The app exists in App Store Connect (My Apps, New App, bundle ID
-   `com.kevinhg.festival`).
-2. An API key (Users and Access, Integrations, App Store Connect API; role
-   Admin, which Xcode's own signing needs), saved as three repo secrets:
-   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
+## The App Store
 
-Then the TestFlight workflow, run by hand (next section). The version people
-see is `1.<web build>` (1.122 is v122's code); the build number is the run's.
+The listing lives in `store/listing.json`, one copy: the words, the links
+(`/privacy` and `/support`, two plain pages on the site), the category, the
+age-rating answers, the notes for Apple's reviewer, and the App Privacy
+answers. To change what the store shows:
+
+```sh
+node native/store/screenshots.mjs          # draws store/screenshots/*.png (not checked in)
+ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs           # says what it would change
+ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… node native/store/push-listing.mjs --write   # changes it
+```
+
+`--build <n>` also puts TestFlight build n on the version Apple reviews. Two
+things it never does: the App Privacy answers (Apple has no API for them;
+typed in once by hand, from `listing.json`), and Submit for Review, which
+publishes the app and is Kevin's press. `tests/native-store.test.mjs` holds
+the listing to Apple's limits and the script to having no way to submit.
 
 ## On GitHub's macOS runners
 
