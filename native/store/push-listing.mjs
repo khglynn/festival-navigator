@@ -215,6 +215,7 @@ async function main() {
 
   if (loc) await screenshots(loc);
   await price(app);
+  await kevinTests(app);
   if (BUILD) await attachBuild(app, version);
 
   console.log(changes.length ? `${changes.length} ${WRITE ? 'changed' : 'to change (run with --write)'}.` : 'Nothing to change: App Store Connect matches listing.json.');
@@ -277,6 +278,33 @@ async function price(app) {
     } },
     included: [{ type: 'appPrices', id: '${free}', attributes: { startDate: null }, relationships: { appPricePoint: { data: { type: 'appPricePoints', id: free.id } } } }],
   }));
+}
+
+// Kevin gets every build in TestFlight on his own phone before anyone else:
+// an internal group (team members only, no Apple review) holding the team's
+// account holder. Apple emails him the TestFlight invite once. A convenience,
+// so a refusal here is said and the run goes on.
+const INTERNAL_GROUP = 'Kevin';
+async function kevinTests(app) {
+  try {
+    const groups = await getAll(`/v1/apps/${app.id}/betaGroups`);
+    let group = groups.find((g) => g.attributes.isInternalGroup && g.attributes.name === INTERNAL_GROUP);
+    const holders = (await getAll('/v1/users?filter[roles]=ACCOUNT_HOLDER')).map((u) => u.attributes);
+    if (!holders.length) { console.log('TestFlight: no account holder found to add'); return; }
+    const testers = group ? (await getAll(`/v1/betaGroups/${group.id}/betaTesters`)).map((t) => String(t.attributes.email).toLowerCase()) : [];
+    const missing = holders.filter((h) => !testers.includes(String(h.username).toLowerCase()));
+    if (group && !missing.length) return;
+    await change(`TestFlight: an internal group "${INTERNAL_GROUP}" with the account holder, on every build`, async () => {
+      if (!group) {
+        group = (await api('POST', '/v1/betaGroups', { data: { type: 'betaGroups', attributes: { name: INTERNAL_GROUP, isInternalGroup: true, hasAccessToAllBuilds: true }, relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
+      }
+      for (const h of missing) {
+        await api('POST', '/v1/betaTesters', { data: { type: 'betaTesters', attributes: { email: h.username, firstName: h.firstName, lastName: h.lastName }, relationships: { betaGroups: { data: [{ type: 'betaGroups', id: group.id }] } } } });
+      }
+    });
+  } catch (e) {
+    console.log(`TestFlight: could not set up the internal group (${e.message}); add yourself in App Store Connect, TestFlight, Internal Testing`);
+  }
 }
 
 // The build on the version: a TestFlight build Apple has finished with. With
