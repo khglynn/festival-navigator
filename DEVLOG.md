@@ -34,12 +34,22 @@ Newest first. One entry per meaningful unit of work.
   stop at 20 GB, about 40 cents a month. And `scripts/sweep-files.mjs`, by
   hand and never by itself: run against another database, every file would
   look unused.
+- **The gate's round 1.** Reply on a full-screen picture opened the field
+  without the caret: the sheet focused it before it was in the page, and the
+  flag that said "you're in the reply" stayed on, so a later repaint pulled
+  the caret there while you typed elsewhere. The field takes focus once the
+  sheet is up, and the flag follows real focus. Also: the store's heads-up
+  hands its mark back when Slack fails and clears it once swept; the phone
+  sums its kept files one at a time instead of reading them all; a pinned
+  PDF of several pages fetches pdf.js ahead; and a waiting first note shows
+  in All notes on a date, section or artist too.
 - **No big libraries in the repo.** pdf.js and libheif (4 MB, loaded only
   when a file needs one) are npm packages that `npm install` puts in
   `vendor/` (`vendor/place.mjs`): committed, they made the change too big
   for any review to read.
 - **Known and left.** A file uploaded and never put in a note stays in the
-  store, uncounted. A PDF's other pages need signal the first time. Never run
+  store, uncounted. A PDF's other pages need signal the first time, unless
+  it is pinned. Two tabs on one waiting photo can put back its first caption. Never run
   on a real phone before the release: Low Power Mode and a 48 MP HEIC.
 
 ## 2026-12-18 — v128: an alert before a set you picked (the iOS app)

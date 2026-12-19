@@ -46,7 +46,7 @@ import { wordsInto } from './links.js';
 import { mark, noteFile } from './media.js';
 import { noteLine, pinsRow } from './pins.js';
 import { filePicker } from './pick-file.js';
-import { send as sendFile, waitingNotes } from './outbox.js';
+import { send as sendFile, waitingNotes, waitingTargets } from './outbox.js';
 
 // MODEL-V4 §4 + §3a.3 (Kevin, 2026-09-17). A note is written WHERE YOU ARE
 // STANDING, and four places are standable: the festival, a date, a section on
@@ -1237,7 +1237,11 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   };
   if (opts.reply && opts.at && ctx.meName && !readOnly) {
     const key = keys.find((k) => model.notesFor(state.crewDoc, ctx.fid, scope, k).some((n) => n.id === opts.at));
-    if (key !== undefined) { ui.reply = { scope, target: key, threadKey: opts.at, draft: '' }; ui.focusOwner = 'reply'; ui.replyFocused = true; }
+    // The field takes the caret below, once the sheet is in the page: a field
+    // that isn't attached can't be focused, and a replyFocused set here would
+    // stay true with nothing to clear it, so a later repaint (a save from the
+    // composer, a friend's sync) pulled the caret into this field mid-word.
+    if (key !== undefined) { ui.reply = { scope, target: key, threadKey: opts.at, draft: '' }; ui.focusOwner = 'reply'; }
   }
   paint();
   let door = null;
@@ -1251,6 +1255,9 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   activeSheetRepaint = paint;
   unride = rideKeys(sheet);
   if (opts.at) landOn(sheet, opts.at, ctx);
+  // Its own focus listener sets replyFocused, so the flag is only ever true
+  // while the field really has the caret. dialogize leaves focus inside alone.
+  if (ui.reply) { const ta = sheet.querySelector('.n-inline textarea'); if (ta) caretToEnd(ta); }
   if (!swapping) arrive(sheet, backdrop, ctx, [headerHost || sheet.querySelector('.sheet-title'), wrap, box || door]);
 }
 
@@ -1409,8 +1416,10 @@ export function openAllNotes(ctx) {
     // of what has been written — including a date whose wall has no festival
     // room and so no date door (Portola's Thursday) — and the festival
     // composer above is the one composer it holds.
+    // A photo still waiting for signal counts as written: it is the note.
+    const waitingDay = waitingTargets(ctx.fid, 'day');
     for (const d of dates) {
-      const keys = model.dayNoteKeysFor(fest, d.iso).filter((k) => model.noteCount(doc, ctx.fid, 'day', k));
+      const keys = model.dayNoteKeysFor(fest, d.iso).filter((k) => model.noteCount(doc, ctx.fid, 'day', k) || waitingDay.has(k));
       if (keys.length) {
         any = true;
         labelRow(d.label);
@@ -1421,7 +1430,13 @@ export function openAllNotes(ctx) {
         // same way the wall's whisper counts it.
         for (const key of keys) threadsInto(wrap, 'day', key);
       }
-      for (const { key, section: label } of model.sectionDateKeysOn(doc, ctx.fid, d.iso)) {
+      const sections = model.sectionDateKeysOn(doc, ctx.fid, d.iso);
+      for (const key of waitingDay) {
+        const parsed = key && model.parseSectionDateKey(key);
+        if (parsed && parsed.iso === d.iso && !sections.some((s) => s.key === key)) sections.push({ key, section: parsed.section });
+      }
+      sections.sort((a, b) => a.section.localeCompare(b.section));
+      for (const { key, section: label } of sections) {
         section(`${dayLabelParts(label).head} · ${d.label}`, 'day', key);
       }
     }
@@ -1434,7 +1449,7 @@ export function openAllNotes(ctx) {
       section(dayLabelParts(key).head, 'day', key, { readOnly: true });
     }
 
-    for (const artist of Object.keys(notes.artist || {})) section(artist, 'artist', artist);
+    for (const artist of new Set([...Object.keys(notes.artist || {}), ...waitingTargets(ctx.fid, 'artist')])) section(artist, 'artist', artist);
 
     pruneEditing(editing, live);
 

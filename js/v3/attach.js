@@ -333,6 +333,13 @@ function loadPdfjs(signal) {
   }
   return within(LIBRARY_MS, signal, () => pdfjs);
 }
+// A pinned map of several pages has to open whole in a field, and its pages
+// past the first are drawn by the library: fetch both its files while there is
+// signal, so the service worker keeps them (outbox.js fetchAhead).
+export function pdfLibraryAhead() {
+  return Promise.all(['pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs']
+    .map((p) => fetch(vendored(p)).then((r) => r.ok && r.arrayBuffer(), () => null)));
+}
 
 async function openPdf(lib, bytes, signal) {
   const task = lib.getDocument({

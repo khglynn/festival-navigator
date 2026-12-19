@@ -15,7 +15,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 
 | | |
 |---|---|
-| `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file, the shell script first in the page, and the app icon drawn by `scripts/brand-assets.mjs`. |
+| `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file and the two libraries a note's file loads (pdf.js for PDFs, libheif for iPhone photos, under `vendor/`), the shell script first in the page, and the app icon drawn by `scripts/brand-assets.mjs`. |
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's result and takes three pictures. Any Mac with Xcode. |

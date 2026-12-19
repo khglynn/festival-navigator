@@ -212,6 +212,10 @@ export const blobStore = {
       return true;
     } catch { return false; }
   },
+  async unmark(names) {
+    const { del } = await sdk();
+    await within(ASK_MS, del(names.map((n) => `marks/${n}`), { token: key() }));
+  },
 
   // Removing what isn't there is fine, so a repeat is harmless.
   async remove(pathnames) {
@@ -236,20 +240,38 @@ const MEASURE_MS = 60 * 60 * 1000;
 // Measured behind the answer, at most once an hour on each server instance: a
 // person adding a photo never waits for it, and an instance that hasn't
 // measured yet says yes.
+//
+// Each heads-up is a mark in the store, so one instance sends it however many
+// are measuring. A send that fails hands its mark back, so the next measure
+// tries again, and a mark goes once the store is back under its line (swept),
+// so filling up a second time is heard a second time. The marks show up in the
+// store's own listing, so a quiet hour costs no extra call.
 export function storeCeiling(store = blobStore, { limit = STORE_LIMIT, notify = null } = {}) {
   let at = 0;
   let full = false;
   async function measure() {
     let bytes = 0;
-    for await (const b of store.each()) { bytes += b.size; if (bytes >= limit.stop) break; }
+    const marks = new Set();
+    for await (const b of store.each()) {
+      if (b.pathname && b.pathname.startsWith('marks/')) marks.add(b.pathname.slice(6));
+      bytes += b.size;
+      if (bytes >= limit.stop) break;
+    }
     full = bytes >= limit.stop;
-    if (bytes >= limit.warn && await store.markOnce(full ? 'stopped' : 'warned')) {
-      const gb = (n) => Math.round(n / (1024 * MB));
+    const over = [...marks].filter((m) => (m === 'warned' && bytes < limit.warn) || (m === 'stopped' && !full));
+    if (over.length) await store.unmark(over);
+    const mark = full ? 'stopped' : 'warned';
+    if (!notify && !process.env.SLACK_WEBHOOK_URL) return; // nowhere to tell, so no mark to hand back each hour
+    if (bytes < limit.warn || !(await store.markOnce(mark))) return;
+    const gb = (n) => Math.round(n / (1024 * MB));
+    let sent = false;
+    try {
       const tell = notify || (await import('./gemini-spend.mjs')).slackNotify;
-      await tell(full
+      sent = await tell(full
         ? `Festival Navigator: files in notes reached ${gb(limit.stop)} GB, so nobody can add new ones. Old ones still open. \`node scripts/sweep-files.mjs\` shows what no note uses.`
         : `Festival Navigator: files in notes passed ${gb(limit.warn)} GB. New ones stop at ${gb(limit.stop)} GB.`);
-    }
+    } catch (error) { console.error('note file store heads-up not sent:', errorKind(error)); }
+    if (!sent) await store.unmark([mark]);
   }
   return {
     full: () => full,

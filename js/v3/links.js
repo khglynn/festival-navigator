@@ -4,8 +4,8 @@
 // Pure: no DOM, no network. Nothing is ever fetched about a link — asking a
 // site for its title would tell it who is reading the crew's notes.
 //
-// https and http only, with or without the scheme on the few hosts whose
-// share buttons copy a bare address, and `www.`. Anything else stays words.
+// An address starts `https://`, `http://` or `www.`; anything else, a bare
+// `maps.app.goo.gl/…` included, stays words.
 
 const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"“”]+/gi;
 

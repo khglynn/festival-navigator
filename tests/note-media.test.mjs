@@ -250,3 +250,14 @@ test('a note still on its way is threaded by time with the crew’s, and takes n
   assert.ok(threads[0].root.sending);
   outbox.resetOutbox();
 });
+
+test('All notes finds a waiting first note on a section and an artist, not only the festival', async () => {
+  await start();
+  net.onLine = false;
+  await send({ scope: 'day', target: '2026-09-26|Afters' });
+  await send({ scope: 'artist', target: 'Four Tet' });
+  assert.deepEqual([...outbox.waitingTargets(FID, 'day')], ['2026-09-26|Afters']);
+  assert.deepEqual([...outbox.waitingTargets(FID, 'artist')], ['Four Tet']);
+  assert.deepEqual([...outbox.waitingTargets('another-fest', 'artist')], []);
+  outbox.resetOutbox();
+});

@@ -124,6 +124,17 @@ for (const [name, browser] of engines) {
     // Its Reply is the thread, standing at it with the field open.
     await page.locator('.v-doors button').first().tap();
     await page.waitForSelector('#artist-sheet .n-inline textarea');
+    await motionDone(page);
+    assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('#artist-sheet .n-inline textarea')),
+      'the reply field has the caret, no second tap');
+    // Typing in the sheet's own box instead, a repaint (this save) leaves the
+    // caret where it is: the reply field never takes it back.
+    const foot = page.locator('#artist-sheet .composer-foot textarea');
+    await foot.tap();
+    await foot.fill('See you there');
+    await page.locator('#artist-sheet .composer-foot .btn-tonal').tap();
+    await until(() => it.notes().length === 2, 'the second note reaches the crew');
+    assert.ok(await page.evaluate(() => !document.activeElement.closest('.n-inline')), 'the caret stays out of the reply field');
     assert.deepEqual([it.refused, it.faults], [[], []]);
     await ctx.close();
   });

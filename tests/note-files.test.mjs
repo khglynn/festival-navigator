@@ -277,8 +277,13 @@ test('the store is measured once an hour, and Kevin hears once at each line', as
   const marks = new Set();
   const told = [];
   const store = {
-    each: async function* each() { lists++; yield { size }; yield { size }; },
+    each: async function* each() {
+      lists++;
+      for (const m of marks) yield { pathname: `marks/${m}`, size: 0 };
+      yield { pathname: 'f/a', size }; yield { pathname: 'f/b', size };
+    },
     markOnce: async (name) => !marks.has(name) && !!marks.add(name),
+    unmark: async (names) => { for (const n of names) marks.delete(n); },
   };
   const make = () => storeCeiling(store, { limit: { warn: 20, stop: 40 }, notify: async (text) => told.push(text) });
   const one = make();
@@ -293,7 +298,17 @@ test('the store is measured once an hour, and Kevin hears once at each line', as
   assert.deepEqual([one.full(), told.length, lists], [true, 2, 4]);
   size = 1; // swept
   await one.due(1e12 + 12e6);
-  assert.equal(one.full(), false);
+  assert.deepEqual([one.full(), [...marks]], [false, []], 'back under both lines, both marks go');
+  // Filling up again is heard again; a send that fails hands its mark back,
+  // so the next hour tries once more.
+  size = 10;
+  let up = false;
+  const flaky = storeCeiling(store, { limit: { warn: 20, stop: 40 }, notify: async (text) => up && told.push(text) });
+  await flaky.due(1e12);
+  assert.deepEqual([told.length, [...marks]], [2, []], 'Slack down: no mark kept');
+  up = true;
+  await flaky.due(1e12 + 4e6);
+  assert.deepEqual([told.length, [...marks]], [3, ['warned']]);
   const down = storeCeiling({ each() { throw new Error('storage is down'); } });
   await quietly(() => down.due(1e12));
   assert.equal(down.full(), false, 'a store that can’t be measured stops nobody');

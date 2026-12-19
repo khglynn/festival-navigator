@@ -73,6 +73,21 @@ async function all(store) {
   try { rows = (await tx(store, 'readonly', (s) => s.getAll())) || []; } catch { rows = []; }
   return [...rows, ...memory[store].values()];
 }
+// What the kept files weigh, without holding them: a cursor reads one at a
+// time and keeps only its size, where getAll would pull every byte this phone
+// keeps (up to KEEP_BYTES) into memory at once, after every download.
+async function kept() {
+  const out = [];
+  const note = (key, r) => { if (r && r.buf) out.push({ key, token: r.token, n: r.buf.byteLength, used: r.used || 0 }); };
+  try {
+    await tx('files', 'readonly', (s) => {
+      const req = s.openCursor();
+      req.onsuccess = () => { const c = req.result; if (c) { note(c.key, c.value); c.continue(); } };
+    });
+  } catch { /* refused: memory's are below */ }
+  for (const [key, r] of memory.files) note(key, r);
+  return out;
+}
 
 // ---- object URLs, one per file this page has shown ----------------------------------
 const TYPES = { photo: 'image/jpeg', gif: 'image/gif', pdf: 'application/pdf', video: 'video/mp4' };
@@ -203,9 +218,9 @@ async function trim() {
   if (trimming) return;
   trimming = true;
   try {
-    const rows = (await all('files')).filter((r) => r && r.buf).sort((a, b) => b.used - a.used);
+    const rows = (await kept()).sort((a, b) => b.used - a.used);
     let sum = 0;
-    for (const r of rows) { sum += r.buf.byteLength; if (sum > KEEP_BYTES) await del('files', r.key); }
+    for (const r of rows) { sum += r.n; if (sum > KEEP_BYTES) await del('files', r.key); }
   } finally { trimming = false; }
 }
 // Everything pinned, ahead of time, so it opens with no signal. Quietly, one
@@ -226,13 +241,16 @@ export function fetchAhead(files) {
         } catch { if (!online()) return; }
       }
     }
+    if (files.some((f) => f.k === 'pdf' && (f.pages || 1) > 1 && f.n <= AHEAD_BYTES)) {
+      try { await (await import('./attach.js')).pdfLibraryAhead(); } catch { /* the next boot tries again */ }
+    }
   });
   return ahead;
 }
 // A crew forgotten on this phone takes its files with it.
 export async function forgetFiles(token) {
   for (const [id, e] of [...entries]) if (e.token === token) { entries.delete(id); await del('queue', id); }
-  for (const r of await all('files')) if (r && r.token === token) await del('files', r.key);
+  for (const r of await kept()) if (r.token === token) await del('files', r.key);
 }
 
 // ---- the way out --------------------------------------------------------------------------
@@ -285,6 +303,14 @@ export function waitingNotes(fid, scope, target) {
     if (e.token !== token || e.fid !== fid || e.scope !== scope || (e.target || null) !== (target || null)) continue;
     out.push({ id: e.id, ...e.note, sending: { st: e.st, pct: e.pct || 0, why: e.why || null, pin: e.pin } });
   }
+  return out;
+}
+// The targets of one scope with a note still on its way: All notes lists what
+// the crew has, and a waiting first note isn't in the crew yet.
+export function waitingTargets(fid, scope) {
+  const token = state.getCrewToken();
+  const out = new Set();
+  for (const e of entries.values()) if (e.token === token && e.fid === fid && e.scope === scope) out.add(e.target || null);
   return out;
 }
 export function retry(id) { const e = entries.get(id); if (e) { e.st = 'waiting'; e.why = null; onChange(); flush(); } }
