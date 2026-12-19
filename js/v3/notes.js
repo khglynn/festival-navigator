@@ -4,10 +4,15 @@
 // The sheet opens with the card (card-facts.js) and reads as a conversation —
 // no boxes, a note is text on a wash of its author's hue, replies indent one
 // gutter under their root.
-// Pins are device-local (fn_pins_v1), never synced. Notes are edited/deleted
-// through the tombstone model — an edit overwrites the same note id (author +
-// ts unchanged, order stable); a delete writes {deleted:true} — and the
-// server's id-prefix rule means you can only ever touch your own (NT-3).
+// Notes are edited/deleted through the tombstone model — an edit overwrites
+// the same note id (author + ts unchanged, order stable); a delete writes
+// {deleted:true} — and the server's id-prefix rule means you can only ever
+// touch your own (NT-3).
+// Since 2026-12-18 a pin is the crew's, not the phone's (model.js pinsOf):
+// anyone pins or unpins any root note, it says who did, and it shows on the
+// wall (pins.js). A note, or a reply, can carry one photo, PDF or video, drawn
+// where the note is (media.js); one still on its way out is threaded with the
+// rest and says so (outbox.js).
 // A reply is a note with one extra key: re = its root's id (threadsFor).
 // All doc-derived text renders via textContent (gate rule).
 //
@@ -34,9 +39,14 @@ import { colorIndexOf } from './wall.js';
 import { factsFor, sheetCard, shelfStep, refreshSheetCard, focusQuietly, handNow } from './card-facts.js';
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_SURFACE } from './motion.js';
 import { router } from './router.js';
-import { loadJSON, saveLS, getLS } from '../util.js';
+import { saveLS, getLS } from '../util.js';
 import { track } from '../errlog.js';
 import { isSeason } from './events.js'; // a city season's notes say its name (2026-09-25)
+import { wordsInto } from './links.js';
+import { mark, noteFile } from './media.js';
+import { noteLine, pinsRow } from './pins.js';
+import { filePicker } from './pick-file.js';
+import { send as sendFile, waitingNotes, waitingTargets } from './outbox.js';
 
 // MODEL-V4 §4 + §3a.3 (Kevin, 2026-09-17). A note is written WHERE YOU ARE
 // STANDING, and four places are standable: the festival, a date, a section on
@@ -50,7 +60,6 @@ import { isSeason } from './events.js'; // a city season's notes say its name (2
 // mapping lives in model.js; the freeze is untouched.
 // The all-notes sheet holds the festival composer and the targets that HAVE
 // notes; it is a list of conversations, not a set of doors.
-const LS_PINS = 'fn_pins_v1';
 const NOTE_MAX = 500;
 const COUNTER_FROM = 60;   // the counter stays out of the way until the cap is near
 const HOLD_MS = 350;       // press-and-hold to reveal, on touch
@@ -75,8 +84,6 @@ const canAnimate = (node, ctx) => typeof node.animate === 'function' && !reduced
 // backdrop agree; the direct close stays as the desync-proof fallback.
 const requestSheetClose = () => { if (!router || !router.requestClose()) closeSheet(); };
 
-const loadPins = () => loadJSON(LS_PINS, {});
-const savePins = (pins) => saveLS(LS_PINS, JSON.stringify(pins));
 
 // ---- a date, said the short way -----------------------------------------------------
 // "Sat · Sep 26". Every door, sheet title and label a date appears on uses this
@@ -163,7 +170,7 @@ function festDates(ctx) {
   return out;
 }
 
-function relTime(ts) {
+export function relTime(ts) {
   const ms = Date.now() - Date.parse(ts);
   if (!Number.isFinite(ms) || ms < 0) return 'just now';
   const m = Math.floor(ms / 60000);
@@ -174,7 +181,7 @@ function relTime(ts) {
   return `${Math.floor(h / 24)}d`;
 }
 
-function avatarFor(name, size = 20, font = 8.5) {
+export function avatarFor(name, size = 20, font = 8.5) {
   const p = state.people()[name];
   const av = document.createElement('span');
   av.className = 'avatar';
@@ -197,20 +204,34 @@ function noteLen(text) {
 }
 // Returns the new note's id so the caller can let it arrive (grow in) rather
 // than simply be there on the next repaint.
-function addNote(ctx, scope, target, text, re = null) {
+// `made` is a file ready to go (pick-file.js): the note then waits in the
+// outbox until the file has landed, and is drawn from there meanwhile.
+function addNote(ctx, scope, target, text, { re = null, made = null, pin = false } = {}) {
   if (!ctx.meName) return null;
   const ts = new Date().toISOString();
   const note = re ? { author: ctx.meName, ts, text, re } : { author: ctx.meName, ts, text };
   const id = model.makeNoteId(ctx.meName, ts);
-  state.recordNote(ctx.fid, scope, target, id, note);
+  if (made) sendFile({ noteId: id, fid: ctx.fid, scope, target, note, pin, made });
+  else {
+    state.recordNote(ctx.fid, scope, target, id, note);
+    if (pin) state.recordPin(ctx.fid, id, { by: ctx.meName, ts, on: true });
+  }
   track('note_write', { target: noteTarget(scope, target), kind: re ? 'reply' : 'new', len: noteLen(text) });
+  if (pin) track('pin', { on: true, target: noteTarget(scope, target) });
   return id;
+}
+
+export function setPin(ctx, scope, target, noteId, on) {
+  if (!ctx.meName) return;
+  state.recordPin(ctx.fid, noteId, { by: ctx.meName, ts: new Date().toISOString(), on });
+  track('pin', { on, target: noteTarget(scope, target) });
 }
 
 function editNote(ctx, scope, target, note, newText) {
   // Same id, same author, same ts (and same re) — order stays; only the words change.
   const next = { author: note.author, ts: note.ts, text: newText };
   if (note.re) next.re = note.re;
+  if (note.file) next.file = note.file;
   state.recordNote(ctx.fid, scope, target, note.id, next);
   track('note_write', { target: noteTarget(scope, target), kind: 'edit', len: noteLen(newText) });
 }
@@ -218,6 +239,7 @@ function editNote(ctx, scope, target, note, newText) {
 function deleteNote(ctx, scope, target, note) {
   const gone = { author: note.author, ts: note.ts, text: '', deleted: true };
   if (note.re) gone.re = note.re;
+  if (note.file) gone.file = note.file; // the server deletes the file it names (api/crew.js)
   state.recordNote(ctx.fid, scope, target, note.id, gone);
   track('note_write', { target: noteTarget(scope, target), kind: 'delete' });
 }
@@ -296,7 +318,7 @@ const caretToEnd = (el) => {
 };
 
 // ---- one note, the aura way ---------------------------------------------------------
-// opts: { reply, pinned, collapsedReplies, onToggleReplies, onPinToggle,
+// opts: { reply, pinned (the pin's record), onPinToggle, onOpenFile(from),
 //         onEdit(note, text), onDelete(note, row), onBeginEdit, onCancelEdit,
 //         editing, ui }
 // `editing` is the sheet's per-open draft map (id -> {value, focus, armed}):
@@ -314,7 +336,7 @@ function noteRow(note, ctx, opts = {}) {
   row.className = 'n-note' + (opts.reply ? ' n-reply' : '');
   row.dataset.note = note.id;
   const ci = colorIndexOf(note.author, state.people()[note.author]);
-  row.style.setProperty('--wash', hslOf(ci, opts.pinned ? 0.46 : (opts.reply ? 0.2 : 0.26)));
+  row.style.setProperty('--wash', hslOf(ci, opts.reply ? 0.2 : 0.26));
   row.appendChild(avatarFor(note.author, opts.reply ? 16 : 20, opts.reply ? 7.5 : 8.5));
 
   const body = document.createElement('div');
@@ -328,7 +350,8 @@ function noteRow(note, ctx, opts = {}) {
 
   const text = document.createElement('div');
   text.className = 'n-text';
-  text.textContent = note.text;
+  wordsInto(text, note.text);
+  text.hidden = !note.text;
 
   const mkAction = (label, cls = '') => {
     const b = document.createElement('button');
@@ -337,13 +360,13 @@ function noteRow(note, ctx, opts = {}) {
     return b;
   };
 
-  // The reply count is a FACT about the note, not an action — it sits with the
-  // name and the time and never hides. It is also the door to the fold.
-  if (opts.collapsedReplies) {
-    const n = opts.collapsedReplies;
-    const open = mkAction(`${n} repl${n === 1 ? 'y' : 'ies'}`, 'n-count');
-    open.addEventListener('click', opts.onToggleReplies);
-    head.append(' · ', open);
+  // Who pinned it is a FACT about the note: it sits with the name and the time
+  // and never hides.
+  if (opts.pinned) {
+    const tag = document.createElement('span');
+    tag.className = 'n-pinned';
+    tag.append(mark('pin', 12), `Pinned by ${opts.pinned.by === ctx.meName ? 'you' : opts.pinned.by}`);
+    head.append(tag);
   }
 
   // Actions live at the head line's trailing edge and are revealed by hover, a
@@ -364,7 +387,7 @@ function noteRow(note, ctx, opts = {}) {
     const draft = editing.get(note.id);
     const doSave = () => {
       const v = field.ta.value.trim();
-      if (!v) return;
+      if (!v && !note.file) return; // a photo may stand without words; a note may not
       editing.delete(note.id);
       opts.onEdit(note, v);
     };
@@ -376,6 +399,7 @@ function noteRow(note, ctx, opts = {}) {
     ta.dataset.editing = note.id;
     ta.addEventListener('focus', () => { draft.focus = true; if (ui) ui.focusOwner = `edit:${note.id}`; });
     ta.addEventListener('blur', () => { draft.focus = false; });
+    text.hidden = false;
     text.replaceChildren(ta);
     // Focus is restored by renderThreads once the row is CONNECTED — a
     // focus() on a detached node is a no-op (Codex gate, 2026-08-29).
@@ -412,12 +436,15 @@ function noteRow(note, ctx, opts = {}) {
       bar.append(del);
     }
     bar.append(counter);
-    body.append(head, text, bar);
+    body.append(head, text);
+    if (note.file) body.append(noteFile(note, { who: who.textContent, onOpen: opts.onOpenFile }));
+    body.append(bar);
     row.appendChild(body);
     return row;
   }
 
-  if (note.author === ctx.meName && opts.onEdit && editing) {
+  // A note still on its way out has its own two words, under its picture.
+  if (note.author === ctx.meName && opts.onEdit && editing && !note.sending) {
     const edit = mkAction('Edit');
     edit.addEventListener('click', () => {
       editing.set(note.id, { value: note.text, focus: true, armed: false });
@@ -426,7 +453,7 @@ function noteRow(note, ctx, opts = {}) {
     });
     addAct(edit);
   }
-  if (opts.onPinToggle) {
+  if (opts.onPinToggle && !note.sending) {
     const pin = mkAction(opts.pinned ? 'Unpin' : 'Pin', opts.pinned ? 'on' : '');
     pin.addEventListener('click', opts.onPinToggle);
     addAct(pin);
@@ -437,6 +464,7 @@ function noteRow(note, ctx, opts = {}) {
   }
 
   body.append(head, text);
+  if (note.file) body.append(noteFile(note, { who: who.textContent, onOpen: opts.onOpenFile }));
   row.appendChild(body);
   return row;
 }
@@ -477,11 +505,12 @@ function doorRow(ctx, onOpen) {
 function wireReveal(row, noteId, ui) {
   if (!ui) return;
   if (ui.revealed === noteId) row.classList.add('revealed');
-  let timer = null, from = null;
+  let timer = null, from = null, held = false;
   const clear = () => { if (timer) { clearTimeout(timer); timer = null; } from = null; };
   row.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;   // the mouse has hover
     from = { x: e.clientX, y: e.clientY };
+    held = false;
     timer = setTimeout(() => {
       timer = null;
       // A repaint can tear this row out mid-press. A detached row's closest()
@@ -493,8 +522,15 @@ function wireReveal(row, noteId, ui) {
       const scope = row.closest('.sheet') || row.ownerDocument;
       for (const other of scope.querySelectorAll('.n-note.revealed')) other.classList.remove('revealed');
       row.classList.add('revealed');
+      held = true;
     }, HOLD_MS);
   });
+  // A hold that began on a picture or a link was for the note: the click its
+  // lift sends must not also open what was under the finger.
+  row.addEventListener('click', (e) => {
+    if (held && !e.target.closest('.n-acts')) { e.preventDefault(); e.stopPropagation(); }
+    held = false;
+  }, true);
   row.addEventListener('pointermove', (e) => {
     if (!from) return;
     if (Math.abs(e.clientX - from.x) > HOLD_SLOP || Math.abs(e.clientY - from.y) > HOLD_SLOP) clear();
@@ -536,8 +572,10 @@ function pruneEditing(editing, live) {
 }
 
 // ---- threads, rendered --------------------------------------------------------------
-// A pinned root sorts to the top and shows a reply COUNT, never its thread
-// (Kevin's rule, 2026-08-28); the count expands it in place for this open.
+// A pinned root sorts to the top and is a note like any other there, its whole
+// thread open under it (Kevin, 2026-12-18: "the full notes thread should show
+// the images and pins and links and stuff like in the normal flow with the
+// ability to threaded comment"; it used to fold its replies to a count).
 // `ui` is the sheet's per-open, never-synced state — see openScopeSheet.
 // The inline composer for a thread renders at that thread's FOOT, which is
 // where the note will actually land: a note always appends at the end of its
@@ -549,11 +587,13 @@ function pruneEditing(editing, live) {
 // keys, and the caption belongs to the DATE, not to each key it happens to be
 // stored under. `readOnly` takes the reply door away — a legacy section thread
 // stays readable and stays exactly as long as it is.
-function renderThreads(host, scope, target, ctx, { onChange, expandedPinned, editing, ui, quiet = false, readOnly = false, live = null }) {
+function renderThreads(host, scope, target, ctx, { onChange, editing, ui, quiet = false, readOnly = false, live = null }) {
   host.textContent = '';
-  const pins = loadPins();
-  const pinnedIds = new Set(pins[ctx.fid] || []);
-  const threads = model.threadsFor(state.crewDoc, ctx.fid, scope, target, [...pinnedIds]);
+  const pins = model.pinsOf(state.crewDoc, ctx.fid);
+  const waiting = waitingNotes(ctx.fid, scope, target);
+  // One on its way out with its pin on already stands where it will land.
+  for (const n of waiting) if (n.sending.pin) pins.set(n.id, { by: n.author, ts: n.ts, on: true });
+  const threads = model.threadsFor(state.crewDoc, ctx.fid, scope, target, [...pins.keys()], waiting);
   // What this key still has, for the sheet's own prune (see pruneEditing): one
   // host knows one key, and one key is never the whole sheet.
   if (live) for (const n of model.notesFor(state.crewDoc, ctx.fid, scope, target)) live.add(n.id);
@@ -596,9 +636,12 @@ function renderThreads(host, scope, target, ctx, { onChange, expandedPinned, edi
     onBeginEdit: () => onChange({ localOnly: true }),
     onCancelEdit: () => onChange({ localOnly: true }),
   };
+  // A picture opens over its thread, which is still there when it closes.
+  const opens = (note) => (from) => { if (ctx.onOpenFile) ctx.onOpenFile({ note, scope, target, from, inThread: true }); };
   // Opening a door: the row you tapped becomes the composer, in place. No
   // @Name to pre-fill — the door already sits under the thread it answers.
   const openDoor = (threadKey) => {
+    dropReply(ui);
     ui.reply = { scope, target, threadKey, draft: '' };
     ui.focusOwner = 'reply';
     ui.replyFocused = true;
@@ -612,32 +655,30 @@ function renderThreads(host, scope, target, ctx, { onChange, expandedPinned, edi
     block.className = 'n-thread';
     const replying = canWrite && sameScope(ui.reply) && ui.reply.threadKey === threadKey;
     if (t.root) {
-      const pinned = pinnedIds.has(t.root.id);
-      const collapsed = pinned && t.replies.length && !expandedPinned.has(t.root.id);
+      const pinned = pins.get(t.root.id) || null;
       block.appendChild(noteRow(t.root, ctx, {
         ...noteOps,
         ui,
         pinned,
         editing,
-        collapsedReplies: collapsed ? t.replies.length : 0,
-        onToggleReplies: () => { expandedPinned.add(t.root.id); onChange({ localOnly: true }); },
-        onPinToggle: () => { savePins(model.togglePin(loadPins(), ctx.fid, t.root.id)); onChange({ localOnly: true }); },
+        onOpenFile: opens(t.root),
+        onPinToggle: canWrite ? () => { setPin(ctx, scope, target, t.root.id, !pinned); onChange(); } : null,
       }));
-      // A folded pinned root shows its count and nothing else — no door until
-      // the fold is open, so the count stays the one way in.
-      if (collapsed) { host.appendChild(block); continue; }
     } else {
       block.appendChild(stubRow(t.stubAuthor, ctx));
     }
-    if (t.replies.length || canWrite) {
+    // No door under a note that hasn't gone out: there is nothing in the crew
+    // for a reply to answer yet.
+    const answerable = canWrite && !(t.root && t.root.sending);
+    if (t.replies.length || answerable) {
       const replies = document.createElement('div');
       replies.className = 'n-replies';
       for (const n of t.replies) {
-        replies.appendChild(noteRow(n, ctx, { ...noteOps, ui, reply: true, editing }));
+        replies.appendChild(noteRow(n, ctx, { ...noteOps, ui, reply: true, editing, onOpenFile: opens(n) }));
       }
       // The door, or the composer it became.
       if (replying) replies.appendChild(inlineComposer(scope, target, threadKey, ctx, ui, onChange));
-      else if (canWrite) replies.appendChild(doorRow(ctx, () => openDoor(threadKey)));
+      else if (answerable) replies.appendChild(doorRow(ctx, () => openDoor(threadKey)));
       block.appendChild(replies);
     }
     host.appendChild(block);
@@ -647,7 +688,13 @@ function renderThreads(host, scope, target, ctx, { onChange, expandedPinned, edi
     // Not a selector: a note id may hold `.` and `|`, and CSS.escape is not
     // everywhere jsdom goes.
     const fresh = [...host.querySelectorAll('.n-note')].find((n) => n.dataset.note === ui.justAdded);
-    if (fresh) { arriveIn(fresh, ctx); ui.justAdded = null; }
+    if (fresh) {
+      arriveIn(fresh, ctx);
+      ui.justAdded = null;
+      // A pinned one leads the thread and a new one may be under the composer:
+      // what you just wrote is always on screen.
+      requestAnimationFrame(() => { if (typeof fresh.scrollIntoView === 'function') fresh.scrollIntoView({ block: 'nearest' }); });
+    }
   }
   if (ui.unfold && ui.reply && sameScope(ui.reply)) {
     const box = host.querySelector('.n-inline');
@@ -660,6 +707,11 @@ function renderThreads(host, scope, target, ctx, { onChange, expandedPinned, edi
 // not in the DOM, so a remote repaint mid-sentence cannot eat it (audit 1.2).
 // It took a label and a placeholder until 2026-09-17, for the date door at the
 // foot of an all-notes section; that door is gone (§3a.3) and so are they.
+// Its file lives in `ui` too, for the same reason.
+function dropReply(ui) {
+  if (ui.reply && ui.reply.file) ui.reply.file.clear();
+  ui.reply = null;
+}
 function inlineComposer(scope, target, threadKey, ctx, ui, onChange) {
   const wrap = document.createElement('div');
   wrap.className = 'n-inline';
@@ -671,11 +723,21 @@ function inlineComposer(scope, target, threadKey, ctx, ui, onChange) {
   wrap.appendChild(avatarFor(ctx.meName, 16, 7.5));
   const inner = document.createElement('div');
   inner.className = 'n-inline-body';
+  const reply = ui.reply;
+  // Its two callbacks find the composer on screen NOW: a repaint builds a new
+  // one around the same file.
+  if (!reply.file) {
+    reply.file = filePicker({
+      onChange: () => { if (reply.paint) reply.paint(); },
+      onInstead: () => { if (reply.ta) reply.ta.focus(); },
+    });
+  }
+  const { file } = reply;
   const send = () => {
     const text = field.ta.value.trim();
-    if (!text) return;
-    const id = addNote(ctx, scope, target, text, threadKey);
-    ui.reply = null;
+    if (file.busy || (!text && !file.made)) return;
+    const id = addNote(ctx, scope, target, text, { re: threadKey, made: file.made });
+    dropReply(ui);
     ui.justAdded = id;
     onChange();
   };
@@ -695,9 +757,16 @@ function inlineComposer(scope, target, threadKey, ctx, ui, onChange) {
   const cancel = document.createElement('button');
   cancel.className = 'note-action';
   cancel.textContent = 'Cancel';
-  cancel.addEventListener('click', () => { ui.reply = null; onChange({ localOnly: true }); });
+  cancel.addEventListener('click', () => { dropReply(ui); onChange({ localOnly: true }); });
   bar.append(post, ' · ', cancel, field.counter);
-  inner.append(field.ta, bar);
+  const line = document.createElement('div');
+  line.className = 'composer';
+  line.append(file.button, field.ta);
+  inner.append(file.strip, line, bar, file.input);
+  takesFiles(wrap, field.ta, file);
+  reply.ta = field.ta;
+  reply.paint = () => { post.disabled = file.busy; };
+  reply.paint();
   wrap.appendChild(inner);
   return wrap;
 }
@@ -721,27 +790,65 @@ function joinDoor(ctx, artist = null) {
   return b;
 }
 
+// A paste or a drop is the desktop's way of handing over a photo.
+function takesFiles(zone, ta, file) {
+  ta.addEventListener('paste', (e) => { if (file.from(e.clipboardData)) e.preventDefault(); });
+  zone.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); zone.classList.add('over'); } });
+  zone.addEventListener('dragleave', (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('over'); });
+  zone.addEventListener('drop', (e) => { zone.classList.remove('over'); if (file.from(e.dataTransfer)) e.preventDefault(); });
+}
+
+// onSave(text, { made, pin }). The + adds a photo, video or PDF; once there is
+// something to save, one quiet switch under the field pins it for the crew.
 function composer(placeholder, onSave) {
   const wrap = document.createElement('div');
   wrap.className = 'composer-wrap';
   const row = document.createElement('div');
   row.className = 'composer';
+  let pin = false;
   const save = () => {
     const text = field.ta.value.trim();
-    if (!text) return;
+    if (file.busy || (!text && !file.made)) return;
+    const { made } = file;
     field.ta.value = '';
+    file.clear();
+    const was = pin;
+    setPinned(false);
     field.grow();
-    onSave(text);
+    paint();
+    onSave(text, { made, pin: was });
   };
-  const field = growingField('', placeholder, { onEnter: save });
+  const field = growingField('', placeholder, { onEnter: save, onInput: () => paint() });
   field.ta.placeholder = placeholder;
+  const file = filePicker({ onChange: () => paint(), onInstead: () => field.ta.focus() });
   const btn = document.createElement('button');
   btn.className = 'btn-tonal';
   btn.style.cssText = 'font-size: 12px; padding: 9px 15px; flex: none;';
   btn.textContent = 'Save';
   btn.addEventListener('click', save);
-  row.append(field.ta, btn);
-  wrap.append(row, field.counter);
+  const pinner = document.createElement('button');
+  pinner.type = 'button';
+  pinner.className = 'note-action n-pinner';
+  pinner.append(mark('pin', 12), 'Pin for everyone');
+  const setPinned = (on) => {
+    pin = on;
+    pinner.setAttribute('aria-pressed', String(on));
+    pinner.classList.toggle('on', on);
+    pinner.lastChild.textContent = on ? 'Pinned for everyone' : 'Pin for everyone';
+  };
+  setPinned(false);
+  pinner.addEventListener('click', () => setPinned(!pin));
+  const bar = document.createElement('div');
+  bar.className = 'n-fieldbar';
+  bar.append(pinner, field.counter);
+  const paint = () => {
+    btn.disabled = file.busy;
+    bar.hidden = !(field.ta.value.trim() || file.made || file.busy);
+  };
+  paint();
+  row.append(file.button, field.ta, btn);
+  wrap.append(file.strip, row, bar, file.input);
+  takesFiles(wrap, field.ta, file);
   return wrap;
 }
 
@@ -1011,7 +1118,7 @@ export function dialogize(sheet, label) {
 }
 
 // ---- scope sheet (artist, date or fest) — one surface, three scopes (21g / NT-2) -----
-// opts: { occ, label }. `target` for a day sheet is the ISO date, and `label`
+// opts: { occ, label, at (a note to land on), reply (open its reply field) }. `target` for a day sheet is the ISO date, and `label`
 // is what the wall's door called the date ("Saturday", "Sat · Sep 26"). It may read
 // from more than one key — the date, plus any legacy weekday key that maps to
 // it — so the threads render into one host per key, in one list. New notes only
@@ -1032,7 +1139,6 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   sheet.id = 'artist-sheet';
 
   // Per-open UI state that must survive live repaints (never synced).
-  const expandedPinned = new Set();
   const editing = new Map(); // note id -> { value, focus, armed } — inline edit drafts
   // revealed: the held note's id (touch only — hover and focus live in CSS).
   // reply:    where the inline composer sits, and its draft, kept OUT of the DOM.
@@ -1093,12 +1199,12 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   sheet.appendChild(wrap);
 
   // The composer lives OUTSIDE paint() — a remote sync repainting the list
-  // must never eat a half-typed note (audit 1.2). localOnly changes (a pin,
-  // expanding a pinned thread) repaint without pushing anything. It writes to
-  // the LAST key, which for a date is the date itself.
+  // must never eat a half-typed note (audit 1.2). localOnly changes (an edit
+  // begun, a reply opened) repaint without pushing anything. It writes to the
+  // LAST key, which for a date is the date itself.
   const writeTo = keys[keys.length - 1];
-  const box = ctx.meName && !readOnly ? composer('Add a note…', (text) => {
-    ui.justAdded = addNote(ctx, scope, writeTo, text);
+  const box = ctx.meName && !readOnly ? composer('Add a note…', (text, more) => {
+    ui.justAdded = addNote(ctx, scope, writeTo, text, more);
     paint();
     onChange();
   }) : null;
@@ -1112,7 +1218,6 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
     for (const { key, host } of hosts) {
       renderThreads(host, scope, key, ctx, {
         onChange: (o = {}) => { paint(); if (!o.localOnly) onChange(); },
-        expandedPinned,
         editing,
         ui,
         quiet: true,
@@ -1130,6 +1235,14 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
       hosts[0].host.appendChild(empty);
     }
   };
+  if (opts.reply && opts.at && ctx.meName && !readOnly) {
+    const key = keys.find((k) => model.notesFor(state.crewDoc, ctx.fid, scope, k).some((n) => n.id === opts.at));
+    // The field takes the caret below, once the sheet is in the page: a field
+    // that isn't attached can't be focused, and a replyFocused set here would
+    // stay true with nothing to clear it, so a later repaint (a save from the
+    // composer, a friend's sync) pulled the caret into this field mid-word.
+    if (key !== undefined) { ui.reply = { scope, target: key, threadKey: opts.at, draft: '' }; ui.focusOwner = 'reply'; }
+  }
   paint();
   let door = null;
   if (box) sheet.appendChild(box);
@@ -1141,22 +1254,36 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   dialogize(sheet, scope === 'artist' ? spoken : `${spoken} notes`);
   activeSheetRepaint = paint;
   unride = rideKeys(sheet);
+  if (opts.at) landOn(sheet, opts.at, ctx);
+  // Its own focus listener sets replyFocused, so the flag is only ever true
+  // while the field really has the caret. dialogize leaves focus inside alone.
+  if (ui.reply) { const ta = sheet.querySelector('.n-inline textarea'); if (ta) caretToEnd(ta); }
   if (!swapping) arrive(sheet, backdrop, ctx, [headerHost || sheet.querySelector('.sheet-title'), wrap, box || door]);
 }
 
-export function openArtistSheet(artistName, ctx, onChange, occ = null) {
-  openScopeSheet('artist', artistName, ctx, onChange, { occ });
+// Opened for one note (a pin's tile, a picture's Reply): the thread stands at
+// it, and it glows once so the eye finds it.
+function landOn(sheet, noteId, ctx) {
+  const row = [...sheet.querySelectorAll('.n-note')].find((n) => n.dataset.note === noteId);
+  if (!row) return;
+  const to = sheet.scrollTop + row.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 24;
+  if (to > 90) sheet.scrollTop = to; // the first note is already in view, under the sheet's title
+  if (canAnimate(row, ctx)) row.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], { duration: 900, easing: 'ease-out' });
+}
+
+export function openArtistSheet(artistName, ctx, onChange, occ = null, at = {}) {
+  openScopeSheet('artist', artistName, ctx, onChange, { occ, ...at });
 }
 
 // `target` is the date, or the section-on-a-date key (§3a.3); `label` is what
 // the wall already showed on the door that opened it. A caller restoring a
 // route has only the key and passes null — the label comes back off the axis.
-export function openDayNotes(target, label, ctx, onChange) {
-  openScopeSheet('day', target, ctx, onChange, { label });
+export function openDayNotes(target, label, ctx, onChange, at = {}) {
+  openScopeSheet('day', target, ctx, onChange, { label, ...at });
 }
 
-export function openFestNotes(ctx, onChange) {
-  openScopeSheet('fest', null, ctx, onChange);
+export function openFestNotes(ctx, onChange, at = {}) {
+  openScopeSheet('fest', null, ctx, onChange, at);
 }
 
 export function closeSheet() {
@@ -1220,7 +1347,6 @@ export function openAllNotes(ctx) {
   sheet.id = 'artist-sheet';
   sheetChrome(sheet, 'ALL NOTES');
 
-  const expandedPinned = new Set();
   const editing = new Map(); // note id -> { value, focus, armed } — inline edit drafts
   // One `ui` across every section: the inline composer names its own scope +
   // target, so replying works here for artist and day threads too — it used to
@@ -1234,8 +1360,8 @@ export function openAllNotes(ctx) {
   // never "festival notes").
   const season = isSeason(state.fest());
   const seasonName = season ? state.fest().name : '';
-  const box = ctx.meName ? composer(season ? `Add ${/^[aeiou]/i.test(seasonName) ? 'an' : 'a'} ${seasonName} note…` : 'Add a festival note…', (text) => {
-    ui.justAdded = addNote(ctx, 'fest', null, text);
+  const box = ctx.meName ? composer(season ? `Add ${/^[aeiou]/i.test(seasonName) ? 'an' : 'a'} ${seasonName} note…` : 'Add a festival note…', (text, more) => {
+    ui.justAdded = addNote(ctx, 'fest', null, text, more);
     paint();
     ctx.onNotesChange();
   }) : null;
@@ -1267,12 +1393,12 @@ export function openAllNotes(ctx) {
       host.className = 'n-list grouped';
       parent.appendChild(host);
       renderThreads(host, scope, target, ctx, {
-        onChange: repaint, expandedPinned, editing, ui, quiet: true, live, ...extra,
+        onChange: repaint, editing, ui, quiet: true, live, ...extra,
       });
       return host;
     };
     const section = (label, scope, target, extra = {}) => {
-      if (!model.noteCount(doc, ctx.fid, scope, target)) return;
+      if (!model.noteCount(doc, ctx.fid, scope, target) && !waitingNotes(ctx.fid, scope, target).length) return;
       any = true;
       labelRow(label);
       threadsInto(body, scope, target, extra);
@@ -1290,8 +1416,10 @@ export function openAllNotes(ctx) {
     // of what has been written — including a date whose wall has no festival
     // room and so no date door (Portola's Thursday) — and the festival
     // composer above is the one composer it holds.
+    // A photo still waiting for signal counts as written: it is the note.
+    const waitingDay = waitingTargets(ctx.fid, 'day');
     for (const d of dates) {
-      const keys = model.dayNoteKeysFor(fest, d.iso).filter((k) => model.noteCount(doc, ctx.fid, 'day', k));
+      const keys = model.dayNoteKeysFor(fest, d.iso).filter((k) => model.noteCount(doc, ctx.fid, 'day', k) || waitingDay.has(k));
       if (keys.length) {
         any = true;
         labelRow(d.label);
@@ -1302,7 +1430,13 @@ export function openAllNotes(ctx) {
         // same way the wall's whisper counts it.
         for (const key of keys) threadsInto(wrap, 'day', key);
       }
-      for (const { key, section: label } of model.sectionDateKeysOn(doc, ctx.fid, d.iso)) {
+      const sections = model.sectionDateKeysOn(doc, ctx.fid, d.iso);
+      for (const key of waitingDay) {
+        const parsed = key && model.parseSectionDateKey(key);
+        if (parsed && parsed.iso === d.iso && !sections.some((s) => s.key === key)) sections.push({ key, section: parsed.section });
+      }
+      sections.sort((a, b) => a.section.localeCompare(b.section));
+      for (const { key, section: label } of sections) {
         section(`${dayLabelParts(label).head} · ${d.label}`, 'day', key);
       }
     }
@@ -1315,7 +1449,7 @@ export function openAllNotes(ctx) {
       section(dayLabelParts(key).head, 'day', key, { readOnly: true });
     }
 
-    for (const artist of Object.keys(notes.artist || {})) section(artist, 'artist', artist);
+    for (const artist of new Set([...Object.keys(notes.artist || {}), ...waitingTargets(ctx.fid, 'artist')])) section(artist, 'artist', artist);
 
     pruneEditing(editing, live);
 
@@ -1345,22 +1479,26 @@ export function openAllNotes(ctx) {
 // call, 2026-08-29. Tapping it opens that conversation. The head itself is the
 // other door (one-line heads, 2026-09-23); the ✎ chips that sat on the day rule
 // and on every section header are long gone.
-function whisperRow(list, ctx, onOpen, aria) {
-  if (!list.length) return null;
-  const newest = list[list.length - 1];
+// `pinned`: the ids already standing as tiles right above it, which it never
+// says twice. It is still a count of the whole conversation.
+function whisperRow(list, ctx, onOpen, aria, pinned = null) {
+  const fresh = pinned ? list.filter((n) => !pinned.has(n.id)) : list;
+  if (!fresh.length) return null;
+  const newest = fresh[fresh.length - 1];
+  const line = noteLine(newest);
   const btn = document.createElement('button');
   btn.className = 'day-whisper';
   const ci = colorIndexOf(newest.author, state.people()[newest.author]);
   btn.style.setProperty('--wash', hslOf(ci, 0.26));
   btn.setAttribute('aria-label',
-    `${aria}: ${list.length} note${list.length === 1 ? '' : 's'}. Newest — ${newest.author}: ${newest.text.slice(0, 80)}`);
+    `${aria}: ${list.length} note${list.length === 1 ? '' : 's'}. Newest — ${newest.author}: ${line.slice(0, 80)}`);
   btn.appendChild(avatarFor(newest.author, 18, 8));
   const who = document.createElement('span');
   who.className = 'who';
   who.textContent = newest.author === ctx.meName ? 'you' : newest.author;
   const text = document.createElement('span');
   text.className = 'text';
-  text.textContent = newest.text;
+  text.textContent = line;
   const more = document.createElement('span');
   more.className = 'more';
   more.textContent = `${list.length} note${list.length === 1 ? '' : 's'} ›`;
@@ -1377,7 +1515,17 @@ function whisperRow(list, ctx, onOpen, aria) {
 // conversation.
 export function dayWhisper(target, label, ctx, onOpen) {
   if (!isDayTarget(target)) return null;   // only a real target has a day's notes
-  return whisperRow(dayNotesOn(ctx, target), ctx, onOpen, `Notes for ${label || dayTargetLabel(ctx, target)}`);
+  return whisperRow(dayNotesOn(ctx, target), ctx, onOpen, `Notes for ${label || dayTargetLabel(ctx, target)}`,
+    model.pinsOf(state.crewDoc, ctx.fid));
+}
+
+// A day target's pins, under the same head and above its whisper. Read across
+// the same keys the whisper counts.
+export function dayPins(target, ctx, onThread) {
+  if (!isDayTarget(target)) return null;
+  const notes = model.dayNoteKeysFor(state.fest(), target)
+    .flatMap((key) => model.pinnedNotes(state.crewDoc, ctx.fid, 'day', key));
+  return pinsRow(notes, ctx, { scope: 'day', target, onThread });
 }
 
 // The festival's own whisper, at the foot of the wall.

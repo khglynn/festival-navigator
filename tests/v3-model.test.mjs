@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {
   docVersion, readLevel, picksFor, needsMigration, nextTapLevel,
   makeNoteId, notesFor, noteCount, totalNoteCount, noteOverlay,
-  togglePin, sortWithPins, canonicalStages,
+  pinsOf, pinnedNotes, findNote, canonicalStages,
 } from '../js/v3/model.js';
 import { deepMerge, validateIncoming, newCrewDoc } from '../api/_lib/crew-shared.mjs';
 
@@ -117,17 +117,29 @@ test('server validator: new sections accept good and reject bad', () => {
   assert.equal(validateIncoming({ festivals: { f: { notes: { vibe: {} } } } }).ok, false); // unknown scope
 });
 
-test('pins: toggle + pinned-first sort, purely local', () => {
-  let pins = {};
-  pins = togglePin(pins, 'acl-2025', 'Maya.1.early0');
-  assert.deepEqual(pins['acl-2025'], ['Maya.1.early0']);
-  const sorted = sortWithPins(
-    [{ id: 'a', ts: '2026-07-10T06:00:00Z' }, { id: 'Maya.1.early0', ts: '2026-07-10T07:00:00Z' }],
-    pins['acl-2025'],
-  );
-  assert.equal(sorted[0].id, 'Maya.1.early0'); // pinned floats above older note
-  pins = togglePin(pins, 'acl-2025', 'Maya.1.early0');
-  assert.deepEqual(pins['acl-2025'], []);
+test('pins are the crew’s: first pinned first, an unpin stays off, and a pin with no note shows nothing', () => {
+  const ts = (n) => `2026-07-10T0${n}:00:00Z`;
+  const note = (n, more = {}) => ({ author: 'Maya', ts: ts(n), text: `note ${n}`, ...more });
+  const doc = { festivals: { f: {
+    notes: {
+      fest: { 'Maya.1.aaaaaa': note(1), 'Maya.2.bbbbbb': note(2), 'Maya.3.cccccc': note(3), 'Maya.4.dddddd': note(4, { text: '', deleted: true }) },
+      artist: { GRiZ: { 'Maya.5.eeeeee': note(5), 'Maya.6.ffffff': note(6, { re: 'Maya.5.eeeeee' }) } },
+    },
+    pins: {
+      'Maya.2.bbbbbb': { by: 'Drew', ts: ts(7), on: true },
+      'Maya.1.aaaaaa': { by: 'Maya', ts: ts(8), on: true },
+      'Maya.3.cccccc': { by: 'Drew', ts: ts(9), on: false },
+      'Maya.4.dddddd': { by: 'Drew', ts: ts(9), on: true },
+      'Maya.5.eeeeee': { by: 'Drew', ts: ts(9), on: true },
+      'Maya.6.ffffff': { by: 'Drew', ts: ts(9), on: true },
+    },
+  } } };
+  assert.deepEqual(pinnedNotes(doc, 'f', 'fest', null).map((n) => n.id), ['Maya.2.bbbbbb', 'Maya.1.aaaaaa']);
+  assert.equal(pinsOf(doc, 'f').has('Maya.3.cccccc'), false);
+  assert.deepEqual(pinnedNotes(doc, 'f', 'artist', 'GRiZ').map((n) => n.id), ['Maya.5.eeeeee'], 'a reply is never pinned');
+  assert.equal(findNote(doc, 'f', 'Maya.5.eeeeee').scope, 'artist');
+  assert.equal(findNote(doc, 'f', 'Nobody.1.zzzzzz'), null);
+  assert.deepEqual(pinnedNotes({}, 'f', 'fest', null), []);
 });
 
 test('makeNoteId sanitizes hostile authors into the server id alphabet', () => {

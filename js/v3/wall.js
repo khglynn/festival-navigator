@@ -12,7 +12,8 @@ import { computeLanes } from '../overlap.js';
 import { dayLabelParts } from '../time.js';
 import { aboutCorner, fitCorners, GIVE_WAY, CLEAR } from './aura.js';
 import { BOARD } from './palette.js';
-import { dayWhisper, festWhisper, dayTargetLabel } from './notes.js'; // runtime-only cycle with this module (colorIndexOf) — safe
+import { festPins } from './pins.js';
+import { dayWhisper, dayPins, festWhisper, dayTargetLabel } from './notes.js'; // runtime-only cycle with this module (colorIndexOf) — safe
 import { factsFor, timeRange, fingerHand, clickHand } from './card-facts.js'; // same runtime-only cycle: the card's ONE model
 import { passesPeople, COL, FEST_ROOM } from './filters.js';
 import { BY_TIME, sectionLayoutOf, timeBandsOf, areaOf } from './events.js'; // the list by time (v94) — its own line, like isCancelled's
@@ -2657,8 +2658,11 @@ function renderComposed(root, ctx, fest, { model: plan, scheduled, festRoom, wee
 // on that day — so the wall is the one place a key is chosen. A note written
 // under the old weekday label still belongs to the date's conversation;
 // mapping it on the way in is the notes layer's job (notes.js, model.js).
+// Above it, what the crew has pinned there (pins.js).
 function dayNoteWhisper(root, target, label, ctx) {
   if (!ctx.onOpenDayNotes) return;
+  const pins = dayPins(target, ctx, (at) => ctx.onOpenDayNotes(target, label, { at }));
+  if (pins) root.appendChild(pins);
   const w = dayWhisper(target, label, ctx, () => ctx.onOpenDayNotes(target, label));
   if (w) root.appendChild(w);
 }
@@ -2901,6 +2905,7 @@ function harvestEphemera(root) {
   for (const s of root.querySelectorAll('.stack-scroll')) {
     if (s.scrollLeft) rows.set(stackRowKey(s), s.scrollLeft);
   }
+  for (const s of root.querySelectorAll('.pins')) if (s.scrollLeft) rows.set(`pins|${s.dataset.pins}`, s.scrollLeft);
   const drafts = new Map();
   for (const input of root.querySelectorAll('.composer input[data-draft-key]')) {
     if (input.value) {
@@ -2924,6 +2929,10 @@ function restoreEphemera(root, { scrolls, rows, drafts }) {
     const left = rows.get(stackRowKey(s));
     if (left) s.scrollLeft = left;
   }
+  for (const s of root.querySelectorAll('.pins')) {
+    const left = rows.get(`pins|${s.dataset.pins}`);
+    if (left) s.scrollLeft = left;
+  }
   for (const input of root.querySelectorAll('.composer input[data-draft-key]')) {
     const d = drafts.get(input.dataset.draftKey);
     if (!d) continue;
@@ -2940,8 +2949,22 @@ export function renderWall(root, ctx) {
   for (const undo of teardowns.get(root) || []) undo();
   teardowns.delete(root);
   renderWallInner(root, ctx);
+  placeFestPins(root, ctx);
   restoreEphemera(root, ephemera);
   sweepFit(); // the cards this render replaced stop being watched
+}
+
+// The festival's own pins are what you see when the wall opens: at the top of
+// the day it opens on (app.js openingDay; a season's first month), or of the
+// wall when it has no days. The very top of the page is not that place: the
+// wall opens past it. A search is a list of answers and has none.
+function placeFestPins(root, ctx) {
+  const pins = ctx.query ? null : festPins(ctx);
+  if (!pins) return;
+  const key = ctx.openingKey ? ctx.openingKey() : null;
+  const day = [...root.querySelectorAll('.day-block')]
+    .find((b) => (isSeason(state.fest()) ? b.dataset.kind === 'month' : key !== null && b.dataset.day === key));
+  (day || root).prepend(pins);
 }
 
 function renderWallInner(root, ctx) {

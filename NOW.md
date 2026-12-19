@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-16 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-18 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -106,9 +106,8 @@ Each has a default; "3: yes" is enough.
    Settings) waits on his test: Share → Add to Home Screen, open the icon:
    the board, or an empty start page?
    (`claude-plans/2026-10-02-find-your-crew.md`, Part A question 3).
-4. **Product calls offered in September, no answer yet** (LEDGER 22–24):
-   pinned notes as the room head's whisper (default: not now); a second
-   import door in the just-joined welcome (default: yes); How it works
+4. **Product calls offered in September, no answer yet** (LEDGER 22–24;
+   pinned notes is answered, item 11): a second import door in the just-joined welcome (default: yes); How it works
    without "White stroke = you" (default: keep it dropped); a tap on a
    grown card in Our picks (default: leave as is).
 5. **v116 on his iPhone**, the first real phone on it: opening it lands on
@@ -164,6 +163,13 @@ Each has a default; "3: yes" is enough.
    `node scripts/gemini-spend.mjs`. Next: the step in Gabby's
    `gabby-fest-upkeep` that runs the desk, once the Air has a database
    address.
+
+11. **Photos, files, links and pins in notes** (2026-12-18, his Go with
+   changes the same day): v129, on `gabby/fest-pins-photos`. Pins show at
+   the top of the wall and stay in the thread; files are kept private, in
+   their own store on his Vercel plan. The merge is his Approve, because
+   the app starts keeping people's photos. The plan and the contract:
+   `claude-plans/2026-12-18-pins-photos.md`.
 
 ## Next, when there is time
 

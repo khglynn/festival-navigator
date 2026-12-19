@@ -15,7 +15,10 @@ import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_
 import { scrolledBefore, rememberScrolled, dayOfScrollKey, festivalClock } from './now.js';
 import { dayLabelParts } from '../time.js';
 import { disclosureFold, eqLoader, festRow, gearIcon, lineGlyph, seasonsHead, appendPairs, laterSeasonsFold } from './tools.js';
-import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys } from './notes.js';
+import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys, avatarFor, relTime, setPin } from './notes.js';
+import { openViewer, closeViewer } from './viewer.js';
+import { initOutbox, fetchAhead, forgetFiles } from './outbox.js';
+import { tickSending } from './media.js';
 import { renderSettings, appSettings, openSubviewByKey } from './settings.js';
 import { onStorageWriteFail, saveLS, errorText, timeoutSignal } from '../util.js';
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
@@ -162,17 +165,27 @@ const ctx = {
   // route carries the key itself, so back, forward and a refresh reopen the
   // same thread — the label is only what the door was wearing, and the sheet
   // finds it again off the axis.
-  onOpenDayNotes: (target, label = null) => {
-    openDayNotes(target, label, ctx, onNotesChange);
+  // `at`: the note to land on ({ at, reply }), from a pin's tile or a picture.
+  onOpenDayNotes: (target, label = null, at = {}) => {
+    openDayNotes(target, label, ctx, onNotesChange, at);
     track('notes_open', { target: String(target).includes('|') ? 'section' : 'date' });
     router.push(`sheet:day:${target}`);
   },
-  onOpenFestNotes: () => {
-    openFestNotes(ctx, onNotesChange);
+  onOpenFestNotes: (at = {}) => {
+    openFestNotes(ctx, onNotesChange, at);
     track('notes_open', { target: 'fest' });
     router.push('sheet:fest');
   },
+  // A note's photo, PDF or video, full screen: from a pin's tile on the wall
+  // or from the thread it's in. Its own layer, so Back closes it.
+  onOpenFile: (what) => {
+    unzoom({ instant: true, why: 'file opened' });
+    showFile(what);
+    track('file_open', { kind: what.note.file.k, from: what.inThread ? 'thread' : 'pin' });
+    router.push(`view:${ctx.fid}|${what.note.id}`);
+  },
   onNotesChange: () => onNotesChange(),
+  openingKey: () => { const day = openingDay(); return day ? day.anchor || day.key : null; },
   // A guest's door in from a notes sheet (v92): the join shelf, no pick waiting.
   onJoin: () => joinFromLayer(),
   // − and + (v92 — Kevin, 2026-09-25): on the zoom's row and, since the tap
@@ -263,6 +276,60 @@ function onNotesChange() {
   sync.scheduleSync();
   repaintWall();
 }
+
+// What the full-screen view needs to know about a note, and where its two
+// doors lead. `inThread` leaves out the door to the thread it is already in.
+function showFile({ note, scope, target, from = null, inThread = false }) {
+  const root = !note.re;
+  const thread = root ? model.threadsFor(state.crewDoc, ctx.fid, scope, target).find((t) => t.root && t.root.id === note.id) : null;
+  const replies = thread ? thread.replies.length : 0;
+  const toThread = () => {
+    const at = { at: note.re || note.id, reply: !replies };
+    closeViewer({ instant: true });
+    if (scope === 'fest') ctx.onOpenFestNotes(at);
+    else if (scope === 'day') ctx.onOpenDayNotes(target, null, at);
+    else { openArtistSheet(target, ctx, onNotesChange, null, at); router.push(encodeNotesKey(target, null)); }
+  };
+  openViewer({
+    note, ctx, from, replies,
+    who: note.author === ctx.meName ? 'you' : note.author,
+    when: relTime(note.ts),
+    avatar: avatarFor(note.author, 26, 11),
+    pinned: model.pinsOf(state.crewDoc, ctx.fid).has(note.id),
+    onThread: inThread ? null : toThread,
+    onPin: root && ctx.meName && !note.sending ? (on) => { setPin(ctx, scope, target, note.id, on); onNotesChange(); refreshOpenSheet(); } : null,
+    onClose: () => { if (!router.requestClose()) closeViewer(); },
+  });
+}
+
+// Files on their way out (outbox.js). One that has landed lets its note go to
+// the crew, pinned if it was sent that way.
+function startOutbox() {
+  initOutbox({
+    onChange: (moved) => { if (moved) tickSending(moved.id, moved.pct); else refreshOpenSheet(); },
+    onLanded: (e) => {
+      state.recordNote(e.fid, e.scope, e.target, e.id, e.note);
+      if (e.pin) state.recordPin(e.fid, e.id, { by: e.note.author, ts: e.note.ts, on: true });
+      track('file_sent', { kind: e.note.file.k });
+      onNotesChange();
+    },
+  });
+}
+// The pinned photos and PDFs of the festival on screen, fetched before anyone
+// needs them: the map has to open in a field. A beat after the wall settles.
+let aheadTimer = null;
+function pinsAhead() {
+  clearTimeout(aheadTimer);
+  aheadTimer = setTimeout(() => {
+    const files = [...model.pinsOf(state.crewDoc, ctx.fid).keys()]
+      .map((id) => model.findNote(state.crewDoc, ctx.fid, id)).filter((f) => f && f.note.file).map((f) => f.note.file);
+    if (files.length) fetchAhead(files);
+  }, 3000);
+}
+
+// A fresh start for the layers: the history model forgets them, and a file
+// still full screen goes with it (the sheets have their own closer).
+function resetLayers() { router.reset(); closeViewer({ instant: true }); }
 
 function refreshCtx() {
   ctx.fid = state.activeFestivalId;
@@ -588,11 +655,12 @@ function thinItems(root) {
     return `${(el.closest('.day-block') || { dataset: {} }).dataset.day || ''}|${room ? room.dataset.room : ''}|${room && room.dataset.iso ? room.dataset.iso : ''}`;
   };
   const items = wallAnchors(root);
-  for (const el of root.querySelectorAll('.band-head, .past-line, .day-whisper, .list-head')) {
+  for (const el of root.querySelectorAll('.band-head, .past-line, .day-whisper, .pins, .list-head')) {
     let key;
     if (el.classList.contains('band-head')) key = `band|${where(el)}|${(el.closest('.time-band') || { dataset: {} }).dataset.band || ''}`;
     else if (el.classList.contains('past-line')) key = `past|${el.dataset.past}`;
     else if (el.classList.contains('day-whisper')) key = `whisper|${where(el)}`;
+    else if (el.classList.contains('pins')) key = `pins|${el.dataset.pins}`;
     else key = `list|${el.textContent}`;
     items.push({ key, el });
   }
@@ -636,7 +704,7 @@ function thinFlow(before, { keep = rowsInHand() } = {}) {
   const going = new Set([...root.querySelectorAll('.card[data-artist]')].filter((c) => !stays(c)));
   const allGo = (host) => { const cards = [...host.querySelectorAll('.card[data-artist]')]; return cards.length > 0 && cards.every((c) => going.has(c)); };
   for (const band of root.querySelectorAll('.time-band')) if (allGo(band)) band.querySelectorAll('.band-head').forEach((h) => going.add(h));
-  for (const room of root.querySelectorAll('.room')) if (allGo(room)) room.querySelectorAll('.day-whisper, .past-line').forEach((l) => going.add(l));
+  for (const room of root.querySelectorAll('.room')) if (allGo(room)) room.querySelectorAll('.day-whisper, .pins, .past-line').forEach((l) => going.add(l));
   const leaving = [...going].filter((el) => onScreen(el) && canAnimate(el, ctx));
   let done = false;
   const flow = {};
@@ -1136,7 +1204,7 @@ function askToJoin(artist = null, { intent = 'pick' } = {}) {
   // "Look around" and the system Back land on the wall, never on a sheet the
   // page no longer shows. The notes shelf drops as the question rises.
   const layered = !!document.getElementById('artist-sheet') && !joinShelf() && `${router.top() || ''}`.startsWith('sheet:');
-  if (layered) { router.reset(); closeSheet(); }
+  if (layered) { resetLayers(); closeSheet(); }
   const opener = shelfOpener(artist); // before the zoom and the welcome go: where focus returns
   // The question comes up over the wall, which never moves: a zoom shrinks
   // back into its card as the shelf rises, and the welcome has done its job.
@@ -1364,7 +1432,7 @@ function wallUrl(token) {
 
 function joinFromLayer() {
   letGoOfWallPlace(); // Add yourself from Settings: the wall again, by another door
-  router.reset();
+  resetLayers();
   history.replaceState(null, '', wallUrl(state.getCrewToken()));
   closeSheet();
   show('screen-app');
@@ -2236,6 +2304,15 @@ export function nextVisibleDay(days, todayIso) {
   return dated.find((d) => d.iso >= todayIso) || null;
 }
 
+// The day the wall opens on. During the festival: today, or with today hidden
+// the next visible day. Before it and after it: the first visible grid day.
+// The wall asks too (ctx.openingKey): the festival's pins stand at the top of
+// this day, so they are what an open lands on, and one tap on today's tab away.
+function openingDay() {
+  const tabs = dayNavOf(state.fest(), ctx);
+  return nextVisibleDay(tabs, festivalClock(new Date(), state.fest().timezone || null).iso) || defaultDayOf(tabs);
+}
+
 // Land a day's block where a day-tab jump lands it: below the sticky chrome
 // (--jump-offset, measured into every block's scroll-margin-top).
 function landOnDay(block) {
@@ -2285,10 +2362,7 @@ function maybeOpenOnDay() {
     landAgainWithFonts(() => scrollToNowLine($('wall-root'), { timeZone: tz }));
     return;
   }
-  // During it with today hidden: the next visible day. Before it and after
-  // it: the first visible grid day.
-  const tabs = dayNavOf(state.fest(), ctx);
-  const day = nextVisibleDay(tabs, festivalClock(new Date(), tz).iso) || defaultDayOf(tabs);
+  const day = openingDay();
   if (!day) return;
   const anchor = anchorFor(day.anchor || day.key);
   const block = document.querySelector(anchor);
@@ -3430,6 +3504,7 @@ function refocusPlace(was) {
 // under a hand that never moved, where it closed or snapped back and a click
 // meant for its − picked the card (2026-09-29, the CI red on list-view).
 function repaintWall({ place = null, byTime = false } = {}) {
+  pinsAhead();
   // Rows the person is still on stay through the repaint in a filtered List
   // (a friend's pick arriving on the poll must not pull the row you just
   // un-picked out from under you) — read before the zoom is let go.
@@ -4915,7 +4990,7 @@ function addPerson(token, canonical, person) {
 // to the wall you left.
 function goToFestList() {
   closeSheet();
-  router.reset();
+  resetLayers();
   history.pushState(null, '', '/');
   renderLanding();
 }
@@ -5106,7 +5181,7 @@ function openSettings() {
     // FLOW-6: the landing is the crew switcher; the current crew stays remembered.
     switchCrew: () => {
       letGoOfWallPlace();
-      router.reset();
+      resetLayers();
       history.replaceState(null, '', '/');
       renderLanding();
     },
@@ -5114,7 +5189,7 @@ function openSettings() {
     // multi-pick page, and a board in another circle opens like a landing row.
     addFestival: () => {
       letGoOfWallPlace();
-      router.reset();
+      resetLayers();
       location.hash = '#new';
       boot();
     },
@@ -5127,15 +5202,15 @@ function openSettings() {
         return;
       }
       letGoOfWallPlace();
-      router.reset();
+      resetLayers();
       location.hash = `#g=${token}`;
       boot();
     },
     leaveCrew: () => {
       const t = state.getCrewToken();
-      crew.forgetCrew(t);
+      crew.forgetCrew(t); forgetFiles(t);
       letGoOfWallPlace();
-      router.reset();
+      resetLayers();
       history.replaceState(null, '', '/');
       renderLanding();
       showToast($('toast-root'), 'Crew forgotten on this device — the invite link gets you back in.', 6000);
@@ -5997,7 +6072,7 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   wireAlerts();
   history.replaceState(savedLayers ? { layers: savedLayers } : null, '', wallUrl(token));
   sync.pollSync();
-  router.reset();
+  resetLayers();
   if (savedLayers) router.restore(savedLayers);
   // Badges are per-crew, the scanned library is per-device: opening a crew
   // this library has never badged fills it in right here — connect on one
@@ -6190,7 +6265,7 @@ function renderBadLink(token, { gone, malformed }) {
       : (navigator.onLine
         ? 'The crew service hit an error — it’s not you, and your link is probably fine. Try again in a minute.'
         : 'You’re offline and this crew isn’t saved on this device yet. Reconnect, then open the link again.');
-  if (gone) crew.forgetCrew(token); // dead crews don't haunt the landing list
+  if (gone) { crew.forgetCrew(token); forgetFiles(token); } // dead crews don't haunt the landing list
   else if (!malformed) $('badlink-input').value = crew.crewLink(token, null, null, null, null, { origin: crew.pageOrigin() }); // a link a person reads: never the iOS app's own origin
   else $('badlink-input').value = ''; // nothing worth pre-filling from a broken link
   $('badlink-status').textContent = '';
@@ -6320,7 +6395,7 @@ export async function boot() {
   openPending = { pageLoad: isFirst, warm: false, offline: false };
   festViewPending = true;
   letGoOfWallPlace(); // no Settings survives a boot (router.reset, next line)
-  router.reset();
+  resetLayers();
   // Capture before any await: enterApp's replaceState strips the hash to #g=.
   pendingFestHint = crew.festFromHash();
   pendingMeHint = crew.meFromHash();
@@ -6518,12 +6593,13 @@ function repaintFromRemote() {
 
 // ---- wiring ----------------------------------------------------------------------
 export function init() {
+  startOutbox();
   sync.initSync({
     onRemoteChange: repaintFromRemote,
     onCrewGone: (token) => {
       // The server said this crew no longer exists — a dead row on the
       // landing list would just 404 again (FLOW-3).
-      crew.forgetCrew(token);
+      crew.forgetCrew(token); forgetFiles(token);
       // A late answer about a crew you have since left (a warm open's first
       // poll, answering after you opened another crew): forget it, but the
       // crew on screen stays on screen (Codex review, 2026-09-23).
@@ -6563,6 +6639,12 @@ export function init() {
     if (!ctx.meName && MEMBER_ONLY.has(key)) return;
     openSubviewByKey(key, ctx, settingsActions);
   }, () => openSettings());
+  router.registerKind('view:', (key) => {
+    const bar = key.indexOf('|');
+    if (key.slice('view:'.length, bar) !== ctx.fid) return;
+    const hit = model.findNote(state.crewDoc, ctx.fid, key.slice(bar + 1));
+    if (hit && hit.note.file) showFile({ ...hit, inThread: router.current().some((k) => k.startsWith('sheet:')) });
+  }, () => closeViewer());
   router.registerKind('sheet:', (key) => {
     refreshCtx();
     if (key === 'sheet:all') openAllNotes(ctx);
