@@ -189,22 +189,48 @@ const tapNow = async (page, door) => {
   await sleep(150); // the glide starts
   await settled(page);
 };
-// The dock (or the rail) with today lit and its row at rest. Polled from
-// here, in real time: under the pinned clock the scrollspy lights the day the
-// open landed on a beat late, and then the row glides — a read in between
-// sees a day that is not whole yet.
+// The dock (or the rail) with `day` lit and its row at rest; true when it got
+// there within 8 s. Polled from here, in real time: under the pinned clock
+// the scrollspy lights a day a beat late, and then the row glides — a read in
+// between sees a day that is not whole yet. At rest is the engine's word as
+// well as a stillness: a row that has scrolled must have said scrollend
+// (window.__moving, as `settled` reads it), since a held glide can sit still
+// for longer than four reads (LATE_GLIDE_MS).
 const restedOn = async (page, day, door = 'dock') => {
   const read = () => page.evaluate((d) => {
     const row = document.getElementById(`${d}-days`);
-    return `${(row.querySelector('.active') || {}).dataset?.day}|${row.scrollLeft}|${row.clientWidth}`;
+    const moving = window.__moving && window.__moving.has(row);
+    return `${(row.querySelector('.active') || {}).dataset?.day}|${row.scrollLeft}|${row.clientWidth}|${moving ? 'moving' : 'rest'}`;
   }, door);
   let last = await read(), still = 0;
   for (let i = 0; i < 80 && still < 4; i++) {
     await sleep(100);
     const cur = await read();
-    still = cur === last && cur.startsWith(`${day}|`) ? still + 1 : 0;
+    still = cur === last && cur.startsWith(`${day}|`) && cur.endsWith('|rest') ? still + 1 : 0;
     last = cur;
   }
+  return still >= 4;
+};
+// The page to its top, then the day row at rest on the day the top shows,
+// before any tap. Under the pinned clock (page.clock) the page's
+// requestAnimationFrame is a timer the clock runs late, so the scrollspy
+// hears a jump to the top a beat late — 400 ms later on a busy runner — and
+// a tap after a fixed sleep went in at the very moment the row set off
+// toward the top's day. Chromium then sometimes dropped that glide a few
+// pixels in, with no scrollend, and `settled` waited on it for six seconds
+// (the "390, Sunday 5:30 AM" flake, CI 50661614152 and 49968974662;
+// 2026-12-20). Wait for the row, never a beat.
+const toTop = async (page, door = 'dock') => {
+  const day = await page.evaluate((d) => {
+    window.scrollTo(0, 0);
+    // The spy's own rule at the top (wall.js wireScrollspy): the first day
+    // block on the wall that has a tab in the row.
+    const tabs = new Set([...document.getElementById(`${d}-days`).querySelectorAll('.day-tab')].map((t) => t.dataset.day));
+    const block = [...document.querySelectorAll('#wall-root .day-block[data-day]')].find((b) => tabs.has(b.dataset.day));
+    return block ? block.dataset.day : null;
+  }, door);
+  assert.ok(day, 'a day on the wall with a tab in the row');
+  assert.ok(await restedOn(page, day, door), `the row at rest on ${day} once the page is at its top`);
 };
 const highlight = async (page, ...names) => {
   const chip = (name) => page.locator('#person-chips .person-chip', { hasText: name }).first();
@@ -268,8 +294,7 @@ for (const [width, height, touch, engine, name] of [[390, 844, true, browser, ''
       else assert.ok(tab.whole || tab.seen <= 6, `whole, or past the edge — never a sliver: ${JSON.stringify(tab)}`);
       assert.equal(tab.day, null, 'not a day: the scrollspy never lights it');
       assert.ok(tab.dot, 'with its live dot');
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(300);
+      await toTop(page, door);
       await tapNow(page, door);
       const v = await view(page, null);
       assert.ok(v.line, 'the line is on the wall');
@@ -380,8 +405,7 @@ for (const [who, says] of [['Kat', 'Nothing of Kat’s is on right now — here�
     const { ctx, page, door } = await openApp({ now: new Date('2026-09-26T23:45:00-07:00') });
     try {
       await highlight(page, who);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(150);
+      await toTop(page, door);
       await nowInView(page, door);
     await page.locator(`#${door}-now`).click();
       await sleep(150);
@@ -412,8 +436,7 @@ test('390: the card is replaced mid-glide — the fresh one pulses, and no scrol
   const { ctx, page, door } = await openApp();
   try {
     await highlight(page, 'Ross', QUIET_1030);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(150);
+    await toTop(page, door);
     const cdp = await ctx.newCDPSession(page);
     const { result } = await cdp.send('Runtime.evaluate', { expression: 'window' });
     const scrollends = async () => (await cdp.send('DOMDebugger.getEventListeners', { objectId: result.objectId }))
@@ -448,8 +471,7 @@ test('320x568, Ross at Despacio (a tall set): the line stays a third of the way 
   const { ctx, page, door } = await openApp({ width: 320, height: 568, now: new Date('2026-09-26T21:15:00-07:00') });
   try {
     await highlight(page, 'Ross');
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(150);
+    await toTop(page, door);
     await tapNow(page, door);
     const v = await view(page, 'Despacio', 'cell');
     assert.ok(v.card && v.card.cell, 'Despacio, on the grid');
@@ -541,8 +563,7 @@ for (const [width, height, touch, engine, name] of [[390, 844, true, browser, ''
   test(`${name}${width}, nobody highlighted: NOW taps go down the page stop by stop — the line, then the afters — and wrap to the top`, { skip }, async () => {
     const { ctx, page, door } = await openApp({ width, height, touch, engine });
     try {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(200);
+      await toTop(page, door);
       const taps = await cycle(page, door);
       const stops = stopsOf(taps);
       assert.ok(Math.abs(taps[taps.length - 1].y - taps[0].y) <= 2, `it wraps back to the first stop: ${taps.map((t) => t.y).join(' → ')}`);
@@ -588,8 +609,7 @@ test('390, Nhu highlighted (with Dee, nothing on): the stops are her live picks 
   const { ctx, page, door } = await openApp();
   try {
     await highlight(page, 'Nhu', QUIET_1030);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const taps = await cycle(page, door);
     const names = stopsOf(taps).map((t) => t.pulsed.map((c) => c.artist).sort());
     // Two columns side by side are wider than a 390 phone's grid (2 x 176px
@@ -612,8 +632,7 @@ test('390, Dee highlighted at 7 PM (with Nhu, nothing on): two live picks three 
   const { ctx, page, door } = await openApp({ now: new Date('2026-09-26T19:00:00-07:00') });
   try {
     await highlight(page, 'Dee', QUIET_7PM);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const taps = await cycle(page, door);
     const stops = stopsOf(taps);
     assert.deepEqual(stops.map((t) => t.pulsed.map((c) => c.artist)), [['Despacio'], ['DJ Shadow']], `the must first, then the other column: ${JSON.stringify(taps)}`);
@@ -629,8 +648,7 @@ test('390, Dee highlighted at 7 PM (with Nhu, nothing on): two live picks three 
 test('390: a hand scroll between taps makes the next tap a fresh "take me to now", not "next"', { skip }, async () => {
   const { ctx, page, door } = await openApp();
   try {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const first = await tapAndLook(page, door);
     const second = await tapAndLook(page, door);
     assert.ok(second.y > first.y + 100, 'the second tap went on down');
@@ -647,8 +665,7 @@ test('390, Kat highlighted with nothing on: the stops are everyone’s, nothing 
   const { ctx, page, door } = await openApp({ now: new Date('2026-09-26T23:45:00-07:00') });
   try {
     await highlight(page, 'Kat');
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const first = await tapAndLook(page, door, { pulse: 'none' });
     assert.equal(first.toast, 'Nothing of Kat’s is on right now — here’s what is.');
     await page.evaluate(() => { document.getElementById('toast-root').textContent = ''; });
@@ -670,8 +687,7 @@ test('390, Sat 7 PM, the line the only stop: a repeat tap that moves nothing pul
   // v94's full Folsom) are really on at 7 PM and would be a second stop.
   const { ctx, page, door } = await openApp({ now: new Date('2026-09-26T19:00:00-07:00'), fold: ['Folsom'] });
   try {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const first = await tapAndLook(page, door);
     assert.ok(first.lineInView, 'tap 1 lands the line');
     await page.evaluate(() => { window.__linePulses = []; });
@@ -697,8 +713,7 @@ test('320x568, the festival’s room only: a tap at 3 PM, the clock to 7 PM, a t
   // added 2026-09-25) is a live Folsom card at 3 PM.
   const { ctx, page, door } = await openApp({ width: 320, height: 568, now: new Date('2026-09-26T15:00:00-07:00'), fold: ['Afters', 'Folsom'] });
   try {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const first = await tapAndLook(page, door);
     assert.ok(first.lineInView, `3 PM: the line in view (${first.line})`);
     await page.clock.setFixedTime(new Date('2026-09-26T19:00:00-07:00'));
@@ -723,8 +738,7 @@ test('390: Ross drops the pick NOW is gliding to — the dimmed card does not pu
   const { ctx, page, doc, door } = await openApp();
   try {
     await highlight(page, 'Ross', QUIET_1030);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(150);
+    await toTop(page, door);
     await page.evaluate(() => { window.__pulses = []; });
     doc.festivals['portola-2026'].selections['Milli Meng'] = { Ross: 0 }; // on the server, not yet here
     // The poll lands as the glide starts: the first scroll event of the glide asks for it.
@@ -759,8 +773,7 @@ test('390, Dee at 7 PM (with Nhu, nothing on): a repaint keeps the cycle; after 
   const { ctx, page, doc, door } = await openApp({ now: new Date('2026-09-26T19:00:00-07:00') });
   try {
     await highlight(page, 'Dee', QUIET_7PM);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const grid = () => page.evaluate(() => { const s = document.querySelector('#wall-root .now-line').closest('.times-scroll'); s.dataset.probe = s.dataset.probe || String(Math.random()); return s.dataset.probe; });
     const repaint = async (level) => {
       const before = await grid();
@@ -780,16 +793,34 @@ test('390, Dee at 7 PM (with Nhu, nothing on): a repaint keeps the cycle; after 
     await repaint(3);
     // The hand swipes the new grid back toward DJ Shadow's column — on the
     // grid itself, just under the line (the pinned stage strip above it is a
-    // follower that never scrolls).
+    // follower that never scrolls), and between cards: a mouse resting on a
+    // card grows its zoom after the hover intent (card-facts ZOOM_IN_MS), and
+    // on a busy runner the wheel came after it and scrolled the zoom, not the
+    // grid (2026-12-20).
     const box = await page.evaluate(() => {
       const line = document.querySelector('#wall-root .now-line');
-      const r = line.closest('.times-scroll').getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: line.getBoundingClientRect().top + 12 };
+      const sc = line.closest('.times-scroll');
+      const r = sc.getBoundingClientRect();
+      const top = line.getBoundingClientRect().top + 12;
+      for (let y = top; y < Math.min(innerHeight - 60, top + 240); y += 8) {
+        for (let x = r.left + 4; x < Math.min(innerWidth, r.right) - 4; x += 6) {
+          const hit = document.elementFromPoint(x, y);
+          if (hit && sc.contains(hit) && !hit.closest('.card')) return { x, y };
+        }
+      }
+      return null;
     });
+    assert.ok(box, 'a spot on the grid under the line that is not a card');
+    const gridLeft = () => page.evaluate(() => document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft);
+    const before = await gridLeft();
     await page.mouse.move(box.x, box.y);
     await page.mouse.wheel(-(t3.sl - t2.sl), 0);
+    // `wheel` resolves when the event is sent, not when its scroll lands:
+    // wait for the grid to move from where it stood, then for it to rest. A
+    // wheel that never lands still fails below.
+    await page.waitForFunction((from) => Math.abs(document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft - from) > 1, before, { timeout: 4000, polling: 50 }).catch(() => {});
     await settled(page);
-    const swiped = Math.round(await page.evaluate(() => document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft));
+    const swiped = Math.round(await gridLeft());
     assert.ok(Math.abs(swiped - t3.sl) > 100, `the hand moved the grid: ${t3.sl} → ${swiped}`);
     const t4 = await tapAndLook(page, door);
     assert.deepEqual(t4.pulsed.map((c) => c.artist), ['Despacio'], `a fresh "take me to now": the best answer again, not the next stop (${JSON.stringify(t4)})`);
@@ -823,8 +854,7 @@ test('390: NOW says where it landed in a polite status region — the quiet line
     assert.deepEqual(region && { role: region.role, live: region.live, atomic: region.atomic, text: region.text }, { role: 'status', live: 'polite', atomic: 'true', text: '' }, 'there from the first paint, polite, empty');
     assert.ok(region.w <= 1 && region.h <= 1, `and visually hidden: ${JSON.stringify(region)}`);
     await highlight(page, 'Kat');
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     await listen(page);
     const first = await tapAndLook(page, door, { pulse: 'none' });
     const [said1] = await saidAfter(page, 1);
@@ -842,8 +872,7 @@ test('390, Sat 7 PM, one stop: a repeat tap is said again, not swallowed as unch
   // on at 7 PM (v94's full Folsom), so it folds.
   const { ctx, page, door } = await openApp({ now: new Date('2026-09-26T19:00:00-07:00'), fold: ['Folsom'] });
   try {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     await listen(page);
     await tapAndLook(page, door);
     await tapAndLook(page, door);
@@ -859,8 +888,7 @@ test('Reduce Motion: NOW lands at once and nothing pulses; the live dot is still
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await highlight(page, 'Ross', QUIET_1030);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(100);
+    await toTop(page, door);
     await nowInView(page, door);
     await page.locator(`#${door}-now`).click();
     await sleep(60);
@@ -939,8 +967,7 @@ test('390, Sunday 5:30 AM: Saturday\'s after-hours are still on — NOW is there
     assert.equal(shown, true, 'NOW is there: parties are open');
     const rings = await page.evaluate(() => [...document.querySelectorAll('#wall-root .card.now')].map((c) => `${c.dataset.artist}@${c.closest('.day-block').dataset.day}`));
     assert.deepEqual(rings.sort(), ['Aftershock@Saturday', 'PERVERT XXL@Saturday'], `exactly the two running past 5 AM: ${rings}`);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     const t = await tapAndLook(page, door);
     assert.ok(t.pulsed.length > 0, `the tap lands on them and pulses: ${JSON.stringify(t)}`);
     for (const c of t.pulsed) assert.ok(c.now && c.inView && ['Aftershock', 'PERVERT XXL'].includes(c.artist), `${c.artist}: live and in view`);
@@ -1207,8 +1234,7 @@ test('390, Saturday: NOW rests past the row\'s left edge; a finger\'s swipe brin
     });
     const at = await read();
     assert.ok(at.seen <= 6, `at rest NOW is past the edge, not a sliver: ${JSON.stringify(at)}`);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(300);
+    await toTop(page);
     const cdp = await ctx.newCDPSession(page);
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
     const x0 = at.x + 30;
@@ -1327,8 +1353,7 @@ for (const [engine, name] of [[browser, ''], [webkit, 'WebKit ']]) {
     const { ctx, page, door } = await openApp({ width: 320, height: 568, engine });
     try {
       await highlight(page, 'Ross', QUIET_1030);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(200);
+      await toTop(page, door);
       const rest = await rowView(page);
       assert.equal(rest.row.scrollLeft, 0, 'the row at rest');
       assert.ok(rest.row.max > 30, `the row scrolls by its lead space (${rest.row.max}px)`);
@@ -1369,8 +1394,7 @@ test('320, Reduce Motion: NOW brings the right-hand afters card in at once', { s
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await highlight(page, 'Ross', QUIET_1030);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await sleep(200);
+    await toTop(page, door);
     await watchRows(page);
     await nowInView(page, door);
     await page.locator(`#${door}-now`).click();
