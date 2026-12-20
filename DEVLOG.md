@@ -2,6 +2,30 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-20 — CI: the "390, Sunday 5:30 AM" flake
+
+- **Why.** The browser job kept failing on code that never touched NOW
+  (#127 three runs of four, #134, main, #136 twice), always with
+  `never said scrollend: ["dock-days"]`.
+- **Cause.** Every NOW test went to the top of the page, slept 100–300 ms
+  and tapped. Under the pinned clock Playwright runs the page's
+  `requestAnimationFrame` as a timer, and it fired about 400 ms late, so the
+  scrollspy heard the jump to the top at the moment of the tap: the day row
+  set off toward Saturday in the same breath as NOW's glide and its long
+  task, and Chromium sometimes dropped that row glide 3px in with no
+  scrollend. The app's NOW jump was never wrong; the test tapped before the
+  app had caught up.
+- **Fix.** `toTop` in `tests/browser/now-jump.test.mjs`: to the top, then
+  wait until the row is lit and still on the top's day (`restedOn`, which
+  now says whether it got there). Old wait 3 failures in 30, new 0 in 70.
+  `settled` stays strict.
+- **Found on the way.** The sideways-swipe case wheeled onto a card, whose
+  hover zoom opens after 200 ms; on a busy machine the wheel came later and
+  scrolled the zoom. It aims between cards now.
+- **Not this.** The WebKit cycle failure of 2026-12-19 (CI 50438282291: the
+  page at rest a fifth of the way down to the Folsom cards) has no day row in
+  it and didn't reproduce; it stays open on its own line.
+
 ## 2026-12-18 — v129: photos, files, links and shared pins in notes
 
 - **Why.** Kevin: "Support for image uploads ... any ability to pin a note to
