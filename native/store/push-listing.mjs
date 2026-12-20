@@ -385,6 +385,11 @@ async function attachBuild(app, version) {
     const bad = builds.find((x) => ['FAILED', 'INVALID'].includes(x.attributes.processingState));
     if (bad) throw new Error(`build ${BUILD}: Apple says ${bad.attributes.processingState} (its email says why)`);
     if (b) {
+      // App Store Connect draws the app's icon from its newest processed
+      // build, so a blank icon there means none has landed, or this one
+      // carried no icon. Say which.
+      const icon = b.attributes.iconAssetToken;
+      console.log(`build ${BUILD}: processed; ${icon && icon.templateUrl ? `Apple has its icon (${icon.width}×${icon.height})` : 'Apple has NO icon for it: App Store Connect will show a blank one'}`);
       const now = await get(`/v1/appStoreVersions/${version.id}/build`).catch(() => null);
       if (now && now.data && now.data.id === b.id) return;
       await change(`build ${BUILD} on version ${version.attributes.versionString}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { data: { type: 'builds', id: b.id } }));
