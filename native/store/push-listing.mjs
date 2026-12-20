@@ -37,6 +37,11 @@ const API = 'https://api.appstoreconnect.apple.com';
 // about the content; the retired ones Apple still reads out but no longer asks.
 const NOT_A_QUESTION = /override|kidsAgeBand|koreaAgeRating|developerAgeRatingInfoUrl/i;
 const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
+// Questions Apple requires on a change but may not read back (socialMedia,
+// asked since September 2026: run 50691931968 got a 409 for leaving it out
+// of a PATCH). listing.json's answer to one of these is sent even when the
+// read doesn't show the question.
+const UNREAD = new Set(['socialMedia', 'socialMediaAgeRestricted']);
 // What App Store Connect still needs that this script won't answer for a
 // person: said at the end, and the run ends red.
 const unanswered = [];
@@ -109,6 +114,8 @@ const differing = (have, want) => Object.fromEntries(Object.entries(want).filter
 
 // ---- the steps ------------------------------------------------------------
 export async function main() {
+  // Each run says only what it found (the tests run main() more than once).
+  unanswered.length = 0; stillYours.length = 0; changes.length = 0;
   const apps = await get(`/v1/apps?filter[bundleId]=${encodeURIComponent(L.bundleId)}`);
   const app = apps.data.find((a) => a.attributes.bundleId === L.bundleId);
   if (!app) throw new Error(`no app with bundle ${L.bundleId} in App Store Connect`);
@@ -193,8 +200,9 @@ async function listing(app, version, versionString) {
   // and adds it to listing.json.
   const age = (await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
   const answers = L.ageRating.answers;
-  const ageWant = Object.fromEntries(Object.entries(answers).filter(([k]) => k in age.attributes));
-  for (const k of Object.keys(answers)) if (!(k in age.attributes)) console.log(`age rating: Apple no longer asks "${k}"; take it out of listing.json`);
+  const asked = (k) => !RETIRED.has(k) && (k in age.attributes || UNREAD.has(k));
+  const ageWant = Object.fromEntries(Object.entries(answers).filter(([k]) => asked(k)));
+  for (const k of Object.keys(answers)) if (!asked(k)) console.log(`age rating: Apple no longer asks "${k}"; take it out of listing.json`);
   for (const [k, v] of Object.entries(age.attributes)) {
     if (k in answers || NOT_A_QUESTION.test(k) || RETIRED.has(k)) continue;
     if (v === null) unanswered.push(`age-rating question "${k}"`);
@@ -202,7 +210,17 @@ async function listing(app, version, versionString) {
   const ageD = differing(age.attributes, ageWant);
   // Only listing.json's own keys are ever sent, so a question Apple has
   // retired (it may still read out) is never named in the PATCH.
-  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }));
+  // A question Apple requires that neither its read nor listing.json names
+  // comes back as a 409 naming it: a new question for a person, so it joins
+  // the unanswered list (the run ends red, naming it) instead of stopping the
+  // rest of the listing here.
+  if (Object.keys(ageD).length) {
+    await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }).catch((e) => {
+      const q = / 409 .*required attribute.*'([A-Za-z]+)'/.exec(e.message);
+      if (!q) throw e;
+      unanswered.push(`age-rating question "${q[1]}" (Apple requires it; the age rating stays as it was until listing.json answers it)`);
+    }));
+  }
 
   console.log(`version: ${version.attributes.versionString} (${version.attributes.appVersionState || version.attributes.appStoreState})`);
   // The version Apple reviews is named like the builds testflight.sh makes
