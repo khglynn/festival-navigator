@@ -189,20 +189,24 @@ const tapNow = async (page, door) => {
   await sleep(150); // the glide starts
   await settled(page);
 };
-// The dock (or the rail) with today lit and its row at rest. Polled from
-// here, in real time: under the pinned clock the scrollspy lights the day the
-// open landed on a beat late, and then the row glides — a read in between
-// sees a day that is not whole yet.
+// The dock (or the rail) with `day` lit and its row at rest; true when it got
+// there within 8 s. Polled from here, in real time: under the pinned clock
+// the scrollspy lights a day a beat late, and then the row glides — a read in
+// between sees a day that is not whole yet. At rest is the engine's word as
+// well as a stillness: a row that has scrolled must have said scrollend
+// (window.__moving, as `settled` reads it), since a held glide can sit still
+// for longer than four reads (LATE_GLIDE_MS).
 const restedOn = async (page, day, door = 'dock') => {
   const read = () => page.evaluate((d) => {
     const row = document.getElementById(`${d}-days`);
-    return `${(row.querySelector('.active') || {}).dataset?.day}|${row.scrollLeft}|${row.clientWidth}`;
+    const moving = window.__moving && window.__moving.has(row);
+    return `${(row.querySelector('.active') || {}).dataset?.day}|${row.scrollLeft}|${row.clientWidth}|${moving ? 'moving' : 'rest'}`;
   }, door);
   let last = await read(), still = 0;
   for (let i = 0; i < 80 && still < 4; i++) {
     await sleep(100);
     const cur = await read();
-    still = cur === last && cur.startsWith(`${day}|`) ? still + 1 : 0;
+    still = cur === last && cur.startsWith(`${day}|`) && cur.endsWith('|rest') ? still + 1 : 0;
     last = cur;
   }
   return still >= 4;
@@ -807,14 +811,16 @@ test('390, Dee at 7 PM (with Nhu, nothing on): a repaint keeps the cycle; after 
       return null;
     });
     assert.ok(box, 'a spot on the grid under the line that is not a card');
+    const gridLeft = () => page.evaluate(() => document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft);
+    const before = await gridLeft();
     await page.mouse.move(box.x, box.y);
     await page.mouse.wheel(-(t3.sl - t2.sl), 0);
     // `wheel` resolves when the event is sent, not when its scroll lands:
-    // wait for the grid to move, then for it to rest. A wheel that never
-    // lands still fails below.
-    await page.waitForFunction((from) => Math.abs(document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft - from) > 1, t3.sl, { timeout: 4000, polling: 50 }).catch(() => {});
+    // wait for the grid to move from where it stood, then for it to rest. A
+    // wheel that never lands still fails below.
+    await page.waitForFunction((from) => Math.abs(document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft - from) > 1, before, { timeout: 4000, polling: 50 }).catch(() => {});
     await settled(page);
-    const swiped = Math.round(await page.evaluate(() => document.querySelector('#wall-root .now-line').closest('.times-scroll').scrollLeft));
+    const swiped = Math.round(await gridLeft());
     assert.ok(Math.abs(swiped - t3.sl) > 100, `the hand moved the grid: ${t3.sl} → ${swiped}`);
     const t4 = await tapAndLook(page, door);
     assert.deepEqual(t4.pulsed.map((c) => c.artist), ['Despacio'], `a fresh "take me to now": the best answer again, not the next stop (${JSON.stringify(t4)})`);
