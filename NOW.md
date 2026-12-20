@@ -78,7 +78,8 @@ workflows that run them: `native/README.md`).
   Signing works since 2026-12-20 (archive signed ad hoc, Apple's cloud
   signs at export, `native/ci/testflight.sh`): build 1.129 (2) is in App
   Store Connect. That run's listing push stopped on Apple's new social
-  media question, now answered no in `native/store/listing.json`.
+  media question, now answered no in `native/store/listing.json`. Next: a
+  TestFlight run from main that ends green with the listing sent.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there, and your own me link opens
   it as you (Kevin's yes, 2026-12-18). Proven only once a

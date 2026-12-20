@@ -8,7 +8,7 @@ import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { main, token } from '../native/store/push-listing.mjs';
+import { main, token, requiredIn } from '../native/store/push-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
@@ -166,11 +166,16 @@ test('age rating: socialMedia is answered no, and sent even when Apple\'s read l
 
 test('push-listing: a 409 naming a required question Apple asks becomes a question for a person, not a crash', () => {
   // The run's own error text, as api() builds it from Apple's answer.
-  const src = read('native/store/push-listing.mjs');
-  const re = new RegExp(src.match(/const q = \/(.+)\/\.exec\(e\.message\)/)[1]);
-  const m = re.exec("PATCH /v1/ageRatingDeclarations/aad2 → 409 The provided entity is missing a required attribute: You must provide a value for the attribute 'socialMedia' with this request [/data/attributes/socialMedia]");
-  assert.equal(m && m[1], 'socialMedia');
-  assert.match(src, /unanswered\.push\(`age-rating question "\$\{q\[1\]\}"/);
+  assert.equal(requiredIn("PATCH /v1/ageRatingDeclarations/aad2 → 409 The provided entity is missing a required attribute: You must provide a value for the attribute 'socialMedia' with this request [/data/attributes/socialMedia]"), 'socialMedia');
+  assert.equal(requiredIn('PATCH /v1/ageRatingDeclarations/aad2 → 409 STATE_ERROR: something else'), null, 'any other refusal still stops the run');
+  assert.equal(requiredIn("GET /v1/apps → 401 NOT_AUTHORIZED: 'x'"), null);
+});
+
+test('age rating: a blank follow-up to a question answered no is not a question for anyone', async () => {
+  const editable = [{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }];
+  const r = await runAgainst(editable, { ...L.ageRating.answers, socialMediaAgeRestricted: null });
+  assert.doesNotMatch(r.out, /socialMediaAgeRestricted/);
+  assert.ok(!r.code, 'not red');
 });
 
 test('every version out: a new one only for a new build number', async () => {

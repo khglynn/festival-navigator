@@ -15,7 +15,8 @@
 // It needs the App Manager role or above.
 //
 // Every step reads first and writes only what differs, so a second run
-// changes nothing. It NEVER submits the app for review: that press is
+// changes nothing (except an age-rating answer Apple doesn't read back,
+// UNREAD below, which is sent again each run, the same value). It NEVER submits the app for review: that press is
 // Kevin's (it publishes the app), in App Store Connect, and nothing here
 // calls Apple's submission endpoints. What the API can't set, the App
 // Privacy answers, is typed in once by hand (listing.json `privacy`).
@@ -42,6 +43,11 @@ const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
 // of a PATCH). listing.json's answer to one of these is sent even when the
 // read doesn't show the question.
 const UNREAD = new Set(['socialMedia', 'socialMediaAgeRestricted']);
+// Follow-up questions that only apply after a yes to another: with that
+// answered no, a blank follow-up is not a question for anyone.
+const FOLLOW_UP = { socialMediaAgeRestricted: 'socialMedia' };
+// The question a refused change says Apple requires (a 409 naming it), or null.
+export const requiredIn = (message) => (/ 409 .*required attribute.*'([A-Za-z]+)'/.exec(message) || [])[1] || null;
 // What App Store Connect still needs that this script won't answer for a
 // person: said at the end, and the run ends red.
 const unanswered = [];
@@ -205,6 +211,7 @@ async function listing(app, version, versionString) {
   for (const k of Object.keys(answers)) if (!asked(k)) console.log(`age rating: Apple no longer asks "${k}"; take it out of listing.json`);
   for (const [k, v] of Object.entries(age.attributes)) {
     if (k in answers || NOT_A_QUESTION.test(k) || RETIRED.has(k)) continue;
+    if (FOLLOW_UP[k] && answers[FOLLOW_UP[k]] === false) continue;
     if (v === null) unanswered.push(`age-rating question "${k}"`);
   }
   const ageD = differing(age.attributes, ageWant);
@@ -212,13 +219,16 @@ async function listing(app, version, versionString) {
   // retired (it may still read out) is never named in the PATCH.
   // A question Apple requires that neither its read nor listing.json names
   // comes back as a 409 naming it: a new question for a person, so it joins
-  // the unanswered list (the run ends red, naming it) instead of stopping the
-  // rest of the listing here.
+  // the unanswered list (the run ends red, naming it and saying both places
+  // it goes, since Apple's read won't show it) instead of stopping the rest
+  // of the listing here.
   if (Object.keys(ageD).length) {
     await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }).catch((e) => {
-      const q = / 409 .*required attribute.*'([A-Za-z]+)'/.exec(e.message);
+      const q = requiredIn(e.message);
       if (!q) throw e;
-      unanswered.push(`age-rating question "${q[1]}" (Apple requires it; the age rating stays as it was until listing.json answers it)`);
+      if (!unanswered.some((u) => u.startsWith(`age-rating question "${q}"`))) {
+        unanswered.push(`age-rating question "${q}" (Apple requires it but doesn't read it back: answer it in listing.json and add it to UNREAD in push-listing.mjs; the age rating stays as it was until then)`);
+      }
     }));
   }
 
