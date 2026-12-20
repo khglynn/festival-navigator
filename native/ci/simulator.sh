@@ -13,7 +13,8 @@
 # from the server; it never writes, and a test build sends no reports.
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
-# Exit 0 only when every check passed and every picture was taken.
+# Exit 0 only when every check passed, every picture was taken and the
+# device archive built with its crew-link entitlement.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -134,4 +135,21 @@ if [ "$FAILED" != "0" ]; then
   echo "simulator.sh: $FAILED self-check(s) failed: $TOTAL"
   exit 1
 fi
-echo "simulator.sh: every check passed; pictures in $OUT"
+echo "   the Simulator: every check passed; pictures in $OUT"
+
+# Last, because it rebuilds the bundle as the crew gets it (no self-check):
+# the device archive a TestFlight run makes, built and checked here with no
+# key, so a PR that breaks it goes red before anyone presses Run. Its log
+# and the entitlements it read go with the pictures, passed or failed.
+echo "== the device archive (native/ci/testflight.sh --archive-only)"
+ARCHIVED=0
+"$HERE/testflight.sh" --archive-only || ARCHIVED=$?
+ARCHIVE_WORK="${RUNNER_TEMP:-$NATIVE/ci-build}/testflight"
+for f in archive.log entitlements.txt; do
+  [ -f "$ARCHIVE_WORK/$f" ] && cp "$ARCHIVE_WORK/$f" "$OUT/device-$f"
+done
+if [ "$ARCHIVED" -ne 0 ]; then
+  echo "simulator.sh: the Simulator passed, but the device archive failed (its log is $OUT/device-archive.log)"
+  exit 1
+fi
+echo "simulator.sh: every check passed and the device archive built; pictures and logs in $OUT"

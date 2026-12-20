@@ -6,9 +6,12 @@
 # runner, started by hand and from main only (native/README.md, "On GitHub's
 # macOS runners"). Its first run is its test.
 #
-# Signing is Xcode's own, with no certificate or profile kept anywhere: given
-# an App Store Connect API key, xcodebuild makes what it needs
-# (-allowProvisioningUpdates). So the only secret is that key:
+# Signing is Apple's own, with no certificate or profile kept anywhere: the
+# archive is signed ad hoc on the runner, and the export signs it for the App
+# Store with Apple's cloud-managed distribution certificate, making the App
+# Store profile it needs (-allowProvisioningUpdates). That takes an Admin key
+# (or one granted "Access to Cloud Managed Distribution Certificate"). So the
+# only secret is that key:
 #
 #   ASC_KEY_ID      the key's ID            (App Store Connect, Users and Access,
 #   ASC_ISSUER_ID   the issuer ID            Integrations, App Store Connect API)
@@ -25,14 +28,24 @@ ROOT="$(dirname "$NATIVE")"
 # every signed app carries its team ID.
 TEAM="${APPLE_TEAM_ID:-63P283TPFT}"
 
-MISSING=""
-for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 BUILD_NUMBER; do
-  [ -n "${!name:-}" ] || MISSING="$MISSING $name"
-done
-if [ -n "$MISSING" ]; then
-  echo "testflight.sh: not set:$MISSING. Nothing was built. The steps are in native/README.md under TestFlight."
-  exit 2
+#   --archive-only   build and check the archive, and stop: no key, no Apple,
+#                    nothing uploaded. ci/simulator.sh runs it, so every PR
+#                    that touches the app proves the archive before a
+#                    TestFlight run needs it.
+ARCHIVE_ONLY=""
+[ "${1:-}" = "--archive-only" ] && ARCHIVE_ONLY=1
+
+if [ -z "$ARCHIVE_ONLY" ]; then
+  MISSING=""
+  for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 BUILD_NUMBER; do
+    [ -n "${!name:-}" ] || MISSING="$MISSING $name"
+  done
+  if [ -n "$MISSING" ]; then
+    echo "testflight.sh: not set:$MISSING. Nothing was built. The steps are in native/README.md under TestFlight."
+    exit 2
+  fi
 fi
+BUILD_NUMBER="${BUILD_NUMBER:-0}"
 
 WEB_BUILD="$(sed -n 's/.*<meta name="fn-build" content="v\([0-9][0-9]*\)">.*/\1/p' "$ROOT/index.html" | head -n 1)"
 [ -n "$WEB_BUILD" ] || { echo "testflight.sh: index.html names no build (fn-build)"; exit 1; }
@@ -40,10 +53,7 @@ VERSION="1.$WEB_BUILD"
 
 WORK="${RUNNER_TEMP:-$NATIVE/ci-build}/testflight"
 mkdir -p "$WORK"
-KEY="$WORK/AuthKey_$ASC_KEY_ID.p8"
-trap 'rm -f "$KEY"' EXIT
-( umask 077; printf '%s\n' "$ASC_KEY_P8" > "$KEY" )
-AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+rm -rf "$WORK/App.xcarchive" "$WORK/export"
 
 cd "$NATIVE"
 echo "== $(xcodebuild -version | tr '\n' ' ')"
@@ -51,14 +61,43 @@ echo "== the web bundle, as the crew gets it (v$WEB_BUILD)"
 node build-www.mjs
 npx cap sync ios
 
+# The archive is signed here, on this machine, with no certificate and no
+# profile: an ad-hoc signature ("-"), which still writes the app's
+# entitlements (App/App.entitlements: the crew-link domains) into the build.
+# Apple's distribution signing happens at export, below, in Apple's cloud.
+# Why not let Xcode's automatic signing sign the archive: it signs an archive
+# for DEVELOPMENT, and a development profile needs a registered device. The
+# team has none, and a build that only goes to App Store Connect needs none
+# (first run, 2026-12-20: "Your team has no devices from which to generate a
+# provisioning profile").
 echo "== archive $VERSION ($BUILD_NUMBER)"
 xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$WORK/App.xcarchive" \
-  "${AUTH[@]}" \
-  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic \
+  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER= \
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" > "$WORK/archive.log" 2>&1 \
   || { grep -n "error:" "$WORK/archive.log" | head -n 40; tail -n 40 "$WORK/archive.log"; echo "testflight.sh: the archive failed"; exit 1; }
 tail -n 5 "$WORK/archive.log"
+
+# The proof the archive is what export needs: the app is in it, and its
+# signature carries the crew-link entitlement (a build without it would ship
+# an app that never opens a friend's link).
+APP="$WORK/App.xcarchive/Products/Applications/App.app"
+[ -d "$APP" ] || { echo "testflight.sh: the archive holds no App.app"; exit 1; }
+codesign -d --entitlements - "$APP" > "$WORK/entitlements.txt" 2>&1 || true
+grep -q "com.apple.developer.associated-domains" "$WORK/entitlements.txt" \
+  || { cat "$WORK/entitlements.txt"; echo "testflight.sh: the archived app carries no crew-link entitlement (associated-domains)"; exit 1; }
+grep -q "applinks:fest.kevinhg.com" "$WORK/entitlements.txt" \
+  || { cat "$WORK/entitlements.txt"; echo "testflight.sh: the archived app's crew-link entitlement doesn't name fest.kevinhg.com"; exit 1; }
+echo "== the archive holds the app, signed ad hoc, with its crew-link entitlement"
+if [ -n "$ARCHIVE_ONLY" ]; then
+  echo "testflight.sh: archive $VERSION checked; --archive-only, so nothing goes to Apple."
+  exit 0
+fi
+
+KEY="$WORK/AuthKey_$ASC_KEY_ID.p8"
+trap 'rm -f "$KEY"' EXIT
+( umask 077; printf '%s\n' "$ASC_KEY_P8" > "$KEY" )
+AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 
 cat > "$WORK/export.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

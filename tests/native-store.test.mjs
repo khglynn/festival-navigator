@@ -70,6 +70,26 @@ test('the build is iPhone-only, on 64-bit phones, as the listing (no iPad screen
   assert.doesNotMatch(plist, /~ipad/);
 });
 
+// The first TestFlight run (2026-12-20) died at the archive: Xcode's automatic
+// signing signs an archive for development, and a development profile needs
+// a phone registered with Apple. The archive is signed ad hoc and only the
+// export talks to Apple, so a run never needs a device.
+test('testflight.sh: the archive asks Apple for nothing; only the export signs, with the key', () => {
+  const sh = read('native/ci/testflight.sh');
+  const archive = sh.match(/xcodebuild archive [\s\S]*?archive\.log/)[0];
+  assert.match(archive, /CODE_SIGN_IDENTITY=- /, 'an ad hoc signature');
+  assert.match(archive, /CODE_SIGN_STYLE=Manual/);
+  assert.doesNotMatch(archive, /allowProvisioningUpdates|AUTH|Automatic/, 'automatic signing at the archive makes a development profile');
+  const exp = sh.match(/xcodebuild -exportArchive [\s\S]*?export\.log/)[0];
+  assert.match(exp, /\$\{AUTH\[@\]\}/, 'the export signs with the API key');
+  assert.match(sh, /<key>method<\/key><string>app-store-connect<\/string>/);
+  assert.match(sh, /com\.apple\.developer\.associated-domains/, 'the archive is checked for the crew-link entitlement');
+  // --archive-only stops before the key is ever written, and the Simulator
+  // run (every iOS PR) runs it.
+  assert.ok(sh.indexOf('exit 0', sh.indexOf('ARCHIVE_ONLY" ]; then\n  echo')) < sh.indexOf('ASC_KEY_P8" >'), '--archive-only stops before the key');
+  assert.match(read('native/ci/simulator.sh'), /testflight\.sh" --archive-only/);
+});
+
 // push-listing against a stand-in for Apple's API (no network): what a run
 // does with each state the App Store version can be in. Read-only mode, so it
 // says what it would set; every request is answered here and recorded.
