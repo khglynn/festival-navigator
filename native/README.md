@@ -110,9 +110,11 @@ them together (`tests/native-links.test.mjs`):
    (`&p=`, the Spotify hop) and Spotify's sign-in return (`&sp=`).
 2. **The app claims the hosts**: `ios/App/App/App.entitlements`, the
    Associated Domains capability for fest., festival. and crew.kevinhg.com
-   (old links name the other two). Automatic signing should turn the
-   capability on for the App ID as it signs (`ci/testflight.sh`,
-   `-allowProvisioningUpdates`); the first TestFlight run proves it.
+   (old links name the other two). The archive carries them in its ad hoc
+   signature (`ci/testflight.sh` stops if it doesn't), and the export's
+   automatic signing should turn the capability on for the App ID as it
+   makes the App Store profile (`-allowProvisioningUpdates`); the first
+   TestFlight build on a phone proves it.
 3. **iOS hands the link over**: `SceneDelegate.swift` already passes it to
    Capacitor, and the App plugin hands it to the page as `appUrlOpen`; on a
    cold start the plugin holds it until the page asks.
@@ -172,12 +174,27 @@ lets the app's origin in is live (v122).
 
 ## TestFlight
 
-`native/ci/testflight.sh` signs with an App Store Connect API key: the
-team's own key (Admin, which Xcode's signing needs; one key serves every app
-on the team), kept on the Air in `~/.appstoreconnect` and in this repo's
-secrets as `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`. Run it with the
-TestFlight workflow, by hand (next section). The version people see is
-`1.<web build>` (1.127 is v127's code); the build number is the run's.
+`native/ci/testflight.sh` signs in two steps, with no certificate or
+profile kept anywhere and no phone registered with Apple:
+
+1. **The archive** is signed ad hoc on the runner (`CODE_SIGN_IDENTITY=-`),
+   which still writes the crew-link entitlement into the app; the script
+   checks it's there. Xcode's own automatic signing would sign the archive
+   for development, and a development profile needs a registered device:
+   the first run (2026-12-20) stopped there.
+2. **The export** (`-exportArchive`, method `app-store-connect`) signs it
+   for the store with Apple's cloud-managed distribution certificate,
+   making the App Store profile as it goes, and uploads it. That takes an
+   App Store Connect API key with the Admin role: the team's own key (one
+   key serves every app on the team), kept on the Air in
+   `~/.appstoreconnect` and in this repo's secrets as `ASC_KEY_ID`,
+   `ASC_ISSUER_ID` and `ASC_KEY_P8`.
+
+`ci/testflight.sh --archive-only` does step 1 alone, with no key, and
+`ci/simulator.sh` runs it last, so every PR that touches the app proves the
+archive. Run the whole thing with the TestFlight workflow, by hand (next
+section). The version people see is `1.<web build>` (1.127 is v127's
+code); the build number is the run's.
 
 ## The App Store
 
@@ -215,8 +232,8 @@ so both scripts run there:
 
 - `.github/workflows/ios.yml` ("iOS app") runs `ci/simulator.sh` whenever the
   native project, `index.html`, `service-worker.js` or the brand script
-  changes, and by hand. Its pictures and logs are the run's `ios-simulator`
-  artifact.
+  changes, and by hand: the Simulator run, then the device archive with no
+  key. Its pictures and logs are the run's `ios-simulator` artifact.
 - `.github/workflows/ios-testflight.yml` ("iOS TestFlight") runs
   `ci/testflight.sh`, by hand only and from main only: Actions, "iOS
   TestFlight", Run workflow.

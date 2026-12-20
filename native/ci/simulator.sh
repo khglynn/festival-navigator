@@ -13,7 +13,8 @@
 # from the server; it never writes, and a test build sends no reports.
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
-# Exit 0 only when every check passed and every picture was taken.
+# Exit 0 only when every check passed, every picture was taken and the
+# device archive built with its crew-link entitlement.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -135,3 +136,9 @@ if [ "$FAILED" != "0" ]; then
   exit 1
 fi
 echo "simulator.sh: every check passed; pictures in $OUT"
+
+# Last, because it rebuilds the bundle as the crew gets it (no self-check):
+# the device archive a TestFlight run makes, built and checked here with no
+# key, so a PR that breaks it goes red before anyone presses Run.
+echo "== the device archive (native/ci/testflight.sh --archive-only)"
+"$HERE/testflight.sh" --archive-only
