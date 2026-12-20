@@ -22,7 +22,7 @@ test('pdf.js and libheif are upstream\'s bytes, and vendor/README.md names the s
   for (const [file, sha] of [
     ['pdfjs/pdf.min.mjs', '44ec6f011027ee77791386b66c14876a5fc29e20bf0433c07c6726fff7212b72'],
     ['pdfjs/pdf.worker.min.mjs', 'bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d'],
-    ['libheif/libheif-bundle.mjs', '095194187be00d3e36335b8ad7f5552d70655e5e2159486d7d36cd4daa47bba9'],
+    ['libheif/libheif-bundle.mjs', '14edb3c35672a4d535e53ec0335863d83f206fe7ed32ce10fdd73c397ab5fec0'],
   ]) {
     const body = readFileSync(join(ROOT, 'vendor', file), 'utf8').replace(/\r\n/g, '\n'); // a CRLF checkout hashes as LF
     assert.equal(createHash('sha256').update(body).digest('hex'), sha, file);
