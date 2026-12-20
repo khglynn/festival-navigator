@@ -15,7 +15,8 @@
 // It needs the App Manager role or above.
 //
 // Every step reads first and writes only what differs, so a second run
-// changes nothing. It NEVER submits the app for review: that press is
+// changes nothing (except an age-rating answer Apple doesn't read back,
+// UNREAD below, which is sent again each run, the same value). It NEVER submits the app for review: that press is
 // Kevin's (it publishes the app), in App Store Connect, and nothing here
 // calls Apple's submission endpoints. What the API can't set, the App
 // Privacy answers, is typed in once by hand (listing.json `privacy`).
@@ -37,6 +38,16 @@ const API = 'https://api.appstoreconnect.apple.com';
 // about the content; the retired ones Apple still reads out but no longer asks.
 const NOT_A_QUESTION = /override|kidsAgeBand|koreaAgeRating|developerAgeRatingInfoUrl/i;
 const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
+// Questions Apple requires on a change but may not read back (socialMedia,
+// asked since September 2026: run 50691931968 got a 409 for leaving it out
+// of a PATCH). listing.json's answer to one of these is sent even when the
+// read doesn't show the question.
+const UNREAD = new Set(['socialMedia', 'socialMediaAgeRestricted']);
+// Follow-up questions that only apply after a yes to another: with that
+// answered no, a blank follow-up is not a question for anyone.
+const FOLLOW_UP = { socialMediaAgeRestricted: 'socialMedia' };
+// The question a refused change says Apple requires (a 409 naming it), or null.
+export const requiredIn = (message) => (/ 409 .*required attribute.*'([A-Za-z]+)'/.exec(message) || [])[1] || null;
 // What App Store Connect still needs that this script won't answer for a
 // person: said at the end, and the run ends red.
 const unanswered = [];
@@ -109,6 +120,8 @@ const differing = (have, want) => Object.fromEntries(Object.entries(want).filter
 
 // ---- the steps ------------------------------------------------------------
 export async function main() {
+  // Each run says only what it found (the tests run main() more than once).
+  unanswered.length = 0; stillYours.length = 0; changes.length = 0;
   const apps = await get(`/v1/apps?filter[bundleId]=${encodeURIComponent(L.bundleId)}`);
   const app = apps.data.find((a) => a.attributes.bundleId === L.bundleId);
   if (!app) throw new Error(`no app with bundle ${L.bundleId} in App Store Connect`);
@@ -193,16 +206,31 @@ async function listing(app, version, versionString) {
   // and adds it to listing.json.
   const age = (await get(`/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
   const answers = L.ageRating.answers;
-  const ageWant = Object.fromEntries(Object.entries(answers).filter(([k]) => k in age.attributes));
-  for (const k of Object.keys(answers)) if (!(k in age.attributes)) console.log(`age rating: Apple no longer asks "${k}"; take it out of listing.json`);
+  const asked = (k) => !RETIRED.has(k) && (k in age.attributes || UNREAD.has(k));
+  const ageWant = Object.fromEntries(Object.entries(answers).filter(([k]) => asked(k)));
+  for (const k of Object.keys(answers)) if (!asked(k)) console.log(`age rating: Apple no longer asks "${k}"; take it out of listing.json`);
   for (const [k, v] of Object.entries(age.attributes)) {
     if (k in answers || NOT_A_QUESTION.test(k) || RETIRED.has(k)) continue;
+    if (FOLLOW_UP[k] && answers[FOLLOW_UP[k]] === false) continue;
     if (v === null) unanswered.push(`age-rating question "${k}"`);
   }
   const ageD = differing(age.attributes, ageWant);
   // Only listing.json's own keys are ever sent, so a question Apple has
   // retired (it may still read out) is never named in the PATCH.
-  if (Object.keys(ageD).length) await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }));
+  // A question Apple requires that neither its read nor listing.json names
+  // comes back as a 409 naming it: a new question for a person, so it joins
+  // the unanswered list (the run ends red, naming it and saying both places
+  // it goes, since Apple's read won't show it) instead of stopping the rest
+  // of the listing here.
+  if (Object.keys(ageD).length) {
+    await change(`age rating: ${Object.keys(ageD).join(', ')}`, () => api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { data: { type: 'ageRatingDeclarations', id: age.id, attributes: ageD } }).catch((e) => {
+      const q = requiredIn(e.message);
+      if (!q) throw e;
+      if (!unanswered.some((u) => u.startsWith(`age-rating question "${q}"`))) {
+        unanswered.push(`age-rating question "${q}" (Apple requires it but doesn't read it back: answer it in listing.json and add it to UNREAD in push-listing.mjs; the age rating stays as it was until then)`);
+      }
+    }));
+  }
 
   console.log(`version: ${version.attributes.versionString} (${version.attributes.appVersionState || version.attributes.appStoreState})`);
   // The version Apple reviews is named like the builds testflight.sh makes
@@ -367,6 +395,11 @@ async function attachBuild(app, version) {
     const bad = builds.find((x) => ['FAILED', 'INVALID'].includes(x.attributes.processingState));
     if (bad) throw new Error(`build ${BUILD}: Apple says ${bad.attributes.processingState} (its email says why)`);
     if (b) {
+      // App Store Connect draws the app's icon from its newest processed
+      // build, so a blank icon there means none has landed, or this one
+      // carried no icon. Say which.
+      const icon = b.attributes.iconAssetToken;
+      console.log(`build ${BUILD}: processed; ${icon && icon.templateUrl ? `Apple has its icon (${icon.width}×${icon.height})` : 'Apple has NO icon for it: App Store Connect will show a blank one'}`);
       const now = await get(`/v1/appStoreVersions/${version.id}/build`).catch(() => null);
       if (now && now.data && now.data.id === b.id) return;
       await change(`build ${BUILD} on version ${version.attributes.versionString}`, () => api('PATCH', `/v1/appStoreVersions/${version.id}/relationships/build`, { data: { type: 'builds', id: b.id } }));

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { main, token } from '../native/store/push-listing.mjs';
+import { main, token, requiredIn } from '../native/store/push-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
@@ -93,7 +93,7 @@ test('testflight.sh: the archive asks Apple for nothing; only the export signs, 
 // push-listing against a stand-in for Apple's API (no network): what a run
 // does with each state the App Store version can be in. Read-only mode, so it
 // says what it would set; every request is answered here and recorded.
-async function runAgainst(versions) {
+async function runAgainst(versions, ageRead = { ...L.ageRating.answers }) {
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const env = { ...process.env };
   Object.assign(process.env, { ASC_KEY_ID: 'KEY123', ASC_ISSUER_ID: 'issuer', ASC_KEY_P8: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
@@ -110,7 +110,7 @@ async function runAgainst(versions) {
     if (p === '/v1/apps/app1/appStoreVersions') return ok(versions);
     if (p === '/v1/apps/app1/appInfos') return ok([{ id: 'info1', attributes: { state: 'PREPARE_FOR_SUBMISSION' }, relationships: { primaryCategory: { data: { id: L.primaryCategory } }, secondaryCategory: { data: { id: L.secondaryCategory } } } }]);
     if (p === '/v1/appInfos/info1/appInfoLocalizations') return ok([{ id: 'il1', attributes: { locale: L.locale, name: L.name, subtitle: L.subtitle, privacyPolicyUrl: L.privacyPolicyUrl } }]);
-    if (p === '/v1/appInfos/info1/ageRatingDeclaration') return ok({ id: 'age1', attributes: { ...L.ageRating.answers } });
+    if (p === '/v1/appInfos/info1/ageRatingDeclaration') return ok({ id: 'age1', attributes: ageRead });
     if (/^\/v1\/appStoreVersions\/[^/]+\/appStoreVersionLocalizations$/.test(p)) return ok([]);
     if (/appStoreReviewDetail$/.test(p)) return new Response('{"errors":[]}', { status: 404 });
     if (p === '/v1/apps/app1/appPriceSchedule') return ok({ id: 'ps1' });
@@ -146,6 +146,36 @@ test('an editable version: the listing is read and the reviewer\'s missing conta
   assert.match(r.out, new RegExp(`would set: version: versionString 1\\.${web}`), 'Apple\'s waiting 1.0 takes the build\'s number');
   assert.match(r.out, /Still yours in App Store Connect, by design: .*reviewer's contact \(first name, last name, phone, email\)/);
   assert.ok(!r.code);
+});
+
+// Run 50691931968 (2026-12-20): Apple refused the age rating with a 409
+// because the PATCH left out socialMedia, a question its read never showed.
+test('age rating: socialMedia is answered no, and sent even when Apple\'s read leaves it out', async () => {
+  assert.equal(L.ageRating.answers.socialMedia, false, 'a crew is one private link: no feed, no discovery');
+  const editable = [{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }];
+  const { socialMedia, ...readWithout } = L.ageRating.answers;
+  const r = await runAgainst(editable, readWithout);
+  assert.match(r.out, /would set: age rating: socialMedia$/m, 'only the one Apple didn\'t read back');
+  assert.doesNotMatch(r.out, /no longer asks "socialMedia"/);
+  // A retired question Apple still reads out is never sent, and a new one
+  // nobody answered (null on the read) is named for a person, red.
+  const r2 = await runAgainst(editable, { ...L.ageRating.answers, seventeenPlus: false, sharedLocation: null });
+  assert.doesNotMatch(r2.out, /would set: age rating/, 'nothing to change, and the retired one isn\'t sent');
+  assert.equal(r2.code, 1);
+});
+
+test('push-listing: a 409 naming a required question Apple asks becomes a question for a person, not a crash', () => {
+  // The run's own error text, as api() builds it from Apple's answer.
+  assert.equal(requiredIn("PATCH /v1/ageRatingDeclarations/aad2 → 409 The provided entity is missing a required attribute: You must provide a value for the attribute 'socialMedia' with this request [/data/attributes/socialMedia]"), 'socialMedia');
+  assert.equal(requiredIn('PATCH /v1/ageRatingDeclarations/aad2 → 409 STATE_ERROR: something else'), null, 'any other refusal still stops the run');
+  assert.equal(requiredIn("GET /v1/apps → 401 NOT_AUTHORIZED: 'x'"), null);
+});
+
+test('age rating: a blank follow-up to a question answered no is not a question for anyone', async () => {
+  const editable = [{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }];
+  const r = await runAgainst(editable, { ...L.ageRating.answers, socialMediaAgeRestricted: null });
+  assert.doesNotMatch(r.out, /socialMediaAgeRestricted/);
+  assert.ok(!r.code, 'not red');
 });
 
 test('every version out: a new one only for a new build number', async () => {
