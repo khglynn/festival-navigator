@@ -35,7 +35,7 @@
 // from the wall: it leaves it.
 import { GROW_MS, OUT_MS, REFRESH_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate } from './motion.js';
 import { planDays, planHead, planText, rowsKey, stopKey, PLAN_NAME } from './plan-rows.js';
-import { measureFoot } from './foot.js';
+import { measureFoot, safeTop } from './foot.js';
 import { track } from '../errlog.js';
 
 const ID = 'plan';
@@ -50,6 +50,14 @@ const RADIUS = 16;           // its corners (the panel's are square)
 // the panel is drawn 10px left of the edge, which puts the card 20px in from
 // it. The padding (v3.css, 24px) leaves the card its 14px inside that box.
 const SIDE = GAP / 2;
+// On a phone on its side the panel carries the island's depth as padding
+// (geo.edge, v3.css .plan-shelf), and the card stands that far in instead of
+// GAP: the clip cuts the padding off, and the panel moves to put it there.
+const slide = () => SIDE + geo.edge - Math.max(GAP, geo.edge);
+// The least the panel is tall: its head, its Share and two rows between them. A
+// phone on its side is ~400px high with the rail far down it at the page's top,
+// and under 160px of panel the corner card had no row in it (2026-12-21).
+const ROOM = 280;
 const isDesk = () => !!(window.matchMedia && window.matchMedia('(min-width: 720px)').matches);
 const OPEN_WORDS = `Open ${PLAN_NAME.toLowerCase()}`;   // "Open our picks"
 const CLOSE_WORDS = `Close ${PLAN_NAME.toLowerCase()}`;
@@ -261,7 +269,7 @@ function onScroll() {
 function railBottom() {
   const rail = document.getElementById('day-rail');
   if (!rail || !rail.getClientRects().length) return 0;
-  return Math.max(0, Math.min(rail.getBoundingClientRect().bottom, window.innerHeight - 160));
+  return Math.max(safeTop(), Math.min(rail.getBoundingClientRect().bottom, window.innerHeight - ROOM));
 }
 
 // ---- drawing ------------------------------------------------------------------
@@ -577,7 +585,7 @@ function measure() {
   const pad = row ? parseFloat(window.getComputedStyle(row).paddingBottom) || 0 : 0;
   const whoAt = who ? box(who).top - rb.top : 0;
   const rowH = !row ? 0 : who ? Math.min(whoAt - 1, whoAt - (parseFloat(window.getComputedStyle(who).marginTop) || 0) + pad) : rb.height;
-  geo = { desk, T, H, peekH: Math.min(H, grabH + rowH), cardH: Math.min(H, grabH + rowH + 2), shift: rowTop };
+  geo = { desk, T, H, edge: desk ? parseFloat(window.getComputedStyle(el).paddingRight) || 0 : 0, peekH: Math.min(H, grabH + rowH), cardH: Math.min(H, grabH + rowH + 2), shift: rowTop };
   // The phone's floor reads the peek's height (foot.js); the laptop's card
   // is not a floor, and what it moves is the Spotify pill (v3.css).
   el.dataset.peekH = desk ? '0' : String(geo.peekH);
@@ -592,7 +600,7 @@ function apply(q) {
   p = Math.max(0, Math.min(1, q));
   const k = 1 - p;
   if (geo.desk) {
-    el.style.transform = `translate(${-SIDE * k}px, ${(geo.H - geo.cardH - GAP) * k}px)`;
+    el.style.transform = `translate(${slide() * k}px, ${(geo.H - geo.cardH - GAP) * k}px)`;
     el.style.clipPath = clipAt(p);
   } else {
     el.style.transform = `translateY(${(geo.H - geo.peekH) * k}px)`;
@@ -611,9 +619,9 @@ function apply(q) {
   el.classList.toggle('opening', p > 0 && p < 1);
 }
 // Out of sight below the window's bottom edge, where it arrives from and leaves to.
-const below = () => (geo && geo.desk ? `translate(${-SIDE}px, ${geo.H}px)` : `translateY(${geo.H}px)`);
+const below = () => (geo && geo.desk ? `translate(${slide()}px, ${geo.H}px)` : `translateY(${geo.H}px)`);
 // The laptop's window: the card's box in the corner at 0, the whole panel at 1.
-const clipAt = (q) => `inset(0px ${SIDE * (1 - q)}px ${(geo.H - geo.cardH) * (1 - q)}px ${SIDE * (1 - q)}px round ${RADIUS * (1 - q)}px)`;
+const clipAt = (q) => `inset(0px ${(SIDE + geo.edge) * (1 - q)}px ${(geo.H - geo.cardH) * (1 - q)}px ${SIDE * (1 - q)}px round ${RADIUS * (1 - q)}px)`;
 
 // `headLater`: a close that animates keeps the head (and the Share's words)
 // on the day it is closing until its fade is done (settleTo).

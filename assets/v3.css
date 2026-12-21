@@ -172,12 +172,12 @@ html { touch-action: manipulation; }
  * card on a laptop (--plan-corner-h), or the welcome / bring-picks card that
  * waits in their place (--offer-top) — all foot.js / plan-shelf.js. */
 .spot-pill {
-  position: fixed; right: 12px; bottom: max(calc(var(--foot-h) + 25px), calc(var(--offer-top, 0px) + 10px));
+  position: fixed; right: max(12px, var(--safe-x)); bottom: max(calc(var(--foot-h) + 25px), calc(var(--offer-top, 0px) + 10px));
   z-index: 35; padding: 7px 12px; border-radius: var(--r-pill);
   background: rgba(10, 8, 18, .92); border: 1px solid var(--spotify-stroke);
   color: var(--spotify-stroke); font-size: 11px; font-weight: 700; pointer-events: none;
 }
-@media (min-width: 720px) { .spot-pill { bottom: calc(max(var(--plan-corner-h, 0px), var(--offer-top, 0px)) + 16px); } }
+@media (min-width: 720px) { .spot-pill { bottom: calc(max(var(--plan-corner-h, 0px), var(--offer-top, 0px), var(--safe-b)) + 16px); } }
 
 /* ---- crew entry: the bring-your-picks offer (2026-09-23) ----------------------
  * One decision, asked once per crew × fest, so it waits above the dock where
@@ -189,7 +189,7 @@ html { touch-action: manipulation; }
  * above the zoom layer (36), the pill (35) and the dock (30). Brand, never
  * --fest: the offer is about a person's picks, not the festival. */
 .bring-offer {
-  position: fixed; left: 12px; right: 12px; z-index: 38;
+  position: fixed; left: max(12px, var(--safe-x)); right: max(12px, var(--safe-x)); z-index: 38;
   bottom: calc(var(--foot-h) + 19px); /* the dock's top + 19 (foot.js; Our plan's peek waits for these cards) */
   display: flex; justify-content: center; pointer-events: none;
   transition: transform .24s cubic-bezier(.2, 1.15, .35, 1);
@@ -207,7 +207,7 @@ html { touch-action: manipulation; }
  * plan waits under it and rises in the same place when it goes; on a phone
  * the two already share the strip above the dock. */
 @media (min-width: 720px) {
-  .bring-offer { left: auto; right: 20px; bottom: 20px; width: 380px; }
+  .bring-offer { left: auto; right: max(20px, var(--safe-x)); bottom: 20px; width: 380px; }
   .bring-card { max-width: none; }
 }
 .bring-line { color: var(--text-body); font-size: 13px; font-weight: 700; line-height: 1.4; }
@@ -688,7 +688,7 @@ html { touch-action: manipulation; }
  * rail + stage strip into --jump-offset. The block spaces its rooms with the
  * wall's own gap (index.html .wall-wrap), inherited so there is one number. */
 .day-block { display: flex; flex-direction: column; gap: inherit;
-             scroll-margin-top: var(--jump-offset, 8px); }
+             scroll-margin-top: calc(var(--safe-t) + var(--jump-offset, 8px)); }
 
 /* THE WALL'S ONE LEFT EDGE (Kevin, 2026-09-26, from the live app: "remove
  * most special logic and just always have the left justify in a bit so
@@ -761,6 +761,14 @@ button.room-head { cursor: pointer; }
 .list-head .sub { color: var(--text-tertiary); font-size: 10px; font-weight: 700; }
 .list-head .line { flex: 1; height: 1px; background: var(--hairline); }
 
+/* ---- behind the clock ---------------------------------------------------------- */
+/* The page scrolls under the status bar (v3-tokens.css, the phone's edges):
+ * this is the ground there, so a card or a stage name never shows through the
+ * time and the battery. Over the wall and its pinned bars, under everything
+ * that covers the wall (Our plan 29 and up). No box at all where the edge is 0. */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-t); z-index: 26;
+               background: var(--page); }
+
 /* ---- desktop day rail (DT-1) --------------------------------------------------- */
 /* ≥720 the dock dies; the rail is its desktop body — sticky under the top of
  * the window, your avatar opens the people menu (2026-09-26), tabs
@@ -769,7 +777,7 @@ button.room-head { cursor: pointer; }
 @media (min-width: 720px) {
   .day-rail {
     display: flex; align-items: center; gap: 18px;
-    position: sticky; top: 0; z-index: 25;
+    position: sticky; top: var(--safe-t); z-index: 25;
     /* Full-VIEWPORT, like the timetable it sits over: the grids run to the
      * window's edges (the .times-wrap rule), so a rail only as wide as the
      * shell box left cards showing beside it on any wider window (Kevin's
@@ -829,10 +837,11 @@ button.room-head { cursor: pointer; }
 /* ---- bottom sheet / desktop dialog (DT-2) --------------------------------------- */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 40; }
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
+  position: fixed; left: var(--safe-x); right: var(--safe-x); bottom: 0; z-index: 41;
   background: var(--dock); border-radius: var(--r-sheet);
   box-shadow: 0 -8px 30px rgba(0, 0, 0, .5);
-  padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  --sheet-b: calc(16px + var(--safe-b)); /* its end clears the home indicator; the composer's foot gives it back */
+  padding: 16px 16px var(--sheet-b); display: flex; flex-direction: column; gap: 12px;
   max-height: 72vh; overflow-y: auto;
   animation: sheetIn .15s ease;
 }
@@ -867,7 +876,7 @@ button.room-head { cursor: pointer; }
   .sheet {
     inset: auto; left: 50%; top: 50%; right: auto; bottom: auto;
     translate: -50% -50%;
-    width: min(560px, 92vw); max-height: 80vh;
+    width: min(560px, 92vw); max-height: 80vh; --sheet-b: 16px;
     border-radius: 20px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
   }
@@ -882,7 +891,7 @@ button.room-head { cursor: pointer; }
    * not 16: the dock's avatar and fest name now line up with the room heads'
    * and the cards' edges above them, and the 4px it returns go to the day row
    * — the menu bar's three lines cost it about 11px (Phase 1, 2026-09-26). */
-  padding: 9px var(--sp-gutter) calc(9px + env(safe-area-inset-bottom));
+  padding: 9px var(--sp-gutter) calc(9px + var(--safe-b));
   /* 9px between the avatar, the day row and the fest link: the fest link's
    * menu glyph (the three lines) costs the day row about 11px, and the
    * dock gives it back — the gutter above returns 4, the fest link's own
@@ -1231,7 +1240,7 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
  * (same physics that put the hour rail outside the scroller). --rail-h is
  * measured by app.js: the day rail's height on desktop, 0 on mobile. */
 .stage-strip {
-  position: sticky; top: var(--rail-h, 0px); z-index: 24;
+  position: sticky; top: calc(var(--safe-t) + var(--rail-h, 0px)); z-index: 24;
   background: rgba(12, 10, 20, .94);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   padding-bottom: 4px;
@@ -1643,7 +1652,7 @@ button.f-chip.notes { cursor: pointer; }
  * is a plain scroller and the picture a wide thing in it, so a pan is the
  * phone's own. */
 .viewer { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: #05040A; color: var(--text-body); }
-.v-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
+.v-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--safe-t)) max(14px, var(--safe-x)) 10px; }
 .v-by { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
 .v-who { color: var(--text-primary); font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v-when { color: var(--text-tertiary); font-size: 11px; font-weight: 600; flex: none; }
@@ -1654,7 +1663,7 @@ button.f-chip.notes { cursor: pointer; }
 .v-pic { display: block; width: 100%; height: auto; -webkit-user-select: none; user-select: none; }
 .film .v-pic { max-height: 100%; background: #000; }
 .v-say { min-height: 18px; padding: 4px 16px 0; color: var(--text-secondary); font-size: 12px; font-weight: 600; text-align: center; }
-.v-foot { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.v-foot { display: flex; flex-direction: column; gap: 12px; padding: 8px max(16px, var(--safe-x)) calc(14px + var(--safe-b)); }
 .v-words { max-height: 5.7em; overflow-y: auto; color: var(--text-primary); font-size: 14px; line-height: 1.42; overflow-wrap: anywhere; }
 .v-doors { display: flex; gap: 8px; }
 .v-doors .btn-tonal { flex: 1; font-size: 13px; padding: 11px 10px; }
@@ -2047,7 +2056,7 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
  * side, notes.js rideKeys): it scrolls instead — the field squashed to 22px
  * in the SE landscape frame (2026-09-26), the import sheet's rule. */
 .sheet.join-shelf > * { flex-shrink: 0; }
-.sheet.join-shelf { gap: 14px; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+.sheet.join-shelf { gap: 14px; padding: 8px 16px calc(16px + var(--safe-b));
                     max-height: 88vh; overflow: visible; animation: none; }
 .join-shelf .js-line { color: var(--text-body); font-size: 17px; font-weight: 700; line-height: 1.3;
                        text-wrap: balance; overflow-wrap: anywhere; }
@@ -2192,10 +2201,10 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
  * finger lands on every card now, and on a long thread the composer sat after
  * the last note, a whole scroll away. It sticks to the sheet's bottom edge on
  * the dock's ground, clear of the home indicator, with the thread passing
- * under it. (The sheet's own 16px padding is what the negative margins and
- * the -16px offset give back.) */
-.sheet > .composer-wrap.composer-foot { position: sticky; bottom: -16px; z-index: 3;
-                          margin: 0 -16px -16px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+ * under it. (The sheet's own padding is what the negative margins and the
+ * negative offset give back.) */
+.sheet > .composer-wrap.composer-foot { position: sticky; bottom: calc(-1 * var(--sheet-b)); z-index: 3;
+                          margin: 0 -16px calc(-1 * var(--sheet-b)); padding: 10px 16px calc(14px + var(--safe-b));
                           background: var(--dock); box-shadow: 0 -12px 16px -12px rgba(0, 0, 0, .55); }
 /* The shelf rises from the bottom edge in script on a phone (notes.js arrive);
  * the dialog's CSS scale-fade stands down for it. */
@@ -2213,6 +2222,9 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
  * Brand where anything wants to look "ours", never --fest. */
 .sheet.import-sheet { max-height: 88vh; gap: 12px;
                       padding: 8px var(--sp-gutter) 0; }
+/* Its cards are the wall's, so it is as wide as the wall: the gutter clears
+ * the phone's sides, not the sheet's own inset. */
+@media not all and (min-width: 720px) { .sheet.import-sheet { left: 0; right: 0; } }
 /* Nothing in it gives up height to fit: the sheet scrolls instead. (The image
  * row is a sideways scroller, so its min-height is 0 and it was the first
  * thing a full sheet squeezed flat.) */
@@ -2274,7 +2286,7 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
 .import-sheet .imp-kept-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-body); }
 /* The foot rides the sheet's bottom edge while the days scroll under it. */
 .import-sheet .imp-foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 7px;
-                          margin: 0 calc(-1 * var(--sp-gutter)); padding: 14px var(--sp-gutter) calc(14px + env(safe-area-inset-bottom, 0px));
+                          margin: 0 calc(-1 * var(--sp-gutter)); padding: 14px var(--sp-gutter) calc(14px + var(--safe-b));
                           background: linear-gradient(to bottom, rgba(10, 8, 18, 0), var(--dock) 14px); }
 @media (min-width: 720px) {
   .import-sheet .imp-foot { margin: 0 -20px; padding: 14px 20px 18px; }
@@ -2447,7 +2459,7 @@ button.plan-row { width: 100%; background: none; border: 0; font: inherit; color
 
 /* ---- the phone: the shelf that is the peek and the day ---------------------- */
 .plan-shelf { --plan-bg: var(--dock); position: fixed; left: 0; right: 0; bottom: var(--dock-h); z-index: 29;
-              display: flex; flex-direction: column; max-height: calc(100dvh - var(--dock-h) - 56px);
+              display: flex; flex-direction: column; max-height: calc(100dvh - var(--safe-t) - var(--dock-h) - 56px);
               background: var(--dock); border-top: 1px solid var(--hairline); border-radius: 14px 14px 0 0;
               box-shadow: 0 -6px 18px rgba(0, 0, 0, .45); overflow: hidden; touch-action: none; }
 .plan-shelf[hidden] { display: none; }
@@ -2457,7 +2469,7 @@ button.plan-row { width: 100%; background: none; border: 0; font: inherit; color
  * a plan whose last day is today stays content-sized. The phone's alone: the
  * laptop's panel is full height already. */
 @media not all and (min-width: 720px) {
-  .plan-shelf[data-later] { height: calc(100dvh - var(--dock-h) - 56px); }
+  .plan-shelf[data-later] { height: calc(100dvh - var(--safe-t) - var(--dock-h) - 56px); }
 }
 /* …and its list fills the window, phone and laptop, the Share at the foot:
  * a list sized by its rows would be sized by the room under them too, and
@@ -2517,7 +2529,11 @@ button.plan-row { width: 100%; background: none; border: 0; font: inherit; color
   .plan-frame { --plan-edge: var(--border-card); display: block; position: fixed; inset: 0; z-index: 29; pointer-events: none;
                 filter: drop-shadow(0 0 .7px var(--plan-edge)) drop-shadow(0 14px 36px rgba(0, 0, 0, .55));
                 transition: filter .15s ease; }
-  .plan-shelf { left: auto; right: 0; top: 0; bottom: 0; width: 400px; max-height: none; pointer-events: auto;
+  /* On a phone on its side the panel runs to the glass and its words stop
+   * short of the island and the home indicator; plan-shelf.js reads this
+   * padding to stand the corner card clear of them too. */
+  .plan-shelf { left: auto; right: 0; top: 0; bottom: 0; width: calc(400px + var(--safe-x)); max-height: none; pointer-events: auto;
+                box-sizing: border-box; padding: 0 var(--safe-x) var(--safe-b) 0;
                 border: 0; border-radius: 0; box-shadow: none; touch-action: auto; transition: translate .15s ease; }
   /* Hover lifts the card 2px with a brand edge (translate composes with the
    * window's transform; the panel does not lift). */

@@ -39,6 +39,7 @@ import { colorIndexOf } from './wall.js';
 import { factsFor, sheetCard, shelfStep, refreshSheetCard, focusQuietly, handNow } from './card-facts.js';
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_SURFACE } from './motion.js';
 import { router } from './router.js';
+import { safeTop } from './foot.js';
 import { saveLS, getLS } from '../util.js';
 import { track } from '../errlog.js';
 import { isSeason } from './events.js'; // a city season's notes say its name (2026-09-25)
@@ -984,7 +985,7 @@ export function rideKeys(sheet) {
     const up = keys > 40;
     const dialog = !phoneShelf();
     sheet.style.bottom = up && !dialog ? `${keys}px` : '';
-    sheet.style.top = up && dialog ? `${Math.round(vv.offsetTop + vv.height / 2)}px` : '';
+    sheet.style.top = up && dialog ? `${Math.round(vv.offsetTop + (safeTop() + vv.height) / 2)}px` : '';
     // Never taller than what shows (Sol 6's re-review: a 200px floor overran
     // an SE's view with its keys up, and a phone on its side, and clipped the
     // sheet's top) — the margin gives way first, then the floor. max-height is
@@ -997,7 +998,9 @@ export function rideKeys(sheet) {
       edge = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth']
         .reduce((n, k) => n + (Number.parseFloat(cs[k]) || 0), 0);
     }
-    const shows = Math.round(vv.height);
+    // What shows starts under the clock (foot.js), wherever iOS has panned to.
+    const clock = safeTop();
+    const shows = Math.round(vv.height - safeTop());
     const box = Math.min(shows, Math.max(120, shows - (dialog ? 24 : 12)));
     sheet.style.maxHeight = up ? `${Math.max(0, Math.floor(box - edge))}px` : '';
     // Capped, it scrolls — the join shelf is overflow: visible at rest (its

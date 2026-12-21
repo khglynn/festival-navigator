@@ -22,7 +22,7 @@ import { runFactsOf, findEventEntry, shortDateLabel, shortDate, dateOf, venueOf,
 import { festivalClock } from './now.js';
 import { GROW_MS, CONTENT_FADE_MS, OUT_MS, CASCADE_MS, STAGGER_MS, REFRESH_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate } from './motion.js';
 import { whoSnapshot, whoMotion, whoSettle } from './who-motion.js';
-import { footTop, sideLeft } from './foot.js'; // Our plan: the zoom's floor is the dock or the peek on it; its right bound the laptop's open panel
+import { footTop, safeTop, sideLeft } from './foot.js'; // Our plan: the zoom's floor is the dock or the peek on it; its right bound the laptop's open panel
 
 // "9:00 PM - 10:15 PM" -> "9:00 – 10:15 PM" (the shared meridiem said once).
 export function timeRange(t) {
@@ -1240,7 +1240,7 @@ const dockTop = footTop;
 // card grown near the top covered the stage names (Kevin, 2026-09-24: the
 // dock's floor "for the sticky headers too").
 function chromeCeiling(el) {
-  let bottom = null;
+  let bottom = safeTop() || null; // the clock's strip, where the phone has one
   const vh = window.innerHeight;
   const take = (n) => {
     if (!n || !n.getClientRects().length) return;

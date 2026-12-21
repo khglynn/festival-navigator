@@ -20,6 +20,7 @@ import { BY_TIME, sectionLayoutOf, timeBandsOf, areaOf } from './events.js'; // 
 import { nowOnDay, nowOffsetPx, clockLabel, festivalClock } from './now.js';
 import { eventModelOf, venueGroupsOf, dateRuleLabel, occOf, hourLabelOf, approxMark, parseEventTime, weekdayOfIso, shortDate } from './events.js';
 import { reduced, canAnimate, GROW_MS, OUT_MS, STAGGER_MS, REFRESH_MS, EASE_ARRIVE, EASE_SURFACE } from './motion.js';
+import { jumpLine } from './foot.js';
 import { isCancelled } from './events.js'; // a cancelled act (2026-09-23) — its own line, so the list above can grow without a merge
 import { isRunMember } from './events.js'; // the List (Phase 1): a run member's time line says its start
 import { searchFold } from '../fold.mjs'; // one fold for every search and the schedule import (2026-09-26)
@@ -3552,9 +3553,7 @@ export function wireScrollspy(containers, wallRoot, { was = null } = {}) {
   let ticking = false;
   // The day block whose top you have scrolled past, last in document order.
   const dayAtGeometry = () => {
-    const offset = parseFloat(
-      window.getComputedStyle(document.documentElement).getPropertyValue('--jump-offset'),
-    ) || 8;
+    const offset = jumpLine();
     // The tolerance is not slop: a jump parks its block NEAR the offset, and
     // WebKit parks it ~24px below where Chromium lands it exactly — so an
     // at-or-above test lit the day ABOVE the one filling the screen, on the
