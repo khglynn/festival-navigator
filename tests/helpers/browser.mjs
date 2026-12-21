@@ -229,7 +229,8 @@ export const LATE_MS = Number(process.env.LATE_ANIMATIONS_MS) || 0;
 // motionDone, which only asks whether anything is running, says it is done:
 // Linux WebKit read the link's step still up between the two (CI run
 // 37223242001). A test that waits for the state the app sets at rest passes
-// here; one that reads after motionDone alone fails as it would on CI.
+// here; one that reads after motionDone alone fails as it would on CI. Use
+// 200, not 350: at 350 the step's own backstop lands first.
 export const LATE_FINISH_MS = Number(process.env.LATE_FINISH_MS) || 0;
 // LATE_WHEEL_MS is the same runner's wheel (2026-12-13): `page.mouse.wheel`
 // resolves when the event is sent, not when the scroll it causes lands, and a
