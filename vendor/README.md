@@ -16,7 +16,7 @@ are red until you do.
 | `uqr.mjs` | the Invite QR (`js/v3/qr.js`) | 0.1.3, MIT, https://github.com/unjs/uqr | `tests/qr.test.mjs` |
 | `pdfjs/pdf.min.mjs` | draws PDF pages (`js/v3/attach.js`) | pdfjs-dist 4.10.38 `legacy/build/`, Apache-2.0, https://github.com/mozilla/pdf.js | `44ec6f011027ee77791386b66c14876a5fc29e20bf0433c07c6726fff7212b72` |
 | `pdfjs/pdf.worker.min.mjs` | its worker | same | `bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d` |
-| `libheif/libheif-bundle.mjs` | decodes a HEIC photo where the browser can't (`js/v3/attach.js`) | libheif-js 1.23.5 `libheif-wasm/`, LGPL-3.0, https://github.com/catdad-experiments/libheif-js (libheif: https://github.com/strukturag/libheif) | `095194187be00d3e36335b8ad7f5552d70655e5e2159486d7d36cd4daa47bba9` |
+| `libheif/libheif-bundle.mjs` | decodes a HEIC photo where the browser can't (`js/v3/attach.js`) | libheif-js 1.23.7 `libheif-wasm/`, LGPL-3.0, https://github.com/catdad-experiments/libheif-js (libheif: https://github.com/strukturag/libheif) | `14edb3c35672a4d535e53ec0335863d83f206fe7ed32ce10fdd73c397ab5fec0` |
 | `libheif/decode-worker.mjs` | ours: the worker that runs it | | |
 
 `tests/attach.test.mjs` pins the pdfjs and libheif hashes.
