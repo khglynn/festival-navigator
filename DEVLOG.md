@@ -2,6 +2,26 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-21 — Cleanups: AGENTS.md under its cap, the WebKit cycle failure
+
+- **AGENTS.md** had grown to 26 KB against its own "~24 KB" line (Codex
+  reads at most 32 KiB). Trimmed to 23.7 KB by cutting incident stories and
+  repeats, no rule dropped (a second read checked it rule by rule); the cap
+  is a docs-truth test now, not a sentence.
+- **The WebKit cycle failure of 2026-12-19** (CI 50438282291): the page came
+  to rest a fifth of the way down to the Folsom cards, every scroller having
+  said scrollend, and the cards pulsed there off screen. Once in about 35 CI
+  runs, none in the 16 since #137; 0 in 20 here under every slow-runner
+  switch. A probe in Mac WebKit ruled out the day row's glide cutting the
+  page's short. A throwaway copy of the test that scrolls the page once,
+  instantly, mid-glide gives the same failure to the pixel, so "another
+  call stopped the glide" fits; WebKit saying scrollend early, or a target
+  aimed short, would look the same at rest. No Linux WebKit here to tell
+  them apart, and nothing to fix on a guess: the test now logs the page's
+  scroll and scrollend events and every call that scrolls it, with its
+  caller, and a failure prints that log and where the page stood 1.5 s
+  later. The next one names its cause.
+
 ## 2026-12-20 — CI: the "390, Sunday 5:30 AM" flake
 
 - **Why.** The browser job kept failing on code that never touched NOW
