@@ -66,13 +66,6 @@ async function openApp({ width = 390, height = 844, touch = true, now = SAT_1030
     localStorage.setItem(`fn_crew_fest_v3_${t}`, f);
     localStorage.setItem('fn_welcome_v1', '1');
     if (folded) localStorage.setItem(`fn_fold_v1_${f}`, JSON.stringify(folded));
-    // Every scroll the app asks of the dock's days row, for a failure message.
-    window.__rowLog = [];
-    const scrollToWas = Element.prototype.scrollTo;
-    Element.prototype.scrollTo = function (...args) {
-      if (this.id === 'dock-days') window.__rowLog.push([Math.round(performance.now()), JSON.stringify(args[0]), this.scrollLeft, this.clientWidth, (this.querySelector('.active') || {}).textContent, (new Error().stack.split('\n')[3] || '').trim().replace(/https?:\/\/[^/]+/, '')]);
-      return scrollToWas.apply(this, args);
-    };
     // NOW's pulse, told apart from every other animation a card runs (a
     // picked card's aura, an arrival): a running scale on the card itself.
     // Every card NOW pulses, in order, as it starts (a pulse is a scale),
@@ -96,6 +89,30 @@ async function openApp({ width = 390, height = 844, touch = true, now = SAT_1030
     window.__moving = new Set();
     window.addEventListener('scroll', (e) => window.__moving.add(e.target), true);
     window.addEventListener('scrollend', (e) => window.__moving.delete(e.target), true);
+    // The page's own scroll story, for a failure message: its scroll and
+    // scrollend events and every call that moves it, with the caller. The
+    // one CI failure of the cycle test after scrollend became the landing
+    // (CI 50438282291, 2026-12-19) came to rest a fifth of the way down with
+    // every scroller at rest; this says next time whether the glide was
+    // stopped by another call, said scrollend early, or was aimed short.
+    // The calls are kept whole (a tap's are few, and the first holds the
+    // target); the events, which a long Chromium glide fires by the dozen,
+    // keep their last 60.
+    window.__winLog = { calls: [], events: [] };
+    const at = () => [Math.round(performance.now()), Math.round(scrollY)];
+    const winEvent = (e) => { if (e.target !== document) return; window.__winLog.events.push([...at(), e.type]); if (window.__winLog.events.length > 60) window.__winLog.events.shift(); };
+    window.addEventListener('scroll', winEvent, true);
+    window.addEventListener('scrollend', winEvent, true);
+    // Who called the wrapper: Chromium's stack opens with an "Error" line and
+    // WebKit's does not, so count frames: this, winCall, the wrapper, its caller.
+    const caller = () => ((new Error().stack || '').split('\n').filter((l) => l.trim() && !/^Error\b/.test(l.trim()))[3] || '').trim().replace(/https?:\/\/[^/]+/, '');
+    const winCall = (name, args) => window.__winLog.calls.push([...at(), name, JSON.stringify(args), caller()]);
+    for (const name of ['scrollTo', 'scrollBy', 'scroll']) {
+      const was = window[name];
+      window[name] = function (...args) { winCall(name, args); return was.apply(this, args); };
+    }
+    const intoViewWas = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (...args) { winCall('scrollIntoView', args); return intoViewWas.apply(this, args); };
     window.__pulsing = (c) => c.getAnimations().some((a) => a.playState === 'running' && a.effect
       && a.effect.target === c && a.effect.getKeyframes().some((k) => /scale\(/.test(k.transform || '')));
   }, [TOKEN, fest, fold]);
@@ -181,7 +198,8 @@ const settled = async (page) => {
   };
   requestAnimationFrame(step);
   }));
-  assert.ok(!stuck, `still for 6 s, but these never said scrollend: ${JSON.stringify(stuck)}`);
+  const log = stuck ? await page.evaluate(() => window.__winLog) : null;
+  assert.ok(!stuck, `still for 6 s, but these never said scrollend: ${JSON.stringify(stuck)}; the page's scrolls: ${JSON.stringify(log)}`);
 };
 const tapNow = async (page, door) => {
   await nowInView(page, door); // on a phone NOW can rest past the row's edge (v103)
@@ -506,7 +524,7 @@ const place = (page) => page.evaluate(() => `${Math.round(scrollY)}|${[...docume
 // in real time — the page's own timers run on the pinned clock.
 const tapAndLook = async (page, door, { pulse = 'maybe' } = {}) => {
   await nowInView(page, door);
-  await page.evaluate(() => { window.__pulses = []; window.__pulseTop = new Map(); });
+  await page.evaluate(() => { window.__pulses = []; window.__pulseTop = new Map(); window.__winLog = { calls: [], events: [] }; });
   const from = await place(page);
   await page.locator(`#${door}-now`).click();
   // The move starts (down or across) — or, for a tap with nowhere to go, the
@@ -515,7 +533,7 @@ const tapAndLook = async (page, door, { pulse = 'maybe' } = {}) => {
   await settled(page);
   if (pulse === 'none') await sleep(900);
   else for (let t = 0; t < 15 && !(await page.evaluate(() => window.__pulses.length)); t++) await sleep(100);
-  return page.evaluate(() => {
+  const look = await page.evaluate(() => {
     const bottom = Math.min(innerHeight, ...(document.getElementById('dock').getClientRects().length ? ['dock', 'plan'] : []).map((id) => document.getElementById(id)).filter((n) => n && n.getClientRects().length).map((n) => n.getBoundingClientRect().top).filter((y) => y > 0 && y < innerHeight)); // the dock, or Our plan's peek on it
     const line = document.querySelector('#wall-root .now-line');
     const lr = line && line.getBoundingClientRect();
@@ -545,6 +563,13 @@ const tapAndLook = async (page, door, { pulse = 'maybe' } = {}) => {
     const sc = line && line.closest('.times-scroll');
     return { y: Math.round(scrollY), sl: sc ? Math.round(sc.scrollLeft) : null, pulsed, seen, line: lr ? Math.round(lr.top) : null, lineInView: !!lr && lr.top > 0 && lr.top < bottom, toast: ((document.getElementById('toast-root') || {}).textContent || '').trim() };
   });
+  // A pulse nobody could see is about to fail the test: first, whether the
+  // page went on after "at rest", and the page's scroll story (__winLog).
+  if (look.pulsed.some((c) => !c.inView || !c.seenAtStart)) {
+    await sleep(1500);
+    look.after = await page.evaluate(() => ({ y: Math.round(scrollY), log: window.__winLog }));
+  }
+  return look;
 };
 // Tap until the page comes back to where the first tap put it (the wrap).
 const cycle = async (page, door, max = 7) => {

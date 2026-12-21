@@ -155,6 +155,19 @@ test('NOW.md stays a one-screen cursor', () => {
   );
 });
 
+// Codex reads at most 32 KiB of AGENTS.md and drops the rest silently; 24 KB
+// leaves room for what CLAUDE.md adds. It crept to 26 KB in prose that only
+// asked to be kept short (2026-12-21), so the cap is a test now.
+const AGENTS_MAX_BYTES = 24 * 1024;
+
+test('AGENTS.md stays under its cap, so Codex reads all of it', () => {
+  const bytes = Buffer.byteLength(read('AGENTS.md'));
+  assert.ok(
+    bytes <= AGENTS_MAX_BYTES,
+    `AGENTS.md is ${bytes} bytes (limit ${AGENTS_MAX_BYTES}) — cut history and repeats before adding; the stories belong in DEVLOG.md`,
+  );
+});
+
 test('every repo path NOW.md and AGENTS.md cite in backticks exists', () => {
   // Only words that look like repo files: relative, at least one slash, and
   // either a file extension or a trailing slash. Branch names (origin/main,
