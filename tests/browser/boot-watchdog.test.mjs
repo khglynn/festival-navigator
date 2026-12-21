@@ -179,7 +179,9 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     // A hung module holds the page's load event too: wait only for the commit.
     const { ctx, page, navs } = await open(engine, (route) => { release = () => route.continue(); }, 'commit');
     try {
-      await page.waitForFunction(() => document.getElementById('screen-error').style.display !== 'none', null, { timeout: 16000 });
+      // Poll on a timer, not on animation frames: WebKit 27.2 (Playwright 1.66) runs
+      // no frames while the module hangs, so a frame-polled wait never looks (2026-12-20).
+      await page.waitForFunction(() => document.getElementById('screen-error').style.display !== 'none', null, { timeout: 16000, polling: 250 });
       assert.match(await page.textContent('#error-msg'), /Still loading/);
       assert.ok(await visible(page, 'error-retry'));
       assert.equal(navs(), 1);
