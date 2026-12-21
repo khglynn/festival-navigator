@@ -17,7 +17,7 @@
   "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT",
   "price": "free",
   "ageRating": {
-    "note": "Apple's questions (App Store Connect API, ageRatingDeclarations), each answered here by a person. Two yeses: crews share notes (messaging between people who hold one private link) and members write them (user-generated content). Social media is no: Apple's question is about a feed or other discovery that spreads what people post to many users, and a crew is friends holding one private link, with no profiles, feed, follows or finding strangers. push-listing.mjs sends these and stops on any question Apple asks that this list doesn't answer, so a new question is read before it is answered.",
+    "note": "Apple's questions (App Store Connect API, ageRatingDeclarations), each answered here by a person. Two yeses: crews share notes (messaging between people who hold one private link) and members write them (user-generated content). Social media is no: Apple's question is about a feed or other discovery that spreads what people post to many users, and a crew is friends holding one private link, with no profiles, feed, follows or finding strangers. Dating is no. Shared location is no: the app never reads where a phone is, and a photo's location is cut before it leaves the phone (js/v3/attach.js); a show's venue is the festival's, not a person's. This list answers every content question in Apple's API spec 4.6.1 (December 2026); socialMediaAgeRestricted only follows a social media yes. push-listing.mjs sends these and stops on any question Apple asks that this list doesn't answer, so a new question is read before it is answered.",
     "answers": {
       "advertising": false,
       "ageAssurance": false,
@@ -29,6 +29,8 @@
       "unrestrictedWebAccess": false,
       "userGeneratedContent": true,
       "socialMedia": false,
+      "datingAndRelationships": false,
+      "sharedLocation": false,
       "alcoholTobaccoOrDrugUseOrReferences": "NONE",
       "contests": "NONE",
       "gamblingSimulated": "NONE",

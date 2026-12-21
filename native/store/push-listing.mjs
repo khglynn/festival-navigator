@@ -34,9 +34,13 @@ const BUILD = args.includes('--build') ? args[args.indexOf('--build') + 1] : nul
 const SHOTS_DIR = path.resolve(args.includes('--shots') ? args[args.indexOf('--shots') + 1] : path.join(HERE, 'screenshots'));
 const API = 'https://api.appstoreconnect.apple.com';
 // Versions Apple still lets us edit; anything else is live or in review.
-// Age rating: the overrides and the kids band are settings, not questions
-// about the content; the retired ones Apple still reads out but no longer asks.
-const NOT_A_QUESTION = /override|kidsAgeBand|koreaAgeRating|developerAgeRatingInfoUrl/i;
+// Age rating: the overrides, the kids band, the developer's age-rating page
+// and Korea's GRAC number are settings, not questions about the content; the
+// retired ones Apple still reads out but no longer asks. The GRAC number is
+// for an app that holds an official rating from Korea's game rating board, to
+// override Apple's Korean rating; this one holds none, so it stays empty and
+// is never sent.
+export const NOT_A_QUESTION = /override|kidsAgeBand|koreaAgeRating|developerAgeRatingInfoUrl|gracRatingClassificationNumber/i;
 const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
 // Questions Apple requires on a change but may not read back (socialMedia,
 // asked since September 2026: run 50691931968 got a 409 for leaving it out
@@ -45,7 +49,7 @@ const RETIRED = new Set(['seventeenPlus', 'gamblingAndContests']);
 const UNREAD = new Set(['socialMedia', 'socialMediaAgeRestricted']);
 // Follow-up questions that only apply after a yes to another: with that
 // answered no, a blank follow-up is not a question for anyone.
-const FOLLOW_UP = { socialMediaAgeRestricted: 'socialMedia' };
+export const FOLLOW_UP = { socialMediaAgeRestricted: 'socialMedia' };
 // The question a refused change says Apple requires (a 409 naming it), or null.
 export const requiredIn = (message) => (/ 409 .*required attribute.*'([A-Za-z]+)'/.exec(message) || [])[1] || null;
 // What App Store Connect still needs that this script won't answer for a
