@@ -76,10 +76,12 @@ workflows that run them: `native/README.md`).
   then Submit for Review, which publishes the app. While a version is with
   Apple, a run leaves the listing alone and the build goes to TestFlight.
   Signing works since 2026-12-20 (archive signed ad hoc, Apple's cloud
-  signs at export, `native/ci/testflight.sh`): build 1.129 (2) is in App
-  Store Connect. That run's listing push stopped on Apple's new social
-  media question, now answered no in `native/store/listing.json`. Next: a
-  TestFlight run from main that ends green with the listing sent.
+  signs at export, `native/ci/testflight.sh`): build 1.129 (3) is on the
+  version, and its run sent the listing, the age rating, the screenshots
+  and the price. It ended red on three age questions it didn't answer
+  (dating, shared location, Korea's rating number); `native/store/listing.json`
+  now answers every content question in Apple's current spec. Next: build 4
+  ends green.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there, and your own me link opens
   it as you (Kevin's yes, 2026-12-18). Proven only once a

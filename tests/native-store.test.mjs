@@ -8,7 +8,7 @@ import path from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { main, token, requiredIn } from '../native/store/push-listing.mjs';
+import { main, token, requiredIn, NOT_A_QUESTION, FOLLOW_UP } from '../native/store/push-listing.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
@@ -159,7 +159,7 @@ test('age rating: socialMedia is answered no, and sent even when Apple\'s read l
   assert.doesNotMatch(r.out, /no longer asks "socialMedia"/);
   // A retired question Apple still reads out is never sent, and a new one
   // nobody answered (null on the read) is named for a person, red.
-  const r2 = await runAgainst(editable, { ...L.ageRating.answers, seventeenPlus: false, sharedLocation: null });
+  const r2 = await runAgainst(editable, { ...L.ageRating.answers, seventeenPlus: false, someNewQuestion: null });
   assert.doesNotMatch(r2.out, /would set: age rating/, 'nothing to change, and the retired one isn\'t sent');
   assert.equal(r2.code, 1);
 });
@@ -175,6 +175,33 @@ test('age rating: a blank follow-up to a question answered no is not a question 
   const editable = [{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }];
   const r = await runAgainst(editable, { ...L.ageRating.answers, socialMediaAgeRestricted: null });
   assert.doesNotMatch(r.out, /socialMediaAgeRestricted/);
+  assert.ok(!r.code, 'not red');
+});
+
+// Every attribute of AgeRatingDeclaration in Apple's App Store Connect API
+// spec 4.6.1 (December 2026; the spec's own zip, developer.apple.com/
+// sample-code/app-store-connect/app-store-connect-openapi-specification.zip).
+// Build 3 (run 50741848750) stopped on three questions one at a time; this
+// holds listing.json to the whole list at once. When Apple's spec grows,
+// add the new names here and answer them.
+const APPLE_AGE_ATTRIBUTES_4_6_1 = ['advertising', 'alcoholTobaccoOrDrugUseOrReferences', 'contests', 'datingAndRelationships', 'gambling', 'gamblingSimulated', 'gunsOrOtherWeapons', 'healthOrWellnessTopics', 'kidsAgeBand', 'lootBox', 'medicalOrTreatmentInformation', 'messagingAndChat', 'parentalControls', 'profanityOrCrudeHumor', 'ageAssurance', 'sexualContentGraphicAndNudity', 'sexualContentOrNudity', 'sharedLocation', 'socialMedia', 'socialMediaAgeRestricted', 'horrorOrFearThemes', 'matureOrSuggestiveThemes', 'unrestrictedWebAccess', 'userGeneratedContent', 'violenceCartoonOrFantasy', 'violenceRealisticProlongedGraphicOrSadistic', 'violenceRealistic', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'gracRatingClassificationNumber', 'developerAgeRatingInfoUrl'];
+
+test('age rating: listing.json answers every content question in Apple\'s current spec', () => {
+  const answers = L.ageRating.answers;
+  const open = APPLE_AGE_ATTRIBUTES_4_6_1.filter((k) => !(k in answers) && !NOT_A_QUESTION.test(k) && !(FOLLOW_UP[k] && answers[FOLLOW_UP[k]] === false));
+  assert.deepEqual(open, [], 'questions nobody has answered');
+  assert.deepEqual(Object.keys(answers).filter((k) => !APPLE_AGE_ATTRIBUTES_4_6_1.includes(k)), [], 'answers to questions Apple no longer has');
+  assert.equal(answers.sharedLocation, false, 'nothing shows one person where another is');
+  assert.equal(answers.datingAndRelationships, false);
+});
+
+test('age rating: build 3\'s blanks (dating, shared location, the GRAC number) no longer stop a run', async () => {
+  const editable = [{ id: 'v1', attributes: { versionString: `1.${web}`, appVersionState: 'PREPARE_FOR_SUBMISSION', copyright: L.copyright } }];
+  const { datingAndRelationships, sharedLocation, ...rest } = L.ageRating.answers;
+  const r = await runAgainst(editable, { ...rest, datingAndRelationships: null, sharedLocation: null, gracRatingClassificationNumber: null, koreaAgeRatingOverride: null });
+  assert.match(r.out, /would set: age rating: datingAndRelationships, sharedLocation$/m);
+  assert.doesNotMatch(r.out, /Apple asks what listing\.json doesn't answer/);
+  assert.doesNotMatch(r.out, /gracRatingClassificationNumber/, 'the GRAC number is never sent');
   assert.ok(!r.code, 'not red');
 });
 
