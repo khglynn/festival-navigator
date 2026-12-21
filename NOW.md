@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-18 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-21 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -76,12 +76,10 @@ workflows that run them: `native/README.md`).
   then Submit for Review, which publishes the app. While a version is with
   Apple, a run leaves the listing alone and the build goes to TestFlight.
   Signing works since 2026-12-20 (archive signed ad hoc, Apple's cloud
-  signs at export, `native/ci/testflight.sh`): build 1.129 (3) is on the
-  version, and its run sent the listing, the age rating, the screenshots
-  and the price. It ended red on three age questions it didn't answer
-  (dating, shared location, Korea's rating number); `native/store/listing.json`
-  now answers every content question in Apple's current spec. Next: build 4
-  ends green.
+  signs at export, `native/ci/testflight.sh`). Build 1.129 (4) is in
+  TestFlight, and every screen of it is cut off under the clock (Kevin,
+  2026-12-21); v130 fixes that, so the build Apple reviews is the next one,
+  1.130, looked at on a phone first.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there, and your own me link opens
   it as you (Kevin's yes, 2026-12-18). Proven only once a

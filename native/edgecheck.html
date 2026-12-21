@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Festival: the phone's edges</title>
+<!-- A test page (native/build-www.mjs with the self-check flag): puts a made-up
+     crew on this Simulator and opens the app, where edgecheck.js takes over. -->
+</head>
+<body>
+<script>
+  var t = 'edgecheck_madeupcrew_0123', f = 'acl-2026';
+  localStorage.setItem('fn_crews_v3', JSON.stringify([{ token: t, name: 'Edge crew' }]));
+  localStorage.setItem('fn_me_v3_' + t, 'Ada');
+  localStorage.setItem('fn_crew_fest_v3_' + t, f);
+  localStorage.setItem('fn_welcome_v1', '1');
+  localStorage.setItem('fn_coach_v1', '1');
+  sessionStorage.setItem('fn_edgecheck', '#g=' + t + '&f=' + f);
+  location.replace('/#new');
+</script>
+</body>
+</html>

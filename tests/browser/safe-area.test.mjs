@@ -7,7 +7,7 @@
 //
 // A new screen, sheet or menu is a line in SCENES. To see what the walk sees:
 //   FN_SHOTS=/some/folder node --test tests/browser/safe-area.test.mjs
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -139,7 +139,7 @@ const SCENES = [
   ['settings-scrolled', async ({ page }) => { await scrollTo(page, 'middle'); }],
   ['settings-end', async ({ page }) => { await scrollTo(page, 'end'); }],
   ...['how', 'add-fest', 'bulk', 'export', 'day-image', 'spotify'].map((key) => [`settings-${key}`, async ({ page }) => {
-    await page.evaluate(async (k) => { const s = await import('/js/v3/settings.js'); s.openSubviewByKey(`sub:${k}`, window.__fnCtx || {}, {}); }, key);
+    await page.evaluate(async (k) => { const s = await import('/js/v3/settings.js'); s.openSubviewByKey(`sub:${k}`, {}, {}); }, key);
   }]),
 ];
 
@@ -148,6 +148,8 @@ async function settle(page) {
   await motionDone(page);
 }
 
+// Three phones at a time: each walk is mostly waiting for its own page.
+describe('the phone\'s edges', { concurrency: 3 }, () => {
 for (const phone of IPHONES) {
   for (const held of ['up', 'side']) {
     test(`iPhone ${phone.name}, ${held === 'up' ? 'upright' : 'on its side'}: nothing is under its edges`, { skip: browser ? false : NO_BROWSER }, async () => {
@@ -167,3 +169,4 @@ for (const phone of IPHONES) {
     });
   }
 }
+});

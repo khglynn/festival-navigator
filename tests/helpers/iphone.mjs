@@ -33,70 +33,71 @@ export async function wearEdges(page, insets) {
 //   bottom             nothing pinned there, and nothing at the page's end
 //                      (a list passing under the home indicator on its way is
 //                      how every iPhone app scrolls)
-export function cutOff(page, insets) {
-  return page.evaluate((edge) => {
-    const W = window.innerWidth, H = window.innerHeight;
-    const doc = document.documentElement;
-    const atEnd = window.scrollY + H >= doc.scrollHeight - 1;
-    const out = [];
-    const alpha = (el) => {
-      const c = getComputedStyle(el);
-      if (c.backgroundImage !== 'none') return 1;
-      const m = /rgba?\(([^)]+)\)/.exec(c.backgroundColor);
-      const parts = m ? m[1].split(',') : [];
-      return parts.length === 4 ? Number(parts[3]) : parts.length ? 1 : 0;
-    };
-    // Is `el` what the eye gets at this point? Walk down from the top until
-    // it, or something opaque over it.
-    const seen = (el, x, y) => {
-      if (getComputedStyle(el).pointerEvents === 'none') el = el.closest('button, a, [role="option"], .card, .spot-pill') || el;
-      for (const at of document.elementsFromPoint(x, y)) {
-        if (at === el || el.contains(at)) return true;
-        if (alpha(at) > 0.5) return false;
-      }
-      return false;
-    };
-    // Resting at the end of whatever scrolls it: what can still be scrolled
-    // clear is not cut off.
-    const settled = (el) => {
-      let fixed = false;
-      for (let n = el; n && n !== document.body; n = n.parentElement) {
-        const c = getComputedStyle(n);
-        if (/auto|scroll/.test(c.overflowY) && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return false;
-        if (c.position === 'fixed') { fixed = true; break; }
-      }
-      return fixed || atEnd;
-    };
-    const say = (el, side, r, by) => out.push({
-      side, by: Math.round(by * 10) / 10,
-      what: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}`,
-      text: (el.textContent || '').trim().slice(0, 40), at: [r.left, r.top, r.right, r.bottom].map(Math.round),
-    });
-    const judge = (el, r) => {
-      if (r.width < 1 || r.height < 1) return;
-      const c = getComputedStyle(el);
-      if (c.visibility === 'hidden' || Number(c.opacity) === 0) return;
-      const l = Math.max(0, r.left), rt = Math.min(W, r.right), t = Math.max(0, r.top), b = Math.min(H, r.bottom);
-      if (rt <= l || b <= t) return;
-      const mx = (l + rt) / 2, my = (t + b) / 2;
-      if (edge.top && r.top < edge.top - 0.5 && r.bottom > 0 && seen(el, mx, (t + Math.min(b, edge.top)) / 2)) say(el, 'top', r, edge.top - r.top);
-      if (edge.left && r.left < edge.left - 0.5 && r.right > 0 && seen(el, (l + Math.min(rt, edge.left)) / 2, my)) say(el, 'left', r, edge.left - r.left);
-      if (edge.right && r.right > W - edge.right + 0.5 && r.left < W && seen(el, (Math.max(l, W - edge.right) + rt) / 2, my)) say(el, 'right', r, r.right - (W - edge.right));
-      if (r.bottom > H - edge.bottom + 0.5 && r.top < H && settled(el) && seen(el, mx, (Math.max(t, H - edge.bottom) + b) / 2)) say(el, 'bottom', r, r.bottom - (H - edge.bottom));
-    };
-    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = words.nextNode(); n; n = words.nextNode()) {
-      const el = n.parentElement;
-      if (!n.data.trim() || !el || el.closest('.sr-only, script, style, noscript')) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      for (const r of range.getClientRects()) judge(el, r);
+export const cutOff = (page, insets) => page.evaluate(cutOffHere, insets);
+// The same question from inside the page. It stands alone (nothing from this
+// file), because the iOS test build carries its text: native/build-www.mjs.
+export function cutOffHere(edge) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const doc = document.documentElement;
+  const atEnd = window.scrollY + H >= doc.scrollHeight - 1;
+  const out = [];
+  const alpha = (el) => {
+    const c = getComputedStyle(el);
+    if (c.backgroundImage !== 'none') return 1;
+    const m = /rgba?\(([^)]+)\)/.exec(c.backgroundColor);
+    const parts = m ? m[1].split(',') : [];
+    return parts.length === 4 ? Number(parts[3]) : parts.length ? 1 : 0;
+  };
+  // Is `el` what the eye gets at this point? Walk down from the top until
+  // it, or something opaque over it.
+  const seen = (el, x, y) => {
+    if (getComputedStyle(el).pointerEvents === 'none') el = el.closest('button, a, [role="option"], .card, .spot-pill') || el;
+    for (const at of document.elementsFromPoint(x, y)) {
+      if (at === el || el.contains(at)) return true;
+      if (alpha(at) > 0.5) return false;
     }
-    for (const el of document.querySelectorAll('input, textarea, img, svg, .avatar, .card, .btn-tonal, .btn-ghost, .hero, .fest-row')) {
-      if (!el.closest('.sr-only')) judge(el, el.getBoundingClientRect());
+    return false;
+  };
+  // Resting at the end of whatever scrolls it: what can still be scrolled
+  // clear is not cut off.
+  const settled = (el) => {
+    let fixed = false;
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const c = getComputedStyle(n);
+      if (/auto|scroll/.test(c.overflowY) && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return false;
+      if (c.position === 'fixed') { fixed = true; break; }
     }
-    // The page's own box: a sideways wiggle would put an edge anywhere.
-    if (doc.scrollWidth > W + 1) out.push({ side: 'width', by: doc.scrollWidth - W, what: 'html', text: '', at: [] });
-    return out;
-  }, insets);
+    return fixed || atEnd;
+  };
+  const say = (el, side, r, by) => out.push({
+    side, by: Math.round(by * 10) / 10,
+    what: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}`,
+    text: (el.textContent || '').trim().slice(0, 40), at: [r.left, r.top, r.right, r.bottom].map(Math.round),
+  });
+  const judge = (el, r) => {
+    if (r.width < 1 || r.height < 1) return;
+    const c = getComputedStyle(el);
+    if (c.visibility === 'hidden' || Number(c.opacity) === 0) return;
+    const l = Math.max(0, r.left), rt = Math.min(W, r.right), t = Math.max(0, r.top), b = Math.min(H, r.bottom);
+    if (rt <= l || b <= t) return;
+    const mx = (l + rt) / 2, my = (t + b) / 2;
+    if (edge.top && r.top < edge.top - 0.5 && r.bottom > 0 && seen(el, mx, (t + Math.min(b, edge.top)) / 2)) say(el, 'top', r, edge.top - r.top);
+    if (edge.left && r.left < edge.left - 0.5 && r.right > 0 && seen(el, (l + Math.min(rt, edge.left)) / 2, my)) say(el, 'left', r, edge.left - r.left);
+    if (edge.right && r.right > W - edge.right + 0.5 && r.left < W && seen(el, (Math.max(l, W - edge.right) + rt) / 2, my)) say(el, 'right', r, r.right - (W - edge.right));
+    if (r.bottom > H - edge.bottom + 0.5 && r.top < H && settled(el) && seen(el, mx, (Math.max(t, H - edge.bottom) + b) / 2)) say(el, 'bottom', r, r.bottom - (H - edge.bottom));
+  };
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    const el = n.parentElement;
+    if (!n.data.trim() || !el || el.closest('.sr-only, script, style, noscript')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) judge(el, r);
+  }
+  for (const el of document.querySelectorAll('input, textarea, img, svg, .avatar, .card, .btn-tonal, .btn-ghost, .hero, .fest-row')) {
+    if (!el.closest('.sr-only')) judge(el, el.getBoundingClientRect());
+  }
+  // The page's own box: a sideways wiggle would put an edge anywhere.
+  if (doc.scrollWidth > W + 1) out.push({ side: 'width', by: doc.scrollWidth - W, what: 'html', text: '', at: [] });
+  return out;
 }

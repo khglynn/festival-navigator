@@ -11,6 +11,7 @@
 # (native/selfcheck.html) says so on the app's console, one FN-CHECK line a
 # check and an FN-SELFCHECK total, which this script reads. It only reads
 # from the server; it never writes, and a test build sends no reports.
+# And that no screen is cut off by the phone's own edges (native/edgecheck.js).
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
 # Exit 0 only when every check passed, every picture was taken and the
@@ -107,6 +108,8 @@ echo "== the self-check, inside the app"
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
+echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
+shoot wall native-edgecheck.html FN-EDGES 120
 echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
 shoot gallery gallery.html "" 20
 
@@ -128,13 +131,22 @@ if [ "${LOADS:-0}" -gt 1 ]; then
   exit 1
 fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
-for picture in selfcheck first-open gallery; do
+for picture in selfcheck first-open wall gallery; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
 done
 if [ "$FAILED" != "0" ]; then
   echo "simulator.sh: $FAILED self-check(s) failed: $TOTAL"
   exit 1
 fi
+# What a person would see cut off, by name. A walk that saw no edge at all, or
+# stopped halfway, fails too: it would pass whatever the app did.
+grep -a "FN-EDGE " "$OUT/wall.console.log" | sed 's/^.*FN-EDGE /   CUT OFF  /' || true
+EDGES="$(grep -a -o 'FN-EDGES {.*}' "$OUT/wall.console.log" | tail -n 1 | sed 's/^FN-EDGES //')" || true
+echo "   the edges: ${EDGES:-the walk never finished}"
+node -e '
+  const e = JSON.parse(process.argv[1] || "null");
+  if (!e || e.broke || e.looked < 9 || !(e.edge && e.edge.top > 0) || e.found) process.exit(1);
+' "$EDGES" || { echo "simulator.sh: something is cut off by the phone, or the walk could not look (its console is $OUT/wall.console.log)"; exit 1; }
 echo "   the Simulator: every check passed; pictures in $OUT"
 
 # Last, because it rebuilds the bundle as the crew gets it (no self-check):

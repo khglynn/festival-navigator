@@ -2,6 +2,31 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-21 — v130: nothing under the clock
+
+- **Why.** Kevin opened the iPhone app and the first screen was cut off at
+  the top: "we should be catching that stuff."
+- **Cause.** `viewport-fit=cover` and a clear status bar put the page under
+  the clock, in the app and in the Home Screen web app, since v3. The bottom
+  was padded for it; the top only in the photo viewer; the sides nowhere. So
+  the wall's title, Settings and a long festival list sat under the clock,
+  and on its side the phone's island covered the avatar, the title and the
+  hour labels.
+- **Why nobody saw it.** A computer's browser reads 0 for every inset, and
+  the Simulator run pictured only the empty first screen, whose content is
+  centred clear of the clock.
+- **The fix.** The edges are tokens (`v3-tokens.css`), read by the gutter,
+  the pinned bars, the jump offsets, the sheets and Our plan; a solid strip
+  stands behind the clock. Script asks `foot.js` (`safeTop`, `jumpLine`)
+  each time, never a kept number: iOS hands a page its insets late. Fixed on
+  the way: the invite and all-notes sheets ended under the home indicator,
+  and Our plan's corner card had no room for its row on a phone on its side.
+- **The checks.** `tests/browser/safe-area.test.mjs` walks every screen, sheet
+  and menu on five iPhones, both ways up, with real insets (Chromium's
+  `Emulation.setSafeAreaInsetsOverride`); `native/edgecheck.js` asks the same
+  question inside the app in the Simulator. Both were seen to fail with the
+  fault in.
+
 ## 2026-12-21 — Cleanups: AGENTS.md under its cap, the WebKit cycle failure
 
 - **AGENTS.md** had grown to 26 KB against its own "~24 KB" line (Codex

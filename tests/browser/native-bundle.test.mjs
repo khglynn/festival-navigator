@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { serveStatic } from '../helpers/static-server.mjs';
 import { launchBrowser, launchWebkit, waitForAsync, NO_BROWSER } from '../helpers/browser.mjs';
+import { IPHONES, viewportOf, wearEdges } from '../helpers/iphone.mjs';
 import { buildWww } from '../../native/build-www.mjs';
 
 const HOME = 'https://fest.kevinhg.com';
@@ -131,6 +132,40 @@ for (const [name, browser] of engines) {
     } finally { await ctx.close(); }
   });
 }
+
+// The Simulator's edge check (native/edgecheck.js), run here first with a 17's
+// edges, and again with the clock's strip taken back out of the page: a check
+// that cannot fail would be the one we had.
+test('Chromium: the edge check walks the app and finds nothing, and finds the old fault put back', { skip: engines[0][1] ? false : NO_BROWSER }, async () => {
+  const out = mkdtempSync(join(tmpdir(), 'fn-native-check-'));
+  buildWww({ out, selfcheck: true });
+  const site = await serveStatic(out);
+  const phone = IPHONES.find((p) => p.name.startsWith('17'));
+  const tokens = readFileSync(join(out, 'assets/v3-tokens.css'), 'utf8');
+  const walk = async (css) => {
+    const ctx = await engines[0][1].newContext({ viewport: viewportOf(phone, 'up'), hasTouch: true, serviceWorkers: 'block' });
+    try {
+      await ctx.route(`${HOME}/**`, (route) => route.abort('internetdisconnected'));
+      await ctx.route('**/assets/v3-tokens.css', (route) => route.fulfill({ contentType: 'text/css', body: tokens + css }));
+      const page = await ctx.newPage();
+      await wearEdges(page, phone.up);
+      const said = [];
+      const done = new Promise((r) => page.on('console', (m) => {
+        const line = m.text();
+        if (line.startsWith('FN-EDGE ')) said.push(line);
+        if (line.startsWith('FN-EDGES ')) r(JSON.parse(line.slice(9)));
+      }));
+      await page.goto(`${site.origin}/native-edgecheck.html`);
+      return { ...await done, said };
+    } finally { await ctx.close(); }
+  };
+  try {
+    const [now, before] = await Promise.all([walk(''), walk(':root { --safe-t: 0px; }')]);
+    assert.deepEqual([now.broke, now.looked, now.edge && now.edge.top, now.said], [null, 9, 62, []]);
+    assert.ok(before.said.some((l) => l.includes('fest-name')), `the wall's title under the clock is caught: ${before.said.slice(0, 5).join('; ')}`);
+    assert.ok(before.said.some((l) => l.includes('SETTINGS')), 'and Settings');
+  } finally { await site.close(); rmSync(out, { recursive: true, force: true }); }
+});
 
 // Crew links (native/README.md, "Crew links"): Capacitor's App plugin hands
 // the page a tapped link as `appUrlOpen`. Here a stand-in plugin is on
