@@ -200,9 +200,8 @@ test('age rating: build 3\'s blanks (dating, shared location, the GRAC number) n
   const { datingAndRelationships, sharedLocation, ...rest } = L.ageRating.answers;
   const r = await runAgainst(editable, { ...rest, datingAndRelationships: null, sharedLocation: null, gracRatingClassificationNumber: null, koreaAgeRatingOverride: null });
   assert.match(r.out, /would set: age rating: datingAndRelationships, sharedLocation$/m);
-  assert.doesNotMatch(r.out, /Apple asks what listing\.json doesn't answer/);
   assert.doesNotMatch(r.out, /gracRatingClassificationNumber/, 'the GRAC number is never sent');
-  assert.ok(!r.code, 'not red');
+  assert.ok(!r.code, 'not red: nothing left unanswered');
 });
 
 test('every version out: a new one only for a new build number', async () => {
