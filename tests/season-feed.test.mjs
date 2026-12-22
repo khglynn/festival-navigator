@@ -272,6 +272,19 @@ test('a listing keeps the name its file gave it, so a week\'s new spelling never
   assert.equal(feed.nameBefore(now, [{ ...was, date: '2027-02-28' }]), null, 'another night is another listing');
   assert.equal(feed.nameBefore(now, [{ ...was, name: 'Mirage' }]), null, 'a listing that now bills someone else takes the new name');
   assert.equal(feed.nameBefore(now, [{ ...was, name: 'Rumours', unlisted: '2026-12-10' }, was]), was.name, 'the name still on the wall comes first');
+  // A show only Do512 listed, met again through another source: the ticket says it is the same one.
+  const [mk] = mergeShows([show({ ...MK, source: 'jambase', id: 'j', headliner: 'MK', ...tix(SEE(712468)) })]);
+  assert.equal(feed.nameBefore(mk, [{ name: 'Marc Kinchen', date: MK.date, sources: { do512: 'd' }, ...tix(EVENTIM(712468)) }]), 'Marc Kinchen');
+});
+
+test('a show that keeps its name keeps the act another source bills first', () => {
+  const bill = { date: '2027-03-19', time: '7 PM', title: 'The Metal Saint Tour' };
+  const [now] = mergeShows([show({ ...bill, source: 'ticketmaster', id: 't', headliner: 'Metal Church', with: ['Armored Saint', 'Opener'] }), show({ ...bill, source: 'jambase', id: 'j', headliner: 'Armored Saint', with: ['Metal Church'] })]);
+  const name = feed.nameBefore(now, [{ name: 'Armored Saint', date: bill.date, sources: { jambase: 'j' } }]);
+  assert.equal(name, 'Armored Saint');
+  assert.deepEqual(feed.billBeside(now, name), ['Metal Church', 'Opener']);
+  assert.deepEqual(feed.billBeside({ headliner: 'ALASKA', with: [] }, 'Alaska Thunderfuck'), [], 'a shorter spelling of the name is not another act');
+  assert.deepEqual(feed.billBeside({ headliner: 'Hell’s Kitchen', tmName: 'A Cast Member', with: [], theatre: true }, 'The Musical'), [], 'theatre is billed by its show alone');
 });
 
 // The freeze moves only when a season is born, so a routine week's PR is data

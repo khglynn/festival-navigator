@@ -55,7 +55,8 @@ const args = new Set(argv);
 const DRY = args.has('--dry');
 
 // Do512 answers a named, honest user agent with 403, so this one reads as a
-// browser (Kevin's call, 2026-12-05, when its robots.txt blocked no reader).
+// browser (Kevin chose to keep it on 2026-12-05, when its robots.txt blocked no
+// reader; the record is line 2026-12-02-do512-reader in Gabby's ledger).
 // By 2026-12-22 its /venues/<slug>.json pages answer 404 and its robots.txt
 // disallows ClaudeBot and GPTBot, as its Dallas sister Do214's does (which is
 // why Dallas never read that one). An Austin run stops there as a failed read;
@@ -510,6 +511,9 @@ function sameShowOffByANight(a, b, listedOn) {
 // Which source wins each field (the study): Do512's page and links (they pay
 // Do512); Ticketmaster's artist name and on-sale times; JamBase fills gaps.
 const RANK = ['do512', 'ticketmaster', 'jambase'];
+// Two names on one show's bill that are one act, looser than nearName since
+// the show is already known to be one ("ALASKA" / "Alaska Thunderfuck").
+const oneAct = (m, n) => { const x = keyOf(m), y = keyOf(n); return nearName(x, y) || says(x, y) || says(y, x); };
 function foldIn(hit, s) {
   // A show's name from Ticketmaster comes from its first Ticketmaster
   // listing, never a second one folded in after it (review of #130: a
@@ -521,8 +525,7 @@ function foldIn(hit, s) {
   if (s.presales?.length) hit.presales = s.presales;
   if (!hit.with.length && s.with.length) hit.with = s.with;
   // Another act billed over the same show stays on its bill.
-  const known = (n) => { const x = keyOf(n), y = keyOf(s.headliner); return nearName(x, y) || says(x, y) || says(y, x); };
-  if (!s.theatre && !hit.theatre && ![hit.headliner, ...hit.with].some(known)) hit.with = [...hit.with, s.headliner];
+  if (!s.theatre && !hit.theatre && ![hit.headliner, ...hit.with].some((n) => oneAct(n, s.headliner))) hit.with = [...hit.with, s.headliner];
   hit.cancelled = hit.cancelled || s.cancelled;
   hit.theatre = hit.theatre || s.theatre;
   hit.ticketEvents = [...new Set([...hit.ticketEvents, ...ticketEvents(s)])];
@@ -563,15 +566,26 @@ export function mergeShows(all) {
   }
   return shows;
 }
-// The name a file already gave this very listing (one source's id, one night),
+// The name a file already gave this very listing (one source's id or one
+// ticket event, one night: a source can go away, the seller's number stays),
 // while the listing still bills it. Which source names a show can change from
 // week to week, and a changed name leaves its picks behind on an unlisted show
 // ("Rumours ATL: A Fleetwood Mac Tribute" became "Rumours ATL", 2026-12-17).
 // A listing that now bills someone else takes its new name.
 export function nameBefore(s, prevShows) {
-  return prevShows.filter((a) => a.date === s.date && Object.entries(s.sources).some(([src, id]) => id && a.sources?.[src] === id))
+  return prevShows.filter((a) => a.date === s.date && (Object.entries(s.sources).some(([src, id]) => id && a.sources?.[src] === id) || shareTicket(a, s)))
     .sort((a, b) => Boolean(a.unlisted) - Boolean(b.unlisted))
     .find(({ name }) => s.headliners.some((n) => nearName(keyOf(n), keyOf(name))) || s.titles.some((t) => says(keyOf(t), keyOf(name))))?.name || null;
+}
+// Everyone else on the bill, once the show has its name: the headliner too,
+// when the name kept is another act's (a co-bill two sources order
+// differently), or that act would be nowhere on the card or in the alerts.
+export function billBeside(s, name) {
+  const key = keyOf(name);
+  const leads = s.theatre ? [] : [s.headliner, s.tmName].filter((n) => n && !oneAct(n, name));
+  const bill = new Map();
+  for (const n of [...leads, ...s.with]) if (keyOf(n) !== key && !bill.has(keyOf(n))) bill.set(keyOf(n), n);
+  return [...bill.values()].slice(0, 8);
 }
 
 // One show lives in one place. A show another festival in the city already
@@ -787,7 +801,8 @@ async function main() {
     const e = { name, day: monthOf(s.date), date: s.date, venue: s.venue };
     if (s.time) e.time = s.time;
     if (s.doors) e.doors = s.doors;
-    if (s.with.length) e.with = [...new Set(s.with.filter((w) => keyOf(w) !== keyOf(name)))].slice(0, 8);
+    const bill = billBeside(s, name);
+    if (bill.length) e.with = bill;
     if (s.title && keyOf(s.title) !== keyOf(name)) e.billedAs = s.title.slice(0, 160);
     if (s.page) e.page = s.page;
     if (s.tickets && !s.cancelled) e.tickets = s.tickets;
