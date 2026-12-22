@@ -6,7 +6,7 @@ clock every test runs on.*
 
 - **A CDP touch flick leaves a fling**, so a quick tap after it only stops
   the coast (Chromium on Linux drops that click): end the drag with the
-  finger still, as `tests/browser/guest-tap-route.test.mjs` does. To chase
+  finger still, as the NOW swipe in `tests/browser/now-jump.test.mjs` does. To chase
   a CI-only flake, log every input in a copy of the test, throttle the CPU
   (CDP `Emulation.setCPUThrottlingRate`) and bisect across builds on a
   quiet machine; another agent's browser run alongside gave false results.
