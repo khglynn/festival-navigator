@@ -82,7 +82,7 @@ import { planOf, planAt, peekOf, isoAfter } from './plan.js';
 import { shortDate } from './events.js';
 import { thinnedWords } from './wall.js'; // the List's words for a highlight with nothing here (v103's)
 import { paintPlanShelf, planIsOpen, planShowsNow, planHere, planNight, openPlan, afterArrival, closePlan, dropPlan, hidePlanShelf, planDragging, refitPlanShelf, glyph, canShare, holdForShare, dropShares, SHARE_MARK, COPY_MARK } from './plan-shelf.js';
-import { footTop, jumpLine, measureFoot, measureOffer, safeTop } from './foot.js';
+import { footTop, jumpLine, measureFoot, measureOffer, safeBottom, safeTop } from './foot.js';
 // The warm open (2026-09-23): paint from what this phone holds, freshen after.
 import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
 import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
@@ -3426,7 +3426,7 @@ function alignHighlightMenu(wrap, pop) {
   } else {
     const gap = 6 + (f.bottom - w.bottom);
     pop.style.top = `calc(100% + ${gap}px)`;
-    pop.style.maxHeight = `${Math.max(160, Math.floor(window.innerHeight - (w.bottom + gap) - 12))}px`;
+    pop.style.maxHeight = `${Math.max(160, Math.floor(window.innerHeight - (w.bottom + gap) - Math.max(12, safeBottom())))}px`;
   }
 }
 

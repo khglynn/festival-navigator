@@ -61,13 +61,13 @@ export function cutOffHere(edge) {
   // Resting at the end of whatever scrolls it: what can still be scrolled
   // clear is not cut off.
   const settled = (el) => {
-    let fixed = false;
+    let pinned = false;
     for (let n = el; n && n !== document.body; n = n.parentElement) {
       const c = getComputedStyle(n);
       if (/auto|scroll/.test(c.overflowY) && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return false;
-      if (c.position === 'fixed') { fixed = true; break; }
+      if (c.position === 'fixed' || (c.position === 'sticky' && Math.abs(n.getBoundingClientRect().top - parseFloat(c.top)) < 1)) { pinned = true; break; }
     }
-    return fixed || atEnd;
+    return pinned || atEnd;
   };
   const say = (el, side, r, by) => out.push({
     side, by: Math.round(by * 10) / 10,
@@ -96,6 +96,12 @@ export function cutOffHere(edge) {
   }
   for (const el of document.querySelectorAll('input, textarea, img, svg, .avatar, .card, .btn-tonal, .btn-ghost, .hero, .fest-row')) {
     if (!el.closest('.sr-only')) judge(el, el.getBoundingClientRect());
+  }
+  // Any other button with an outline. (One that is only words has been judged
+  // by them, its 44px reach may run past an edge; and a bar may run to it.)
+  for (const el of document.querySelectorAll('button:not(.btn-tonal, .btn-ghost, .fest-row)')) {
+    const c = getComputedStyle(el);
+    if (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0 && !/, 0\)$/.test(c.borderTopColor)) judge(el, el.getBoundingClientRect());
   }
   // The page's own box: a sideways wiggle would put an edge anywhere.
   if (doc.scrollWidth > W + 1) out.push({ side: 'width', by: doc.scrollWidth - W, what: 'html', text: '', at: [] });

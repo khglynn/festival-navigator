@@ -2292,6 +2292,8 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
   .import-sheet .imp-foot { margin: 0 -20px; padding: 14px 20px 18px; }
 }
 .import-sheet .imp-foot[hidden] { display: none; }
+/* Before there is anything to add there is no foot, and the sheet ends for itself. */
+.sheet.import-sheet:has(> .imp-foot[hidden]) { padding-bottom: var(--sheet-b); }
 .import-sheet .imp-go { width: 100%; min-height: 46px; padding: 12px; font-size: 14px; font-family: inherit; }
 .import-sheet .imp-go:disabled { opacity: .45; cursor: default; }
 .import-sheet .imp-status { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; line-height: 1.45; }

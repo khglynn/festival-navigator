@@ -104,6 +104,10 @@ shoot() {
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 }
 
+# A phone that never had the app: the edge check below leaves its made-up crew
+# in it, and "a new person" is one of the pictures.
+xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+
 echo "== the self-check, inside the app"
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"

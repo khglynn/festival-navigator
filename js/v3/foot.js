@@ -40,6 +40,7 @@
 // right bound (card-facts.js place).
 const token = (name) => parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
 export const safeTop = () => token('--safe-t');
+export const safeBottom = () => token('--safe-b');
 export const jumpLine = () => safeTop() + (token('--jump-offset') || 8);
 
 const ids = ['dock', 'plan'];

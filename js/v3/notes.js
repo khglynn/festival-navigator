@@ -984,6 +984,8 @@ export function rideKeys(sheet) {
     const keys = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     const up = keys > 40;
     const dialog = !phoneShelf();
+    // The keys cover the home indicator: the room kept for it would be a blank band above them.
+    if (up) sheet.style.setProperty('--safe-b', '0px'); else sheet.style.removeProperty('--safe-b');
     sheet.style.bottom = up && !dialog ? `${keys}px` : '';
     sheet.style.top = up && dialog ? `${Math.round(vv.offsetTop + (safeTop() + vv.height) / 2)}px` : '';
     // Never taller than what shows (Sol 6's re-review: a 200px floor overran
@@ -999,7 +1001,6 @@ export function rideKeys(sheet) {
         .reduce((n, k) => n + (Number.parseFloat(cs[k]) || 0), 0);
     }
     // What shows starts under the clock (foot.js), wherever iOS has panned to.
-    const clock = safeTop();
     const shows = Math.round(vv.height - safeTop());
     const box = Math.min(shows, Math.max(120, shows - (dialog ? 24 : 12)));
     sheet.style.maxHeight = up ? `${Math.max(0, Math.floor(box - edge))}px` : '';

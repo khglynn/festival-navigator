@@ -1,6 +1,6 @@
 // No screen is cut off by the phone (2026-12-21). Kevin opened the app on his
 // iPhone and the first screen's top was under the clock: "we should be
-// catching that stuff". This walks every screen, sheet and menu on four
+// catching that stuff". This walks every screen, sheet and menu on five
 // iPhones, upright and on their side, with each phone's real edges
 // (tests/helpers/iphone.mjs), and fails on any word, picture or control drawn
 // under the clock, the island or the home indicator.
@@ -125,7 +125,16 @@ const SCENES = [
   ['artist-sheet', async ({ wall, page }) => { await wall(); await page.waitForSelector('#plan:not([hidden])'); await page.locator('#wall-root .card:visible').first().tap(); await page.waitForSelector('#artist-sheet'); }],
   ['notes', async ({ page }) => { await closeSheet(page); await scrollTo(page, 'top'); await page.locator('#notes-chip').tap(); await page.waitForSelector('.sheet'); }],
   ['invite', async ({ page }) => { await closeSheet(page); await bar(page, 'you').tap(); await page.locator('.hl-pop:visible [data-act="invite"]').tap(); await page.waitForSelector('.invite-sheet'); }],
-  ['toast', async ({ page }) => { await closeSheet(page); await page.evaluate(async () => { const { showToast } = await import('/js/v3/wall.js'); showToast(document.getElementById('toast-root'), 'Copied', 60000); }); }],
+  ['pick-as', async ({ page }) => { await closeSheet(page); await bar(page, 'you').tap(); await page.locator('.hl-pop:visible [data-act="pick-as"]').tap(); await page.waitForSelector('.join-shelf'); }],
+  ['welcome', async ({ wall, page }) => {
+    await wall();
+    await page.evaluate(async () => {
+      const { showWelcome, welcomeCopy } = await import('/js/v3/welcome.js');
+      showWelcome(document.getElementById('screen-app'), { copy: welcomeCopy({ crewName: 'Crew', festName: 'ACL', people: ['Ada', 'Bo'] }), onGotIt() {}, onHow() {}, onJoin() {} });
+    });
+    await page.waitForSelector('#welcome-card');
+  }],
+  ['toast', async ({ wall, page }) => { await wall(); await page.evaluate(async () => { const { showToast } = await import('/js/v3/wall.js'); showToast(document.getElementById('toast-root'), 'Copied', 60000); }); }],
   ['photo', async ({ page }) => {
     await page.evaluate(async () => {
       document.getElementById('toast-root').textContent = '';
@@ -136,7 +145,8 @@ const SCENES = [
     await page.waitForSelector('#file-view');
   }],
   ['settings', async ({ wall, page }) => { await wall(); await scrollTo(page, 'top'); await page.locator('#gear-btn').tap(); await page.waitForSelector('#settings-main'); }],
-  ['settings-scrolled', async ({ page }) => { await scrollTo(page, 'middle'); }],
+  ['import', async ({ page }) => { await page.getByText(/^Import from the/).tap(); await page.waitForSelector('.import-sheet'); }],
+  ['settings-scrolled', async ({ page }) => { await closeSheet(page); await scrollTo(page, 'middle'); }],
   ['settings-end', async ({ page }) => { await scrollTo(page, 'end'); }],
   ...['how', 'add-fest', 'bulk', 'export', 'day-image', 'spotify'].map((key) => [`settings-${key}`, async ({ page }) => {
     await page.evaluate(async (k) => { const s = await import('/js/v3/settings.js'); s.openSubviewByKey(`sub:${k}`, {}, {}); }, key);
