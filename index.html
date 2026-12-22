@@ -42,7 +42,7 @@
     <!-- This page's own build, the same number as the worker's CACHE_VERSION
          — written by node scripts/sw-stamp.mjs, never by hand. A crash report
          from a page no worker controls names its build from here. -->
-    <meta name="fn-build" content="v130">
+    <meta name="fn-build" content="v131">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -623,6 +623,16 @@
           setInterval(ask, 10 * 60 * 1000);
         }).catch(function () {});
       })();
+    </script>
+    <!-- Kevin's feedback orb, in his own browser alone (his Gabby site leaves this cookie there): a tap on anything
+         sends Gabby a note about it. Nobody else loads a thing. The orb is khglynn/gabby's, pages/worker/src/mark-up.js. -->
+    <script>
+      if (/(?:^|; )gs-me=1(?:;|$)/.test(document.cookie)) {
+        const orb = document.createElement('script');
+        orb.src = 'https://gabby.kevinhg.com/api/mark.js';
+        orb.dataset.app = 'festival';
+        document.head.append(orb);
+      }
     </script>
 </body>
 </html>

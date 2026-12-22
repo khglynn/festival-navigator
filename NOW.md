@@ -78,8 +78,8 @@ workflows that run them: `native/README.md`).
   Signing works since 2026-12-20 (archive signed ad hoc, Apple's cloud
   signs at export, `native/ci/testflight.sh`). Build 1.129 (4) is in
   TestFlight, and its screens run under the clock (Kevin hit it on the
-  first page he opened, 2026-12-21); v130 fixes that, so the build Apple reviews is the next one,
-  1.130, looked at on a phone first.
+  first page he opened, 2026-12-21); v130 fixes that, so the build Apple reviews is
+  1.130 (5), looked at on a phone first.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there, and your own me link opens
   it as you (Kevin's yes, 2026-12-18). Proven only once a
