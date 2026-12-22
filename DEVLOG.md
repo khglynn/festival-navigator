@@ -2,6 +2,30 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-22 — The season feed stops listing one show twice
+
+- **Why.** The Dec 17 run listed Noah Kahan's stadium night twice (two
+  spellings of the stadium), MK twice (once as Marc Kinchen) and Dancing with
+  the Stars twice. Two names are two pick keys, so friends' picks split. #130
+  took that week's data out; the rule that made the doubles was still there.
+- **The fix** (`scripts/season-feed.mjs`, every city). Two listings whose
+  links carry one seller's event number are one show. Initials, spacing and
+  filler words are spellings of one name, and a room's second spelling counts
+  beside the same act. A listing keeps the name its season file already gave
+  it, so a week's new spelling never strands picks on an unlisted show. DFW's
+  room list gained the twelve rooms its first run spelled two ways.
+- **Two shows stay two.** Closest starts pair first, so a matinee no longer
+  folds into an evening only Do512 listed (it did, silently). A short name
+  inside a longer word ("Ash" in "Nashville") no longer merges two acts.
+- **Proof.** The Dec 17 listings of both cities (2,505) served back to the
+  real script: 14 pairs became one show, none was lost, and every pair still
+  sharing a room within two hours was read by hand. One double is left, in
+  Dallas: "Harry Waters" and "Roger Waters Presents LEGACY" share a room and
+  a minute, and nothing in the listings says they are one.
+- **Do512.** Its `/venues/<slug>.json` pages answer 404 and its robots.txt now
+  disallows ClaudeBot and GPTBot, as Do214's does. What replaces it is Kevin's
+  call; until then an Austin run stops as a failed read and writes nothing.
+
 ## 2026-12-21 — v130: nothing under the clock
 
 - **Why.** Kevin opened the iPhone app and the first screen was cut off at

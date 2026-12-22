@@ -63,7 +63,8 @@ const AUSTIN = {
     [/^brushy street|^the parish/, 'Brushy Street'], [/^kingdom/, 'Kingdom'], [/^vulcan gas/, 'Vulcan Gas Co.'],
     [/^radio[\s/-]*east/, 'Radio/East'], [/^circuit of the americas/, 'Germania Amphitheater'],
     [/^bass concert hall/, 'Bass Concert Hall'], [/^long center|^(michael (&|and) susan )?dell hall/, 'Long Center'],
-    [/^(paramount|stateside)( theatre| theater| and stateside)?/, 'Paramount Theatre'],
+    // The Stateside, next door, was the State Theater: JamBase still says so.
+    [/^(paramount|stateside|state theat)/, 'Paramount Theatre'], [/^darrell k\.? royal/, 'Darrell K Royal Stadium'],
   ],
   // Checked by hand for the seed, 2026-09-25.
   maps: {
@@ -94,12 +95,13 @@ const AUSTIN = {
 // Dallas–Fort Worth (Kevin, 2026-11-29: "I'd also do events and festivals
 // that are in Dallas"). Centered between the two downtowns, 32 miles out:
 // Deep Ellum, Fair Park, Irving's Toyota Music Factory, Grand Prairie,
-// Arlington's stadiums and Fort Worth's Stockyards and Dickies Arena are well
+// Arlington's stadiums and Fort Worth's Stockyards and Ariat Arena are well
 // inside; Frisco (30 miles) and Denton (31) just inside. The rooms are the ones the
-// 2026-11-29 horizon count read (22 main rooms, music and theatre); their
-// spellings are the names the rooms go by and the ones they went by before
-// (Gexa and Starplex for Dos Equis Pavilion, Verizon Theatre for Texas Trust),
-// to be widened from the first keyed run's venue list.
+// 2026-11-29 horizon count read (22 main rooms, music and theatre) and the ones
+// the first keyed run spelled two ways (2026-12-17); their spellings are the
+// names the rooms go by and the ones they went by before (Gexa and Starplex for
+// Dos Equis Pavilion, Verizon Theatre for Texas Trust, Dickies for Ariat Arena,
+// renamed 2026-10-26).
 const DFW = {
   id: 'dfw',
   name: 'DFW',
@@ -113,7 +115,7 @@ const DFW = {
     [/^(dos equis|gexa energy|starplex) pavilion/, 'Dos Equis Pavilion'],
     [/^(the )?pavilion at toyota music factory|^toyota music factory/, 'Toyota Music Factory'],
     [/^(the )?bomb factory/, 'Bomb Factory'],
-    [/^(the )?studio at (the )?factory/, 'Studio at the Factory'],
+    [/^(the )?studio at (the )?(bomb )?factory/, 'Studio at the Factory'],
     [/^house of blues/, 'House of Blues Dallas'],
     [/^granada theat/, 'Granada Theater'],
     // Two rooms in one complex: the Ballroom and the Music Hall stay apart.
@@ -125,11 +127,23 @@ const DFW = {
     [/^(margot and bill )?winspear opera house/, 'Winspear Opera House'],
     [/^(the )?echo lounge/, 'Echo Lounge'],
     [/^trees( dallas)?$/, 'Trees'],
-    [/^dickies arena/, 'Dickies Arena'],
+    [/^(ariat|dickies) arena/, 'Ariat Arena'],
     [/^billy bob/, "Billy Bob's Texas"],
     [/^(nancy lee and perry r\. )?bass (performance )?hall/, 'Bass Performance Hall'],
     [/^it'?ll do( club)?/, "It'll Do"],
     [/^stereo live( dallas)?/, 'Stereo Live'],
+    [/^(morton )?(h\.? )?meyerson/, 'Meyerson Symphony Center'],
+    [/^kessler/, 'Kessler Theater'],
+    [/^am\/fm/, 'AM/FM'],
+    [/^club dada/, 'Club Dada'],
+    [/^deep ellum art co/, 'Deep Ellum Art Co.'],
+    [/^tulips/, 'Tulips'],
+    [/^tannahill/, "Tannahill's"],
+    [/^post( at river east)?$/, 'Post at River East'],
+    // The hall, not the Lexus Box Garden beside it.
+    [/^legacy hall/, 'Legacy Hall'],
+    // The sources don't say which of its two stages, so it is one location.
+    [/^longhorn (ballroom|backyard)/, 'Longhorn Ballroom'],
   ],
   // No hand-checked links yet: every room gets a map search from the street
   // and town its source printed, which beats an address typed from memory.

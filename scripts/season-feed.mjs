@@ -54,12 +54,12 @@ const argv = process.argv.slice(2);
 const args = new Set(argv);
 const DRY = args.has('--dry');
 
-// Do512's robots.txt (checked 2026-11-30) blocks no reader and allows the
-// /venues/<slug>.json pages this reads, but the server answers a named,
-// honest user agent with 403, so this one reads as a browser. Its sister site
-// Do214 disallows ClaudeBot and GPTBot by name, which is why Dallas does not
-// read it; whether Austin keeps reading Do512 this way is Kevin's call
-// (review of #108; claude-plans/2026-11-29-season-2027/PLAN.md, Sources).
+// Do512 answers a named, honest user agent with 403, so this one reads as a
+// browser (Kevin's call, 2026-12-05, when its robots.txt blocked no reader).
+// By 2026-12-22 its /venues/<slug>.json pages answer 404 and its robots.txt
+// disallows ClaudeBot and GPTBot, as its Dallas sister Do214's does (which is
+// why Dallas never read that one). An Austin run stops there as a failed read;
+// what replaces Do512 is Kevin's call again.
 // The keyed APIs are read with the same header; they key on the apikey.
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
 const JAMBASE_MAX_CALLS = 40; // a city's run; the free tier is 1,000 a month
@@ -392,19 +392,33 @@ async function readTicketmaster(city, key, today, problems) {
 }
 
 // ---- merge -----------------------------------------------------------------------
-// One show = one location, one night, one headliner (by name, or by a shared
-// name on the bill). A second start time an hour or more apart is a second show.
+// One show = one location, one night, one headliner (by name, by a shared name
+// on the bill, or by one ticket event). A second start time an hour or more
+// apart is a second show. The mistake to fear is the other one: two real shows
+// made one hides a show, so every rule here needs two things to agree.
 const minutes = (t) => { const m = String(t || '').match(/^(\d{1,2})(?::(\d{2}))? (AM|PM)$/); if (!m) return null; return ((Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2] || 0); };
+// How far apart two starts are; null when either has no clock.
+const startGap = (a, b) => { const x = minutes(a.time), y = minutes(b.time); return x == null || y == null ? null : Math.abs(x - y); };
+// Words one source adds to a show's name and another leaves off ("Dancing with
+// Stars: Live!" / "Dancing with the Stars", "Reggae Rise Up Festival" /
+// "Reggae Rise Up Texas (Dallas)").
+const FILLER = /^(the|a|an|and|live|tour|touring|festival|fest|texas|tx|austin|dallas|fort|worth|20\d\d)$/;
+const core = (key) => key.split(' ').filter((w) => !FILLER.test(w));
 // Two sources' spellings of one headliner: equal, one the other plus words
-// ("Gable Price" / "Gable Price And Friends"), or a typo apart ("Joy
-// Oladukun" / "Joy Oladokun"). Only ever asked about one room on one night.
+// ("Gable Price" / "Gable Price And Friends"), its initials ("MK" / "Marc
+// Kinchen"), spaced differently ("Crush40" / "Crush 40"), the same but for
+// filler, or a typo apart ("Joy Oladukun" / "Joy Oladokun"). Only ever asked
+// about one room on one night.
 export function nearName(x, y) {
   if (!x || !y) return false;
-  if (x === y) return true;
+  if (x === y || x.replace(/ /g, '') === y.replace(/ /g, '')) return true;
   // One name plus words, only when the shorter is a full name in itself:
   // "Gable Price" / "Gable Price And Friends" yes, "Band" / "Band of Horses" no.
   const [short, long] = x.length <= y.length ? [x, y] : [y, x];
   if (long.startsWith(`${short} `)) return short.includes(' ') || short.length >= 8;
+  if (short.length >= 2 && long.includes(' ') && short === long.split(' ').map((w) => w[0]).join('')) return true;
+  const cx = core(x);
+  if (cx.length >= 2 && cx.join(' ') === core(y).join(' ')) return true;
   if (Math.min(x.length, y.length) < 8 || Math.abs(x.length - y.length) > 2) return false;
   let row = Array.from({ length: y.length + 1 }, (_, j) => j);
   for (let i = 1; i <= x.length; i++) {
@@ -414,50 +428,150 @@ export function nearName(x, y) {
   }
   return row[y.length] <= 2;
 }
+// The seller's own number for the night a ticket link sells: two sources whose
+// links carry one number are selling one show, whatever each calls it. Only
+// links that name a single event count, never a seller's or a room's page. See
+// Tickets and Eventim number one catalog; JamBase wraps its number in base64.
+const TICKET_EVENTS = [['tm', /ticketmaster\.com\/(?:[^?#]*\/)?event\/([\w-]+)/i], ['axs', /axs\.com\/events\/(\d+)/], ['etix', /etix\.com\/ticket\/p\/(\d+)/],
+  ['see', /(?:eventim|seetickets)\.us\/event\/[^/?#]+\/(\d+)/], ['ticketweb', /ticketweb\.com\/event\/[^/?#]+\/(\d+)/],
+  ['eventbrite', /eventbrite\.com\/e\/(?:[^/?#]*-)?(\d{6,})/], ['prekindle', /prekindle\.com\/((?:promo\/id|event)\/-?\d+)/],
+  ['dice', /link\.dice\.fm\/(\w+)/], ['tixr', /tixr\.com\/groups\/[^/?#]+\/events\/(?:[^/?#]*-)?(\d+)/]];
+export function ticketEventOf(url) {
+  const to = destinationOf(String(url || ''));
+  const wrapped = to.match(/seeticketsusa\.us\/[^?#]*promote\/([\w+=-]+)/);
+  if (wrapped) {
+    const id = Buffer.from(wrapped[1], 'base64').toString('latin1').match(/STUS-(\d+)/);
+    return id ? `see:${id[1]}` : null;
+  }
+  for (const [seller, re] of TICKET_EVENTS) { const m = to.match(re); if (m) return `${seller}:${m[1]}`; }
+  return null;
+}
+const ticketEvents = (s) => s.ticketEvents || [ticketEventOf(s.tickets?.url)].filter(Boolean);
+const shareTicket = (a, b) => ticketEvents(a).some((e) => ticketEvents(b).includes(e));
+// A name in a text as whole words, never a key so short it names nothing.
+const says = (text, key) => key.length >= 3 && ` ${text} `.includes(` ${key} `);
+// What a listing says besides its headliner: its title, and the act its ticket
+// link is filed under (JamBase billed "Smokey Brights" with the link
+// ".../babes-in-canyon-tickets", the act Do512 named).
+function wording(s) {
+  let slug = '';
+  try { slug = new URL(destinationOf(s.tickets.url)).pathname; } catch { /* no link */ }
+  return `${keyOf(s.title)} ${keyOf(slug)}`;
+}
+// Two spellings of one room that no city list knows yet: every word of the
+// shorter is in the longer ("Meyerson Symphony Center" / "Morton H. Meyerson
+// Symphony Center"). Enough only beside the same headliner.
+function nearRoom(x, y) {
+  const [short, long] = [keyOf(x).split(' '), keyOf(y).split(' ')].sort((a, b) => a.length - b.length);
+  return short.length >= 2 && short.every((w) => long.includes(w));
+}
 export function sameShow(a, b) {
-  if (a.date !== b.date || keyOf(a.venue) !== keyOf(b.venue)) return false;
+  if (a.date !== b.date) return false;
+  const sameSource = a.source === b.source || Boolean(a.sources?.[b.source]);
+  const ka = keyOf(a.headliner), kb = keyOf(b.headliner);
+  // A source is compared with its own clock: Ticketmaster listing one 8 PM show
+  // twice is not two shows because Do512 printed that show's 7 PM doors.
+  const gap = startGap({ time: (sameSource && a.starts?.[b.source]) || a.time }, b);
+  const near = nearName(ka, kb);
+  // Another room is another show, unless the same act is in both and the room
+  // is a second spelling or the ticket is the same one (a show that moved).
+  if (keyOf(a.venue) !== keyOf(b.venue)) {
+    if (!near || !(nearRoom(a.venue, b.venue) || shareTicket(a, b))) return false;
+    return sameSource ? gap === 0 : gap == null || gap < 90;
+  }
+  // One source listing a night twice, an hour or more apart, means two shows
+  // (early and late, matinee and evening), whatever else matches.
+  if (sameSource && gap != null && gap >= 60) return false;
+  if (shareTicket(a, b)) return true;
   // The same headliner in one room on one night is one show, whatever the
   // clocks say: Do512 prints the doors (7 PM) where Ticketmaster prints the
-  // start (8 PM). Only one source listing it twice means two shows (an early
-  // and a late), and then the times decide.
-  const sameSource = a.source === b.source || (a.sources && a.sources[b.source]);
-  const ka = keyOf(a.headliner), kb = keyOf(b.headliner);
-  const ta = minutes(a.time), tb = minutes(b.time);
+  // start (8 PM).
   if (!sameSource && ka === kb) return true;
   // A near spelling is the same act only within doors-to-start of each other.
-  if (!sameSource && nearName(ka, kb) && !(ta != null && tb != null && Math.abs(ta - tb) >= 90)) return true;
+  if (!sameSource && near && (gap == null || gap < 90)) return true;
   // One source listing a show twice (JamBase: "Alaska Thunderfuck" and
   // "Alaska Thunderf**k", both 8 PM): one act cannot open two shows at once.
-  if (ta != null && ta === tb && nearName(keyOf(a.headliner), keyOf(b.headliner))) return true;
-  if (ta != null && tb != null && Math.abs(ta - tb) >= 60) return false;
+  if (gap === 0 && near) return true;
+  if (gap != null && gap >= 60) return false;
   const na = new Set([a.headliner, ...a.with].map(keyOf).filter(Boolean));
   const nb = [b.headliner, ...b.with].map(keyOf).filter(Boolean);
-  // A headliner named inside the other listing's title, never a key so short it names nothing.
-  return nb.some((n) => na.has(n)) || (kb.length >= 3 && keyOf(a.title).includes(kb)) || (ka.length >= 3 && keyOf(b.title).includes(ka));
+  return nb.some((n) => na.has(n)) || says(wording(a), kb) || says(wording(b), ka);
+}
+// One show two sources put on neighbouring nights (Silva Bumpa, 2027: Do512
+// said Mar 13, JamBase and the venue Mar 12): the same act, room, start and
+// ticket event, and neither source lists the other night. A source that lists
+// both nights means a two-night run, however its links read.
+function sameShowOffByANight(a, b, listedOn) {
+  return Math.abs(Date.parse(a.date) - Date.parse(b.date)) === 864e5
+    && !a.sources[b.source] && keyOf(a.headliner) === keyOf(b.headliner) && keyOf(a.venue) === keyOf(b.venue)
+    && startGap(a, b) === 0 && shareTicket(a, b)
+    && !listedOn(b.source, b, a.date) && !Object.keys(a.sources).some((src) => listedOn(src, a, b.date));
 }
 // Which source wins each field (the study): Do512's page and links (they pay
 // Do512); Ticketmaster's artist name and on-sale times; JamBase fills gaps.
-const RANK = { do512: 0, ticketmaster: 1, jambase: 2 };
+const RANK = ['do512', 'ticketmaster', 'jambase'];
+function foldIn(hit, s) {
+  // A show's name from Ticketmaster comes from its first Ticketmaster
+  // listing, never a second one folded in after it (review of #130: a
+  // second listing's name renamed the show), and it keeps that listing's id.
+  if (s.source === 'ticketmaster' && s.headliner && !hit.sources.ticketmaster) hit.tmName = s.headliner;
+  hit.sources[s.source] ||= s.id;
+  hit.starts[s.source] ||= s.time;
+  for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
+  if (s.presales?.length) hit.presales = s.presales;
+  if (!hit.with.length && s.with.length) hit.with = s.with;
+  // Another act billed over the same show stays on its bill.
+  const known = (n) => { const x = keyOf(n), y = keyOf(s.headliner); return nearName(x, y) || says(x, y) || says(y, x); };
+  if (!s.theatre && !hit.theatre && ![hit.headliner, ...hit.with].some(known)) hit.with = [...hit.with, s.headliner];
+  hit.cancelled = hit.cancelled || s.cancelled;
+  hit.theatre = hit.theatre || s.theatre;
+  hit.ticketEvents = [...new Set([...hit.ticketEvents, ...ticketEvents(s)])];
+  hit.headliners.push(s.headliner);
+  hit.titles.push(s.title);
+}
 export function mergeShows(all) {
   const shows = [];
-  for (const s of all.sort((a, b) => RANK[a.source] - RANK[b.source])) {
-    // Of the shows this could be, the one whose start is nearest: an early and
-    // a late show listed by two sources pair early-with-early.
-    const gap = (x) => { const a = minutes(x.time), b = minutes(s.time); return a == null || b == null ? 720 : Math.abs(a - b); };
-    const hit = shows.filter((x) => sameShow(x, s)).sort((x, y) => gap(x) - gap(y))[0];
-    if (!hit) { shows.push({ ...s, sources: { [s.source]: s.id } }); continue; }
-    // A show's name from Ticketmaster comes from its first Ticketmaster
-    // listing, never a second one folded in after it (review of #130: a
-    // second listing's name renamed the show), and it keeps that listing's id.
-    if (s.source === 'ticketmaster' && s.headliner && !hit.sources.ticketmaster) hit.tmName = s.headliner;
-    hit.sources[s.source] ||= s.id;
-    for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
-    if (s.presales?.length) hit.presales = s.presales;
-    if (!hit.with.length && s.with.length) hit.with = s.with;
-    hit.cancelled = hit.cancelled || s.cancelled;
-    hit.theatre = hit.theatre || s.theatre;
+  const listing = (source, s, date) => `${source}|${date}|${keyOf(s.venue)}|${keyOf(s.headliner)}`;
+  const listed = new Set(all.map((s) => listing(s.source, s, s.date)));
+  const listedOn = (source, s, date) => listed.has(listing(source, s, date));
+  const closeness = (x, s) => startGap(x, s) ?? 720;
+  for (const source of RANK) {
+    const batch = all.filter((s) => s.source === source);
+    const byDate = Map.groupBy(shows, (x) => x.date);
+    // Closest starts pair first, across the whole source: when Do512 lists an
+    // 8 PM and Ticketmaster a 2 PM and an 8 PM, the evening joins the evening
+    // and the matinee stays a show of its own.
+    const pairs = batch.flatMap((s) => (byDate.get(s.date) || []).filter((x) => sameShow(x, s)).map((x) => ({ s, x, gap: closeness(x, s) })))
+      .sort((p, q) => p.gap - q.gap);
+    const placed = new Set(), taken = new Set();
+    for (const { s, x } of pairs) {
+      if (placed.has(s) || taken.has(x)) continue;
+      foldIn(x, s); placed.add(s); taken.add(x);
+    }
+    for (const s of batch) {
+      if (placed.has(s)) continue;
+      const hit = shows.filter((x) => sameShow(x, s)).sort((x, y) => closeness(x, s) - closeness(y, s))[0];
+      if (hit) { foldIn(hit, s); continue; }
+      const offNight = shows.find((x) => sameShowOffByANight(x, s, listedOn));
+      if (offNight) {
+        // Do512 types its dates; the other two carry the seller's.
+        if (Object.keys(offNight.sources).join() === 'do512') offNight.date = s.date;
+        foldIn(offNight, s); continue;
+      }
+      shows.push({ ...s, sources: { [s.source]: s.id }, starts: { [s.source]: s.time }, ticketEvents: ticketEvents(s), headliners: [s.headliner], titles: [s.title] });
+    }
   }
   return shows;
+}
+// The name a file already gave this very listing (one source's id, one night),
+// while the listing still bills it. Which source names a show can change from
+// week to week, and a changed name leaves its picks behind on an unlisted show
+// ("Rumours ATL: A Fleetwood Mac Tribute" became "Rumours ATL", 2026-12-17).
+// A listing that now bills someone else takes its new name.
+export function nameBefore(s, prevShows) {
+  return prevShows.filter((a) => a.date === s.date && Object.entries(s.sources).some(([src, id]) => id && a.sources?.[src] === id))
+    .sort((a, b) => Boolean(a.unlisted) - Boolean(b.unlisted))
+    .find(({ name }) => s.headliners.some((n) => nearName(keyOf(n), keyOf(name))) || s.titles.some((t) => says(keyOf(t), keyOf(name))))?.name || null;
 }
 
 // One show lives in one place. A show another festival in the city already
@@ -655,7 +769,7 @@ async function main() {
   const entries = [];
   for (const s of merged) {
     const spelled = clampName(spellingOf(s));
-    let name = aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
+    let name = nameBefore(s, prevShows) || aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
     if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }
     const aliases = (registry.names[name] ||= []);
