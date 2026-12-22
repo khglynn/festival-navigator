@@ -1111,7 +1111,7 @@ for (const [fest, width, height, now, shows] of [
 // tab that moved starts its slide where it was (its layout's move undone
 // by a transform) and ends where it is laid out now; the glide's scroll is
 // the row's own. Proven from the slide itself, not by counting frames
-// (WebKit on Linux paints animations in coarse steps — AGENTS.md).
+// (WebKit on Linux paints animations in coarse steps — tests/AGENTS.md).
 test('ACL at 375: a day change that moves the air between the tabs slides them there — no tab jumps', { skip }, async () => {
   const { ctx, page } = await openApp({ fest: 'acl-2026', width: 375, height: 667, now: ACL_SAT });
   try {
@@ -1245,7 +1245,7 @@ for (const [engine, name] of [[browser, ''], [webkit, 'WebKit ']]) {
 // days, it is not pinned over them (v103). A finger's swipe on the row brings
 // it into view whole, where it always is, and a tap on it lands. Real input:
 // CDP touches, the drag ending with the finger still (a flick's fling eats the
-// next tap on Linux — AGENTS.md).
+// next tap on Linux — tests/AGENTS.md).
 test('390, Saturday: NOW rests past the row\'s left edge; a finger\'s swipe brings it whole, and a tap on it lands on what is playing', { skip }, async () => {
   const { ctx, page } = await openApp();
   try {
