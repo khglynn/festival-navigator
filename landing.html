@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Saturday: handover test</title>
+<!-- A stand-in from the sea thread, only to test handing over from kevinhg.com. The real landing is this project's own thread's to make. -->
+<style>html,body{margin:0;height:100%}body{background:rgb(13,10,20);color:#fff;font:16px/1.4 system-ui,sans-serif;overflow:hidden}main{height:100%;box-sizing:border-box;padding:58px 56px;display:grid;place-content:center;gap:14px}h1{font-size:clamp(20px,3vw,30px);margin:0;font-weight:600}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:min(980px,100vw - 112px)}canvas{display:block;width:100%;aspect-ratio:5/3}p{margin:0;font-size:14px}:root{--n:4}@media(max-width:600px){:root{--n:2}}</style>
+<main><h1>Saturday</h1><ul></ul><p id="note">Sample data</p></main>
+<script type="module">import {NAMES,draw} from '/landing/art.js';const ul=document.querySelector('ul');for(const n of NAMES){const li=document.createElement('li'),c=document.createElement('canvas');c.dataset.chif=n;li.append(c);ul.append(li)}
+const paint=()=>document.querySelectorAll('canvas').forEach(c=>draw(c,c.dataset.chif,c.offsetWidth,c.offsetHeight,Math.min(devicePixelRatio,2)));paint();addEventListener('resize',paint);addEventListener('chif:arrived',()=>document.getElementById('note').textContent='Sample data. Arrived')</script>
+<script src="/landing/landing.js" data-slug="festival-navigator" data-full="/"></script></html>
