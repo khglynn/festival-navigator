@@ -183,7 +183,7 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   sent through `/fn-i/batch` (a vercel.json rewrite, key in index.html's
   `fn-report-key` meta). No analytics SDK, no autocapture, no replay: every
   SDK records `location.href`, which here carries `#g=<crew token>`, and
-  click text, which carries names. The one outside script, Vercel's
+  click text, which carries names. The one outside script a visitor gets, Vercel's
   page-view count (`countVisits`), loads on the production hosts only, and
   `visitEvent` cuts every URL it sends to origin and path. An error goes
   through `record()`, whose scrubber cuts tokens, queries, hashes and quoted

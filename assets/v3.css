@@ -177,6 +177,9 @@ html { touch-action: manipulation; }
   background: rgba(10, 8, 18, .92); border: 1px solid var(--spotify-stroke);
   color: var(--spotify-stroke); font-size: 11px; font-weight: 700; pointer-events: none;
 }
+/* Kevin's feedback orb (index.html, in his browser alone) sits bottom right by itself; this lifts it over the same things. */
+:root { --rmb-places-room: var(--foot-h, 0px); }
+@media (min-width: 720px) { :root { --rmb-places-room: max(var(--foot-h, 0px), var(--plan-corner-h, 0px)); } }
 @media (min-width: 720px) { .spot-pill { bottom: calc(max(var(--plan-corner-h, 0px), var(--offer-top, 0px), var(--safe-b)) + 16px); } }
 
 /* ---- crew entry: the bring-your-picks offer (2026-09-23) ----------------------
