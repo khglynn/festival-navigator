@@ -168,13 +168,13 @@ test('AGENTS.md stays under its cap, so Codex reads all of it', () => {
   );
 });
 
-test('every repo path NOW.md and AGENTS.md cite in backticks exists', () => {
+test('every repo path NOW.md and the AGENTS.md files cite in backticks exists', () => {
   // Only words that look like repo files: relative, at least one slash, and
   // either a file extension or a trailing slash. Branch names (origin/main,
   // fix/docs), URLs and bare hostnames, globs and CSS/JS identifiers do not match.
   const looksLikePath = /^\.?[\w-]+(\/[\w.-]+)*\/([\w-][\w.-]*\.[a-z0-9]+|)$/i;
   const missing = [];
-  for (const doc of ['NOW.md', 'AGENTS.md']) {
+  for (const doc of ['NOW.md', 'AGENTS.md', 'tests/AGENTS.md']) {
     for (const [, span] of read(doc).matchAll(/`([^`]+)`/g)) {
       for (const word of span.split(/\s+/)) {
         const path = word.replace(/:\d+(-\d+)?$/, '');
