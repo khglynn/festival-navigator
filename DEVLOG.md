@@ -2,6 +2,17 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-22 — v131: Kevin's feedback orb
+
+- **Why.** Kevin wants to tap a thing on any site of his, say what's wrong
+  and have it reach Gabby, his assistant.
+- **What.** `index.html` adds the orb's script only where his Gabby site has
+  left its cookie; a visitor loads nothing (`tests/feedback-orb.test.mjs`),
+  and the iOS app never sees that cookie. It stands above the dock, the
+  welcome cards and Our plan's corner (`--rmb-places-room`, `v3.css`).
+- **What it carries.** The words he taps, a picture of the screen and his
+  note, never the page's address, so a crew link stays here.
+
 ## 2026-12-22 — The season feed stops listing one show twice
 
 - **Why.** The Dec 17 run listed Noah Kahan's stadium night twice (two

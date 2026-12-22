@@ -15,8 +15,8 @@
 // Rules with teeth, all enforced here rather than trusted to callers:
 //   - Nothing leaves that this file did not write. No SDK, no autocapture,
 //     no page URL, no referrer, no DOM text. The report is built field by
-//     field from the list in buildReport(). The one outside script is
-//     Vercel's page-view counter (countVisits, v117), held by the same
+//     field from the list in buildReport(). The one outside script a
+//     visitor gets is Vercel's page-view counter (countVisits, v117), held by the same
 //     switch, whose every event visitEvent() cuts to origin and path.
 //   - Every string that can leave the phone (the message, each frame's
 //     function and path, and the journal too, which Diagnostics hands to a
