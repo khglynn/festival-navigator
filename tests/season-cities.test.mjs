@@ -63,9 +63,15 @@ test('DFW: the sources\' spellings of its rooms land on one name, and a room it 
     ['Nancy Lee and Perry R. Bass Performance Hall', 'Bass Performance Hall'], ['It’ll Do Club', "It'll Do"],
     ['Trees', 'Trees'], ['Granada Theater', 'Granada Theater'],
     ['South Side Ballroom', 'South Side Ballroom'], ['South Side Music Hall', 'South Side Music Hall'],
+    // The rooms the first keyed run (2026-12-17) spelled two ways.
+    ['Dickies Arena', 'Ariat Arena'], ['The Studio at The Bomb Factory', 'Studio at the Factory'], ['The Kessler', 'Kessler Theater'],
+    ['Morton H. Meyerson Symphony Center', 'Meyerson Symphony Center'], ['AM/FM Dallas', 'AM/FM'], ['Club DaDa', 'Club Dada'],
+    ['Deep Ellum Art Co', 'Deep Ellum Art Co.'], ['Tulips FTW', 'Tulips'], ['Tannahill’s Tavern and Music Hall', "Tannahill's"],
+    ['Post', 'Post at River East'], ['Legacy Hall - TX', 'Legacy Hall'], ['Longhorn Ballroom & Backyard Amphitheater', 'Longhorn Ballroom'],
+    // A second room in the same building stays its own.
+    ['The Lexus Box Garden at Legacy Hall', 'Lexus Box Garden at Legacy Hall'], ['Cambridge Room at House Of Blues', 'Cambridge Room at House Of Blues'],
   ];
   for (const [raw, want] of cases) assert.equal(venueName(raw, dfw), want, raw);
-  assert.equal(venueName('Club Dada', dfw), 'Club Dada');
   assert.equal(venueName('Treesdale Tavern', dfw), 'Treesdale Tavern', 'a whole name, never the start of another word');
   // Austin's rooms are Austin's: a Dallas room named like one is left alone.
   assert.equal(venueName('Mohawk', dfw), 'Mohawk');
