@@ -103,7 +103,26 @@
   --fs-body: clamp(12.5px, 1.1vw, 13.5px);
   --fs-micro: 11px;
   --shell-max: 960px;
-  --sp-gutter: clamp(14px, 2.5vw, 28px);
+  /* THE PHONE'S EDGES (2026-12-21, Kevin: "it's cut off at the top on the very
+   * first page"). index.html draws edge to edge (viewport-fit=cover, a clear
+   * status bar), so the app and the Home Screen web app run under the clock,
+   * the Dynamic Island and the home indicator, and a phone on its side under
+   * the island too. These say how deep each one is: 0 on a computer and in
+   * Safari held upright. Everything reads them HERE, never env() of its own:
+   *   top      a screen's top padding adds --safe-t; anything pinned to the
+   *            top sticks at --safe-t; `body::before` (v3.css) is the solid
+   *            ground behind the clock; scripts ask foot.js safeTop()
+   *   sides    --sp-gutter already clears them; what doesn't use the gutter
+   *            takes max(its own, --safe-x)
+   *   bottom   --safe-b, mostly through --dock-h / --foot-h
+   * index.html alone also says each one's env() as its fallback: it can meet
+   * the last release's styles, which may not have the token.
+   * iPhones give both sides the same inset, whichever way they are turned.
+   * tests/browser/safe-area.test.mjs walks every screen on real edges. */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --sp-gutter: max(clamp(14px, 2.5vw, 28px), calc(var(--safe-x) + 11px)); /* + 11: the now line's label hangs that far out of the hour rail */
   /* ONE card column, everywhere a card column is drawn (MODEL-V4 §3a.1): the
    * stage grid's columns, the sticky stage strip's, and the venue stacks'. A
    * Portola set card and an afters card are the same width on every screen, so
@@ -178,8 +197,8 @@
    * :root): the dock's own height, and the dock plus Our plan's peek at rest.
    * These are the values before the first measure — the dock is 45px plus the
    * phone's home-indicator inset. */
-  --dock-h: calc(45px + env(safe-area-inset-bottom, 0px));
-  --foot-h: calc(45px + env(safe-area-inset-bottom, 0px));
+  --dock-h: calc(45px + var(--safe-b));
+  --foot-h: calc(45px + var(--safe-b));
 }
 @media (max-width: 359px) {
   :root { --plan-ww: 64px; --plan-cw: 50px; --plan-gap: 8px; }

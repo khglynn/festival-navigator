@@ -65,12 +65,14 @@ test('a real build: every file lands, the shell is the checked-in one, and the s
     assert.equal(readFileSync(join(out, 'js/v3/app.js'), 'utf8'), read('js/v3/app.js'));
     assert.equal(readFileSync(join(out, 'data/festivals/index.json'), 'utf8'), read('data/festivals/index.json'));
     assert.ok(!existsSync(join(out, 'native-selfcheck.html')), 'never in a build someone installs');
+    assert.ok(!existsSync(join(out, 'native-edgecheck.html')) && !existsSync(join(out, 'native-edgecheck.js')), 'nor the edge check');
     assert.ok(!existsSync(join(out, 'service-worker.js')));
     assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /<meta name="fn-report-key" content="phc_/, 'a real build reports as the web does');
     buildWww({ out, selfcheck: true });
     assert.ok(existsSync(join(out, 'native-selfcheck.html')));
     assert.ok(existsSync(join(out, 'gallery.html')), 'the fixture gallery, for the pictures');
     assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /<meta name="fn-report-key" content="" /, 'a test build sends no reports: a Simulator is not a person');
+    assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /native-shell\.js"><\/script>\s*<script src="\/native-edgecheck\.js">/, 'and carries the edge check, right after the shell');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

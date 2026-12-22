@@ -82,7 +82,7 @@ import { planOf, planAt, peekOf, isoAfter } from './plan.js';
 import { shortDate } from './events.js';
 import { thinnedWords } from './wall.js'; // the List's words for a highlight with nothing here (v103's)
 import { paintPlanShelf, planIsOpen, planShowsNow, planHere, planNight, openPlan, afterArrival, closePlan, dropPlan, hidePlanShelf, planDragging, refitPlanShelf, glyph, canShare, holdForShare, dropShares, SHARE_MARK, COPY_MARK } from './plan-shelf.js';
-import { footTop, measureFoot, measureOffer } from './foot.js';
+import { footTop, jumpLine, measureFoot, measureOffer, safeBottom, safeTop } from './foot.js';
 // The warm open (2026-09-23): paint from what this phone holds, freshen after.
 import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
 import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
@@ -874,7 +874,7 @@ function inView(root) {
 // the same set is a grid cell in one and a row in the other — holds the page
 // by time (keepWallPlace `byTime`).
 function takeWallPlace() {
-  const bandTop = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--jump-offset')) || 0;
+  const bandTop = jumpLine();
   const anchors = wallAnchors($('wall-root'));
   const items = anchors.map(({ key, el }) => ({ key, top: el.getBoundingClientRect().top }));
   const place = pickWallAnchor(items, bandTop, window.scrollY);
@@ -2004,12 +2004,12 @@ function showNowTab(tab, row, live) {
 // Where a person can see: under the sticky chrome — inside a grid, under its
 // pinned stage strip too — and above the dock on a phone.
 function seenBand(inGrid) {
-  const vars = window.getComputedStyle(document.documentElement);
-  let top = parseFloat(vars.getPropertyValue('--jump-offset')) || 8;
+  let top = jumpLine();
   if (inGrid) {
     const block = inGrid.closest('.tt-block');
     const strip = block ? block.querySelector('.stage-strip') : null;
-    top = (parseFloat(vars.getPropertyValue('--rail-h')) || 0) + (strip ? strip.offsetHeight : 0);
+    const rail = $('day-rail');
+    top = safeTop() + (rail ? rail.offsetHeight : 0) + (strip ? strip.offsetHeight : 0);
   }
   // The floor is the dock's top, or Our plan's above it — the peek, or the
   // open plan, which covers the wall below its top edge (foot.js).
@@ -2457,7 +2457,9 @@ function renderYou() {
 // Sticky-chrome geometry, measured not hardcoded: the stage strip pins below
 // the day rail (--rail-h; 0 on mobile where the rail is display:none), and
 // day jumps land headers below rail + strip (--jump-offset via
-// scroll-margin-top). Re-measured every repaint and on resize — fluid type
+// scroll-margin-top). Neither counts the clock's strip: the CSS adds --safe-t
+// and scripts ask foot.js jumpLine(), because that inset can change without a
+// repaint or a resize. Re-measured every repaint and on resize — fluid type
 // makes both heights breakpoint-dependent.
 function measureStickyChrome() {
   const rail = $('day-rail');
@@ -3241,7 +3243,7 @@ function paintShowMenus() {
 // or when the room you were in is gone.
 function seasonPlace() {
   if (!isSeason(state.fest()) || !(window.scrollY > 0)) return null;
-  const top = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--jump-offset')) || 8;
+  const top = jumpLine();
   const room = [...document.querySelectorAll('#wall-root .room')].find((r) => r.getBoundingClientRect().bottom > top);
   if (!room) return null;
   return { room: room.dataset.room, week: room.dataset.week || '', top: room.getBoundingClientRect().top };
@@ -3420,11 +3422,11 @@ function alignHighlightMenu(wrap, pop) {
   if (bar.classList.contains('dock')) {
     const gap = 8 + (w.top - f.top);
     pop.style.bottom = `calc(100% + ${gap}px)`;
-    pop.style.maxHeight = `${Math.max(160, Math.floor(w.top - gap - 12))}px`;
+    pop.style.maxHeight = `${Math.max(160, Math.floor(w.top - gap - 12 - safeTop()))}px`;
   } else {
     const gap = 6 + (f.bottom - w.bottom);
     pop.style.top = `calc(100% + ${gap}px)`;
-    pop.style.maxHeight = `${Math.max(160, Math.floor(window.innerHeight - (w.bottom + gap) - 12))}px`;
+    pop.style.maxHeight = `${Math.max(160, Math.floor(window.innerHeight - (w.bottom + gap) - Math.max(12, safeBottom())))}px`;
   }
 }
 

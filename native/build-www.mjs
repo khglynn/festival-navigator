@@ -6,9 +6,10 @@
 //   node native/build-www.mjs                    the bundle, as TestFlight ships it
 //   node native/build-www.mjs --home <https://…> server calls go to another host
 //                                                (a preview deploy, for a test build)
-//   node native/build-www.mjs --selfcheck        a test build: also bundles native/selfcheck.html
-//                                                and the fixture gallery (gallery.html), and
-//                                                sends no crash reports or usage
+//   node native/build-www.mjs --selfcheck        a test build: also bundles native/selfcheck.html,
+//                                                the edge check (edgecheck.js) and the fixture
+//                                                gallery (gallery.html), and sends no crash
+//                                                reports or usage
 //
 // What goes in is not a second list: it is the service worker's own
 // (APP_CORE and APP_EXTRAS in service-worker.js, which the suite already
@@ -28,6 +29,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appCoreFiles } from '../scripts/sw-stamp.mjs';
 import { place } from '../vendor/place.mjs';
+import { cutOffHere } from '../tests/helpers/iphone.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -94,13 +96,16 @@ export function buildWww({ root = ROOT, out = join(HERE, 'www'), home = null, se
     cpSync(from, join(out, f), { recursive: false });
   }
   const page = nativePage(readFileSync(join(root, 'index.html'), 'utf8'), { home });
-  writeFileSync(join(out, 'index.html'), selfcheck ? withoutReports(page) : page);
+  writeFileSync(join(out, 'index.html'), selfcheck ? withoutReports(page).replace(SHELL_TAG, `${SHELL_TAG}\n    <script src="/native-edgecheck.js"></script>`) : page);
   cpSync(join(HERE, 'shell.js'), join(out, 'native-shell.js'));
   if (selfcheck) {
     // The fixture gallery too: real cards and a wall with a fictional crew,
     // so the Simulator run can picture the app's own drawing without ever
     // touching a real crew.
     cpSync(join(root, 'gallery.html'), join(out, 'gallery.html'));
+    // Is anything under the clock or the home indicator, on a real iOS page.
+    cpSync(join(HERE, 'edgecheck.html'), join(out, 'native-edgecheck.html'));
+    writeFileSync(join(out, 'native-edgecheck.js'), `window.__fnCutOff = ${cutOffHere};\n${readFileSync(join(HERE, 'edgecheck.js'), 'utf8')}`);
     const check = readFileSync(join(HERE, 'selfcheck.html'), 'utf8');
     writeFileSync(join(out, 'native-selfcheck.html'), home === null ? check : check.replace('<head>', `<head>\n<script>window.__fnNativeHome=${JSON.stringify(home)};</script>`));
   }

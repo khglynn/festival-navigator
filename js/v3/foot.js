@@ -1,6 +1,16 @@
-// The bottom of the phone screen, as everything that has to clear it reads it
-// (Our plan, 2026-09-26).
+// The edges of the phone screen, as everything that has to clear them reads
+// them: the bottom (Our plan, 2026-09-26), and the clock's strip at the top
+// (2026-12-21).
 //
+// THE TOP. The app and the Home Screen web app draw under the status bar
+// (v3-tokens.css, "the phone's edges"), so what is pinned to the top starts
+// --safe-t down. safeTop() is that number; jumpLine() is where the wall you
+// can read begins, under the clock and the pinned bars, the same line the CSS
+// lands a day on (.day-block's scroll-margin-top). Both are asked each time,
+// never kept: iOS gives a page its insets a moment after its first script, and
+// changes them when the phone turns.
+//
+// THE BOTTOM.
 // The dock used to be the only thing down there, and four literals guessed its
 // height (84px of shell padding, 64 for the companions and the toast, 70 for
 // the Spotify pill) while two readers measured it (seenBand, the zoom's
@@ -28,6 +38,11 @@
 // tokens' values (v3-tokens.css). What the laptop's open panel bounds is a
 // SIDE: sideLeft() is its left edge while it is open, else null — the zoom's
 // right bound (card-facts.js place).
+const token = (name) => parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+export const safeTop = () => token('--safe-t');
+export const safeBottom = () => token('--safe-b');
+export const jumpLine = () => safeTop() + (token('--jump-offset') || 8);
+
 const ids = ['dock', 'plan'];
 
 const shown = (el) => !!el && el.getClientRects().length > 0;
