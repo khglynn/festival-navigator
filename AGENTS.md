@@ -55,7 +55,8 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   card in a real browser, including with wider glyphs.
 
 - **The phone's edges are tokens** (`--safe-t`, `--safe-b`, `--safe-x`, in
-  `v3-tokens.css`; never `env()` elsewhere): the app draws under the clock,
+  `v3-tokens.css`; never `env()` elsewhere, but as index.html's fallback for
+  them: that page meets the last release's cached styles): the app draws under the clock,
   the island and the home indicator. A new screen, sheet or pinned bar pads
   or sticks by them and gets a line in SCENES
   (`tests/browser/safe-area.test.mjs`), which walks every screen with real

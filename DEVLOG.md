@@ -26,6 +26,16 @@ Newest first. One entry per meaningful unit of work.
   `Emulation.setSafeAreaInsetsOverride`); `native/edgecheck.js` asks the same
   question inside the app in the Simulator. Both were seen to fail with the
   fault in.
+- **The review round.** The first open after a release is the new page over
+  the last release's cached styles (navigations are network-first, styles
+  come from the old worker). The page read the new edge tokens bare, and the
+  old styles lack them, so the wall, Settings and the first screens lost all
+  their padding, phone and laptop, until the reload. index.html now gives
+  each read the env() it stands for as a fallback, and the real-pair walk
+  (`PREV_BUILD`) checks both that every token the page reads bare is in the
+  live build's styles and that its boxes pad the same over either. The
+  import sheet's empty state on a laptop also gained the 16px at its foot
+  that its top and sides have (the dashed box sat on the dialog's edge).
 
 ## 2026-12-21 — Cleanups: AGENTS.md under its cap, the WebKit cycle failure
 

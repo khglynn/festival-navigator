@@ -184,6 +184,86 @@ async function walk(engine, { previous, dressed }) {
   } finally { await ctx.close(); }
 }
 
+// PREV_BUILD's files, once, in a temp folder (a git archive: reproducible).
+function previousTree(ref) {
+  if (!prevDir) {
+    prevDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fn-prev-build-'));
+    const tar = path.join(prevDir, '..', `${path.basename(prevDir)}.tar`);
+    execFileSync('git', ['archive', '--format=tar', '-o', tar, ref], { cwd: ROOT });
+    execFileSync('tar', ['-x', '-f', tar, '-C', prevDir]);
+    fs.rmSync(tar, { force: true });
+  }
+  return prevDir;
+}
+
+// The first moment of that open, before the new worker takes over: THIS
+// tree's page over PREV_BUILD's cached styles and modules. index.html's own
+// rules read the design tokens, and a token the live build's styles lack
+// drops the whole rule: v130's first cut read the phone's new edge tokens
+// bare, and the wall and Settings drew with no padding at all, phone and
+// laptop, until the reload (its review, 2026-12-21). So: every token the
+// page reads with no fallback is one the live build declares, and the boxes
+// the page pads lay out as they do over this tree's own styles, on an
+// iPhone 17's edges (Chromium alone can be given them) and on a laptop.
+const PREV = process.env.PREV_BUILD;
+test('the real pair\u2019s first moment: this tree\u2019s page reads only tokens PREV_BUILD\u2019s styles have', { skip: PREV ? false : 'set PREV_BUILD=<git ref of the live release>' }, () => {
+  const prev = previousTree(PREV);
+  const css = ['assets/v3-tokens.css', 'assets/v3.css'].map((f) => read(prev, f)).join('\n');
+  // And the ones its modules set on the page themselves (foot.js's --foot-h).
+  const set = new Set(execFileSync('git', ['grep', '-h', '-o', '-E', '-e', '--[a-z][a-z-]*', PREV, '--', 'js'], { cwd: ROOT, encoding: 'utf8' }).split('\n'));
+  const bare = [...new Set([...read(ROOT, 'index.html').matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].map((m) => m[1]))];
+  const missing = bare.filter((name) => !css.includes(`${name}:`) && !set.has(name));
+  assert.deepEqual(missing, [], `index.html reads these with no fallback, and ${PREV}'s styles never declare them: give each the value it stands for as a fallback, var(--x, …)`);
+});
+
+test('chromium: the real pair\u2019s first moment lays out as this tree does', { skip: !chromium ? NO_BROWSER : PREV ? false : 'set PREV_BUILD=<git ref of the live release>' }, async () => {
+  const prev = previousTree(PREV);
+  const BOXES = ['.shell', '#settings-root', '#screen-create']; // the wall, Settings, a screen before any crew
+  const pads = async (root, width) => {
+    server.overlay.clear();
+    crewApi();
+    server.setRoot(root);
+    // This tree's page, whatever root the styles and modules come from.
+    const html = read(ROOT, 'index.html');
+    server.overlay.set('/', { body: html, type: 'text/html; charset=utf-8' });
+    server.overlay.set('/index.html', { body: html, type: 'text/html; charset=utf-8' });
+    const ctx = await chromium.newContext({ viewport: { width, height: 874 }, serviceWorkers: 'block' });
+    try {
+      await ctx.addInitScript(([t, f]) => {
+        if (location.protocol === 'about:') return;
+        localStorage.setItem('fn_crews_v3', JSON.stringify([{ token: t, name: 'Upgrade Crew' }]));
+        localStorage.setItem(`fn_me_v3_${t}`, 'Kevin');
+        localStorage.setItem(`fn_crew_fest_v3_${t}`, f);
+        localStorage.setItem('fn_welcome_v1', '1');
+      }, [TOKEN, FID]);
+      const page = await ctx.newPage();
+      if (width < 720) {
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
+      }
+      const pad = (sel) => page.evaluate((s) => {
+        const c = getComputedStyle(document.querySelector(s));
+        return [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].join(' ');
+      }, sel);
+      const out = {};
+      await page.goto(`${server.origin}/#g=${TOKEN}&f=${FID}`);
+      await page.waitForSelector('#wall-root .card', { timeout: 20000 });
+      out[BOXES[0]] = await pad(BOXES[0]);
+      out[BOXES[1]] = await pad(BOXES[1]);
+      await page.goto('about:blank');
+      await page.goto(`${server.origin}/#new`);
+      await page.waitForSelector('#create-fests .fest-row', { timeout: 20000 });
+      out[BOXES[2]] = await pad(BOXES[2]);
+      return out;
+    } finally { await ctx.close(); }
+  };
+  for (const width of [402, 1280]) {
+    const over = await pads(prev, width);
+    const own = await pads(ROOT, width);
+    assert.deepEqual(over, own, `at ${width} wide, this tree's page over ${PREV}'s styles pads its boxes as over its own`);
+  }
+});
+
 for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
   const skip = engine ? false : NO_BROWSER;
 
@@ -197,14 +277,7 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
 
   const ref = process.env.PREV_BUILD;
   test(`${name}: the real pair — PREV_BUILD's worker opens this tree`, { skip: skip || (ref ? false : 'set PREV_BUILD=<git ref of the live release> to walk the real pair') }, async (t) => {
-    if (!prevDir) {
-      prevDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fn-prev-build-'));
-      const tar = path.join(prevDir, '..', `${path.basename(prevDir)}.tar`);
-      execFileSync('git', ['archive', '--format=tar', '-o', tar, ref], { cwd: ROOT });
-      execFileSync('tar', ['-x', '-f', tar, '-C', prevDir]);
-      fs.rmSync(tar, { force: true });
-    }
-    const previous = versionOf(prevDir);
+    const previous = versionOf(previousTree(ref));
     // The same build on both sides — the same version AND the same stamp:
     // nothing ships between them, so there is no upgrade to walk. The same
     // version over different app files is a released version reused (a

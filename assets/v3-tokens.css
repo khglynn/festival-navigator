@@ -115,6 +115,8 @@
    *   sides    --sp-gutter already clears them; what doesn't use the gutter
    *            takes max(its own, --safe-x)
    *   bottom   --safe-b, mostly through --dock-h / --foot-h
+   * index.html alone also says each one's env() as its fallback: it can meet
+   * the last release's styles, which may not have the token.
    * iPhones give both sides the same inset, whichever way they are turned.
    * tests/browser/safe-area.test.mjs walks every screen on real edges. */
   --safe-t: env(safe-area-inset-top, 0px);
