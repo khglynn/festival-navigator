@@ -332,6 +332,7 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   redo — and Low Power or reduced-motion makes it instant, never broken.
   Edge cases are part of the design, not afterthoughts: the card at the
   screen's edge, the two-line name, the tall set, the card with nothing on
-  it yet. A session that treats these as nits will have a rough time here;
-  a session that walks the states in a real browser before showing Kevin
-  will not. The zoom gallery in `gallery.html` is where every state lives.
+  it yet. Before changing a screen, read what Kevin notices in the
+  `hg-final-build` skill; before showing him, walk the states in a real
+  browser and take the page through that skill (these notes lead where they
+  differ). The zoom gallery in `gallery.html` is where every state lives.
