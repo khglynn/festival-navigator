@@ -90,8 +90,9 @@ Adding one is one command and a data push, not a release:
   the count.
 - One switch in Settings, "Send crash reports and usage to Kevin", turns it
   all off. A fork on its own domain reports nowhere until it sets its own
-  key; run locally, it still reports upstream until that key is changed or
-  emptied ([`docs/fork-setup.md`](docs/fork-setup.md)).
+  key; under `vercel dev` it still reports upstream until that key is
+  changed or emptied ([`docs/fork-setup.md`](docs/fork-setup.md)), while the
+  safe copy (`npm run dev`) sends nothing.
 
 ## Run it locally
 

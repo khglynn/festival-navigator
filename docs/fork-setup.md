@@ -81,7 +81,8 @@ Beside the canonical host sits the key for crash reports and usage counts
 It is the upstream author's PostHog project key, bound by `data-hosts` to
 that author's domain. On your domain it does nothing, so nothing reaches
 the upstream project. One exception: `localhost` (and `127.0.0.1`, `[::1]`)
-always counts, so a local run of an unmodified fork DOES report upstream.
+always counts, so an unmodified fork under `vercel dev` DOES report upstream
+(`npm run dev` answers those reports itself and sends nothing).
 
 - To get your own reports, put your own PostHog project key in `content`
   (the `phc_…` one: a write-only key, public by design; a personal `phx_…`

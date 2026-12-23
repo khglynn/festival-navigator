@@ -236,8 +236,10 @@ export function recordSelectionFor(fid, artist, person, level) {
 
 // A paste can carry characters nobody can see: a slide's soft line break, a
 // PDF's page break. The server refuses a note holding one (crew-shared.mjs
-// validateNote), so a break becomes a line break and the rest go.
-const plainText = (text) => String(text ?? '').replace(/\r\n?|[\u000b\u000c]/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f]/g, '');
+// validateNote), so a break becomes a line break and the rest go. Half an
+// emoji goes too: the database can't hold one, and answers with a 500.
+const plainText = (text) => String(text ?? '').replace(/\r\n?|[\u000b\u000c]/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f]/g, '')
+  .replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (c) => (c.length === 2 ? c : ''));
 
 // Notes are keyed objects (never arrays — deep-merge would eat concurrent
 // writes). Double-write: local doc for instant render, pending for the push.

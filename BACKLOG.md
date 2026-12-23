@@ -42,8 +42,8 @@ DEVLOG.
     `macos-26` runner to one with Xcode 27 once GitHub ships it (Apple's
     warning on TestFlight run 50691931968, 2026-12-20).
 13. A text holding half an emoji makes `/api/crew` answer 500, not 400
-    (Postgres refuses it). No keyboard can type one, and it waits with every
-    `api/` change for Apple's review (2026-12-23).
+    (Postgres refuses it). The app cleans notes of them; the server's answer
+    waits with every `api/` change for Apple's review (2026-12-23).
 
 ## Tests
 

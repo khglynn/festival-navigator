@@ -2,7 +2,7 @@
 // Model: the remote crew document is the shared truth; our not-yet-pushed
 // edits live in state.pendingChanges and always overlay on top of remote.
 import * as state from './state.js';
-import { isApiNotFound, me as myNameIn } from './crew.js';
+import { isApiNotFound, me as myNameIn, myPerson } from './crew.js';
 import { deepMerge, docOf } from './merge.js';
 import { timeoutSignal as makeTimeoutSignal, errorText } from './util.js';
 import { record, track } from './errlog.js';
@@ -65,6 +65,15 @@ const asideIn = (token) => (aside && aside.token === token ? aside.doc : null);
 const owed = (token) => (asideIn(token) ? state.editsWithout(asideIn(token)) : state.pendingChanges);
 const isOwed = (token) => Object.keys(owed(token)).length > 0;
 const isStuck = (token) => isRefused(owed(token), token) || (!!asideIn(token) && !isOwed(token));
+const roster = () => sig(state.activePeople().map(([name]) => name).sort());
+// After a push lands: what was set aside and has since been changed or sent is
+// no longer waiting, and a crew whose people changed may take the rest.
+function lookAgain(token, peopleChanged) {
+  if (!asideIn(token)) return;
+  const waiting = new Map(state.editsIn(state.pendingChanges).map((p) => [sig(p.path), sig(p.value)]));
+  const held = state.editsIn(aside.doc).filter((p) => waiting.get(sig(p.path)) === sig(p.value));
+  aside = held.length && !peopleChanged ? { token, doc: docOf(held) } : null;
+}
 // Something that may settle it has changed (a rename, picking as someone else).
 export function tryAgain() { clearRefused(); aside = null; if (state.hasPending()) scheduleSync(); }
 // "Stay offline" (manual, never auto-toggled): suppress every network
@@ -203,8 +212,10 @@ export async function pushSync() {
       // both real, both still owed a push.
       if (!answer.apart) state.clearPending(payload);
       heard(tokenAtStart, genAtStart);
+      const were = roster();
       applyRemote(answer.doc);
       pushGen++;
+      lookAgain(tokenAtStart, !answer.apart && roster() !== were); // apart: just asked, of this very crew
     }
     // "Stay offline" switched on while this was in flight: what arrived is
     // kept, but nothing more is asked, and the dot says what was asked for.
@@ -256,7 +267,7 @@ async function sendApart(token, payload, first) {
   const still = () => state.getCrewToken() === token && !stayOffline;
   let doc = null;
   let full = null;
-  let left = payload; // what hasn't landed
+  const landed = new Set();
   const refused = []; // [{ path, value, reason }]
   const no = (pieces, { reason }) => refused.push(...pieces.map((p) => ({ ...p, reason })));
   let sends = 0;
@@ -265,7 +276,7 @@ async function sendApart(token, payload, first) {
     if (!said && ++sends > MOST_SENDS) { no(pieces, first); return; }
     const answer = said || await post(token, docOf(pieces));
     if (!still()) return;
-    if (answer.doc) { doc = answer.doc; state.clearPending(docOf(pieces)); left = state.editsWithout(docOf(pieces), left); return; }
+    if (answer.doc) { doc = answer.doc; state.clearPending(docOf(pieces)); pieces.forEach((p) => landed.add(p)); return; }
     if (answer.status === 413 && pieces[0].path[0] !== 'people') { full = answer; return; }
     if (pieces.length === 1) { no(pieces, answer); return; }
     const half = Math.ceil(pieces.length / 2);
@@ -277,16 +288,18 @@ async function sendApart(token, payload, first) {
   const rest = pieces.filter((p) => p.path[0] !== 'people');
   await send(names, rest.length ? null : first);
   if (refused.length && still()) {
-    // The crew has this name in other letters, and it isn't yours: a friend
-    // added here who was already in. They are one person (state.js), and the
-    // next push, a beat from now, says so.
+    // The crew has this name in other letters, and it isn't the one you go by:
+    // a friend added here who was already in, or you, once you have said the
+    // crew's one is you (Settings, Switch). They are one person (state.js), and
+    // the next push, a beat from now, says so.
     const remote = await fetchRemote();
     if (!still()) return { apart: true };
     const inCrew = Object.keys(remote.people || {}).filter((n) => state.isActivePerson(remote.people[n]));
     let settled = false;
     for (const { path: [, name], value } of refused) {
       const theirs = inCrew.find((n) => n !== name && n.toLowerCase() === name.toLowerCase());
-      if (!theirs || name === myNameIn(token) || value.pid) continue;
+      const somebody = value.pid && value.pid !== (myPerson() || {}).id; // their own record, not just a name
+      if (!theirs || name === myNameIn(token) || somebody) continue;
       state.pendingNameIs(name, theirs, remote);
       settled = true;
     }
@@ -297,7 +310,7 @@ async function sendApart(token, payload, first) {
   const goes = rest.filter((p) => !waits.includes(p));
   await send(goes, !names.length ? first : null);
   if (!still()) return { apart: true };
-  if (full) return { ...full, left };
+  if (full) return { ...full, left: docOf(pieces.filter((p) => !landed.has(p))) };
   if (refused.length) {
     aside = { token, doc: deepMerge(asideIn(token) || {}, docOf([...refused, ...waits])) };
     if (sig(aside.doc) !== toldAside) {

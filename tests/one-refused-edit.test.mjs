@@ -39,13 +39,20 @@ FESTIVAL_INDEX.push({ id: FID, status: 'lineup' });
 
 let posts = 0;
 let dieAfter = Infinity; // the signal goes after this many sends
+let boardFull = false; // the crew takes a name and nothing more
 globalThis.fetch = async (url, opts = {}) => {
   if (opts.method === 'POST') {
     if (posts >= dieAfter) throw new TypeError('Failed to fetch');
     posts += 1;
+    if (boardFull && JSON.parse(opts.body).data?.festivals) {
+      return new Response(JSON.stringify({ error: 'This crew\'s board is full (262144 bytes max) — clearing some notes will make room' }), { status: 413, headers: { 'Content-Type': 'application/json' } });
+    }
   }
-  return serverFetch(String(url).startsWith('/') ? local.origin + url : url, opts);
+  // Every crew here is made from a phone of its own: ten an hour is the limit on one.
+  const from = String(url) === '/api/crew' ? { 'x-forwarded-for': `10.0.0.${crews += 1}` } : {};
+  return serverFetch(String(url).startsWith('/') ? local.origin + url : url, { ...opts, headers: { ...opts.headers, ...from } });
 };
+let crews = 0;
 const told = [];
 sync.initSync({ onSyncBlocked: (reason, edit) => told.push({ reason, edit }) });
 
@@ -65,7 +72,7 @@ async function phoneIn(me, names = [me]) {
   state.activateCrew(token, names.length > 1 ? await onServer(token) : doc);
   state.setActiveFestivalId(FID);
   state.ensureFestivalState(FID);
-  posts = 0; dieAfter = Infinity; told.length = 0;
+  posts = 0; dieAfter = Infinity; boardFull = false; told.length = 0;
   return token;
 }
 const picksIn = (doc) => doc.festivals[FID].selections;
@@ -198,4 +205,62 @@ test('picking as somebody else, with nothing waiting, sends nothing', async (t) 
   sync.tryAgain();
   t.mock.timers.tick(5000);
   assert.equal(posts, 0);
+});
+
+test('and when that Maya is you: Switch brings your picks along, with the record this phone already has', async () => {
+  const token = await phoneIn('Ben');
+  crew.setMyPerson({ token: 'made-up-person-token-000', id: 'madeUpPid001', name: 'maya', crews: {} });
+  crew.setMe(token, 'maya');
+  state.recordPerson('maya', { colorIndex: 3, pid: 'madeUpPid001' }); // app.js stampIdentity puts it there
+  state.recordSelection('Robyn', 'maya', 4);
+  await anotherPhone(token, { people: people('Maya') });
+  await sync.pushSync();
+  assert.equal(sync.syncState(), 'blocked');
+  crew.setMe(token, 'Maya'); // Settings, "Not you? Switch"
+  sync.tryAgain();
+  await sync.pushSync();
+  await sync.pushSync();
+  const doc = await onServer(token);
+  assert.deepEqual(picksIn(doc).Robyn, { Maya: 4 });
+  assert.equal(doc.people.maya, undefined, 'one of them');
+  assert.equal(sync.syncState(), 'online');
+  crew.setMyPerson(null);
+});
+
+test('a refused edit that is put right clears the dot at once', async () => {
+  const token = await phoneIn('Ana');
+  const id = 'Ana.0000000003', at = { author: 'Ana', ts: '2026-09-26T18:00:00Z' };
+  state.recordNote(FID, 'fest', null, id, { ...at, text: 'x'.repeat(501) }); // one over what a note may hold
+  await sync.pushSync();
+  assert.equal(sync.syncState(), 'blocked');
+  state.recordNote(FID, 'fest', null, id, { ...at, text: 'short' });
+  await sync.pushSync();
+  assert.equal((await onServer(token)).festivals[FID].notes.fest[id].text, 'short');
+  assert.equal(sync.syncState(), 'online');
+  state.recordSelection('Robyn', 'Ana', 1);
+  await sync.pushSync();
+  assert.equal(sync.syncState(), 'online');
+});
+
+test('a full board, with a name waiting too: said once, and not asked again', async () => {
+  await phoneIn('Ana');
+  boardFull = true;
+  state.recordPerson('Zed', { colorIndex: 4 });
+  state.recordSelection('Robyn', 'Zed', 1);
+  state.recordSelection('Robyn', 'Ana', 1);
+  await sync.pushSync();
+  assert.equal(sync.syncState(), 'blocked');
+  assert.equal(told.length, 1);
+  assert.match(told[0].reason, /board is full/);
+  posts = 0;
+  await sync.pushSync();
+  assert.equal(posts, 0);
+  assert.equal(told.length, 1);
+});
+
+test('half an emoji in a note goes, and a whole one stays', async () => {
+  const token = await phoneIn('Ana');
+  state.recordNote(FID, 'fest', null, 'Ana.0000000004', { author: 'Ana', ts: '2026-09-26T18:00:00Z', text: 'see you\ud83e there 🪩\udea9' });
+  await sync.pushSync();
+  assert.equal((await onServer(token)).festivals[FID].notes.fest['Ana.0000000004'].text, 'see you there 🪩');
 });

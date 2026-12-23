@@ -6650,7 +6650,7 @@ export function init() {
         const mine = kind === 'people' && name === ctx.meName;
         const full = `This crew is full (${ACTIVE_PEOPLE_MAX} people max)`;
         showToast($('toast-root'), kind !== 'people' ? 'One change can’t be sent, so it stays on this phone. Everything else is in.'
-          : /full/.test(reason) ? `${full}, so ${mine ? 'your picks stay' : `${name} stays`} on this phone.`
+          : /crew is full/.test(reason) ? `${full}, so ${mine ? 'your picks stay' : `${name} stays`} on this phone.`
             : mine ? `This crew already has a ${name}. In Settings, tap “Not you? Switch” if that’s you, or “Rename me”. Your picks are safe here.`
               : `${name} can’t be added to this crew. Everything else is in.`, 9000);
         return;
