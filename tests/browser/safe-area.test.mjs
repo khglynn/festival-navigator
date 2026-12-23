@@ -88,6 +88,7 @@ const SCENES = [
   ['your-festivals-end', async ({ page }) => { await scrollTo(page, 'end'); }],
   ['add-festivals', async ({ go, page }) => { await go('#new', '#create-fests .fest-row'); await scrollTo(page, 'top'); }],
   ['add-festivals-scrolled', async ({ page }) => { await scrollTo(page, 'middle'); }],
+  ['add-festivals-picked', async ({ page }) => { await scrollTo(page, 'top'); await page.locator('#create-fests .fest-row').first().tap(); await page.waitForSelector('.create-foot.on'); }],
   ['add-festivals-end', async ({ page }) => { await scrollTo(page, 'end'); }],
   ['your-name', async ({ page }) => { await page.evaluate(() => { document.getElementById('create-step-1').style.display = 'none'; document.getElementById('create-step-2').style.display = 'flex'; }); await scrollTo(page, 'top'); }],
   ['join', async ({ page }) => { await showOnly(page, 'screen-join'); }],

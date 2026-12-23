@@ -99,21 +99,32 @@ export function cutOffHere(edge) {
     if (edge.right && r.right > W - edge.right + 0.5 && r.left < W && seen(el, (Math.max(l, W - edge.right) + rt) / 2, my)) say(el, 'right', r, r.right - (W - edge.right));
     if (r.bottom > H - edge.bottom + 0.5 && r.top < H && settled(el) && seen(el, mx, (Math.max(t, H - edge.bottom) + b) / 2)) say(el, 'bottom', r, r.bottom - (H - edge.bottom));
   };
+  // A line shortened with "…" is as long as its box, whatever its words measure.
+  const shown = (el, r) => {
+    const c = getComputedStyle(el);
+    if (c.textOverflow !== 'ellipsis' || c.overflowX === 'visible') return r;
+    const box = el.getBoundingClientRect();
+    return new DOMRect(Math.max(r.left, box.left), r.top, Math.max(0, Math.min(r.right, box.right) - Math.max(r.left, box.left)), r.height);
+  };
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
     const el = n.parentElement;
     if (!n.data.trim() || !el || el.closest('.sr-only, script, style, noscript')) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
-    for (const r of range.getClientRects()) judge(el, r);
+    for (const r of range.getClientRects()) judge(el, shown(el, r));
   }
   for (const el of document.querySelectorAll('input, textarea, img, svg, .avatar, .card, .btn-tonal, .btn-ghost, .hero, .fest-row')) {
     if (!el.closest('.sr-only')) judge(el, el.getBoundingClientRect());
   }
   // Any other button with an outline. (One that is only words has been judged
   // by them, its 44px reach may run past an edge; and a bar may run to it.)
+  // Off the side of the screen is another matter: any button, a bare dot of
+  // colour too, is lost there.
   for (const el of document.querySelectorAll('button:not(.btn-tonal, .btn-ghost, .fest-row)')) {
-    const c = getComputedStyle(el);
+    const c = getComputedStyle(el), r = el.getBoundingClientRect();
+    const l = Math.max(0, r.left), rt = Math.min(W, r.right);
+    if ((r.left < -1 || r.right > W + 1) && rt > l && !sideways(el) && seen(el, (l + rt) / 2, (r.top + r.bottom) / 2)) { say(el, 'side', r, Math.max(-r.left, r.right - W)); continue; }
     if (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0 && !/, 0\)$/.test(c.borderTopColor)) judge(el, el.getBoundingClientRect());
   }
   // The page's own box: a sideways wiggle would put an edge anywhere.

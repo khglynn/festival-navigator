@@ -41,6 +41,13 @@ So **no test runs on the machine's clock by accident.**
    season again at moments after the data's seasons have ended (the day after Winter
    '27, and a year after the last), and each run must pass.
 
+5. **The safe copy** (`startLocal()` in `scripts/local.mjs`, the one `npm run dev`
+   runs) is the real server code on a database of its own, with a made-up crew of
+   eight. `at` is the moment its pages believe it is, `believe(moment)` moves them to
+   another, and `signal(false)` is no signal. `tests/browser/made-up-crew.test.mjs`
+   walks a friend's weekend on it; reach for it when what matters is the whole way
+   through, and for a typed-in answer when it is one behaviour.
+
 `tests/test-clocks.test.mjs` keeps this true. It fails when the script loses the pin,
 when a CI step runs the unit suite around it, when a browser test launches its own
 browser, or when any file but the smoke takes the machine's clock.

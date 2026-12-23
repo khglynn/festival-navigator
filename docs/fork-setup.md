@@ -175,11 +175,12 @@ SELECT jsonb_deep_merge('{"a":{"x":1}}'::jsonb, '{"a":{"y":2}}'::jsonb);
 | `OWNER_SPOTIFY_CLIENT_ID` / `SLACK_WEBHOOK_URL` / `APPROVE_SECRET` | no | Together, the Spotify access-request flow (step 1). |
 | `PUBLIC_BASE_URL` | no | Your canonical origin. Needed on any domain but upstream's, or the access-request flow sends no Slack message. |
 
-To run the app locally, `npx vercel dev` (the Vercel CLI is not one of
-this repo's dependencies; install it globally if you'd rather type
-`vercel dev`). It pulls the real cloud env, so localhost `/api` hits
-whatever database `DATABASE_URL` names. Point Development at a Neon
-branch, or treat local writes as production writes.
+To run the app locally, `npm run dev`: the real app and server code on a
+database of its own, with a made-up crew in it (README, "Run it locally").
+`npx vercel dev` pulls the real cloud env instead, so localhost `/api` would
+hit whatever database `DATABASE_URL` names. It refuses to start until you
+say you mean it: `FN_REAL_DB=yes npx vercel dev`, with Development pointed at
+a Neon branch.
 
 ## 4. Your own mark and link previews
 

@@ -15,17 +15,20 @@
 // driver issues every query as an independent request, so Promise.all here really
 // does put N writers on the row at once.
 //
-// Opt-in: needs DATABASE_URL. Skipped in CI (no database), run against a scratch
-// Neon branch. The control test below is the point — it proves this harness can
-// SEE a lost write. Without it we would just be trusting a green tick again.
+// Opt-in: needs SCRATCH_DATABASE_URL, a scratch Neon branch's address. Skipped in
+// CI (no database). It writes, so it has a name of its own: while it read
+// DATABASE_URL, `npm test` in a terminal holding the live address would have
+// written to friends' crews. The control test below is the point — it proves this
+// harness can SEE a lost write. Without it we would just be trusting a green tick
+// again.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MERGE_SQL } from '../api/_lib/crew-sql.mjs';
 import { LIMITS } from '../api/_lib/crew-shared.mjs';
 
-const URL_ = process.env.DATABASE_URL;
-const skip = URL_ ? false : 'set DATABASE_URL to run (uses a scratch Neon branch; never production)';
+const URL_ = process.env.SCRATCH_DATABASE_URL;
+const skip = URL_ ? false : 'set SCRATCH_DATABASE_URL to run (a scratch Neon branch; never production)';
 
 // The shape that was BANNED. Kept here, and only here, as a control: a test you
 // cannot fail is a test you cannot trust, and this is how we know we could.

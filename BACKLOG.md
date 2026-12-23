@@ -1,6 +1,6 @@
 # BACKLOG — festival-navigator
 
-**last-updated: 2026-10-19.** The off-season list: real fixes, test debts,
+**last-updated: 2026-12-23.** The off-season list: real fixes, test debts,
 product ideas and the slower calls for Kevin. One line each, with where it
 came from. "LEDGER n" is follow-up n in
 `claude-plans/2026-09-25-portola-live/LEDGER.md`, which has the full
@@ -10,40 +10,40 @@ DEVLOG.
 
 ## Real fixes, biggest first
 
-1. The offline "drew"/"Drew" add still leaves sync blocked; redo the
-   reconcile keyed on pid, never on the name (LEDGER 13 and 39;
-   `tests/offline-add-casing.test.mjs` holds the todo).
-2. The crew playlist ledger is an array, which the merge replaces whole:
+1. The crew playlist ledger is an array, which the merge replaces whole:
    key it by artist and read both shapes (LEDGER 27; V103-BUILD.md T3).
-3. `pastMayMove` never retries when a hold clears, so a set that ended
+2. `pastMayMove` never retries when a hold clears, so a set that ended
    while the phone was locked stays unfolded until the next unlock
    (LEDGER 36).
-4. A List room of only cancelled cards waits for 5 AM to fold (LEDGER 50;
+3. A List room of only cancelled cards waits for 5 AM to fold (LEDGER 50;
    no data triggers it yet).
-5. The import's rate limit is per server instance; move it to a shared
+4. The import's rate limit is per server instance; move it to a shared
    per-crew quota before the import gets popular (LEDGER 7).
-6. The join shelf still has a grabber (LEDGER 14).
-7. A ResizeObserver loop in the rail's scrollspy; fix the observer, then
+5. The join shelf still has a grabber (LEDGER 14).
+6. A ResizeObserver loop in the rail's scrollspy; fix the observer, then
    drop the filters five-plus browser suites carry (LEDGER 15 and 37).
-8. ACL's day row can rest on a sliver at a 320px phone with Late nights
+7. ACL's day row can rest on a sliver at a 320px phone with Late nights
     (LEDGER 58); the day row's NOW behind the fade at phone width under a
     highlight (LEDGER 34).
-9. The QR card can sit half a device pixel off centre in Chromium
+8. The QR card can sit half a device pixel off centre in Chromium
     (LEDGER 55); Safari draws the kept card on the main thread, watch for a
     hitch (LEDGER 57).
-10. v92 minors: a resize mid-bloom, a font load and a resize in one frame
+9. v92 minors: a resize mid-bloom, a font load and a resize in one frame
     (LEDGER 4); v97 minors: a closing fold before a festival switch, a
     folded import landing renders twice (LEDGER 9).
-11. Only if a phone tap ever grows a card on a real iPhone: gate hover
+10. Only if a phone tap ever grows a card on a real iPhone: gate hover
     arming on `(any-hover: hover)`; `js/v3/card-facts.js` deliberately
     avoids media queries today (old NOW, kept 2026-10-19).
-12. Festival date strings read unevenly in the picker ("Jun 25, Jun 26,
+11. Festival date strings read unevenly in the picker ("Jun 25, Jun 26,
     Jun 27, Jun 28"; "(8-day event, seventh edition)"): trim them in
     data/festivals/index.json and each file (off-season walk, 2026-10-19).
-13. Before April 2027, the iOS app must build with the iOS 27 SDK (Xcode
+12. Before April 2027, the iOS app must build with the iOS 27 SDK (Xcode
     27): Apple refuses older uploads from then. Move the two iOS workflows'
     `macos-26` runner to one with Xcode 27 once GitHub ships it (Apple's
     warning on TestFlight run 50691931968, 2026-12-20).
+13. A text holding half an emoji makes `/api/crew` answer 500, not 400
+    (Postgres refuses it). No keyboard can type one, and it waits with every
+    `api/` change for Apple's review (2026-12-23).
 
 ## Tests
 

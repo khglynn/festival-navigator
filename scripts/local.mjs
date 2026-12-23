@@ -164,8 +164,13 @@ export async function startLocal({ port = 0, at = null, seed = true, quiet = fal
   const fileApi = (await mod('file.js')).makeFileHandler({ store: photos });
   const api = { crew: (q, s) => crewApi(q, s, { store: photos }), file: fileApi };
   const routes = routing();
-  const clock = at ? `<script>(${shiftDate})(${Date.parse(at)})</script>` : '';
-  if (at && !Number.isFinite(Date.parse(at))) throw new Error(`--at: not a moment: ${at}`);
+  let clock = '';
+  const believe = (moment) => {
+    if (moment && !Number.isFinite(Date.parse(moment))) throw new Error(`--at: not a moment: ${moment}`);
+    at = moment;
+    clock = moment ? `<script>(${shiftDate})(${Date.parse(moment)})</script>` : '';
+  };
+  believe(at);
   const local = { crew: null, people: {} };
   let signal = true;
 
@@ -220,6 +225,7 @@ export async function startLocal({ port = 0, at = null, seed = true, quiet = fal
   return {
     origin, db: data.db, photos, ...local,
     doc: async (token = local.crew.token) => (await data.db.query('SELECT doc FROM crews WHERE token = $1', [token])).rows[0]?.doc,
+    believe, // for the tests: the pages it serves from now on are at another moment (the next day)
     // No signal, for the tests: every request dies on the way. A browser's own
     // offline switch doesn't reach a service worker that has just started again.
     signal(on) { signal = on; if (!on) server.closeAllConnections(); },

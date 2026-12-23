@@ -1,0 +1,215 @@
+// A friend's weekend, on the safe copy (scripts/local.mjs): the real pages, the
+// real server code and a real database, with the made-up crew of eight in it.
+// The other browser tests each pin one behaviour against an answer typed into
+// the test; this one walks the way a person does, so what falls between them is
+// caught too: the first walk (2026-12-23) found a festival nobody could start, a
+// button two screens below the tap it answers, and a note that stopped a phone
+// for good. After every step it also asks what a person would see at once: is
+// anything cut off?
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startLocal } from '../../scripts/local.mjs';
+import { fontsIn, launchBrowser, launchWebkit, motionDone, NO_BROWSER, waitForAsync } from '../helpers/browser.mjs';
+import { cutOff, IPHONES, wearEdges } from '../helpers/iphone.mjs';
+
+const FID = 'portola-2026';
+const SATURDAY = '2026-09-26T21:40:00-07:00'; // sets playing
+const engines = { Chromium: await launchBrowser(), WebKit: await launchWebkit() };
+test.after(async () => { for (const b of Object.values(engines)) if (b) await b.close(); });
+
+const PHONE = IPHONES[2];
+const NO_EDGES = { top: 0, bottom: 0, left: 0, right: 0 };
+
+// One phone in a friend's hand.
+async function phoneOf(engine, local, { size = PHONE, worker = false } = {}) {
+  const ctx = await engines[engine].newContext({
+    viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1,
+    timezoneId: 'America/Los_Angeles', reducedMotion: 'reduce', serviceWorkers: worker ? 'allow' : 'block',
+  });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  const faults = [];
+  page.on('pageerror', (e) => faults.push(String(e)));
+  // Only Chrome can wear a phone's edges; and with them on, a page that opens
+  // with no signal is told it has some, so the phone with a worker goes without.
+  const edges = engine === 'Chromium' && !worker ? size.up : NO_EDGES;
+  if (edges !== NO_EDGES) await wearEdges(page, edges);
+  const phone = {
+    ctx, page, faults,
+    async open(where, ready) {
+      await page.goto(local.origin + where, { waitUntil: 'load' });
+      await page.waitForSelector(ready, { state: 'visible', timeout: 15000 });
+      await fontsIn(page);
+    },
+    async asMember(name) {
+      await phone.open(`/as/${name}`, '#screen-landing');
+      await page.locator('#landing-fests').getByText('The local crew').tap();
+      await page.waitForSelector('#wall-root .card', { state: 'visible' });
+    },
+    async looksWhole(where) {
+      await motionDone(page);
+      const cut = await cutOff(page, edges);
+      assert.deepEqual(cut.map((c) => `${c.what} "${c.text}" is ${c.by}px past the ${c.side} (${c.at})`), [], `${where}: nothing is cut off`);
+    },
+    async openCard(artist) {
+      await page.locator(`#wall-root .card[data-artist="${artist}"]`).first().tap();
+      await page.waitForSelector('#artist-sheet');
+    },
+    async closeSheet() { await page.locator('.sheet .sheet-close:visible').first().tap(); await page.waitForSelector('.sheet', { state: 'detached' }); },
+    more: () => page.locator('#artist-sheet button').filter({ hasText: /^\+$/ }).first().tap(),
+    async note(text) {
+      await page.locator('#artist-sheet textarea').first().fill(text);
+      await page.locator('#artist-sheet .composer .btn-tonal').first().tap();
+    },
+    dot: (says) => page.waitForFunction((w) => document.getElementById('sync-label')?.textContent === w, says, { timeout: 15000 }),
+  };
+  return phone;
+}
+
+async function inCrew(local, what, check) { // the crew's own copy, as the database holds it
+  const end = Date.now() + 15000;
+  for (;;) {
+    const f = (await local.doc()).festivals[FID];
+    if (check(f)) return f;
+    if (Date.now() > end) assert.fail(`the crew never got it: ${what}`);
+    await new Promise((r) => { setTimeout(r, 100); });
+  }
+}
+const notesOn = (f, artist) => Object.values(f.notes.artist[artist] || {});
+const walk = (engine, name, fn, opts = {}) => test(`${engine}: ${name}`, { skip: engines[engine] ? false : NO_BROWSER }, async () => {
+  const local = await startLocal({ at: SATURDAY, quiet: true, ...opts });
+  const phones = [];
+  try {
+    await fn(local, async (o) => { const p = await phoneOf(engine, local, o); phones.push(p); return p; });
+    for (const p of phones) assert.deepEqual(p.faults, [], 'no page errors on the walk');
+  } finally { for (const p of phones) await p.ctx.close(); await local.close(); }
+});
+
+for (const engine of Object.keys(engines)) {
+  walk(engine, 'a newcomer picks the first festival on the list, and gets in', async (local, phone) => {
+    const { page, ...me } = await phone();
+    await me.open('/', '#screen-landing');
+    await me.looksWhole('the first page');
+    await page.locator('#landing-add').tap();
+    const first = page.locator('#create-fests .fest-row').first();
+    await first.tap();
+    await me.looksWhole('pick your fests');
+    const reach = () => page.evaluate(() => {
+      const go = document.getElementById('create-go-multi'), b = go.getBoundingClientRect();
+      return { says: go.textContent, onTop: go.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)) };
+    });
+    assert.deepEqual(await reach(), { says: 'ADD 1 FESTIVAL →', onTop: true }, 'the button that goes on is on the screen, under the thumb');
+    await first.tap();
+    assert.equal((await reach()).onTop, false, 'with nothing picked it goes back to the end of the list');
+    await first.tap();
+    await page.locator('#create-go-multi').tap();
+    await page.locator('#create-name-input').fill('🌈 Sam');
+    await page.locator('#create-go-btn').tap();
+    await page.waitForSelector('#screen-app', { state: 'visible' });
+    await page.waitForSelector('.sheet'); // the invite, up at once
+    await me.looksWhole('the invite');
+    assert.equal(await page.locator('#dock-you').textContent(), '🌈', 'a name that starts with an emoji keeps the whole of it');
+  }, { seed: false, at: null });
+
+  walk(engine, 'a stranger opens the crew’s link, joins, picks, leaves a note, and the crew has it', async (local, phone) => {
+    const { page, ...me } = await phone();
+    await me.open('/join', '#wall-root .card');
+    await me.looksWhole('the link, just opened');
+    await page.locator('.welcome-join').tap();
+    await page.locator('.js-field').fill('Bartholomew Wigglesworth');
+    await me.looksWhole('who are you');
+    await page.locator('.js-go').tap();
+    await inCrew(local, 'the new friend', () => true);
+    const ok = page.locator('#welcome-card .btn-tonal');
+    if (await ok.count()) await ok.tap();
+    await me.openCard('Dog Blood');
+    await me.more();
+    await me.note('I will be the one in the hat 🎩');
+    await me.looksWhole('Dog Blood’s notes');
+    const f = await inCrew(local, 'the pick and the note', (x) => x.selections['Dog Blood']?.['Bartholomew Wigglesworth'] && notesOn(x, 'Dog Blood').some((n) => /hat/.test(n.text)));
+    assert.equal(notesOn(f, 'Dog Blood').length, 4, 'beside the three that were there');
+  });
+
+  walk(engine, 'two friends pick the same artist in the same second, and both count', async (local, phone) => {
+    const [ana, ben] = [await phone(), await phone()];
+    await Promise.all([ana.asMember('Ana'), ben.asMember('Ben')]);
+    const before = (await local.doc()).festivals[FID].selections.Kettama || {};
+    await Promise.all([ana.openCard('Kettama'), ben.openCard('Kettama')]);
+    await Promise.all([ana.more(), ben.more()]);
+    await inCrew(local, 'both picks', (f) => ['Ana', 'Ben'].every((n) => (f.selections.Kettama?.[n] || 0) !== (before[n] || 0)));
+  });
+
+  walk(engine, 'the bars and Settings hold a long festival and a crew of eight, on the smallest phones', async (local, phone) => {
+    for (const size of [IPHONES[0], IPHONES[1]]) {
+      const { page, ...me } = await phone({ size });
+      await me.asMember('Dorothea');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await me.looksWhole(`the board at ${size.w}`);
+      const [gear, name] = await page.evaluate(() => ['#gear-btn', '#fest-name, .app-header h1, .app-header .fest-name'].map((s) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b && { top: b.top, bottom: b.bottom }; }));
+      assert.ok(gear.top < name.bottom, `at ${size.w} the gear stands beside the festival’s name, not on a line of its own`);
+      await page.locator('#gear-btn').tap();
+      await page.waitForSelector('#settings-main');
+      await me.looksWhole(`Settings at ${size.w}`);
+      assert.equal(await page.locator('#settings-main').getByText('Import from the Portola app').count(), 1);
+      await page.locator('#settings-main').getByText('Change color', { exact: true }).tap();
+      const reachable = await page.evaluate(() => [...document.querySelectorAll('.color-board button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }).length);
+      assert.equal(reachable, 24, `all 24 colours can be reached at ${size.w}`);
+    }
+  });
+
+  walk(engine, 'coming back: a reload with a card open, the next day, and an old link', async (local, phone) => {
+    const { page, ...me } = await phone();
+    await me.asMember('Ana');
+    await me.openCard('Robyn');
+    await page.waitForSelector('#artist-sheet img'); // Cy's photo from the rail
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('#wall-root .card', { state: 'visible' });
+    if (await page.locator('.sheet').count()) {
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sheet')).outlineStyle), 'none', 'no ring round the whole card');
+      await me.closeSheet();
+    }
+    local.believe('2026-09-27T14:00:00-07:00');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('#wall-root .card', { state: 'visible' });
+    assert.match(await page.locator('#dock-days .day-tab.active').innerText(), /sun/i, 'Sunday opens on Sunday');
+    await me.looksWhole('Sunday');
+    // A city's season is nobody's app, so its Settings offer no schedule to bring in.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#fest-list-btn').tap();
+    await page.locator('#landing-fests').getByText('Winter').first().tap();
+    await page.waitForFunction(() => /winter/i.test(document.querySelector('.app-header').innerText));
+    await page.locator('#gear-btn').tap();
+    await page.waitForSelector('#settings-main');
+    assert.equal(await page.locator('#settings-main').getByText(/^Import from the/).count(), 0);
+    // A link that names a festival the list no longer has opens the crew's own.
+    const stranger = await phone();
+    await stranger.open(`/#g=${local.crew.token}&f=gone-fest-2020`, '#wall-root .card');
+    assert.match(await stranger.page.evaluate(() => document.querySelector('.app-header').innerText), /portola/i);
+  });
+}
+
+// The worker that answers with no signal is Chrome's here: Playwright's WebKit
+// loses what a page's worker keeps (tests/browser/boot-repair.test.mjs).
+walk('Chromium', 'no signal: a pick, a note and a cold start, and all of it arrives later', async (local, phone) => {
+  const { page, ctx, ...me } = await phone({ worker: true });
+  await me.asMember('Ana');
+  await waitForAsync(page, async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active && navigator.serviceWorker.controller); }, null, { timeout: 20000, what: 'the worker' });
+  local.signal(false);
+  await ctx.setOffline(true);
+  await me.openCard('Soulwax');
+  const before = (await local.doc()).festivals[FID].selections.Soulwax?.Ana || 0;
+  await me.more();
+  await me.note('no signal here, but this should arrive');
+  await me.dot('offline');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('#wall-root .card', { state: 'visible' });
+  assert.equal(await page.evaluate(() => navigator.onLine), false, 'the phone knows it has no signal');
+  await me.looksWhole('opened again with no signal');
+  if (!await page.locator('#artist-sheet').count()) await me.openCard('Soulwax');
+  assert.match(await page.locator('#artist-sheet').innerText(), /this should arrive/, 'the note is still on the phone');
+  assert.equal(notesOn((await local.doc()).festivals[FID], 'Soulwax').length, 0, 'and not with the crew yet');
+  local.signal(true);
+  await ctx.setOffline(false);
+  await inCrew(local, 'the pick and the note', (f) => (f.selections.Soulwax?.Ana || 0) !== before && notesOn(f, 'Soulwax').length === 1);
+  await me.dot('online');
+});

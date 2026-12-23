@@ -26,6 +26,7 @@ npm ci
 npm test                                  # unit suite, pinned clock, real merge SQL in-process
 npx playwright install chromium webkit    # once
 npm run test:browser                      # real-input contracts in Chromium and WebKit
+npm run dev                               # the app, on a database of its own with a made-up crew
 ```
 
 CI runs both on every pull request, on Linux. A fix to a bug comes with a

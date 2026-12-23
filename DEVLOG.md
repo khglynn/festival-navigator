@@ -2,6 +2,49 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-23 — v132: a safe place to test, and what a friend would have hit
+
+- **Why.** Kevin, on the clipped first screen (2026-12-21): "we should a, be
+  catching that stuff." The only way to run the app here was `vercel dev`,
+  on friends' real data, so nobody walked it end to end.
+- **The safe copy.** `npm run dev` (`scripts/local.mjs`) runs the real pages
+  and the real `api/` on an in-process Postgres (PGlite behind Neon's own
+  driver) with a made-up crew of eight, three festivals, notes, a pin and
+  photos (`scripts/local-crew.mjs`, seeded through the real handlers).
+  `vercel dev` runs the `dev` script with the live env in hand, so that
+  script is this one, and it refuses; proved with Vercel's own CLI against a
+  stand-in API. The database race test moved to `SCRATCH_DATABASE_URL`.
+- **What the walk found, all fixed, all live until now:**
+  1. The first festival on the list could not be started: a crew is named
+     after its festival, and "Sips & Sounds" holds an ampersand no crew name
+     may ("meta.name invalid"). `crew.js` crewNameFor.
+  2. A note pasted from a PDF or a slide can hold characters nobody sees. The
+     server refused it, a push is all or nothing, and so that phone never sent
+     another pick. Two cures: the note is cleaned (`state.js` plainText, and
+     one already stuck is mended on open), and one refused edit never holds up
+     the rest again (`sync.js` sendApart: names first, then halves).
+  3. The same wedge from a friend added with no signal who was already in the
+     crew in other letters (the todo of 2026-09-26). They are one person now.
+     Your own name is asked about instead: it may be somebody else's.
+  4. A pin put up with no signal undid the crew's newer unpin when the phone
+     came back. A phone with pins waiting hears the crew first.
+  5. Change color: 10 of the 24 colours were past the side of every phone.
+  6. Pick your fests: the button that goes on stood two screens below the
+     tap. It rides the bottom of the screen once something is picked.
+  7. The gear fell onto a line of its own beside a long festival line.
+  8. Toasts had half a phone to wrap in, stood five lines tall over the one
+     row there was to tap, and took the tap; "Welcome back" lay across Invite
+     someone in the open menu.
+  9. Smaller: half an emoji on an avatar; a purple ring round the card after a
+     reload; "Import from the Austin Winter app"; a link naming a festival no
+     longer listed opened the list's first one, not the crew's.
+- **Tests.** `tests/one-refused-edit.test.mjs` and
+  `tests/browser/made-up-crew.test.mjs` run on the safe copy; every one of the
+  first and six walks of the second fail on v131. The edge walk now also fails
+  on anything past the side of the screen.
+- **Nothing in `api/`, `vercel.json` or `data/`** moved: the iPhone app is
+  with Apple. Left for after: BACKLOG, real fixes 13.
+
 ## 2026-12-22 — v131: Kevin's feedback orb
 
 - **Why.** Kevin wants to tap a thing on any site of his, say what's wrong

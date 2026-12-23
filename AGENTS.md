@@ -112,6 +112,9 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   consistent even with cache-busting query params; rapid merges lost writes
   outright (2026-07-07). Files in notes live there because each is written
   once and never changed.
+- **One refused edit never holds up the rest** (`js/sync.js` sendApart): the
+  server takes a push whole or not at all, so a refused one goes again in
+  halves and only the bad edit stays, set aside until it changes.
 - **Sync states are online / syncing / offline / error / blocked.** `offline`
   is gray: a state, not a fault (you are in a field). `error` and `blocked`
   are red because a human is needed. `blocked` means the server understood
@@ -124,12 +127,13 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   repo path NOW.md or AGENTS.md cites in backticks must exist, and this file
   stays under 24 KB (Codex reads at most 32 KiB of it; cut before you add).
   History files (DEVLOG, claude-plans) are exempt.
-- `vercel dev` does not serve files created after it starts, and can serve
-  STALE copies of edited files — when in doubt, restart it and verify with
-  `curl | md5` against the local file. It refuses to run if package.json has
-  a `dev` script that calls `vercel dev` (recursion check), hence no `dev`
-  script. Local `vercel dev` pulls the REAL cloud env (DATABASE_URL
-  included): localhost /api hits the production Neon DB.
+- **Try things on the safe copy: `npm run dev`** (`scripts/local.mjs`): the
+  real pages and `api/` on an in-process Postgres, with a made-up crew of
+  eight (`scripts/local-crew.mjs`; `/join`, `/as/Ana`, `--at <moment>`).
+  Tests start it with `startLocal()`. Never against friends' data.
+  `vercel dev` pulls the REAL cloud env, production Neon included; it runs
+  the `dev` script, which refuses it unless `FN_REAL_DB=yes`. So `dev` must
+  stay `scripts/local.mjs` (`tests/local-copy.test.mjs`).
 - **The service worker will serve you a stale app while you are testing.** A
   browser that already has the old SW keeps serving the OLD cached JS/CSS
   after a deploy; `curl | md5` says the server is right and the browser is
@@ -148,10 +152,9 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   addAll or a repair that first proves the whole set**, never one unproven
   file: a lone write can be another build's bytes (v116).
 - **Staging (stage.fest.kevinhg.com preview deploys) shares the PRODUCTION
-  DATABASE_URL** (verified 2026-07-14). Staging writes are prod writes; test
-  with throwaway crews/persons and delete them after. The staging project is
-  paused and skips builds (2026-10-28); give it its own database branch
-  before anyone unpauses it.
+  DATABASE_URL** (verified 2026-07-14): staging writes are prod writes. The
+  project is paused and skips builds (2026-10-28); give it its own database
+  branch before anyone unpauses it.
 - **Node tests are blind to two browser rules** (2026-08-27): (1) WebIDL
   receivers — a DOM global stored on an object and called as a method
   (`hold.clearTimer(id)`) throws "Illegal invocation" in every browser and
