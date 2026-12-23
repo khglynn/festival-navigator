@@ -30,6 +30,8 @@ export async function wearEdges(page, insets) {
 // under the phone's edges, as the page stands. Only what is PAINTED there
 // counts: a card scrolled up behind an opaque strip is covered, not cut off.
 //   top, left, right   never, at any scroll
+//   side               nothing runs off the screen, unless a finger can
+//                      scroll it back
 //   bottom             nothing pinned there, and nothing at the page's end
 //                      (a list passing under the home indicator on its way is
 //                      how every iPhone app scrolls)
@@ -69,6 +71,16 @@ export function cutOffHere(edge) {
     }
     return pinned || atEnd;
   };
+  // In something a finger can move sideways (the stage grid, a row of days).
+  // Anywhere else the page is clipped at the screen (index.html, overflow-x),
+  // so what runs past it can't be reached at all: the colour board lost ten
+  // of its 24 colours that way until 2026-12-23.
+  const sideways = (el) => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+    }
+    return false;
+  };
   const say = (el, side, r, by) => out.push({
     side, by: Math.round(by * 10) / 10,
     what: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}`,
@@ -81,10 +93,18 @@ export function cutOffHere(edge) {
     const l = Math.max(0, r.left), rt = Math.min(W, r.right), t = Math.max(0, r.top), b = Math.min(H, r.bottom);
     if (rt <= l || b <= t) return;
     const mx = (l + rt) / 2, my = (t + b) / 2;
+    if ((r.left < -1 || r.right > W + 1) && !sideways(el) && seen(el, mx, my)) say(el, 'side', r, Math.max(-r.left, r.right - W));
     if (edge.top && r.top < edge.top - 0.5 && r.bottom > 0 && seen(el, mx, (t + Math.min(b, edge.top)) / 2)) say(el, 'top', r, edge.top - r.top);
     if (edge.left && r.left < edge.left - 0.5 && r.right > 0 && seen(el, (l + Math.min(rt, edge.left)) / 2, my)) say(el, 'left', r, edge.left - r.left);
     if (edge.right && r.right > W - edge.right + 0.5 && r.left < W && seen(el, (Math.max(l, W - edge.right) + rt) / 2, my)) say(el, 'right', r, r.right - (W - edge.right));
     if (r.bottom > H - edge.bottom + 0.5 && r.top < H && settled(el) && seen(el, mx, (Math.max(t, H - edge.bottom) + b) / 2)) say(el, 'bottom', r, r.bottom - (H - edge.bottom));
+  };
+  // A line shortened with "…" is as long as its box, whatever its words measure.
+  const shown = (el, r) => {
+    const c = getComputedStyle(el);
+    if (c.textOverflow !== 'ellipsis' || c.overflowX === 'visible') return r;
+    const box = el.getBoundingClientRect();
+    return new DOMRect(Math.max(r.left, box.left), r.top, Math.max(0, Math.min(r.right, box.right) - Math.max(r.left, box.left)), r.height);
   };
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
@@ -92,15 +112,19 @@ export function cutOffHere(edge) {
     if (!n.data.trim() || !el || el.closest('.sr-only, script, style, noscript')) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
-    for (const r of range.getClientRects()) judge(el, r);
+    for (const r of range.getClientRects()) judge(el, shown(el, r));
   }
   for (const el of document.querySelectorAll('input, textarea, img, svg, .avatar, .card, .btn-tonal, .btn-ghost, .hero, .fest-row')) {
     if (!el.closest('.sr-only')) judge(el, el.getBoundingClientRect());
   }
   // Any other button with an outline. (One that is only words has been judged
   // by them, its 44px reach may run past an edge; and a bar may run to it.)
+  // Off the side of the screen is another matter: any button, a bare dot of
+  // colour too, is lost there.
   for (const el of document.querySelectorAll('button:not(.btn-tonal, .btn-ghost, .fest-row)')) {
-    const c = getComputedStyle(el);
+    const c = getComputedStyle(el), r = el.getBoundingClientRect();
+    const l = Math.max(0, r.left), rt = Math.min(W, r.right);
+    if ((r.left < -1 || r.right > W + 1) && rt > l && !sideways(el) && seen(el, (l + rt) / 2, (r.top + r.bottom) / 2)) { say(el, 'side', r, Math.max(-r.left, r.right - W)); continue; }
     if (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0 && !/, 0\)$/.test(c.borderTopColor)) judge(el, el.getBoundingClientRect());
   }
   // The page's own box: a sideways wiggle would put an edge anywhere.

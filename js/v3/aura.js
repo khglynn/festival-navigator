@@ -3,6 +3,7 @@
 // spec restated in claude-plans/v3-inventory.md). Do not "improve" the
 // gradient math — the values are the design.
 import { hslOf, strokeOf } from './palette.js';
+import { initialOf } from '../util.js';
 
 export const CARD_BASE = '#1C1731';
 const PICK_ALPHA = [0.5, 0.75, 1.0]; // levels 1-3; must (4) renders at 1.0
@@ -44,12 +45,9 @@ export function auraBackground(people) {
 
 // Two-letter disambiguation: members sharing a first initial show two letters.
 export function initialFor(person, people) {
-  const mine = person.name.trim();
-  const first = mine.charAt(0).toUpperCase();
-  const clash = people.some(
-    (o) => o !== person && o.name.trim().charAt(0).toUpperCase() === first,
-  );
-  return clash ? mine.slice(0, 2).toUpperCase() : first;
+  const first = initialOf(person.name);
+  const clash = people.some((o) => o !== person && initialOf(o.name) === first);
+  return clash ? initialOf(person.name, 2) : first;
 }
 
 // Who-corner (bottom-right): EVERYONE ELSE. Lettered pills = musts

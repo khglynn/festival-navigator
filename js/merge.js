@@ -65,3 +65,28 @@ export function subtractLeaves(base, pushed, isAtomic = () => false, path = []) 
   }
   return out;
 }
+
+// A document as the pieces that can each be sent alone, [{ path, value }], and
+// the document a list of pieces makes. `isWhole(path)` marks what only counts
+// complete (state.js); an empty object is a piece (a festival nobody has
+// picked in yet).
+export function piecesOf(doc, isWhole = () => false, path = []) {
+  const out = [];
+  for (const k of Object.keys(doc || {})) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    const here = [...path, k], value = doc[k];
+    const branch = value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
+    if (branch && !isWhole(here)) out.push(...piecesOf(value, isWhole, here));
+    else out.push({ path: here, value });
+  }
+  return out;
+}
+export function docOf(pieces) {
+  const doc = {};
+  for (const { path, value } of pieces) {
+    let at = doc;
+    for (const k of path.slice(0, -1)) at = (at[k] = at[k] || {});
+    at[path[path.length - 1]] = value;
+  }
+  return doc;
+}

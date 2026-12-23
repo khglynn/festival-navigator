@@ -22,6 +22,7 @@
 // highlight IS (viewer-side, sessionStorage per fest per tab — filters.js),
 // and what each door does, is app.js's. createElement only (XSS rule).
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE } from './motion.js';
+import { initialOf } from '../util.js';
 
 const node = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -291,7 +292,7 @@ function paintFaces(pill, people, cap) {
   for (const p of shown) {
     const a = have.get(p.name) || node('span', 'avatar');
     a.dataset.name = p.name;
-    a.textContent = p.name.charAt(0).toUpperCase();
+    a.textContent = initialOf(p.name);
     a.style.background = p.bg;
     a.style.border = `1px solid ${p.stroke}`;
     a.setAttribute('aria-hidden', 'true');

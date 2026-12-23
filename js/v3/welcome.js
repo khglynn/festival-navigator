@@ -19,7 +19,7 @@
 // and an inner card that carries its own arrival and exit. It never shares
 // the bottom of the screen with the offer — the offer waits for it to go.
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, canAnimate } from './motion.js';
-import { getLS } from '../util.js';
+import { getLS, initialOf } from '../util.js';
 
 // ---- once per phone -------------------------------------------------------------
 // A raw guarded write, not saveLS: a refused marker is not a lost pick, and
@@ -123,7 +123,7 @@ function facesRow(faces) {
   cluster.setAttribute('aria-hidden', 'true');
   const shown = faces.length > MAX_FACES ? faces.slice(0, MAX_FACES - 1) : faces;
   for (const f of shown) {
-    const a = node('span', 'avatar', String(f.name || '?').charAt(0).toUpperCase());
+    const a = node('span', 'avatar', initialOf(f.name));
     a.style.background = f.bg;
     a.style.border = `1px solid ${f.stroke}`;
     cluster.appendChild(a);

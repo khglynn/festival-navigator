@@ -35,6 +35,16 @@ export function removeLS(key) {
   try { localStorage.removeItem(key); } catch { /* nothing stored anyway */ }
 }
 
+// The letter a person wears on a chip or an avatar, or their first `n`. A name
+// may start with an emoji, which JavaScript counts as two characters or more:
+// charAt(0) took half of one and drew a black diamond (2026-12-23).
+const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter() : null;
+export function initialOf(name, n = 1) {
+  const s = String(name || '').replace(/\s+/g, '');
+  const letters = graphemes ? Array.from(graphemes.segment(s), (g) => g.segment) : Array.from(s);
+  return letters.slice(0, n).join('').toUpperCase() || '?';
+}
+
 // A fetch that never settles is worse than one that fails: gating a paint on
 // an untimed network call left a phone on associated-but-dead festival WiFi
 // staring at a blank page for the OS socket timeout — minutes, with the whole

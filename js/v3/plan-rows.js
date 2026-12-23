@@ -22,6 +22,7 @@ import * as state from '../state.js';
 import { colorIndexOf } from './wall.js';
 import { factsFor, sheetCard } from './card-facts.js';
 import { hslOf, strokeOf } from './palette.js';
+import { initialOf } from '../util.js';
 import { forkFor, headlinersOf, tillOf, tillApprox, alsoOf, quietClock, isoAfter, STEP } from './plan.js';
 
 // What people read (Kevin, 2026-09-26, after a friend's "my picks are what I
@@ -109,7 +110,7 @@ function whoEl(people, ctx) {
   const all = state.people();
   for (const n of [...people].sort((a, b) => (b === ctx.meName) - (a === ctx.meName))) {
     const ci = colorIndexOf(n, all[n]);
-    const a = mk('span', 'avatar', n.charAt(0).toUpperCase());
+    const a = mk('span', 'avatar', initialOf(n));
     a.style.background = hslOf(ci, 0.5);
     a.style.border = `1px solid ${strokeOf(ci, n === ctx.meName)}`;
     w.appendChild(a);

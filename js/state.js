@@ -6,7 +6,7 @@
 //     people:  {name: {color, removed?}},                  // crew-wide
 //     festivals: {fid: {selections: {artist: {person: level}}}},
 //     affinity: {person: {artist: {songs?, followed?}}} }  // crew-wide
-import { deepMerge, subtractLeaves } from './merge.js';
+import { deepMerge, docOf, piecesOf, subtractLeaves } from './merge.js';
 import { daySetsOf } from './time.js';
 import { loadJSON, saveLS, getLS, removeLS } from './util.js';
 import { FESTIVALS, FESTIVAL_INDEX, defaultFestivalId } from './festivals.js';
@@ -77,7 +77,8 @@ export function activateCrew(token, doc, festHint, { festival = null } = {}) {
   // Write a heal back to disk immediately: subtractLeaves can never match the
   // corrupted disk leaf against the healed pushed one, so without this the
   // stale blob survives every successful push and re-pushes on every boot.
-  if (healPlaylistArtists(pendingChanges)) saveLS(LS.pending(token), JSON.stringify(pendingChanges));
+  const healed = [healPlaylistArtists(pendingChanges), healNoteText(pendingChanges)].some(Boolean);
+  if (healed) saveLS(LS.pending(token), JSON.stringify(pendingChanges));
   healPlaylistArtists(crewDoc); // rendered copy; persists via the normal paths
   crewDoc = deepMerge(crewDoc, pendingChanges);
   // Guarded read: a storage-blocked browser THROWS on getItem, and this
@@ -233,9 +234,17 @@ export function recordSelectionFor(fid, artist, person, level) {
   editSeq++; persistPending();
 }
 
+// A paste can carry characters nobody can see: a slide's soft line break, a
+// PDF's page break. The server refuses a note holding one (crew-shared.mjs
+// validateNote), so a break becomes a line break and the rest go. Half an
+// emoji goes too: the database can't hold one, and answers with a 500.
+const plainText = (text) => String(text ?? '').replace(/\r\n?|[\u000b\u000c]/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f]/g, '')
+  .replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (c) => (c.length === 2 ? c : ''));
+
 // Notes are keyed objects (never arrays — deep-merge would eat concurrent
 // writes). Double-write: local doc for instant render, pending for the push.
-export function recordNote(fid, scope, target, noteId, note) {
+export function recordNote(fid, scope, target, noteId, written) {
+  const note = { ...written, text: plainText(written.text) };
   const build = (root) => {
     const f = (root.festivals = root.festivals || {});
     const entry = (f[fid] = f[fid] || {});
@@ -379,6 +388,73 @@ const PIN_IS_ATOMIC = (path) => path[0] === 'festivals' && path[2] === 'pins' &&
 
 const IS_ATOMIC = (path) => NOTE_IS_ATOMIC(path) || PLAYLIST_IS_ATOMIC(path) || PIN_IS_ATOMIC(path);
 
+// What sync.js needs when the server refuses a push and it looks for the one
+// edit at fault: the edits as pieces, whose each one is, and the edits left
+// once some are set aside. A person's row travels whole.
+const PIECE_IS_WHOLE = (path) => IS_ATOMIC(path)
+  || (path.length === 2 && (path[0] === 'people' || path[0] === 'affinity' || path[0] === 'spotifyStats'));
+export const editsIn = (doc) => piecesOf(doc, PIECE_IS_WHOLE);
+// Without `aside`, and without anything more done under a name that is in it:
+// a pick can't go ahead of the person whose it is.
+export function editsWithout(aside, edits = pendingChanges) {
+  const left = subtractLeaves(edits, aside, PIECE_IS_WHOLE);
+  const out = new Set(Object.keys(aside.people || {}).filter((n) => !(left.people && n in left.people)));
+  return out.size ? docOf(editsIn(left).filter((p) => !out.has(whoseEdit(p)))) : left;
+}
+export function whoseEdit({ path, value }) {
+  if (path[0] === 'people' || path[0] === 'affinity' || path[0] === 'spotifyStats') return path[1];
+  if (NOTE_IS_ATOMIC(path)) return value && value.author;
+  if (PIN_IS_ATOMIC(path)) return value && value.by;
+  return path[2] === 'selections' ? path[4] : undefined;
+}
+
+// Change what is waiting to go, in memory and on disk alike: another tab's
+// edits are on disk, and persistPending only ever adds.
+function rewritePending(change) {
+  const onDisk = loadJSON(LS.pending(crewToken), {});
+  change(pendingChanges);
+  change(onDisk);
+  saveLS(LS.pending(crewToken), JSON.stringify(onDisk));
+  editSeq++;
+}
+
+// A friend added here with no signal as "drew", in a crew that turns out to
+// have a Drew: they are Drew, as they would have been with signal. What was
+// picked for them here comes along, except where the crew already has Drew's
+// own pick.
+export function pendingNameIs(from, to, remote) {
+  rewritePending((p) => {
+    if (p.people) delete p.people[from];
+    for (const [fid, entry] of Object.entries(p.festivals || {})) {
+      for (const [artist, by] of Object.entries(entry.selections || {})) {
+        if (!(from in by)) continue;
+        const theirs = remote?.festivals?.[fid]?.selections?.[artist]?.[to];
+        if (theirs === undefined && !(to in by)) by[to] = by[from];
+        delete by[from];
+        if (!Object.keys(by).length) delete entry.selections[artist];
+      }
+    }
+    if (p.people && !Object.keys(p.people).length) delete p.people;
+  });
+}
+
+// Anyone may move any pin, so the newest move is the one that counts: a pin
+// put up here hours ago, with no signal, must not undo the crew's later one.
+export function hasPendingPins() { return Object.values(pendingChanges.festivals || {}).some((e) => e.pins); }
+export function dropOlderPins(remote) {
+  rewritePending((p) => {
+    for (const [fid, entry] of Object.entries(p.festivals || {})) {
+      for (const [id, pin] of Object.entries(entry.pins || {})) {
+        const theirs = remote?.festivals?.[fid]?.pins?.[id];
+        if (theirs && Date.parse(theirs.ts) > Date.parse(pin.ts)) delete entry.pins[id];
+      }
+      if (entry.pins && !Object.keys(entry.pins).length) delete entry.pins;
+      if (!Object.keys(entry).length) delete p.festivals[fid];
+    }
+    if (p.festivals && !Object.keys(p.festivals).length) delete p.festivals;
+  });
+}
+
 export function clearPending(pushed) {
   if (!pushed) {
     pendingChanges = {};
@@ -410,6 +486,18 @@ function healPlaylistArtists(container) {
       meta.artists = Object.keys(a).sort((x, y) => Number(x) - Number(y)).map((k) => a[k]);
       changed = true;
     }
+  }
+  return changed;
+}
+
+// Notes queued by a build before plainText (v131), so a phone one of them was
+// holding up lets go on its next open.
+function healNoteText(container) {
+  let changed = false;
+  for (const { path, value } of piecesOf(container, NOTE_IS_ATOMIC)) {
+    if (!NOTE_IS_ATOMIC(path) || !value || value.text === plainText(value.text)) continue;
+    value.text = plainText(value.text);
+    changed = true;
   }
   return changed;
 }

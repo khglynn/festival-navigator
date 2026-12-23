@@ -40,7 +40,7 @@ import { factsFor, sheetCard, shelfStep, refreshSheetCard, focusQuietly, handNow
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_SURFACE } from './motion.js';
 import { router } from './router.js';
 import { safeTop } from './foot.js';
-import { saveLS, getLS } from '../util.js';
+import { saveLS, getLS, initialOf } from '../util.js';
 import { track } from '../errlog.js';
 import { isSeason } from './events.js'; // a city season's notes say its name (2026-09-25)
 import { wordsInto } from './links.js';
@@ -190,7 +190,7 @@ export function avatarFor(name, size = 20, font = 8.5) {
   const ci = colorIndexOf(name, p);
   av.style.background = hslOf(ci, 0.5);
   av.style.border = '1px solid ' + strokeOf(ci, false);
-  av.textContent = (name || '?').charAt(0).toUpperCase();
+  av.textContent = initialOf(name);
   return av;
 }
 

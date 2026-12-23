@@ -11,6 +11,7 @@
 // memory-only session (gate find, 2026-08-23).
 import { loadJSON, saveLS, getLS, removeLS, timeoutSignal, errorText } from './util.js';
 import { hostKind } from './errlog.js';
+import { NAME_LIMITS, validName } from './name-rules.mjs';
 
 const K = {
   crews: 'fn_crews_v3',            // [{token, name}]
@@ -253,6 +254,18 @@ export async function fetchCrew(token) {
   if (isApiNotFound(res)) return null;
   if (!res.ok) throw new Error('crew fetch failed: ' + res.status);
   return await res.json();
+}
+
+// A new crew is named after its festival, and a festival is named by whoever
+// runs it: "Sips & Sounds" carried an ampersand no crew name may have, so the
+// first festival on the list could not be started at all ("meta.name invalid",
+// 2026-12-23). The name is made one the crew takes, "'27" as "27" included.
+export function crewNameFor(meta) {
+  const plain = `${(meta && meta.name) || ''} ${(meta && meta.year) || ''}`
+    .replace(/&/g, ' and ').replace(/[\u0000-\u001f<>"'`\\]/g, '')
+    .replace(/\s+/g, ' ').trim();
+  const name = plain.slice(0, NAME_LIMITS.crewName).replace(/[\ud800-\udbff]$/, '').trim(); // never half an emoji
+  return validName(name, NAME_LIMITS.crewName) ? name : 'Our crew';
 }
 
 export async function createCrew(crewName, myName, personObj, festId) {

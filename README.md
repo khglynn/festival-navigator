@@ -7,7 +7,7 @@ one wall, live, and it still works in a field with one bar of signal.
 
 ![A Saturday on the wall: each card blends the colors of the friends who picked it](docs/img/wall.jpg)
 
-**Live:** v116, checked 2026-10-19.
+**Live:** v131, checked 2026-12-23.
 
 The 2026 season is over; the 2027 festivals whose lineups are out are in,
 the rest wait for theirs, and Austin's shows run by season. This is a
@@ -90,8 +90,9 @@ Adding one is one command and a data push, not a release:
   the count.
 - One switch in Settings, "Send crash reports and usage to Kevin", turns it
   all off. A fork on its own domain reports nowhere until it sets its own
-  key; run locally, it still reports upstream until that key is changed or
-  emptied ([`docs/fork-setup.md`](docs/fork-setup.md)).
+  key; under `vercel dev` it still reports upstream until that key is
+  changed or emptied ([`docs/fork-setup.md`](docs/fork-setup.md)), while the
+  safe copy (`npm run dev`) sends nothing.
 
 ## Run it locally
 
@@ -113,12 +114,21 @@ build step: the CSS is hand-written and the JS ships as ES modules.
 
 [`tests/README.md`](tests/README.md) explains the pinned clock.
 
-To run the app itself, `npx vercel dev` (the Vercel CLI is not one of this
-repo's dependencies; install it globally if you'd rather type
-`vercel dev`). Two traps, both real: it does not serve files created after
-it started (restart it), and it pulls the real cloud environment, so
-`localhost` talks to whatever database `DATABASE_URL` names. Point Development at a database branch, or treat local writes as
-production writes.
+To run the app itself, **`npm run dev`**, then open the address it prints. It
+is the real app and the real server code on a database of its own, with a
+made-up crew of eight in it: three festivals, picks, notes, a pinned map and
+photos. Tap anything. Nothing is written to disk, nothing leaves the
+computer, and it needs no account and no secrets
+([`scripts/local.mjs`](scripts/local.mjs)).
+
+- `/join` is the crew's link as a stranger opens it; `/as/Ana` is the app as
+  one of the eight; `/doc` is the crew as the database holds it.
+- `npm run dev -- --at 2026-09-26T21:40:00-07:00` makes the pages believe it
+  is Portola's Saturday night.
+
+`npx vercel dev` stops before it starts, on purpose: it pulls the real cloud
+environment, so `localhost` would write to whatever database `DATABASE_URL`
+names. If you mean that, `FN_REAL_DB=yes npx vercel dev`.
 
 ## Fork it or host your own
 
