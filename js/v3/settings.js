@@ -18,7 +18,7 @@ import { router } from './router.js';
 import { alertsHere, alertLevel, alertsLine, chooseAlerts, lastAlerts, refreshAlerts } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { matchFestival } from '../festival-match.mjs';
-import { loadJSON, saveLS, getLS, removeLS, errorText } from '../util.js';
+import { loadJSON, saveLS, getLS, removeLS, errorText, initialOf } from '../util.js';
 import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
 
 // {lowPower, stayOffline, crashReports}. The key's home is js/errlog.js: the
@@ -827,7 +827,7 @@ function youSection(ctx, actions) {
   const p = state.people()[ctx.meName];
   const status = el('div', 'color: var(--text-tertiary); font-size: 11px; font-weight: 600;');
   const row = el('div', 'display: flex; align-items: center; gap: 11px;');
-  const av = el('span', '', ctx.meName.charAt(0).toUpperCase());
+  const av = el('span', '', initialOf(ctx.meName));
   av.className = 'avatar';
   av.style.cssText += 'width: 26px; height: 26px; font-size: 10px; border: 1.5px solid #fff;';
   av.style.background = hslOf(colorIndexOf(ctx.meName, p), 0.5);
@@ -856,7 +856,7 @@ function youSection(ctx, actions) {
       if (name === ctx.meName) continue;
       const b = el('button', 'width: 100%;');
       b.className = 'fest-row';
-      const bAv = el('span', '', name.charAt(0).toUpperCase());
+      const bAv = el('span', '', initialOf(name));
       bAv.className = 'avatar';
       bAv.style.background = hslOf(colorIndexOf(name, person), 0.5);
       const bNm = el('span', 'color: #fff; font-weight: 700; font-size: 13px; flex: 1; text-align: left;', `I’m ${name}`);
@@ -1075,9 +1075,9 @@ export function renderSettings(root, ctx, actions) {
   // Its neighbour (2026-09-26): picks read from the festival app's own
   // schedule export — a sheet over Settings (js/v3/import.js), for YOUR
   // picks only, so a member's tool too. Named for the festival on screen: the
-  // export being read is that festival's app's.
+  // export being read is that festival's app's. (A city's season has no app.)
   const fest = state.fest();
-  if (ctx.meName && actions.openImport && fest && (fest.artists || []).length) {
+  if (ctx.meName && actions.openImport && fest && !isSeason(fest) && (fest.artists || []).length) {
     list.appendChild(linkRow(`Import from the ${fest.name} app`, () => actions.openImport()));
   }
   list.appendChild(linkRow('Export picks', () => openSub('sub:export')));

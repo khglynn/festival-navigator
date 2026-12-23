@@ -20,7 +20,7 @@ import { openViewer, closeViewer } from './viewer.js';
 import { initOutbox, fetchAhead, forgetFiles } from './outbox.js';
 import { tickSending } from './media.js';
 import { renderSettings, appSettings, openSubviewByKey } from './settings.js';
-import { onStorageWriteFail, saveLS, errorText, timeoutSignal } from '../util.js';
+import { onStorageWriteFail, saveLS, errorText, timeoutSignal, initialOf } from '../util.js';
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
 import { wireCardZoom, wireCardFocusZoom, zoomCard, unzoom, dismissZoom, zoomedCard, zoomContains, zoomSnapshot, refreshZoom, festPlaceLine, fingerHand, keyHand, focusQuietly } from './card-facts.js';
 import { hookGlobalErrors, configureReports, record, track } from '../errlog.js';
@@ -2441,7 +2441,7 @@ function renderYou() {
     const p = state.people()[ctx.meName];
     const ci = colorIndexOf(ctx.meName, p);
     you.style.background = hslOf(ci, 0.5);
-    you.textContent = ctx.meName.charAt(0).toUpperCase();
+    you.textContent = initialOf(ctx.meName);
     you.title = ctx.meName;
     // The + becoming you — or you becoming someone else (Pick as someone
     // else) — is a small event: the letter grows in where the last one was,
@@ -3795,8 +3795,31 @@ function renderCreate() {
   goBtn.id = 'create-go-multi';
   goBtn.className = 'btn-tonal';
   goBtn.style.cssText = 'font-size: 15px; padding: 13px 24px; width: 100%;';
+  // The list is two screens long on a phone and the button stood after it, so
+  // the first tap changed a number nobody could see. With something picked it
+  // rides the bottom of the screen; with nothing, it waits at the list's end.
+  const foot = document.createElement('div');
+  foot.className = 'create-foot';
+  foot.appendChild(goBtn);
+  const top = () => foot.getBoundingClientRect().top;
+  let riding = false;
+  const ride = (on) => {
+    if (on === riding) return;
+    riding = on;
+    for (const a of foot.getAnimations?.() || []) a.cancel();
+    const from = top();
+    foot.classList.toggle('on', on);
+    const far = Math.min(Math.abs(from - top()), foot.offsetHeight);
+    if (!far || !canAnimate(foot, ctx)) return;
+    const away = { transform: `translateY(${far}px)` };
+    if (on) { foot.animate([away, { transform: 'none' }], { duration: GROW_MS, easing: EASE_ARRIVE }); return; }
+    foot.classList.add('on'); // it leaves from where it stood
+    foot.animate([{ transform: 'none' }, away], { duration: OUT_MS, easing: EASE_LEAVE })
+      .onfinish = () => foot.classList.remove('on');
+  };
   const paintGo = () => {
     const n = createSel.size;
+    ride(n > 0);
     // The server rate-limits crew creation at 10/hour per IP — a batch it
     // cannot finish must not start (Codex reshape gate, P2). 8 leaves
     // headroom for singles in the same hour.
@@ -3849,7 +3872,7 @@ function renderCreate() {
       }
     }));
   }
-  list.appendChild(goBtn);
+  list.appendChild(foot);
   paintGo();
   goBtn.addEventListener('click', () => {
     if (!createSel.size || createInFlight) return;
@@ -3917,8 +3940,7 @@ async function batchCreateFlow(myName) {
       const meta = FESTIVAL_INDEX.find((f) => f.id === fid);
       if (!meta) continue;
       try {
-        // SAFE_NAME_RE bans apostrophes — "'26" becomes "26" in the crew name.
-        const crewName = `${meta.name} ${(meta.year || '').replace(/'/g, '')}`.trim().slice(0, 40);
+        const crewName = crew.crewNameFor(meta);
         const { token, doc } = await crew.createCrew(crewName, myName,
           { colorIndex: 0, ...(person ? { pid: person.id } : {}) }, fid);
         crew.setMe(token, myName);
@@ -5341,7 +5363,7 @@ function renderLanding() {
     av.className = 'avatar lg';
     av.style.background = 'rgba(192, 132, 252, .28)';
     av.style.border = '1px solid rgba(192, 132, 252, .6)';
-    av.textContent = (person.name || 'Y').charAt(0).toUpperCase();
+    av.textContent = initialOf(person.name || 'Y');
     const mid = document.createElement('div');
     mid.style.cssText = 'flex: 1; min-width: 0;';
     const nm = document.createElement('div');
@@ -5433,7 +5455,7 @@ function renderLanding() {
       const ci = colorIndexOf(name, p);
       a.style.background = hslOf(ci, 0.5);
       a.style.border = '1px solid ' + strokeOf(ci, false);
-      a.textContent = name.charAt(0).toUpperCase();
+      a.textContent = initialOf(name);
       cluster.appendChild(a);
     }
     if (pair.people.length > 5) {
@@ -5466,6 +5488,7 @@ function renderLanding() {
           return;
         }
       }
+      $('toast-root').textContent = ''; // said about this list ("3 festivals ready"); the wall is its own place
       location.hash = `#g=${pair.token}`;
       boot();
     });
@@ -5842,7 +5865,7 @@ function renderJoin(token, doc, { fid = null } = {}) {
     const ci = colorIndexOf(name, p);
     av.style.background = hslOf(ci, 0.5);
     av.style.border = '1px solid ' + strokeOf(ci, false);
-    av.textContent = name.charAt(0).toUpperCase();
+    av.textContent = initialOf(name);
     const nm = document.createElement('span');
     nm.style.cssText = 'color: #fff; font-weight: 700; font-size: 15px;';
     nm.textContent = name;
@@ -5948,9 +5971,11 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   // festival the crew may not have (and opening one records it in the doc).
   // Failing that (a crew with no picks yet), any festival the crew already
   // holds — never one it doesn't (review, 2026-09-25).
-  const festHint = pendingFestHint || (doc.meta && doc.meta.inviteFestId)
-    || (crew.me(token) ? null : guestFestOf(doc))
-    || null;
+  // Each only if the catalog still has it: a link to a festival since taken off
+  // the list opened the catalog's default, an empty wall of somebody else's
+  // festival (2026-12-23), when the crew's own was there to open.
+  const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
+  const festHint = [pendingFestHint, doc.meta && doc.meta.inviteFestId, crew.me(token) ? null : guestFestOf(doc)].find(listed) || null;
   const festByLink = !!pendingFestHint;
   pendingFestHint = null;
   state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null });

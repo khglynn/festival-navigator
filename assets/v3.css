@@ -402,10 +402,12 @@ html { touch-action: manipulation; }
  * the fest name either way. */
 .dock .sort-pop { top: auto; bottom: calc(100% + 8px); }
 /* A bar with its menu open stands above the companion cards (the welcome, the
- * bring-picks offer: z38) and a zoom (36), below sheets (40–41) and toasts
- * (50) — its menu paints at the bar's level, the bar being a stacking context
- * (app.js openShowMenu). */
+ * bring-picks offer: z38) and a zoom (36), below sheets (40–41) — its menu
+ * paints at the bar's level, the bar being a stacking context (app.js
+ * openShowMenu). A toast (50) waits under an open menu: "Welcome back" lay
+ * across Invite someone for its whole six seconds. */
 .dock.menu-up, .day-rail.menu-up { z-index: 39; }
+body:has(.menu-up) .undo-toast { z-index: 38; }
 /* While a menu is up the wall listens for a stray tap (app.js catchStrayTaps),
  * which in WebKit makes it a tap target: no grey flash over the whole wall. */
 #screen-app.menu-open { -webkit-tap-highlight-color: transparent; }
@@ -839,6 +841,10 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 
 /* ---- bottom sheet / desktop dialog (DT-2) --------------------------------------- */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 40; }
+/* A sheet takes the focus itself as it opens, so a keyboard starts there; it
+ * is not a thing to press, so it wears no ring (a reload with one open drew
+ * the ring round the whole card, 2026-12-23). */
+.sheet:focus-visible { outline: none !important; }
 .sheet {
   position: fixed; left: var(--safe-x); right: var(--safe-x); bottom: 0; z-index: 41;
   background: var(--dock); border-radius: var(--r-sheet);
@@ -2300,6 +2306,11 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
   .import-sheet .imp-foot { margin: 0 -20px; padding: 14px 20px 18px; }
 }
 .import-sheet .imp-foot[hidden] { display: none; }
+/* Pick your fests: the same foot under the page's own list, once something is
+ * picked (app.js renderCreate). Its room is kept at the list's end, so no row
+ * is ever left behind it. */
+.create-foot.on { position: sticky; bottom: 0; z-index: 2; margin: 0 -22px; padding: 14px 22px calc(14px + var(--safe-b));
+                  background: linear-gradient(to bottom, rgba(10, 8, 18, 0), var(--dock) 14px); }
 /* Before there is anything to add there is no foot, and the sheet ends for itself. */
 .sheet.import-sheet:has(> .imp-foot[hidden]) { padding-bottom: var(--sheet-b); }
 .import-sheet .imp-go { width: 100%; min-height: 46px; padding: 12px; font-size: 14px; font-family: inherit; }

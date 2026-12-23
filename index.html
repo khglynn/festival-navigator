@@ -93,7 +93,7 @@
       @media (min-width: 720px) { .shell { padding: calc(22px + var(--safe-t, env(safe-area-inset-top, 0px))) var(--sp-gutter)
                                                     calc(40px + var(--safe-b, env(safe-area-inset-bottom, 0px))); } }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      .app-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .app-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: relative; padding-right: 39px; }
       .app-header .title { font-family: var(--font-display); letter-spacing: .05em;
                            color: rgb(var(--fest)); font-size: var(--fs-display); line-height: 1; }
       .app-header .title .yr { font-size: .45em; vertical-align: super; opacity: .7; margin-left: .1em; }
@@ -115,14 +115,12 @@
       .screen-headline { font-family: var(--font-display); letter-spacing: .04em;
                          font-size: var(--fs-screen); line-height: 1.05; color: #fff; margin-top: 4px; }
       .brand { font-family: var(--font-display); letter-spacing: .04em; font-size: clamp(42px, 5.5vw, 54px); line-height: 1.04; color: #fff; text-align: center; }
-      /* The gear pins to the right of the header row, at every width.
-         It used to lose `margin-left: auto` at >=720, and .app-header wraps — so a
-         festival whose date string runs to two clauses pushed the gear onto a line
-         of its own and that override then parked it at the FAR LEFT, alone, under
-         the dates (Kevin, 2026-07-12). `order` keeps it last in the visual row even
-         if the sub wraps; `flex: none` stops it being squeezed. */
-      .gear-btn { background: none; border: none; cursor: pointer; padding: 4px;
-                  margin-left: auto; flex: none; order: 3; align-self: center; }
+      /* The gear stands at the right end of the first row, at every width and
+         whatever the festival says about itself. It used to be one more item in
+         the wrapping row, so a festival with a venue and two dates pushed it
+         onto a line of its own, on every iPhone (Portola's did, 2026-12-23). */
+      .gear-btn { background: none; border: none; cursor: pointer; padding: 4px; }
+      .app-header .gear-btn { position: absolute; top: 0; right: 0; height: max(32px, var(--fs-display)); display: flex; align-items: center; }
     </style>
 </head>
 <body>

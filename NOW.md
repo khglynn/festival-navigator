@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-22 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-23 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -10,9 +10,14 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v123 from `main` on all three hosts, checked 2026-12-10
-  (`node ops/prod-smoke.mjs`): festivals are data (#112), after v121's
-  city feed (#110) and v120's Austin seasons (#108), item 9 below.
+- **Live:** v131 from `main` (#144 to #146 are the newest merges, checked
+  2026-12-23; `node ops/prod-smoke.mjs` says what the three hosts serve).
+- **In hand, v132** (2026-12-23, branch `gabby/festival-final-build`, not
+  merged): `npm run dev` is a safe copy with its own database and a made-up
+  crew of eight (`scripts/local.mjs`), and `vercel dev` now refuses to start
+  on the live one; plus what a friend hit when the app was walked on it. Next
+  step: its tests, docs and stamp, then one PR. It changes nothing in `api/`,
+  `vercel.json` or `data/`, which wait for Apple's review.
 - **No build** (PR #107): the unit suite runs in about half the time, and
   `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your

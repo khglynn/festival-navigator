@@ -115,7 +115,9 @@ async function callApi(handler, req, res, url, extraQuery) {
   const raw = await bodyOf(req, BODY_MAX);
   if (!raw) { res.writeHead(413, { 'content-type': 'text/plain' }); return res.end('FUNCTION_PAYLOAD_TOO_LARGE'); }
   const type = (req.headers['content-type'] || '').split(';')[0].trim();
-  req.query = { ...Object.fromEntries(url.searchParams), ...extraQuery };
+  // A name given twice arrives as a list, as it does there.
+  req.query = { ...extraQuery };
+  for (const k of new Set(url.searchParams.keys())) { const all = url.searchParams.getAll(k); req.query[k] = all.length > 1 ? all : all[0]; }
   Object.defineProperty(req, 'body', { get() {
     if (type === 'application/json') {
       if (!raw.length) return {};

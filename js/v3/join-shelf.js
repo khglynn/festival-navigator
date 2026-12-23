@@ -18,6 +18,7 @@
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate } from './motion.js';
 import { focusQuietly } from './card-facts.js';
 import { rideKeys } from './notes.js';
+import { initialOf } from '../util.js';
 
 // `line` names the artist the guest touched and what the tap meant: + (or a
 // card) is a pick, and the pick lands after the join; − and the notes door
@@ -100,7 +101,7 @@ export function showJoinShelf({ artist = null, intent = 'pick', people = [], off
     b.style.border = `1px solid ${p.stroke}`;
     b.dataset.name = p.name;
     b.setAttribute('aria-pressed', 'false');
-    b.append(node('span', 'js-initial', p.name.charAt(0).toUpperCase()), node('span', 'js-nm', p.name));
+    b.append(node('span', 'js-initial', initialOf(p.name)), node('span', 'js-nm', p.name));
     if (me && p.name === me) { b.classList.add('js-me'); b.appendChild(node('span', 'js-you', SHELF_WORDS.you.trim())); }
     names.appendChild(b);
     return b;
