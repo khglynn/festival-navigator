@@ -165,8 +165,10 @@ export async function startLocal({ port = 0, at = null, seed = true, quiet = fal
   const clock = at ? `<script>(${shiftDate})(${Date.parse(at)})</script>` : '';
   if (at && !Number.isFinite(Date.parse(at))) throw new Error(`--at: not a moment: ${at}`);
   const local = { crew: null, people: {} };
+  let signal = true;
 
   const server = http.createServer(async (req, res) => {
+    if (!signal) { req.socket.destroy(); return; }
     try {
       const url = new URL(req.url, 'http://localhost');
       let p = decodeURIComponent(url.pathname);
@@ -202,7 +204,7 @@ export async function startLocal({ port = 0, at = null, seed = true, quiet = fal
         if (clock && name === 'share') { const send = res.end.bind(res); res.end = (b) => send(withClock(b, clock)); }
         return await callApi(api[name], req, res, url, extra);
       }
-      return serveFile(p, req, res, clock);
+      return serveFile(p, req, res, { clock, at });
     } catch (e) {
       if (!res.headersSent) res.writeHead(e.statusCode || 500, { 'content-type': 'text/plain' });
       res.end(String(e.message || e));
@@ -216,14 +218,29 @@ export async function startLocal({ port = 0, at = null, seed = true, quiet = fal
   return {
     origin, db: data.db, photos, ...local,
     doc: async (token = local.crew.token) => (await data.db.query('SELECT doc FROM crews WHERE token = $1', [token])).rows[0]?.doc,
+    // No signal, for the tests: every request dies on the way. A browser's own
+    // offline switch doesn't reach a service worker that has just started again.
+    signal(on) { signal = on; if (!on) server.closeAllConnections(); },
     close: async () => { server.closeAllConnections(); await new Promise((r) => server.close(r)); await data.close(); },
   };
 }
 
 const withClock = (html, clock) => (typeof html === 'string' || Buffer.isBuffer(html) ? String(html).replace(/<head[^>]*>/i, (m) => m + clock) : html);
 
+// A festival is marked past by hand once it is over, so at an earlier `--at`
+// its file would say "already happened" on its own Saturday night. One that
+// began no more than three weeks before then isn't past yet.
+function asOf(body, at) {
+  const rows = JSON.parse(readFileSync(path.join(ROOT, 'data/festivals/index.json'), 'utf8'));
+  const since = new Date(Date.parse(at) - 21 * 864e5).toISOString().slice(0, 10);
+  const notYet = new Set(rows.filter((r) => r.status === 'archived' && r.startsOn >= since).map((r) => r.id));
+  const json = JSON.parse(body);
+  for (const f of Array.isArray(json) ? json : [json]) if (notYet.has(f.id)) f.status = 'scheduled';
+  return JSON.stringify(json);
+}
+
 // The repo as Vercel serves it: clean addresses, 404.html, and nothing hidden.
-function serveFile(p, req, res, clock) {
+function serveFile(p, req, res, { clock, at }) {
   const hidden = p.split('/').some((s) => s.startsWith('.') && s !== '.well-known') || p.includes('\0');
   const file = [p === '/' ? '/index.html' : p, `${p}.html`].map((f) => path.join(ROOT, f))
     .find((f) => !hidden && f.startsWith(ROOT) && existsSync(f) && statSync(f).isFile());
@@ -231,6 +248,7 @@ function serveFile(p, req, res, clock) {
   const type = TYPES[path.extname(send)] || res.getHeader('content-type') || 'application/octet-stream';
   let body = readFileSync(send);
   if (clock && type.startsWith('text/html')) body = withClock(body, clock);
+  if (clock && p.startsWith('/data/festivals/') && type.startsWith('application/json')) body = asOf(body, at);
   res.writeHead(file ? 200 : 404, { 'content-type': type, 'cache-control': 'no-store' });
   res.end(req.method === 'HEAD' ? undefined : body);
 }

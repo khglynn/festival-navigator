@@ -1149,6 +1149,11 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 .settings-card { background: var(--card); border: 1px solid var(--border-card);
                  border-radius: var(--r-settings); padding: 14px; }
 .settings-card.current { border: 1.5px solid rgba(var(--fest), .55); }
+/* Change color: the 24-board. A mouse gets the palette's own shape, 12 by 2;
+ * a finger gets 44px circles, as many as the card holds (6 across on an
+ * iPhone, 5 with Larger Text). Twelve across at 44px ran off the phone. */
+.color-board { display: grid; gap: 6px; grid-template-columns: repeat(12, 1fr); }
+@media (pointer: coarse) { .color-board { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); max-width: 340px; } }
 .settings-list { background: var(--card); border: 1px solid var(--border-card);
                  border-radius: var(--r-settings); overflow: hidden; }
 .settings-list .list-row { padding: 13px 14px; display: flex; align-items: center; gap: 10px;

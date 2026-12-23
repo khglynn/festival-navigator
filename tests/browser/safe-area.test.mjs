@@ -147,6 +147,13 @@ const SCENES = [
   ['settings', async ({ wall, page }) => { await wall(); await scrollTo(page, 'top'); await page.locator('#gear-btn').tap(); await page.waitForSelector('#settings-main'); }],
   ['import', async ({ page }) => { await page.getByText(/^Import from the/).tap(); await page.waitForSelector('.import-sheet'); }],
   ['settings-scrolled', async ({ page }) => { await closeSheet(page); await scrollTo(page, 'middle'); }],
+  // What a button opens in place, which no walk had opened (2026-12-23).
+  ...['Rename me', 'Change color', 'Rename'].map((words) => [`settings-${words}`, async ({ page }) => {
+    const door = page.locator('#settings-main').getByText(words, { exact: true });
+    await door.tap();
+    await door.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  }]),
+  ['settings-member', async ({ page }) => { await page.locator('#settings-main .person-chip').last().tap(); }],
   ['settings-end', async ({ page }) => { await scrollTo(page, 'end'); }],
   ...['how', 'add-fest', 'bulk', 'export', 'day-image', 'spotify'].map((key) => [`settings-${key}`, async ({ page }) => {
     await page.evaluate(async (k) => { const s = await import('/js/v3/settings.js'); s.openSubviewByKey(`sub:${k}`, {}, {}); }, key);
@@ -162,7 +169,7 @@ async function settle(page) {
 describe('the phone\'s edges', { concurrency: 3 }, () => {
 for (const phone of IPHONES) {
   for (const held of ['up', 'side']) {
-    test(`iPhone ${phone.name}, ${held === 'up' ? 'upright' : 'on its side'}: nothing is under its edges`, { skip: browser ? false : NO_BROWSER }, async () => {
+    test(`iPhone ${phone.name}, ${held === 'up' ? 'upright' : 'on its side'}: nothing is under its edges or off its side`, { skip: browser ? false : NO_BROWSER }, async () => {
       const it = { ...await openPhone(phone, held), held, phone };
       const bad = [];
       try {
@@ -170,7 +177,7 @@ for (const phone of IPHONES) {
           try { await go(it); await settle(it.page); } catch (e) { bad.push(`${name}: could not get there: ${String(e.message).split('\n').slice(0, 3).join(' | ')}`); if (!SHOTS) break; continue; }
           if (SHOTS) await it.page.screenshot({ path: path.join(SHOTS, `${phone.w}-${held}-${name}.png`) });
           const cut = await cutOff(it.page, phone[held]);
-          bad.push(...cut.slice(0, 4).map((c) => `${name}: ${c.what} "${c.text}" is ${c.by}px under the ${c.side} edge (${c.at})`));
+          bad.push(...cut.slice(0, 4).map((c) => `${name}: ${c.what} "${c.text}" is ${c.by}px ${c.side === 'side' ? 'off the side of the screen' : `under the ${c.side} edge`} (${c.at})`));
           if (cut.length > 4) bad.push(`${name}: and ${cut.length - 4} more`);
         }
         assert.deepEqual(it.faults, [], 'no page errors on the walk');

@@ -30,6 +30,8 @@ export async function wearEdges(page, insets) {
 // under the phone's edges, as the page stands. Only what is PAINTED there
 // counts: a card scrolled up behind an opaque strip is covered, not cut off.
 //   top, left, right   never, at any scroll
+//   side               nothing runs off the screen, unless a finger can
+//                      scroll it back
 //   bottom             nothing pinned there, and nothing at the page's end
 //                      (a list passing under the home indicator on its way is
 //                      how every iPhone app scrolls)
@@ -69,6 +71,16 @@ export function cutOffHere(edge) {
     }
     return pinned || atEnd;
   };
+  // In something a finger can move sideways (the stage grid, a row of days).
+  // Anywhere else the page is clipped at the screen (index.html, overflow-x),
+  // so what runs past it can't be reached at all: the colour board lost ten
+  // of its 24 colours that way until 2026-12-23.
+  const sideways = (el) => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+    }
+    return false;
+  };
   const say = (el, side, r, by) => out.push({
     side, by: Math.round(by * 10) / 10,
     what: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}`,
@@ -81,6 +93,7 @@ export function cutOffHere(edge) {
     const l = Math.max(0, r.left), rt = Math.min(W, r.right), t = Math.max(0, r.top), b = Math.min(H, r.bottom);
     if (rt <= l || b <= t) return;
     const mx = (l + rt) / 2, my = (t + b) / 2;
+    if ((r.left < -1 || r.right > W + 1) && !sideways(el) && seen(el, mx, my)) say(el, 'side', r, Math.max(-r.left, r.right - W));
     if (edge.top && r.top < edge.top - 0.5 && r.bottom > 0 && seen(el, mx, (t + Math.min(b, edge.top)) / 2)) say(el, 'top', r, edge.top - r.top);
     if (edge.left && r.left < edge.left - 0.5 && r.right > 0 && seen(el, (l + Math.min(rt, edge.left)) / 2, my)) say(el, 'left', r, edge.left - r.left);
     if (edge.right && r.right > W - edge.right + 0.5 && r.left < W && seen(el, (Math.max(l, W - edge.right) + rt) / 2, my)) say(el, 'right', r, r.right - (W - edge.right));

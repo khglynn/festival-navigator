@@ -912,7 +912,8 @@ function youSection(ctx, actions) {
 
   colorBtn.addEventListener('click', () => {
     expandHost.textContent = '';
-    const grid = el('div', 'display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px;');
+    const grid = el('div');
+    grid.className = 'color-board';
     const taken = new Set(state.activePeople().filter(([n]) => n !== ctx.meName).map(([, pp]) => pp.colorIndex).filter(Number.isInteger));
     const mine = colorIndexOf(ctx.meName, p);
     for (let i = 0; i < BOARD.length; i++) {

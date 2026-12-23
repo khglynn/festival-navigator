@@ -2405,6 +2405,7 @@ function landAgainWithFonts(land) {
 function switchIdentity(name) {
   crew.setMe(state.getCrewToken(), name);
   withdrawBringOffer(); // an offer of one person's picks is never another's
+  sync.tryAgain(); // someone the crew couldn't take under the last name may be this one
   // The wall is painted per identity (your level in every label, the white
   // stroke on your marks) — Settings → You is the ONLY switch now, so the
   // repaint lives here, not in a caller (Codex gate, 2026-08-29).
@@ -5251,7 +5252,7 @@ function openSettings() {
       state.persist();
       crew.setMe(state.getCrewToken(), newName);
       withdrawBringOffer(); // it was made for the old name
-      sync.scheduleSync();
+      sync.tryAgain();
       refreshCtx();
       renderPersonChips();
       renderYou();
@@ -6614,7 +6615,20 @@ export function init() {
     // The server's reason is a sentence fragment as often as not, so punctuate
     // it here rather than running two sentences together ("...hit a limit Your
     // changes are safe").
-    onSyncBlocked: (reason) => {
+    // One edit the crew won't take (`edit`, sync.js sendApart): everything else
+    // went, so say which one stayed and what to do about it. The server's own
+    // reason for a note is a line of code, so it goes in the report, not here.
+    onSyncBlocked: (reason, edit = null) => {
+      if (edit) {
+        const [kind, name] = edit.path;
+        const mine = kind === 'people' && name === ctx.meName;
+        const full = `This crew is full (${ACTIVE_PEOPLE_MAX} people max)`;
+        showToast($('toast-root'), kind !== 'people' ? 'One change can’t be sent, so it stays on this phone. Everything else is in.'
+          : /full/.test(reason) ? `${full}, so ${mine ? 'your picks stay' : `${name} stays`} on this phone.`
+            : mine ? `This crew already has a ${name}. In Settings, tap “Not you? Switch” if that’s you, or “Rename me”. Your picks are safe here.`
+              : `${name} can’t be added to this crew. Everything else is in.`, 9000);
+        return;
+      }
       const said = /[.!?]$/.test(reason.trim()) ? reason.trim() : `${reason.trim()}.`;
       showToast($('toast-root'), `${said} Your picks are safe on this phone — they'll sync as soon as the crew has room.`, 8000);
     },

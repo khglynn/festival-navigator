@@ -1,22 +1,11 @@
-// BANKED — a follow-up, not this release (2026-09-26, the people build;
-// PEOPLE-BUILD.md "Follow-ups"). Written now so the acceptance test exists
-// before the fix does; it runs as a TODO and does not fail the suite.
-//
-// A local-only add (offline, or Stay offline) names the person by what THIS
-// phone knows. If the crew already has "Drew" and this phone does not know
-// it yet, an offline add of "drew" queues a pending person keyed "drew";
-// the server's merge refuses two names that differ only by case
-// (api/_lib/crew-sql.mjs, 400 "Someone in the crew already has that name"),
-// sync.js treats that as a deterministic refusal, and the phone's sync is
-// BLOCKED — every later pick waits behind it until a new edit changes the
-// payload. Production's offline add (main, openAddMember's catch branch) has
-// the same exposure: it writes people[canonical] with canonical taken from
-// the local copy's casing and no reconciliation.
-//
-// Acceptance: a pending add whose name matches a server person
-// case-insensitively reconciles to the server's key and never blocks sync.
-// The fix is sync-engine design (reconciling a pending person against the
-// server's names), not the Invite sheet's.
+// A friend added with no signal, whose name the crew turns out to have in other
+// letters (written as a todo 2026-09-26, fixed 2026-12-23). This phone adds
+// "drew" while another phone's "Drew" is already in: the server refuses two
+// names that differ only by case (api/_lib/crew-sql.mjs), and that used to
+// block every pick behind it. They are one person, so the pending add becomes
+// Drew (js/sync.js sendApart, js/state.js pendingNameIs). A name this phone's
+// own person typed is another matter: it may be somebody else, so it is asked
+// about, never joined up (tests/one-refused-edit.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -78,9 +67,7 @@ await settle(200);
 const state = await import('../js/state.js');
 const sync = await import('../js/sync.js');
 
-test('a pending add whose name matches a server person case-insensitively reconciles to the server’s key and never blocks sync', {
-  todo: 'banked: sync-engine reconciliation of a pending person against the server’s names (PEOPLE-BUILD.md follow-ups); production’s offline add has the same exposure',
-}, async () => {
+test('a pending add whose name matches a server person case-insensitively reconciles to the server’s key and never blocks sync', async () => {
   sync.setStayOffline(true);
   SERVER = deepMerge(SERVER, { people: { Drew: { colorIndex: 1 } } }); // another phone; this one does not hear it
   assert.equal(state.people().Drew, undefined, 'this phone does not know Drew');

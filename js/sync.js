@@ -2,7 +2,8 @@
 // Model: the remote crew document is the shared truth; our not-yet-pushed
 // edits live in state.pendingChanges and always overlay on top of remote.
 import * as state from './state.js';
-import { isApiNotFound } from './crew.js';
+import { isApiNotFound, me as myNameIn } from './crew.js';
+import { deepMerge, docOf } from './merge.js';
 import { timeoutSignal as makeTimeoutSignal, errorText } from './util.js';
 import { record, track } from './errlog.js';
 
@@ -50,6 +51,22 @@ const isRefused = (payload, token) => refusedPayload !== null
   && refusedFor === token
   && sig(payload) === refusedPayload;
 const clearRefused = () => { refusedPayload = null; refusedFor = null; };
+
+// One refused edit never holds up the rest (2026-12-23). A push carries
+// everything waiting, and the server takes all of it or none, so one edit it
+// won't have used to stop every pick behind it: a queued array (2026-07-13), a
+// playlist's fragment (2026-08-23), a note pasted from a PDF, a friend added
+// offline whose name was taken. Now a refused push goes again in pieces
+// (sendApart), all that can land lands, and only the edit itself stays, set
+// aside here, until it changes or the crew does.
+let aside = null; // { token, doc }
+let toldAside = null; // the last set-aside the person heard about
+const asideIn = (token) => (aside && aside.token === token ? aside.doc : null);
+const owed = (token) => (asideIn(token) ? state.editsWithout(asideIn(token)) : state.pendingChanges);
+const isOwed = (token) => Object.keys(owed(token)).length > 0;
+const isStuck = (token) => isRefused(owed(token), token) || (!!asideIn(token) && !isOwed(token));
+// Something that may settle it has changed (a rename, picking as someone else).
+export function tryAgain() { clearRefused(); aside = null; scheduleSync(); }
 // "Stay offline" (manual, never auto-toggled): suppress every network
 // attempt until switched off. Picks still save locally first, always.
 let stayOffline = false;
@@ -129,11 +146,6 @@ export async function pushSync() {
   if (!navigator.onLine) { setSyncStatus('offline'); return; }
   if (isSyncing) { syncQueued = true; return; }
 
-  // Freeze the payload. state.pendingChanges is live and can gain leaves while
-  // the request is in flight; both the refusal check and the post-success
-  // subtraction have to talk about the exact bytes we actually sent.
-  const payload = JSON.parse(JSON.stringify(state.pendingChanges));
-
   const tokenAtStart = state.getCrewToken();
 
   // Already refused, unchanged since. Sending it again would produce the same
@@ -141,59 +153,64 @@ export async function pushSync() {
   // changes the payload or the crew frees up room. The refusal is remembered
   // against the CREW it happened to: switching crews must not inherit another
   // crew's blocked state.
-  if (isRefused(payload, tokenAtStart)) { setSyncStatus('blocked'); return; }
+  if (isStuck(tokenAtStart)) { setSyncStatus('blocked'); return; }
 
   isSyncing = true; setSyncStatus('syncing');
   const genAtStart = pushGen; // when this left (heardAt)
   try {
-    const res = await fetch(`/api/crew?t=${encodeURIComponent(tokenAtStart)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      // sv:4 declares v4 pick semantics (1-3 picked, 4 must) — without it the
-      // server treats level 3 as legacy "Must See" and maps it on v4 docs.
-      body: JSON.stringify({ data: payload, sv: 4 }),
-      signal: timeoutSignal(),
-    });
-    if (isApiNotFound(res)) throw new CrewGoneError();
-    // A validation/limit rejection is deterministic, not transient: the same
-    // bytes will be refused every time. Remember them so we stop asking, tell
-    // the human plainly, and leave the door open — any new edit changes the
-    // payload and we retry by ourselves. Nothing is lost either way: the edits
-    // are still on disk and still pending.
-    if (res.status === 413 || res.status === 400) {
-      const body = await res.json().catch(() => ({}));
-      refusedPayload = sig(payload);
+    // A pin is anyone's to move, and this phone may have been away for hours:
+    // hear the crew first, so an old pin here can't undo a newer one there.
+    if (state.hasPendingPins()) {
+      const remote = await fetchRemote();
+      if (state.getCrewToken() !== tokenAtStart) return;
+      state.dropOlderPins(remote);
+      applyRemote(remote);
+    }
+    // Freeze the payload. state.pendingChanges is live and can gain leaves while
+    // the request is in flight; both the refusal check and the post-success
+    // subtraction have to talk about the exact bytes we actually sent.
+    const payload = JSON.parse(JSON.stringify(owed(tokenAtStart)));
+    let answer = await post(tokenAtStart, payload);
+    // A validation refusal is deterministic: the same bytes will be refused
+    // every time. So find the edit it is about and send the others. (A crew
+    // at its people limit refuses a name the same way, with a 413.)
+    if (answer.status === 400 || (answer.status === 413 && payload.people)) answer = await sendApart(tokenAtStart, payload, answer);
+    // The crew may have been switched while the request was in flight —
+    // never apply one crew's document to another crew's state.
+    if (state.getCrewToken() !== tokenAtStart) return;
+    // A limit (413) is about the whole crew, not one edit. Remember the bytes
+    // so we stop asking, tell the human plainly, and leave the door open: any
+    // new edit changes the payload and we retry by ourselves. Nothing is lost:
+    // the edits are still on disk and still pending.
+    if (answer.status === 413) {
+      refusedPayload = sig(answer.left || payload);
       refusedFor = tokenAtStart;
       // Refused after "Stay offline" was switched on: the refusal is kept
       // (these bytes are never re-sent), but the dot says what the person
       // asked for; switching it off shows blocked again (Codex round 4).
       setSyncStatus(stayOffline ? 'offline' : 'blocked');
-      const reason = errorText(body, 'These changes can’t sync — the crew may have hit a limit.');
       // A deterministic refusal is a bug or a crew at its limit, and either
       // way Kevin wants to know before a friend has to say so. The server's
       // reasons name people and paths, never note text (crew-shared.mjs).
-      record('sync:blocked', new Error(`${res.status}: ${reason}`));
-      onSyncBlocked(reason);
+      record('sync:blocked', new Error(`413: ${answer.reason}`));
+      onSyncBlocked(answer.reason);
       return;
     }
-    if (!res.ok) throw new Error('POST failed: ' + res.status);
-    const stored = await res.json();
-    // The crew may have been switched while the request was in flight —
-    // never apply one crew's document to another crew's state.
-    if (state.getCrewToken() !== tokenAtStart) return;
-    clearRefused(); // the server is accepting our writes again
-    // Subtract exactly what was ACKED from memory and disk. Anything left over
-    // is either an edit made during the round-trip or another tab's write —
-    // both real, both still owed a push.
-    state.clearPending(payload);
-    heard(tokenAtStart, genAtStart);
-    applyRemote(stored);
-    pushGen++;
+    if (answer.doc) {
+      clearRefused(); // the server is accepting our writes again
+      // Subtract exactly what was ACKED from memory and disk. Anything left over
+      // is either an edit made during the round-trip or another tab's write —
+      // both real, both still owed a push.
+      if (!answer.apart) state.clearPending(payload);
+      heard(tokenAtStart, genAtStart);
+      applyRemote(answer.doc);
+      pushGen++;
+    }
     // "Stay offline" switched on while this was in flight: what arrived is
     // kept, but nothing more is asked, and the dot says what was asked for.
     if (stayOffline) { setSyncStatus('offline'); return; }
-    if (state.hasPending()) scheduleSync();
-    setSyncStatus(state.hasPending() ? 'syncing' : 'online');
+    if (isOwed(tokenAtStart)) scheduleSync();
+    setSyncStatus(isOwed(tokenAtStart) ? 'syncing' : asideIn(tokenAtStart) ? 'blocked' : 'online');
     announceSynced();
   } catch (e) {
     // Thread the token: this 404 is about the crew the request was FOR,
@@ -206,6 +223,85 @@ export async function pushSync() {
     if (syncQueued) { syncQueued = false; scheduleSync(); }
     if (pollAfterPush) { pollAfterPush = false; pollSync(); }
   }
+}
+
+// One write: { status: 200, doc }, or { status, reason } where the server
+// understood and said no. Anything else is the road, and throws.
+async function post(token, data) {
+  const res = await fetch(`/api/crew?t=${encodeURIComponent(token)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    // sv:4 declares v4 pick semantics (1-3 picked, 4 must) — without it the
+    // server treats level 3 as legacy "Must See" and maps it on v4 docs.
+    body: JSON.stringify({ data, sv: 4 }),
+    signal: timeoutSignal(),
+  });
+  if (isApiNotFound(res)) throw new CrewGoneError();
+  if (res.status === 413 || res.status === 400) {
+    const body = await res.json().catch(() => ({}));
+    return { status: res.status, reason: errorText(body, 'These changes can’t sync — the crew may have hit a limit.') };
+  }
+  if (!res.ok) throw new Error('POST failed: ' + res.status);
+  return { status: 200, doc: await res.json() };
+}
+
+// A refused push, sent again in halves until each bad edit stands alone: a
+// handful of requests for one bad edit among hundreds. Names go first, because
+// what a name did (its picks, its notes) must not land in a crew that refused
+// the name. Whatever lands is cleared as it lands, so a signal that dies
+// halfway loses nothing.
+async function sendApart(token, payload, first) {
+  const still = () => state.getCrewToken() === token && !stayOffline;
+  let doc = null;
+  let full = null;
+  let left = payload; // what hasn't landed
+  const refused = []; // [{ path, value, reason }]
+  const send = async (pieces, said = null) => {
+    if (!pieces.length || full || !still()) return;
+    const answer = said || await post(token, docOf(pieces));
+    if (!still()) return;
+    if (answer.doc) { doc = answer.doc; state.clearPending(docOf(pieces)); left = state.editsWithout(docOf(pieces), left); return; }
+    if (answer.status === 413 && pieces[0].path[0] !== 'people') { full = answer; return; }
+    if (pieces.length === 1) { refused.push({ ...pieces[0], reason: answer.reason }); return; }
+    const half = Math.ceil(pieces.length / 2);
+    await send(pieces.slice(0, half));
+    await send(pieces.slice(half));
+  };
+  const pieces = state.editsIn(payload);
+  const names = pieces.filter((p) => p.path[0] === 'people');
+  const rest = pieces.filter((p) => p.path[0] !== 'people');
+  await send(names, rest.length ? null : first);
+  if (refused.length && still()) {
+    // The crew has this name in other letters, and it isn't yours: a friend
+    // added here who was already in. They are one person (state.js), and the
+    // next push, a beat from now, says so.
+    const remote = await fetchRemote();
+    if (!still()) return { apart: true };
+    const inCrew = Object.keys(remote.people || {}).filter((n) => state.isActivePerson(remote.people[n]));
+    let settled = false;
+    for (const { path: [, name], value } of refused) {
+      const theirs = inCrew.find((n) => n !== name && n.toLowerCase() === name.toLowerCase());
+      if (!theirs || name === myNameIn(token) || value.pid) continue;
+      state.pendingNameIs(name, theirs, remote);
+      settled = true;
+    }
+    if (settled) return { apart: true, doc: remote };
+  }
+  const outside = new Set(refused.map((r) => r.path[1]));
+  const waits = rest.filter((p) => outside.has(state.whoseEdit(p)));
+  const goes = rest.filter((p) => !waits.includes(p));
+  await send(goes, !names.length ? first : null);
+  if (!still()) return { apart: true };
+  if (full) return { ...full, left };
+  if (refused.length) {
+    aside = { token, doc: deepMerge(asideIn(token) || {}, docOf([...refused, ...waits])) };
+    if (sig(aside.doc) !== toldAside) {
+      toldAside = sig(aside.doc);
+      for (const r of refused) record('sync:blocked', new Error(`400: ${r.reason}`));
+      onSyncBlocked(refused[0].reason, refused[0]);
+    }
+  }
+  return { apart: true, doc };
 }
 
 // A write that reached the server OUTSIDE this engine (the Invite sheet's
@@ -242,11 +338,11 @@ export function flushOnHide() {
   if (!state.mayWrite()) return false; // a guest sends nothing (v92)
   const token = state.getCrewToken();
   if (!token || !state.hasPending()) return false;
-  if (isRefused(state.pendingChanges, token)) return false; // the server already said no
+  if (isStuck(token)) return false; // the server already said no
   if (typeof navigator.sendBeacon !== 'function') return false;
   try {
     const body = new Blob(
-      [JSON.stringify({ data: state.pendingChanges, sv: 4 })],
+      [JSON.stringify({ data: owed(token), sv: 4 })],
       { type: 'application/json' },
     );
     return navigator.sendBeacon(`/api/crew?t=${encodeURIComponent(token)}`, body);
@@ -289,7 +385,7 @@ export async function pollSync() {
   // blocked → syncing → blocked flicker (gate find, 2026-08-23).
   // A guest's queue is not being sent (v92), so it is never "syncing".
   const sending = state.mayWrite();
-  if (sending && state.hasPending() && !isRefused(state.pendingChanges, tokenAtStart)) setSyncStatus('syncing');
+  if (sending && state.hasPending() && !isStuck(tokenAtStart)) setSyncStatus('syncing');
   try {
     const remote = await fetchRemote();
     if (state.getCrewToken() !== tokenAtStart) return;
@@ -311,6 +407,7 @@ export async function pollSync() {
       // Clearing on a CHANGED remote bounds the retries: one attempt per real
       // change to the crew, not a 25s loop.
       clearRefused();
+      aside = null; // likewise: the name may be free now
     }
     // Stay offline switched on while this poll was out (2026-09-23): the doc
     // it brought is applied above, but the dot keeps saying offline and no
@@ -323,7 +420,7 @@ export async function pollSync() {
       // nothing was making, forever (gate find, 2026-08-23). The two real
       // exits both already work: a NEW edit changes the payload, and a
       // CHANGED remote cleared the refusal above.
-      if (isRefused(state.pendingChanges, tokenAtStart)) { setSyncStatus('blocked'); announceSynced(); return; }
+      if (isStuck(tokenAtStart)) { setSyncStatus('blocked'); announceSynced(); return; }
       setSyncStatus('syncing');
       scheduleSync();
     } else {
