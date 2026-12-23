@@ -63,6 +63,9 @@ DEVLOG.
    `docs/fork-setup.md` must edit them too. Derive the expected origin
    from `api/share.js`'s `ORIGIN` and index.html's `fn-canonical-host`
    instead (PR #94 review, 2026-10-19).
+7. `tests/browser/tap-shelf-contract.test.mjs`, "closed during its rise" in
+   WebKit: about one run in three fails on an Intel Mac, v131 and v132 alike
+   (2026-12-23). Wait for the shelf's own state, not a frame.
 
 ## Product ideas, banked
 

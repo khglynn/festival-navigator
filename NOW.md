@@ -12,12 +12,12 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 - **Live:** v131 from `main` (#144 to #146 are the newest merges, checked
   2026-12-23; `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **In hand, v132** (2026-12-23, branch `gabby/festival-final-build`, not
-  merged): `npm run dev` is a safe copy with its own database and a made-up
-  crew of eight (`scripts/local.mjs`), and `vercel dev` now refuses to start
-  on the live one; plus what a friend hit when the app was walked on it. Next
-  step: its tests, docs and stamp, then one PR. It changes nothing in `api/`,
-  `vercel.json` or `data/`, which wait for Apple's review.
+- **v132** (2026-12-23, live once its PR is merged): `npm run dev` is a safe
+  copy of the app with its own database and a made-up crew of eight
+  (`scripts/local.mjs`), and `vercel dev` refuses to start on the live one;
+  plus what a friend hit when the app was walked on it, nine things (DEVLOG).
+  Nothing in `api/`, `vercel.json` or `data/` moved: those wait for Apple's
+  review of the iPhone app.
 - **No build** (PR #107): the unit suite runs in about half the time, and
   `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your
@@ -103,7 +103,7 @@ Each has a default; "3: yes" is enough.
 
 1. **Staging is paused** (2026-10-28, Kevin's ask): stage.fest.kevinhg.com
    answers 503 and its Vercel project skips every build (Ignored Build
-   Step `exit 0`). Both undo from
+   Step `exit 0`). `npm run dev` does its job now. Both undo from
    vercel.com/kevinhg/festival-navigator-staging/settings.
 2. **Two List-view calls from Oct 4, never recorded** (his ring note and
    Pen checklist): "Default to list", and "in the List, highlighting should
@@ -185,8 +185,8 @@ Each has a default; "3: yes" is enough.
 
 ## Next, when there is time
 
-1. `BACKLOG.md`, real fixes first: the offline "drew"/"Drew" reconcile
-   keyed on pid, and the crew playlist kept as keyed rows, not an array.
+1. `BACKLOG.md`, real fixes first: the crew playlist kept as keyed rows, not
+   an array.
 2. Add a show (`claude-plans/2026-09-02-add-a-show.md`) and the merged wall
    for two crews at one festival.
 

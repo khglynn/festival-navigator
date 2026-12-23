@@ -32,9 +32,9 @@ Newest first. One entry per meaningful unit of work.
   6. Pick your fests: the button that goes on stood two screens below the
      tap. It rides the bottom of the screen once something is picked.
   7. The gear fell onto a line of its own beside a long festival line.
-  8. Toasts had half a phone to wrap in, stood five lines tall over the one
-     row there was to tap, and took the tap; "Welcome back" lay across Invite
-     someone in the open menu.
+  8. Toasts had half a phone to wrap in and left room for a dock only the wall
+     has, so "Welcome back" stood five lines tall over the one row there was
+     to tap, and took the tap; in the open menu it lay across Invite someone.
   9. Smaller: half an emoji on an avatar; a purple ring round the card after a
      reload; "Import from the Austin Winter app"; a link naming a festival no
      longer listed opened the list's first one, not the crew's.
