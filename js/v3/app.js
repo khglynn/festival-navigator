@@ -3745,6 +3745,7 @@ function show(screen) {
   for (const id of SCREENS) {
     $(id).style.display = id === screen ? '' : 'none';
   }
+  document.body.classList.toggle('no-dock', screen !== 'screen-app'); // a toast has no bar to stand on (v3.css)
 }
 const anyScreenVisible = () => SCREENS.some((id) => $(id).style.display !== 'none');
 

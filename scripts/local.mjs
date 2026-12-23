@@ -62,7 +62,8 @@ async function database() {
       return answer(200, { fields: r.fields, rows: r.rows, rowCount: r.affectedRows ?? r.rows.length });
     } catch (e) { return answer(400, { message: e.message, code: e.code, constraint: e.constraint }); }
   };
-  return { db, close: () => { neonConfig.fetchFunction = undefined; return db.close(); } };
+  // Closed, the driver is left refusing: never handed back its road out.
+  return { db, close: () => { neonConfig.fetchFunction = async () => { throw new Error('the local copy is closed'); }; return db.close(); } };
 }
 
 // ---- the photo store ----------------------------------------------------------------
@@ -152,8 +153,13 @@ function routing() {
 }
 
 // Start it. `at`: the moment every page it serves believes it is (time moves on
-// from there). `seed: false` starts with an empty database.
+// from there). `seed: false` starts with an empty database. One at a time in a
+// process: api/ and the driver are the process's own, so two would share one
+// database and the first to close would take it from the other.
+let running = false;
 export async function startLocal({ port = 0, at = null, seed = true, quiet = false } = {}) {
+  if (running) throw new Error('one local copy at a time in a process');
+  running = true;
   for (const k of DOORS_OUT) delete process.env[k];
   process.env.DATABASE_URL = LOCAL_URL;
   const data = await database();
@@ -229,7 +235,7 @@ export async function startLocal({ port = 0, at = null, seed = true, quiet = fal
     // No signal, for the tests: every request dies on the way. A browser's own
     // offline switch doesn't reach a service worker that has just started again.
     signal(on) { signal = on; if (!on) server.closeAllConnections(); },
-    close: async () => { server.closeAllConnections(); await new Promise((r) => server.close(r)); await data.close(); },
+    close: async () => { server.closeAllConnections(); await new Promise((r) => server.close(r)); await data.close(); running = false; },
   };
 }
 

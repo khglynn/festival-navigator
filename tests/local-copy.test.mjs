@@ -51,6 +51,7 @@ test('nothing in this process can reach another database, and the keys to the ot
   await assert.rejects(neon(LIVE)`SELECT 1`, /its own database only/);
   assert.doesNotMatch(process.env.DATABASE_URL, /live\.invalid/);
   for (const k of KEYS.slice(1)) assert.equal(process.env[k], undefined, k);
+  await assert.rejects(startLocal(), /one local copy at a time/, 'two would share one database');
 });
 
 test('the made-up crew: eight people, three festivals, notes, a pin and photos', async () => {

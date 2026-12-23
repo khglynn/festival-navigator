@@ -142,6 +142,9 @@ for (const engine of Object.keys(engines)) {
   walk(engine, 'the bars and Settings hold a long festival and a crew of eight, on the smallest phones', async (local, phone) => {
     for (const size of [IPHONES[0], IPHONES[1]]) {
       const { page, ...me } = await phone({ size });
+      await me.open('/as/Dorothea', '.undo-toast');
+      const [row, word] = await page.evaluate(() => ['#landing-fests .fest-name', '.undo-toast'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+      assert.ok(word.top >= row.bottom, `at ${size.w} "Welcome back" leaves the crew's name to be read and tapped`);
       await me.asMember('Dorothea');
       await page.evaluate(() => window.scrollTo(0, 0));
       await me.looksWhole(`the board at ${size.w}`);

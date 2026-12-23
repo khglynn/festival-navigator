@@ -176,3 +176,11 @@ test('a note pasted from a PDF or a slide lands, and one an older build left wai
   assert.equal((await onServer(token)).festivals[FID].notes.fest['Ana.0000000002'].text, 'Page one\nPage two');
   assert.equal(told.length, 0, 'and nobody had to hear about it');
 });
+
+test('picking as somebody else, with nothing waiting, sends nothing', async (t) => {
+  await phoneIn('Ana');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  sync.tryAgain();
+  t.mock.timers.tick(5000);
+  assert.equal(posts, 0);
+});

@@ -66,7 +66,7 @@ const owed = (token) => (asideIn(token) ? state.editsWithout(asideIn(token)) : s
 const isOwed = (token) => Object.keys(owed(token)).length > 0;
 const isStuck = (token) => isRefused(owed(token), token) || (!!asideIn(token) && !isOwed(token));
 // Something that may settle it has changed (a rename, picking as someone else).
-export function tryAgain() { clearRefused(); aside = null; scheduleSync(); }
+export function tryAgain() { clearRefused(); aside = null; if (state.hasPending()) scheduleSync(); }
 // "Stay offline" (manual, never auto-toggled): suppress every network
 // attempt until switched off. Picks still save locally first, always.
 let stayOffline = false;

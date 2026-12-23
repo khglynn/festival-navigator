@@ -1328,6 +1328,9 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
   color: var(--text-body); font-size: 12.5px; font-weight: 600;
   box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
 }
+/* Only the wall has a dock to stand above. On every other screen it stood that
+ * much too high, on top of the last festival in the list. */
+.no-dock .undo-toast { bottom: calc(10px + var(--safe-b)); }
 .undo-btn { background: none; border: none; color: var(--tonal-text); pointer-events: auto;
             font-weight: 800; font-size: 12.5px; cursor: pointer; }
 
