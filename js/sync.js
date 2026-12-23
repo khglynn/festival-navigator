@@ -249,20 +249,25 @@ async function post(token, data) {
 // handful of requests for one bad edit among hundreds. Names go first, because
 // what a name did (its picks, its notes) must not land in a crew that refused
 // the name. Whatever lands is cleared as it lands, so a signal that dies
-// halfway loses nothing.
+// halfway loses nothing. One bad edit in a thousand takes about twenty sends;
+// past MOST_SENDS it is not one edit, and what hasn't landed waits together.
+const MOST_SENDS = 60;
 async function sendApart(token, payload, first) {
   const still = () => state.getCrewToken() === token && !stayOffline;
   let doc = null;
   let full = null;
   let left = payload; // what hasn't landed
   const refused = []; // [{ path, value, reason }]
+  const no = (pieces, { reason }) => refused.push(...pieces.map((p) => ({ ...p, reason })));
+  let sends = 0;
   const send = async (pieces, said = null) => {
     if (!pieces.length || full || !still()) return;
+    if (!said && ++sends > MOST_SENDS) { no(pieces, first); return; }
     const answer = said || await post(token, docOf(pieces));
     if (!still()) return;
     if (answer.doc) { doc = answer.doc; state.clearPending(docOf(pieces)); left = state.editsWithout(docOf(pieces), left); return; }
     if (answer.status === 413 && pieces[0].path[0] !== 'people') { full = answer; return; }
-    if (pieces.length === 1) { refused.push({ ...pieces[0], reason: answer.reason }); return; }
+    if (pieces.length === 1) { no(pieces, answer); return; }
     const half = Math.ceil(pieces.length / 2);
     await send(pieces.slice(0, half));
     await send(pieces.slice(half));

@@ -95,6 +95,21 @@ test('one bad edit among two hundred picks: the picks land, in a handful of send
   assert.equal(told.length, 1, 'and the bad edit is not announced twice');
 });
 
+test('a server that refuses everything is asked a bounded number of times, and nothing is lost', async () => {
+  const token = await phoneIn('Ana');
+  for (let i = 0; i < 150; i++) state.recordSelection(`${TOO_LONG}${i}`, 'Ana', 1);
+  await sync.pushSync();
+  assert.ok(posts <= 62, `${posts} sends`);
+  assert.equal(told.length, 1);
+  assert.equal(Object.keys(state.pendingChanges.festivals[FID].selections).length, 150, 'every one is still on the phone');
+  posts = 0;
+  await sync.pushSync();
+  assert.equal(posts, 0);
+  state.recordSelection('Robyn', 'Ana', 1);
+  await sync.pushSync();
+  assert.equal(picksIn(await onServer(token)).Robyn.Ana, 1, 'and a good one still goes');
+});
+
 test('a signal that dies halfway through loses nothing: the next push finishes it', async () => {
   const token = await phoneIn('Ana');
   for (let i = 0; i < 60; i++) state.recordSelection(i === 41 ? TOO_LONG : `Act ${i}`, 'Ana', 2);
