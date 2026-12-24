@@ -35,7 +35,7 @@ function runs(prev, weeks) {
         encoding: 'utf8', env: { ...process.env, SEASON_OUT_DIR: dir, SEASON_APIS: join(dir, 'apis.json'), SEASON_TODAY: today, JAMBASE_API_KEY: 'x', TICKETMASTER_API_KEY: 'x' },
       });
       const { artists } = JSON.parse(readFileSync(join(dir, WINTER), 'utf8'));
-      return { code: r.status, err: r.stderr, artists, of: (name) => artists.filter((a) => a.name === name) };
+      return { code: r.status, out: r.stdout, err: r.stderr, artists, of: (name) => artists.filter((a) => a.name === name) };
     });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
@@ -67,4 +67,11 @@ test('a broken read writes nothing, however many shows the file still holds', ()
   assert.equal(bad.code, 1);
   assert.match(bad.err, /not written/);
   assert.deepEqual(bad.artists, good.artists);
+  // Enough listings to pass each source's floor, most of them long over: the
+  // 400 shows the file holds would make this look like a full list.
+  const stale = { jambase: Array.from({ length: 340 }, (_, i) => jb(i, `Over ${i}`, '2026-12-01', `Room ${i}`)), ticketmaster: Array.from({ length: 280 }, (_, i) => tm(`G${i}`, `Far ${i}`, '2027-09-10', `Hall ${i}`)) };
+  const [thin] = runs(prev, [{ crowd: stale }]);
+  assert.equal(thin.code, 1);
+  assert.match(thin.out, /280 upcoming shows is outside.*only 0 shows in the next 90 days/s);
+  assert.deepEqual(thin.artists, prev);
 });
