@@ -90,37 +90,49 @@ walk('a friend added by name is in the crew, and their own link makes them that 
   await page.getByRole('button', { name: 'Add', exact: true }).tap();
   await page.getByText('ZED IS IN').waitFor();
   const added = await crewHas(local, 'Zed', (d) => d.people.Zed);
-  assert.ok(!Object.entries(added.people).some(([n, p]) => n !== 'Zed' && p.colorIndex === added.people.Zed.colorIndex), 'in a colour of his own');
+  assert.ok(!Object.entries(added.people).some(([n, p]) => n !== 'Zed' && p.colorIndex === added.people.Zed.colorIndex), 'in a colour of their own');
   const link = await page.getByLabel('Zed\'s personal invite link').inputValue();
 
-  const { page: his, ...zed } = await phone();
+  const { page: theirs, ...zed } = await phone();
   await zed.open(link.replace(local.origin, ''), '#screen-join');
-  assert.match(await his.locator('#join-people .fest-row').first().innerText(), /Zed[\s\S]*this link is yours/i);
-  await his.locator('#join-people .fest-row').first().tap();
-  await his.waitForSelector('#wall-root .card', { state: 'visible' });
+  assert.match(await theirs.locator('#join-people .fest-row').first().innerText(), /Zed[\s\S]*this link is yours/i);
+  await theirs.locator('#join-people .fest-row').first().tap();
+  await theirs.waitForSelector('#wall-root .card', { state: 'visible' });
   const doc = await crewHas(local, 'whose Zed is', (d) => d.people.Zed.pid);
   assert.equal(Object.keys(doc.people).length, 9, 'the same Zed, not a second one');
-  const ok = his.locator('#welcome-card .btn-tonal');
+  const ok = theirs.locator('#welcome-card .btn-tonal');
   if (await ok.count()) await ok.tap();
-  await his.reload({ waitUntil: 'load' });
+  await theirs.reload({ waitUntil: 'load' });
   await zed.settings();
   await zed.is('Zed');
+  await zed.back();
+
+  // Zed never made a crew; the link Zed keeps carries the one they were added to.
+  await theirs.locator('#fest-list-btn').tap();
+  await theirs.getByRole('button', { name: 'My link' }).tap();
+  const mine = await zed.copied();
+  const { page: next, ...again } = await phone();
+  await again.open(mine.replace(local.origin, ''), '#landing-fests .fest-row');
+  await next.locator('#landing-fests .fest-row').filter({ hasText: doc.meta.name }).tap();
+  await next.waitForSelector('#wall-root .card', { state: 'visible' });
+  await again.settings();
+  await again.is('Zed');
 });
 
 walk('a note, its answer, a change of words and a change of mind: each reaches the other phone', async (local, phone) => {
-  const [{ page, ...ana }, { page: his, ...ben }] = [await phone({ moves: true }), await phone({ moves: true })];
+  const [{ page, ...ana }, { page: theirs, ...ben }] = [await phone({ moves: true }), await phone({ moves: true })];
   await Promise.all([ana.asMember('Ana'), ben.asMember('Ben')]);
   await ana.openCard('Kettama');
   await ana.note('front left, by the pole');
   await inCrew(local, 'the note', (f) => notesOn(f, 'Kettama').length === 1);
-  // Ben's phone was on the wall already, and hears it when he picks it up.
-  await pickedUp(his);
-  await his.locator('#wall-root .card[data-artist="Kettama"]').filter({ has: his.locator('.chip-notes') }).first().waitFor();
+  // Ben's phone was on the wall already, and hears it once it is picked up.
+  await pickedUp(theirs);
+  await theirs.locator('#wall-root .card[data-artist="Kettama"]').filter({ has: theirs.locator('.chip-notes') }).first().waitFor();
   await ben.openCard('Kettama');
-  await his.getByText('front left, by the pole').waitFor();
-  await his.locator('#artist-sheet .n-door').tap();
-  await his.getByLabel('Write a reply').fill('with you in ten');
-  await his.getByLabel('Write a reply').press('Enter');
+  await theirs.getByText('front left, by the pole').waitFor();
+  await theirs.locator('#artist-sheet .n-door').tap();
+  await theirs.getByLabel('Write a reply').fill('with you in ten');
+  await theirs.getByLabel('Write a reply').press('Enter');
   await ben.more();
   await inCrew(local, 'the answer and the pick', (f) => notesOn(f, 'Kettama').length === 2 && f.selections.Kettama?.Ben);
   // Ana's card has been open all along.
@@ -133,17 +145,17 @@ walk('a note, its answer, a change of words and a change of mind: each reaches t
   await page.getByLabel('Edit your note').fill('back right, by the bar');
   await page.getByLabel('Edit your note').press('Enter');
   await inCrew(local, 'the new words', (f) => notesOn(f, 'Kettama').some((n) => n.text === 'back right, by the bar'));
-  await pickedUp(his);
-  await his.getByText('back right, by the bar').waitFor();
-  assert.equal(await his.getByText('front left, by the pole').count(), 0);
+  await pickedUp(theirs);
+  await theirs.getByText('back right, by the bar').waitFor();
+  assert.equal(await theirs.getByText('front left, by the pole').count(), 0);
 
   await edit();
   await page.getByRole('button', { name: 'Delete' }).tap();
   await page.getByRole('button', { name: 'Sure?' }).tap();
   await inCrew(local, 'the note taken back', (f) => notesOn(f, 'Kettama').some((n) => n.deleted && !n.text));
-  await pickedUp(his);
-  await his.getByText('Ana removed this note').waitFor();
-  assert.equal(await his.locator('#artist-sheet .n-reply').getByText('with you in ten').count(), 1, 'his answer stays');
+  await pickedUp(theirs);
+  await theirs.getByText('Ana removed this note').waitFor();
+  assert.equal(await theirs.locator('#artist-sheet .n-reply').getByText('with you in ten').count(), 1, 'the answer stays');
 });
 
 walk('a phone left open on the wall hears the crew without being touched', async (local, phone) => {
@@ -168,4 +180,43 @@ walk('a pick made on the way into a pocket is in the crew', async (local, phone)
   await me.more();
   await page.goto('about:blank'); // gone inside the beat a pick waits before it is sent
   await inCrew(local, 'the pick', (f) => (f.selections.Kettama?.Ana || 0) !== had);
+});
+
+walk('at the door: a friend taken off the list comes back as themselves, a full crew says so, and ben is Ben', async (local, phone) => {
+  const tell = async (people) => {
+    const res = await fetch(`${local.origin}/api/crew?t=${local.crew.token}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { people }, sv: 4 }) });
+    assert.equal(res.status, 200, await res.text());
+  };
+  const stranger = async (types) => {
+    const p = await phone();
+    await p.open('/join', '#wall-root .card');
+    await p.page.locator('.welcome-join').tap();
+    await types(p.page);
+    return p;
+  };
+  const say = async (page, name) => { await page.locator('.js-field').fill(name); await page.locator('.js-go').tap(); };
+
+  await tell({ Hal: { removed: true } });
+  await stranger(async (page) => {
+    assert.equal(await page.locator('.js-name').filter({ hasText: 'Hal' }).count(), 0, 'off the list');
+    await say(page, 'Hal');
+  });
+  // The name lands first and whose phone it is a moment later: wait for both.
+  const back = await crewHas(local, 'Hal, back', (d) => d.people.Hal.removed === false && d.people.Hal.pid);
+  assert.equal(Object.keys(back.people).length, 8);
+
+  await tell(Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`Friend ${i}`, { colorIndex: i + 8 }])));
+  await stranger((page) => say(page, 'Zoe'));
+  const full = await crewHas(local, 'Zoe, the last one in', (d) => d.people.Zoe?.pid);
+  assert.ok(!Object.entries(full.people).some(([n, p]) => n !== 'Zoe' && p.colorIndex === full.people.Zoe.colorIndex), 'in a colour nobody has');
+  const late = await stranger(async (page) => {
+    await say(page, 'Max');
+    await page.locator('.js-status').getByText('This crew is full (24 people max)').waitFor();
+    assert.deepEqual((await local.doc()).people, full.people, 'nobody is let in by half');
+    await say(page, 'ben'); // no new person: Ben has been in all along
+  });
+  await late.page.waitForSelector('.js-go', { state: 'detached' });
+  await late.settings();
+  await late.is('Ben');
+  assert.deepEqual(Object.keys((await local.doc()).people), Object.keys(full.people));
 });

@@ -31,20 +31,22 @@ walk('a new name takes your picks along on every festival, and your own link kno
   const { page, ...me } = await phone();
   await me.asMember('Ana');
   const before = await local.doc();
-  assert.ok(Object.keys(picksOf(before, 'Ana')[FID]).length > 5 && Object.keys(picksOf(before, 'Ana')[ACL]).length > 5, 'she has picks at two festivals');
+  assert.ok(Object.keys(picksOf(before, 'Ana')[FID]).length > 5 && Object.keys(picksOf(before, 'Ana')[ACL]).length > 5, 'picks at two festivals');
   await me.settings();
   await page.getByText('Rename me', { exact: true }).tap();
-  await page.locator('#settings-main').getByLabel('Your name').fill('Anita');
-  await page.getByRole('button', { name: 'Save', exact: true }).tap();
+  const save = async (name) => { await page.locator('#settings-main').getByLabel('Your name').fill(name); await page.getByRole('button', { name: 'Save', exact: true }).tap(); };
+  await save('ben');
+  await page.getByText('That name has been used in this crew').waitFor(); // or two friends' picks become one's
+  await save('Anita');
   const after = await crewHas(local, 'the new name', (d) => d.people.Anita?.pid && d.people.Ana.removed);
-  assert.deepEqual(after.people.Anita, before.people.Ana, 'the same person: her colour and her record');
+  assert.deepEqual(after.people.Anita, before.people.Ana, 'the same person: colour and record');
   assert.deepEqual(picksOf(after, 'Anita'), picksOf(before, 'Ana'));
   assert.deepEqual(Object.values(picksOf(after, 'Ana')).map((p) => Object.keys(p).length), [0, 0, 0], 'none left under the old name');
   assert.deepEqual(others(after, 'Ana', 'Anita'), others(before, 'Ana'), 'nobody else moved');
   await page.reload({ waitUntil: 'load' });
   await me.settings();
   await me.is('Anita');
-  // Her link, on a phone that has never seen any of this.
+  // Ana’s own link, on a phone that has never seen any of this.
   const other = await phone();
   await other.asMember('Ana');
   await other.settings();
@@ -57,7 +59,7 @@ walk('a new colour is the crew’s to see, and stays yours', async (local, phone
   const { pid } = (await local.doc()).people.Ben;
   await me.settings();
   await page.getByText('Change color', { exact: true }).tap();
-  assert.equal(await page.getByRole('button', { name: 'Color 1 (taken)' }).isDisabled(), true, 'Ana’s is not his to take');
+  assert.equal(await page.getByRole('button', { name: 'Color 1 (taken)' }).isDisabled(), true, 'Ana’s is not Ben’s to take');
   await page.getByRole('button', { name: 'Color 12', exact: true }).tap();
   const doc = await crewHas(local, 'the colour', (d) => d.people.Ben.colorIndex === 11);
   assert.deepEqual(doc.people.Ben, { colorIndex: 11, pid });
@@ -81,7 +83,7 @@ walk('Not you? Switch: this phone picks as somebody else, and nobody’s record 
   const after = await crewHas(local, 'the pick under Gus’s name', (d) => d.festivals[FID].selections[artist].Gus === 1);
   assert.deepEqual([picksOf(after, 'Ana'), after.people], [picksOf(before, 'Ana'), before.people]);
   const { rows } = await local.db.query('SELECT doc FROM persons WHERE token = $1', [local.people.Ana.token]);
-  assert.equal(rows[0].doc.crews[local.crew.token].name, 'Ana', 'her own link still opens as her');
+  assert.equal(rows[0].doc.crews[local.crew.token].name, 'Ana', 'Ana’s own link still opens as Ana');
 });
 
 walk('Stay offline keeps everything on the phone, a reload included, and switching it off sends it', async (local, phone) => {
@@ -163,8 +165,9 @@ async function madeUpSpotify(page) {
   const song = (...artists) => ({ track: { uri: `spotify:track:${artists[0]}`, album: { images: [] }, artists: artists.map((name) => ({ name })) } });
   await page.route('https://accounts.spotify.com/authorize?**', (route) => {
     seen.asked = Object.fromEntries(new URL(route.request().url()).searchParams);
-    const back = (q) => `${seen.asked.redirect_uri}?${new URLSearchParams({ ...q, state: seen.asked.state })}`;
-    return route.fulfill({ contentType: 'text/html', body: `<a href="${back({ code: 'one-time-code' })}">Agree</a> <a href="${back({ error: 'access_denied' })}">Cancel</a>` });
+    const back = (q) => `${seen.asked.redirect_uri}?${new URLSearchParams({ state: seen.asked.state, ...q })}`;
+    const answers = { Agree: { code: 'one-time-code' }, Cancel: { error: 'access_denied' }, 'A link from someone else': { code: 'one-time-code', state: 'not-what-this-phone-asked' } };
+    return route.fulfill({ contentType: 'text/html', body: Object.entries(answers).map(([says, q]) => `<p><a href="${back(q)}">${says}</a></p>`).join('') });
   });
   await page.route('https://accounts.spotify.com/api/token', (route) => {
     const sent = new URLSearchParams(route.request().postData());
@@ -210,6 +213,10 @@ walk('Spotify: ask for a spot, change your mind, sign in, and what you listen to
     await page.getByRole('button', { name: 'Connect my Spotify' }).tap();
     await page.getByText('Cancel').tap();
     await page.getByText('Spotify said: access_denied').waitFor({ timeout: 15000 });
+    // An answer to a question this phone never asked signs nobody in.
+    await page.getByRole('button', { name: 'Try connecting again' }).tap();
+    await page.getByText('A link from someone else').tap();
+    await page.getByText('Auth state mismatch').waitFor({ timeout: 15000 });
     await page.getByRole('button', { name: 'Try connecting again' }).tap();
     await page.getByText('Agree').tap();
     await page.getByText(/^Badged 3 artists across 3 festivals/).waitFor({ timeout: 15000 });
@@ -218,9 +225,9 @@ walk('Spotify: ask for a spot, change your mind, sign in, and what you listen to
     assert.equal(spotify.library, 1, 'the library is read once');
 
     const doc = await crewHas(local, 'what Ana listens to', (d) => d.affinity.Ana && d.spotifyStats.Ana);
-    assert.deepEqual(doc.affinity.Ana, { Robyn: { songs: 2 }, Kettama: { songs: 1 }, Soulwax: { followed: true } }, 'only who is playing, never the rest of her library');
+    assert.deepEqual(doc.affinity.Ana, { Robyn: { songs: 2 }, Kettama: { songs: 1 }, Soulwax: { followed: true } }, 'only who is playing, never the rest of the library');
     assert.equal(doc.spotify.clientId, 'c'.repeat(32), 'the crew’s app, for the next friend');
-    assert.doesNotMatch(JSON.stringify(doc), /made-up-(access|refresh)/, 'her keys stay on her phone');
+    assert.doesNotMatch(JSON.stringify(doc), /made-up-(access|refresh)/, 'the keys stay on the phone');
     await page.locator('#settings-subview .back-btn').tap();
     await me.back();
     await page.waitForSelector('#wall-root .card[data-artist="Robyn"] .chip-spotify');

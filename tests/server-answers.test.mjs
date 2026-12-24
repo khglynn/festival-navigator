@@ -219,3 +219,11 @@ test('another site’s page gets nothing from any door', async () => {
   assert.deepEqual((await ask(`/api/crew?t=${token}`)).json, doc);
   assert.equal((await ask(`/api/crew?t=${token}`, { headers: { origin: 'capacitor://localhost' } })).status, 200, 'the iPhone app is ours');
 });
+
+test('a house full of friends on one wifi can each start a crew and a link', async () => {
+  const wifi = { 'x-forwarded-for': '10.2.0.1' };
+  for (let friend = 0; friend < 8; friend += 1) {
+    assert.equal((await post('/api/crew', { name: 'x' }, wifi)).status, 201, `crew ${friend + 1} of 8`);
+    assert.equal((await post('/api/person', { name: 'Ana' }, wifi)).status, 201, `link ${friend + 1} of 8`);
+  }
+});
