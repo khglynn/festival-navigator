@@ -16,15 +16,12 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   in a field. Closing a card no longer picks the artist at a festival with no
   days yet, no signal is gray and not red, a reload lands on now, and the first
   open on weak signal says so early (DEVLOG).
-- **v133** (2026-12-24): the map link beside the festival's name takes a
-  finger. The season feed also learns to show the ticket seller's start when a
-  source read before it is hours off, but no show changes yet: an Austin run
-  stops at Do512 and writes nothing until Kevin picks what replaces it (item 9;
-  DEVLOG).
+- **v133** (2026-12-24): the map link takes a finger. The season feed learned
+  to show the ticket seller's start when a source read before it is hours off;
+  no show changes until Kevin picks what replaces Do512 (item 9).
 - **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
   database and a made-up crew of eight (`scripts/local.mjs`), and
-  `vercel dev` refuses to start on the live one; plus what a friend hit when
-  the app was walked on it, nine things (DEVLOG).
+  `vercel dev` refuses to start on the live one.
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
