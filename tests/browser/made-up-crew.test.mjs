@@ -141,8 +141,8 @@ for (const engine of Object.keys(engines)) {
 
   // The map link beside the festival's name was 16 points tall to a finger
   // until 2026-12-24. A tap just inside each edge of 44 opens the map, and what
-  // stands around it still answers up to its own edge.
-  walk(engine, 'the map link beside the festival’s name takes a finger anywhere in 44 points', async (local, phone) => {
+  // stands around it still answers: the search field below, the back button above.
+  walk(engine, 'the map link beside the festival’s name takes a finger, and so does the back button over it', async (local, phone) => {
     for (const size of [IPHONES[0], IPHONES[2], IPHONES[4]]) { // under the name, and beside it on the widest
       const { page, ...me } = await phone({ size });
       await me.asMember('Ana');
@@ -159,13 +159,15 @@ for (const engine of Object.keys(engines)) {
       };
       const boxes = () => page.evaluate(() => Object.fromEntries([['map', '#fest-sub a'], ['search', '.search-pill'], ['back', '#fest-list-btn']].map(([k, s]) => [k, document.querySelector(s).getBoundingClientRect().toJSON()])));
       const { map, search, back } = await boxes();
-      const x = map.left + map.width / 2;
+      const x = map.right - 4; // past the back button, which stands over the rest of the link on a phone
       const end = map.bottom + 13; // where the search field begins, when the line is one line
       assert.ok(end <= search.top + 0.5, `at ${size.w} the link's reach stops where the search field starts`);
       assert.equal(await tap(x, end - 1), 'fest-place', `at ${size.w}, the bottom edge of 44`);
       assert.equal(await tap(x, end - 43), 'fest-place', `at ${size.w}, the top edge of 44`);
       assert.equal(await tap(search.left + 60, search.top + 1), 'search-pill', `at ${size.w}, the search field's first pixel is its own`);
-      assert.equal(await tap(back.left + back.width / 2, back.bottom - 4), 'back-btn', `at ${size.w}, the back arrow right above it is still the back button's`);
+      const arrow = back.left + back.width / 2;
+      assert.equal(await tap(arrow, back.top + 25), 'back-btn', `at ${size.w}, the back button keeps its own 44, down to between the arrow and the link`);
+      if (map.top > back.bottom) assert.equal(await tap(arrow, map.top - 6), 'fest-place', `at ${size.w}, and right above the link's words is the link's`);
       await page.close();
     }
     // The same link on the Settings card, over a roster of names nobody taps.

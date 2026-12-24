@@ -1063,10 +1063,11 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
   span:has(> a.fest-place) { -webkit-mask: linear-gradient(#000 0 0) content-box; mask: linear-gradient(#000 0 0) content-box; }
   .settings-card span:has(> a.fest-place) { padding-block: 15px 13px; margin-block: -15px -13px; }
   .app-header .sub:has(> a.fest-place) { padding-block: 15px 13px; margin-block: -15px -11px; } /* its own 2px, kept (index.html) */
-  /* On a phone the back button stands right over that door, and the two are
-   * too close for 44 each: the door wins the space between them, and the back
-   * button takes what is free above it. */
-  .app-header .back-btn::after { top: -18px; }
+  /* On a phone the back button stands right over that door, 5px too close for
+   * 44 each. The button keeps its 44 by taking the free space above it, and
+   * where the two meet it wins: the line falls midway between the arrow and
+   * the words, so a thumb a little low on the arrow still goes back. */
+  .app-header .back-btn::after { top: -18px; bottom: auto; height: 44px; z-index: 1; }
 
   /* The ZOOMED card is a deliberate preview with room — its chips get real
    * height and their own borrowed space (outranks the card-wide ::after

@@ -255,6 +255,11 @@ test('hours apart on one start, the ticket seller\'s clock is the one shown; doo
   assert.deepEqual(seen([noon({ time: '7 PM' }), sold('e', '8 PM')]), [['7 PM', { do512: 'd', ticketmaster: 'e' }]], 'an hour apart is doors and start: nothing moves');
   assert.deepEqual(seen([noon(), sold('e', null)]), [['12 PM', { do512: 'd', ticketmaster: 'e' }]], 'a seller with no clock corrects nothing');
   assert.deepEqual(seen([noon(), sold('e', '7:30 PM'), show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time: '12 PM' })]).map(([t]) => t), ['7:30 PM'], 'JamBase sells nothing, so it never moves the clock back');
+  // JamBase comes last, and may share the wrong start: its doors stay out too.
+  const jam = (time, doors) => show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time, doors });
+  const withJam = (j) => mergeShows([noon({ doors: '11 AM' }), sold('e', '7:30 PM'), j]).map((s) => [s.time, s.doors]);
+  assert.deepEqual(withJam(jam('12 PM', '11 AM')), [['7:30 PM', null]], 'a 7:30 PM show never says doors at 11 AM');
+  assert.deepEqual(withJam(jam('7:30 PM', '6:30 PM')), [['7:30 PM', '6:30 PM']], 'a source that agrees on the start still brings its doors');
   const late = mergeShows([noon({ time: '11:30 PM', doors: '11 PM' }), sold('e', '12:30 AM')]);
   assert.deepEqual(late.map((s) => [s.time, s.doors]), [['11:30 PM', '11 PM']], 'an hour apart across midnight is an hour');
   const flagged = (start) => feed.ticketmasterShow({ id: 'x', name: 'Phantom', dates: { start: { localDate: '2027-01-20', localTime: '12:00:00', ...start } } }, CITIES.austin, true);

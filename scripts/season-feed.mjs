@@ -530,12 +530,15 @@ function foldIn(hit, s) {
     // Hours apart on the start, the ticket seller is right: Do512 prints noon
     // for a show whose curtain it doesn't know (Phantom of the Opera, Jan 20
     // 2027, sold for 7:30 PM). The doors printed beside the wrong start go
-    // with it; `starts` keeps what each source said.
+    // with it (below too); `starts` keeps what each source said.
     if (startGap(hit, s) >= DOORS_TO_START) { hit.time = s.time; hit.doors = null; }
   }
   hit.sources[s.source] ||= s.id;
   hit.starts[s.source] ||= s.time;
-  for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
+  for (const f of ['time', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
+  // Doors go with their own source's start: one hours from the start shown
+  // says nothing about this show's doors (a 7:30 PM show, "doors 11 AM").
+  if (!hit.doors && s.doors && !(startGap(hit, s) >= DOORS_TO_START)) hit.doors = s.doors;
   if (s.presales?.length) hit.presales = s.presales;
   if (!hit.with.length && s.with.length) hit.with = s.with;
   // Another act billed over the same show stays on its bill.
