@@ -3,7 +3,7 @@
 // tests/browser/made-up-crew.test.mjs walks a weekend with these, and
 // yours-to-change and crew-hears walk the rest of what a friend does.
 import assert from 'node:assert/strict';
-import { fontsIn, motionDone } from './browser.mjs';
+import { fontsIn, lateStarts, motionDone } from './browser.mjs';
 import { cutOff, IPHONES, wearEdges } from './iphone.mjs';
 
 export const FID = 'portola-2026';
@@ -21,6 +21,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
   if (chrome) await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   // Playwright's "no worker" answers register() with nothing, which no browser does.
   if (!worker) await ctx.addInitScript(() => { if (navigator.serviceWorker) navigator.serviceWorker.register = () => new Promise(() => {}); });
+  await lateStarts(ctx); // LATE_CLICK_MS and the rest: a busy runner, on any machine
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   const faults = [];
@@ -36,6 +37,8 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
       await page.waitForSelector(ready, { state: 'visible', timeout: 15000 });
       await fontsIn(page);
     },
+    // Fonts move the wall as they land, and a tap in that beat can miss.
+    async reload() { await page.reload({ waitUntil: 'load' }); await fontsIn(page); },
     async asMember(name) {
       await phone.open(`/as/${name}`, '#screen-landing');
       await page.locator('#landing-fests').getByText('The local crew').tap();
@@ -49,6 +52,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
     async openCard(artist) {
       await page.locator(`#wall-root .card[data-artist="${artist}"]`).first().tap();
       await page.waitForSelector('#artist-sheet');
+      assert.equal(await page.locator('#artist-sheet .f-name').first().textContent(), artist, 'the card that was tapped');
     },
     async closeSheet() { await page.locator('.sheet .sheet-close:visible').first().tap(); await page.waitForSelector('.sheet', { state: 'detached' }); },
     more: () => page.locator('#artist-sheet button').filter({ hasText: /^\+$/ }).first().tap(),

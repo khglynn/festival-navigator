@@ -92,6 +92,11 @@ walk('a friend added by name is in the crew, and their own link makes them that 
   const added = await crewHas(local, 'Zed', (d) => d.people.Zed);
   assert.ok(!Object.entries(added.people).some(([n, p]) => n !== 'Zed' && p.colorIndex === added.people.Zed.colorIndex), 'in a colour of their own');
   const link = await page.getByLabel('Zed\'s personal invite link').inputValue();
+  await ana.closeSheet();
+  await page.getByRole('button', { name: 'Zed — get their personal link' }).tap();
+  await page.getByRole('button', { name: 'Copy Zed’s link' }).tap();
+  await page.getByRole('button', { name: 'Copied ✓' }).waitFor();
+  assert.equal(await ana.copied(), link, 'the same link from their name in Settings');
 
   const { page: theirs, ...zed } = await phone();
   await zed.open(link.replace(local.origin, ''), '#screen-join');
@@ -102,7 +107,7 @@ walk('a friend added by name is in the crew, and their own link makes them that 
   assert.equal(Object.keys(doc.people).length, 9, 'the same Zed, not a second one');
   const ok = theirs.locator('#welcome-card .btn-tonal');
   if (await ok.count()) await ok.tap();
-  await theirs.reload({ waitUntil: 'load' });
+  await zed.reload();
   await zed.settings();
   await zed.is('Zed');
   await zed.back();
@@ -172,14 +177,24 @@ walk('a phone left open on the wall hears the crew without being touched', async
 });
 
 walk('a pick made on the way into a pocket is in the crew', async (local, phone) => {
-  const { page, ...me } = await phone();
-  await me.asMember('Ana');
-  await me.dot('online');
-  const had = (await local.doc()).festivals[FID].selections.Kettama?.Ana || 0;
-  await me.openCard('Kettama');
-  await me.more();
-  await page.goto('about:blank'); // gone inside the beat a pick waits before it is sent
-  await inCrew(local, 'the pick', (f) => (f.selections.Kettama?.Ana || 0) !== had);
+  // Both inside the beat a pick waits before it is sent. A phone that locks tells
+  // the page it is hidden and stops it there; nothing after that ever runs.
+  const locked = async (page) => {
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
+  };
+  const closed = (page) => page.goto('about:blank');
+  for (const [who, away] of [['Ana', locked], ['Ben', closed]]) {
+    const { page, ...me } = await phone();
+    await me.asMember(who);
+    await me.dot('online');
+    const had = (await local.doc()).festivals[FID].selections.Kettama?.[who] || 0;
+    await me.openCard('Kettama');
+    await me.more();
+    await away(page);
+    await inCrew(local, `${who}’s pick, the phone ${away.name}`, (f) => (f.selections.Kettama?.[who] || 0) !== had);
+  }
 });
 
 walk('at the door: a friend taken off the list comes back as themselves, a full crew says so, and ben is Ben', async (local, phone) => {

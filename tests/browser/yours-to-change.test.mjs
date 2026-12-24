@@ -43,7 +43,7 @@ walk('a new name takes your picks along on every festival, and your own link kno
   assert.deepEqual(picksOf(after, 'Anita'), picksOf(before, 'Ana'));
   assert.deepEqual(Object.values(picksOf(after, 'Ana')).map((p) => Object.keys(p).length), [0, 0, 0], 'none left under the old name');
   assert.deepEqual(others(after, 'Ana', 'Anita'), others(before, 'Ana'), 'nobody else moved');
-  await page.reload({ waitUntil: 'load' });
+  await me.reload();
   await me.settings();
   await me.is('Anita');
   // Ana’s own link, on a phone that has never seen any of this.
@@ -73,7 +73,7 @@ walk('Not you? Switch: this phone picks as somebody else, and nobody’s record 
   await page.getByText('Not you? Switch', { exact: true }).tap();
   await page.getByRole('button', { name: 'I’m Gus' }).tap();
   await me.is('Gus');
-  await page.reload({ waitUntil: 'load' });
+  await me.reload();
   await me.settings();
   await me.is('Gus');
   await me.back();
@@ -91,7 +91,7 @@ walk('Stay offline keeps everything on the phone, a reload included, and switchi
   await me.asMember('Ana');
   await me.settings();
   await page.getByRole('switch', { name: 'Stay offline' }).tap();
-  await page.reload({ waitUntil: 'load' });
+  await me.reload();
   await me.settings();
   assert.equal(await page.getByRole('switch', { name: 'Stay offline' }).getAttribute('aria-checked'), 'true');
   await me.back();
@@ -112,7 +112,7 @@ walk('Stay offline keeps everything on the phone, a reload included, and switchi
 walk('forgetting a crew takes two taps, touches nothing in it, and its link brings you back as you', async (local, phone) => {
   const { page, ...me } = await phone();
   await me.asMember('Ana');
-  await page.reload({ waitUntil: 'load' }); // whatever this open had to say to the crew is said
+  await me.reload(); // whatever this open had to say to the crew is said
   await page.waitForSelector('#wall-root .card', { state: 'visible' });
   await me.dot('online');
   const before = await local.doc();
@@ -121,7 +121,7 @@ walk('forgetting a crew takes two taps, touches nothing in it, and its link brin
   assert.equal(await page.locator('#settings-main').isVisible(), true, 'one tap forgets nothing');
   await page.getByText('Tap again to forget this crew').tap();
   await page.waitForSelector('#screen-landing', { state: 'visible' });
-  await page.reload({ waitUntil: 'load' });
+  await me.reload();
   await page.waitForSelector('#screen-landing', { state: 'visible' });
   assert.equal(await page.locator('#landing-fests .fest-row').count(), 0);
   assert.deepEqual(await local.doc(), before);
