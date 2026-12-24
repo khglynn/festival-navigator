@@ -15,9 +15,9 @@ Newest first. One entry per meaningful unit of work.
      `X-FN-No-Signal`). The dot also has a shape per state: full, ring, square.
      The "red on sync" alert no longer counts a server nobody could reach.
   3. Pull to reload at the festival lands on now again (`maybeOpenOnDay`).
-  4. The first open on weak signal showed nothing for about 14 seconds. It says
-     "Loading your festivals…" at about 4, and the picture maker waits until
-     Day image wants it.
+  4. The first open on weak signal showed nothing until the wall: 7.4 seconds
+     at 400 kbps. It says "Loading your festivals…" at 4.4 now, and the wall is
+     up at 6.4, because the picture maker waits until Day image wants it.
   5. "A tap opens the card now" is for people who knew the old tap. Someone new
      never sees it.
   6. On a laptop, "+ note" puts the caret in the field.
