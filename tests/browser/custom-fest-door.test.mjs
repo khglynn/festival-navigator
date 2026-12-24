@@ -9,13 +9,14 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from '../helpers/static-server.mjs';
-import { launchBrowser, NO_BROWSER, motionDone } from '../helpers/browser.mjs';
+import { launchBrowser, launchWebkit, NO_BROWSER, motionDone } from '../helpers/browser.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const server = await serveStatic(ROOT);
 const browser = await launchBrowser();
+const webkit = await launchWebkit();
 test.after(async () => {
-  if (browser) await browser.close();
+  for (const b of [browser, webkit]) if (b) await b.close();
   await server.close();
 });
 const skip = browser ? false : NO_BROWSER;
@@ -29,8 +30,8 @@ const custom = (id, name) => ({
 
 // shareKept: what the server says when a save asked for everyone (false is a
 // full day, or the tables not on the database yet).
-async function wallPhone({ saved = [], research = null, readFailsAfterSave = false, shareKept = true } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
+async function wallPhone({ saved = [], research = null, readFailsAfterSave = false, shareKept = true, on = browser } = {}) {
+  const ctx = await on.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
   await ctx.addInitScript(([t, f]) => {
     navigator.serviceWorker.register = () => Promise.resolve({ update: () => Promise.resolve() });
     localStorage.setItem('fn_crews_v3', JSON.stringify([{ token: t, name: 'Door Crew' }]));
@@ -184,6 +185,40 @@ test('a festival the list has is "Already here" before any lookup, and Look it u
     assert.equal(posts.length, 1, 'one lookup, on purpose');
   } finally { await ctx.close(); }
 });
+
+for (const [engine, on] of [['Chromium', browser], ['WebKit', webkit]]) {
+  test(`${engine}: Look it up anyway is an answer: finding that festival goes straight to the preview, and another one is still offered`, { skip: on ? false : NO_BROWSER }, async () => {
+    const listed = (id, name) => ({ ...custom(id, name), year: "'27" });
+    for (const [finds, asksAgain] of [[listed('electric-forest-2027', 'Electric Forest'), false], [listed('coachella-2027', 'Coachella'), true]]) {
+      const { ctx, page, posts } = await wallPhone({ research: finds, on });
+      try {
+        await openAdd(page);
+        await page.fill('#settings-subview input[aria-label="Festival name"]', 'electric forrest');
+        const research = page.locator('#settings-subview button', { hasText: /^Research$/ });
+        const card = page.locator('#settings-subview .settings-card', { hasText: /Already here/ });
+        const save = page.locator('#settings-subview button', { hasText: /Looks right/ });
+        await research.click();
+        await card.locator('button', { hasText: /Look it up anyway/ }).click();
+        if (asksAgain) {
+          await card.getByText(/^Coachella '27 is on the list/).waitFor();
+          assert.equal(await save.count(), 0, 'nobody has been asked about this one');
+          continue;
+        }
+        await save.waitFor({ state: 'visible' });
+        assert.equal(await card.count(), 0, 'not asked twice');
+        assert.equal(await page.locator('#settings-subview').getByText('this copy stays with your crew').count(), 1, 'the preview says the list has it');
+        // Looking again without leaving is the same answer.
+        await page.locator('#settings-subview button', { hasText: /^Discard$/ }).click();
+        await research.click();
+        await save.waitFor({ state: 'visible' });
+        assert.equal(posts.length, 2);
+        await save.click();
+        const saved = await savedAs(page, posts, /ELECTRIC FOREST/);
+        assert.deepEqual([saved.festival.id, saved.share], ['electric-forest-2027-crew', false], 'the crew’s own copy, never sent for everyone');
+      } finally { await ctx.close(); }
+    }
+  });
+}
 
 test('a lookup that finds a festival the list has offers it instead of a copy', { skip }, async () => {
   const { ctx, page, posts } = await wallPhone({ research: { ...custom('electric-forest-2027', 'Electric Forest'), year: "'27" } });

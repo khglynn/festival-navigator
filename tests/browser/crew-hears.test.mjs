@@ -3,25 +3,33 @@
 // made on the way into a pocket. Two phones, one real server between them, and
 // nothing typed into the test about what either should hear.
 //
-// Chrome only: what is checked is what reached the other phone, which is the
-// same code in both engines (made-up-crew walks the joining itself in both).
+// Chrome only, but for how often a phone asks, which each engine's page decides:
+// the rest is what reached the other phone, the same code in both (made-up-crew
+// walks the joining itself in both).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startLocal } from '../../scripts/local.mjs';
-import { launchBrowser, NO_BROWSER } from '../helpers/browser.mjs';
+import { launchBrowser, launchWebkit, NO_BROWSER } from '../helpers/browser.mjs';
 import { crewHas, FID, inCrew, notesOn, SATURDAY, withPhones } from '../helpers/friend.mjs';
 
 const FESTIVALS = JSON.parse(readFileSync(new URL('../../data/festivals/index.json', import.meta.url), 'utf8'));
-const browser = await launchBrowser();
-test.after(async () => { if (browser) await browser.close(); });
-const walk = (name, fn) => test(name, { skip: browser ? false : NO_BROWSER }, async () => {
+const engines = { Chromium: await launchBrowser(), WebKit: await launchWebkit() };
+test.after(async () => { for (const b of Object.values(engines)) if (b) await b.close(); });
+const walk = (name, fn, engine = 'Chromium') => test(name, { skip: engines[engine] ? false : NO_BROWSER }, async () => {
   const local = await startLocal({ at: SATURDAY, quiet: true });
-  try { await withPhones(browser, local, fn); } finally { await local.close(); }
+  try { await withPhones(engines[engine], local, fn); } finally { await local.close(); }
 });
 
-// The phone picked up again: what the browser tells a page that is back on screen.
-const pickedUp = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+// The phone put away and picked up again: what the browser tells a page that has
+// left the screen, and one that is back on it.
+const seen = (page, hidden) => page.evaluate((away) => {
+  Object.defineProperty(document, 'hidden', { value: away, configurable: true });
+  Object.defineProperty(document, 'visibilityState', { value: away ? 'hidden' : 'visible', configurable: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
+const putAway = (page) => seen(page, true);
+const pickedUp = (page) => seen(page, false);
 // Somebody else's phone, telling the crew.
 async function tell(local, data) {
   const res = await fetch(`${local.origin}/api/crew?t=${local.crew.token}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data, sv: 4 }) });
@@ -236,52 +244,100 @@ walk('a note, its answer, a change of words and a change of mind: each reaches t
 
 // How often a phone asks for news is Low power's business alone. Reduce Motion
 // used to turn Low power on behind its switch, and a friend's pick took five
-// minutes to show. The page's 25 second beat is held here and struck by hand, so
-// this counts beats, not how fast the computer is.
-for (const [which, { moves, low }] of Object.entries({
-  'a phone left open': { moves: true, low: false },
-  'one with Reduce Motion on': { moves: false, low: false },
-  'one with Low power on': { moves: true, low: true },
-})) {
-  const often = low ? 'every twelfth beat, and not for being picked up' : 'every beat, and when it is picked up';
-  walk(`${which} hears the crew ${often}`, async (local, phone) => {
-    const { page, ctx, ...me } = await phone({ moves });
-    await ctx.addInitScript(() => {
-      const own = window.setInterval;
-      window.setInterval = (fn, ms, ...a) => { if (ms !== 25000) return own(fn, ms, ...a); window.beat = fn; return 0; };
-    });
+// minutes to show. And a phone nobody is looking at doesn't ask at all: it used to
+// fetch the whole crew every 25 seconds in a pocket. The page's 25 second beat is
+// held here and struck by hand, so this counts beats, not how fast the computer is.
+const holdTheBeat = (ctx) => ctx.addInitScript(() => {
+  const own = window.setInterval;
+  window.setInterval = (fn, ms, ...a) => { if (ms !== 25000) return own(fn, ms, ...a); window.beat = fn; return 0; };
+});
+const beats = (page, n) => page.evaluate(async (times) => { for (let i = 0; i < times; i += 1) await window.beat(); }, n);
+const asks = (page) => {
+  const count = { n: 0 };
+  page.on('request', (r) => { if (r.method() === 'GET' && r.url().includes('/api/crew')) count.n += 1; });
+  return count;
+};
+const SOULWAX = '#wall-root .card[data-artist="Soulwax"]';
+
+for (const engine of Object.keys(engines)) {
+  for (const [which, { moves, low }] of Object.entries({
+    'a phone left open': { moves: true, low: false },
+    'one with Reduce Motion on': { moves: false, low: false },
+    'one with Low power on': { moves: true, low: true },
+  })) {
+    const often = low ? 'every twelfth beat, and once picked up if one passed in the pocket' : 'every beat, and when it is picked up';
+    walk(`${engine}: ${which} hears the crew ${often}`, async (local, phone) => {
+      const { page, ctx, ...me } = await phone({ moves });
+      await holdTheBeat(ctx);
+      await me.asMember('Ana');
+      await me.settings();
+      const lowPower = page.getByRole('switch', { name: 'Low power' });
+      if (low) await lowPower.tap();
+      assert.equal(await lowPower.getAttribute('aria-checked'), String(low), 'what Settings says');
+      await me.back();
+      await me.dot('online');
+
+      const asked = asks(page);
+      const says = () => page.locator(SOULWAX).first().getAttribute('aria-label');
+      // Cy picks, or takes it back; `heard` is this phone's card saying so.
+      let had = (await local.doc()).festivals[FID].selections.Soulwax?.Cy || 0;
+      let was;
+      const cyPicks = async () => {
+        was = await says();
+        had = had ? 0 : 4;
+        await tell(local, { festivals: { [FID]: { selections: { Soulwax: { Cy: had } } } } });
+      };
+      const heard = () => page.waitForFunction(([card, old]) => document.querySelector(card)?.getAttribute('aria-label') !== old, [SOULWAX, was]);
+
+      await cyPicks();
+      if (low) { await putAway(page); await pickedUp(page); await beats(page, 11); assert.equal(asked.n, 0, 'not yet'); }
+      await beats(page, 1);
+      await heard();
+      assert.equal(asked.n, 1);
+
+      // An hour in a pocket, and not one ask. It hears what it missed the moment
+      // it is picked up, on Low power too: its turn came round in there.
+      await cyPicks();
+      await putAway(page);
+      await beats(page, 144);
+      assert.equal(asked.n, 1, 'nobody was looking');
+      await pickedUp(page);
+      await heard();
+      assert.equal(asked.n, 2);
+      if (!low) return;
+      await putAway(page);
+      await pickedUp(page);
+      await beats(page, 11);
+      assert.equal(asked.n, 2, 'and then five minutes again');
+    }, engine);
+  }
+
+  walk(`${engine}: a pick the road dropped still goes from a pocket, and then the phone rests`, async (local, phone) => {
+    const { page, ctx, ...me } = await phone();
+    await holdTheBeat(ctx);
+    await ctx.addInitScript(() => { navigator.sendBeacon = () => false; }); // the last word on the way out is lost too
     await me.asMember('Ana');
-    await me.settings();
-    const lowPower = page.getByRole('switch', { name: 'Low power' });
-    if (low) await lowPower.tap();
-    assert.equal(await lowPower.getAttribute('aria-checked'), String(low), 'what Settings says');
-    await me.back();
     await me.dot('online');
+    let dropped = 0;
+    const road = (route) => { if (route.request().method() !== 'POST') return route.continue(); dropped += 1; return route.abort(); };
+    await ctx.route('**/api/crew**', road);
+    const { selections } = (await local.doc()).festivals[FID];
+    const cards = await page.locator('#wall-root .card').evaluateAll((all) => all.map((c) => c.dataset.artist));
+    const artist = cards.find((a) => !selections[a]?.Ana);
+    await me.openCard(artist);
+    await me.more();
+    await putAway(page);
+    await page.waitForFunction(() => ['error', 'offline'].includes(document.getElementById('sync-label')?.textContent));
+    assert.equal(dropped, 1);
 
-    let asked = 0;
-    page.on('request', (r) => { if (r.method() === 'GET' && r.url().includes('/api/crew')) asked += 1; });
-    const beats = (n) => page.evaluate(async (times) => { for (let i = 0; i < times; i += 1) await window.beat(); }, n);
-    const says = () => page.locator('#wall-root .card[data-artist="Soulwax"]').first().getAttribute('aria-label');
-    // Cy picks, or takes it back; `heard` is this phone's card saying so.
-    let had = (await local.doc()).festivals[FID].selections.Soulwax?.Cy || 0;
-    let was;
-    const cyPicks = async () => {
-      was = await says();
-      had = had ? 0 : 4;
-      await tell(local, { festivals: { [FID]: { selections: { Soulwax: { Cy: had } } } } });
-    };
-    const heard = () => page.waitForFunction((old) => document.querySelector('#wall-root .card[data-artist="Soulwax"]')?.getAttribute('aria-label') !== old, was);
-
-    await cyPicks();
-    if (low) { await pickedUp(page); await beats(11); assert.equal(asked, 0, 'not yet'); }
-    await beats(1);
-    await heard();
-    assert.equal(asked, 1);
-    if (low) return;
-    await cyPicks();
-    await pickedUp(page);
-    await heard();
-  });
+    await ctx.unroute('**/api/crew**', road);
+    await beats(page, 1);
+    await inCrew(local, 'the pick, sent from the pocket', (f) => f.selections[artist]?.Ana === 1);
+    await me.dot('online');
+    const asked = asks(page);
+    await beats(page, 144);
+    assert.equal(asked.n, 0, 'nothing left to send');
+  }, engine);
 }
 
 walk('a pick made on the way into a pocket is in the crew', async (local, phone) => {
@@ -291,7 +347,7 @@ walk('a pick made on the way into a pocket is in the crew', async (local, phone)
   const locked = async (page) => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Debugger.enable');
-    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await putAway(page);
     await cdp.send('Debugger.pause');
   };
   const closed = (page) => page.goto('about:blank');

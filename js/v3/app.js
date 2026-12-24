@@ -6858,9 +6858,16 @@ export function init() {
   applyLowPower(saved.lowPower); // the switch alone: Reduce Motion stills things by itself (motion.js still)
   sync.setStayOffline(saved.stayOffline);
   // Poll every 25s normally; low power stretches to every 5 min (design 21h).
+  // A page nobody can see rests: every ask is the whole crew doc, battery and
+  // data for news no one is reading. Not while this phone owes the crew
+  // something (a pick that hasn't landed, the migration): this beat is what
+  // sends it again.
   let lowTick = 0;
+  let missed = false; // an ask came due while nobody was looking
   setInterval(async () => {
     if (ctx.lowPower && (lowTick = (lowTick + 1) % 12) !== 0) return;
+    missed = document.hidden && !ctx.migrationPending && !sync.toSend();
+    if (missed) return;
     // Retry the one-shot migration until it lands (offline first-open case),
     // then unlock writes.
     if (ctx.migrationPending && navigator.onLine) {
@@ -6872,8 +6879,9 @@ export function init() {
     sync.pollSync();
   }, 25000);
   document.addEventListener('visibilitychange', () => {
-    // Respect low power: returning to the tab does not bypass the 5-min throttle.
-    if (!document.hidden && !ctx.lowPower) sync.pollSync();
+    // Back on screen, ask at once. Low power keeps its 5 minutes: it asks only
+    // if its turn came round while the page was away, and counts again from here.
+    if (!document.hidden && (!ctx.lowPower || missed)) { missed = false; lowTick = 0; sync.pollSync(); }
     // Going away is the dangerous direction: a pick made inside the 1.2s
     // debounce dies with a backgrounded tab. Beacon it out before we lose the
     // chance — this is the last code that is guaranteed to run.
