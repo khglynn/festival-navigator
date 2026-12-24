@@ -3969,14 +3969,15 @@
       "day": "January",
       "date": "2027-01-20",
       "venue": "Bass Concert Hall",
-      "time": "12 PM",
+      "time": "7:30 PM",
       "page": {
         "url": "https://do512.com/events/2027/1/20/the-phantom-of-the-opera-tickets",
         "at": "Do512"
       },
       "genre": "theatre",
       "sources": {
-        "do512": "17106758"
+        "do512": "17106758",
+        "ticketmaster": "Z7r9jZ1A7-07b"
       }
     },
     {
