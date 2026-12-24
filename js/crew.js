@@ -259,10 +259,12 @@ export async function fetchCrew(token) {
 // A new crew is named after its festival, and a festival is named by whoever
 // runs it: "Sips & Sounds" carried an ampersand no crew name may have, so the
 // first festival on the list could not be started at all ("meta.name invalid",
-// 2026-12-23). The name is made one the crew takes, "'27" as "27" included.
+// 2026-12-23). The name is made one the crew takes: the straight ' of "'27" is
+// not allowed in a name and the curly one is, so the year keeps its mark
+// ("Opens straight into Coachella 27" read like a street address).
 export function crewNameFor(meta) {
   const plain = `${(meta && meta.name) || ''} ${(meta && meta.year) || ''}`
-    .replace(/&/g, ' and ').replace(/[\u0000-\u001f<>"'`\\]/g, '')
+    .replace(/&/g, ' and ').replace(/'/g, '\u2019').replace(/[\u0000-\u001f<>"'`\\]/g, '')
     .replace(/\s+/g, ' ').trim();
   const name = plain.slice(0, NAME_LIMITS.crewName).replace(/[\ud800-\udbff]$/, '').trim(); // never half an emoji
   return validName(name, NAME_LIMITS.crewName) ? name : 'Our crew';

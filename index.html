@@ -42,7 +42,7 @@
     <!-- This page's own build, the same number as the worker's CACHE_VERSION
          — written by node scripts/sw-stamp.mjs, never by hand. A crash report
          from a page no worker controls names its build from here. -->
-    <meta name="fn-build" content="v133">
+    <meta name="fn-build" content="v134">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -87,6 +87,10 @@
          tests/browser/release-upgrade.test.mjs holds it. */
       body { margin: 0; background: var(--page); color: var(--text-body);
              font-family: var(--font-ui); min-height: 100vh; }
+      /* A browser gives buttons a face of its own (Arial, or the phone's), so
+         half the app's buttons and the dates under every festival were not in
+         Inter beside words that were. */
+      button, input, textarea, select { font-family: inherit; }
       .shell { max-width: var(--shell-max); margin: 0 auto;
                padding: calc(16px + var(--safe-t, env(safe-area-inset-top, 0px))) var(--sp-gutter)
                         calc(var(--foot-h, calc(45px + var(--safe-b, env(safe-area-inset-bottom, 0px)))) + 39px); }
@@ -96,7 +100,7 @@
       .app-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: relative; padding-right: 39px; }
       .app-header .title { font-family: var(--font-display); letter-spacing: .05em;
                            color: rgb(var(--fest)); font-size: var(--fs-display); line-height: 1; }
-      .app-header .title .yr { font-size: .45em; vertical-align: super; opacity: .7; margin-left: .1em; }
+      .app-header .title .yr { font-size: .45em; vertical-align: super; opacity: .8; margin-left: .1em; }
       .app-header .sub { color: var(--text-tertiary); font-size: 11px; font-weight: 600; align-self: flex-end; padding-bottom: 2px;
                          flex: 1 1 180px; min-width: 0;
                          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -124,7 +128,23 @@
     </style>
 </head>
 <body>
-    <noscript><div style="padding:40px;text-align:center;font-weight:600;">Festival Navigator needs JavaScript.</div></noscript>
+    <noscript><div style="padding:40px;text-align:center;font-weight:600;">Festival Navigator needs JavaScript.</div><style>#screen-first { display: none !important; }</style></noscript>
+
+    <!-- The first words, while the app itself is still on its way: on one bar
+         that is ten seconds and more of a black page otherwise. The same as
+         app.js's own loader (showBootLoader), which takes over from it; the
+         script after it takes it down when any screen shows, so it never
+         depends on which build of app.js arrives. It waits a beat, so an open
+         from the phone's own copy never flashes it. -->
+    <style>
+      #screen-first { animation: first-words .24s ease-out .4s backwards; }
+      @keyframes first-words { from { opacity: 0; } }
+    </style>
+    <div id="screen-first" class="entry-screen">
+      <div class="center-col" style="align-items: center;">
+        <span style="display: inline-flex; align-items: center; gap: 8px;"><span class="eq-loader"><span></span><span></span><span></span></span><span>Loading your festivals…</span></span>
+      </div>
+    </div>
 
     <!-- The screens are the page's main content, one shown at a time: the
          landmark a screen reader jumps to (Lighthouse landmark-one-main,
@@ -133,7 +153,7 @@
     <!-- Landing (atlas 21a) -->
     <div id="screen-landing" class="entry-screen" style="display:none">
       <div class="center-col">
-        <div class="brand">FESTIVAL<br><span class="pulse-text">NAVIGATOR</span></div>
+        <div class="brand" role="heading" aria-level="1">FESTIVAL<br><span class="pulse-text">NAVIGATOR</span></div>
         <div style="color: var(--text-secondary); font-size: 13px; text-align: center; line-height: 1.55;">
           Pick artists with your people.<br>Works with no signal.</div>
         <a class="hero" href="/#new" id="landing-add" style="height: 48px; text-decoration: none;">
@@ -156,7 +176,7 @@
         <div id="create-step-1" style="display: flex; flex-direction: column; gap: 16px;">
           <div style="text-align: center;">
             <div class="micro-label" style="letter-spacing: .14em;">Add festivals</div>
-            <div class="screen-headline">PICK YOUR FESTS</div>
+            <div class="screen-headline" role="heading" aria-level="1">PICK YOUR FESTS</div>
             <div style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;">Tap every fest you&rsquo;re going to — each gets its own board.</div>
           </div>
           <div id="create-fests" style="display: flex; flex-direction: column; gap: 7px;"></div>
@@ -165,7 +185,7 @@
         <div id="create-step-2" style="display: none; flex-direction: column; gap: 16px;">
           <div style="text-align: center;">
             <div class="micro-label" style="letter-spacing: .14em;">Add festivals</div>
-            <div class="screen-headline">NOW YOU</div>
+            <div class="screen-headline" role="heading" aria-level="1">NOW YOU</div>
             <div style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;">Once — the name your people know you by. It follows you to every fest after this.</div>
           </div>
           <!-- The chosen-fest chips WRAP on narrow screens — the container owns the
@@ -189,7 +209,7 @@
           <!-- A cold-linked stranger deserves to know what app this is (audit 7.2) -->
           <div style="font-family: var(--font-display); letter-spacing: .06em; font-size: 14px; margin-bottom: 14px;">FESTIVAL <span class="pulse-text">NAVIGATOR</span></div>
           <div class="micro-label" style="letter-spacing: .14em;">You're invited to</div>
-          <div id="join-fest-name" class="screen-headline" style="color: rgb(var(--fest));"></div>
+          <div id="join-fest-name" class="screen-headline" role="heading" aria-level="1" style="color: rgb(var(--fest));"></div>
           <div id="join-crew-sub" style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;"></div>
           <!-- A guest's tap on the wall (v92): the pick waits behind the answer. -->
           <div id="join-for" style="display: none; color: #fff; font-size: 15px; font-weight: 700; margin-top: 16px; overflow-wrap: anywhere;"></div>
@@ -212,7 +232,7 @@
       <div class="shell">
         <header class="app-header">
           <button class="back-btn" id="fest-list-btn" title="Your festivals" aria-label="Your festivals">‹</button>
-          <span class="title"><span id="fest-name"></span><span class="yr" id="fest-year"></span></span>
+          <span class="title" role="heading" aria-level="1"><span id="fest-name"></span><span class="yr" id="fest-year"></span></span>
           <span class="sub" id="fest-sub"></span>
           <button class="gear-btn" id="gear-btn" title="Settings" aria-label="Settings">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8E86A8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -300,7 +320,7 @@
       <div class="center-col">
         <div style="text-align: center;">
           <div class="micro-label" style="letter-spacing: .14em;">Hmm.</div>
-          <div class="screen-headline">THAT LINK<br>DIDN&rsquo;T WORK</div>
+          <div class="screen-headline" role="heading" aria-level="1">THAT LINK<br>DIDN&rsquo;T WORK</div>
         </div>
         <div id="badlink-msg" style="color: var(--text-secondary); font-size: 13px; text-align: center; line-height: 1.55;"></div>
         <div style="display: flex; gap: 8px; align-items: center;">
@@ -314,7 +334,7 @@
     </div>
     <div id="screen-error" class="entry-screen" style="display:none">
       <div class="center-col">
-        <div class="brand" style="font-size: clamp(34px, 4.5vw, 46px);">WELL, THAT<br><span class="pulse-text">WASN&rsquo;T THE PLAN</span></div>
+        <div class="brand" role="heading" aria-level="1" style="font-size: clamp(34px, 4.5vw, 46px);">WELL, THAT<br><span class="pulse-text">WASN&rsquo;T THE PLAN</span></div>
         <div id="error-msg" style="color: var(--text-secondary); font-size: 13px; text-align: center; line-height: 1.55;">
           The app hit an error while loading. Your picks are safe on this device.</div>
         <button id="error-retry" class="btn-tonal" style="font-size: 14px; padding: 12px 24px; align-self: center;">Try again</button>
@@ -324,12 +344,89 @@
     </main>
 
     <div id="toast-root"></div>
+    <script>
+      (function () {
+        var first = document.getElementById('screen-first');
+        var watch = new MutationObserver(function () {
+          var up = document.getElementById('screen-boot');
+          var screens = document.querySelectorAll('#screens > [id^="screen-"]');
+          for (var i = 0; !up && i < screens.length; i++) up = screens[i].style.display !== 'none';
+          if (up) { watch.disconnect(); first.remove(); }
+        });
+        watch.observe(document.body, { childList: true });
+        watch.observe(document.getElementById('screens'), { attributes: true, attributeFilter: ['style'], subtree: true });
+      })();
+    </script>
+    <!-- PRELOAD:BEGIN — every file app.js imports, asked for at once. An import
+         is only found by reading the file that names it, so on a weak signal
+         the app came down in waves, each a round trip after the last. A script
+         and not plain links in the head, because a script waits for the styles:
+         asked for beside them, fifty files held the first words back ten
+         seconds. The list is written by node scripts/sw-stamp.mjs, never by hand. -->
+    <script>
+      [
+        '/js/v3/app.js',
+        '/js/state.js',
+        '/js/crew.js',
+        '/js/sync.js',
+        '/js/spotify.js',
+        '/js/v3/model.js',
+        '/js/festivals.js',
+        '/js/v3/wall.js',
+        '/js/v3/filters.js',
+        '/js/v3/motion.js',
+        '/js/v3/now.js',
+        '/js/time.js',
+        '/js/v3/tools.js',
+        '/js/v3/notes.js',
+        '/js/v3/viewer.js',
+        '/js/v3/outbox.js',
+        '/js/v3/media.js',
+        '/js/v3/settings.js',
+        '/js/util.js',
+        '/js/v3/router.js',
+        '/js/v3/card-facts.js',
+        '/js/errlog.js',
+        '/js/v3/events.js',
+        '/js/v3/sort-control.js',
+        '/js/v3/people-menu.js',
+        '/js/name-rules.mjs',
+        '/js/v3/favicon.js',
+        '/js/v3/palette.js',
+        '/js/v3/crew-entry.js',
+        '/js/v3/import.js',
+        '/js/v3/welcome.js',
+        '/js/v3/join-shelf.js',
+        '/js/v3/plan.js',
+        '/js/v3/plan-shelf.js',
+        '/js/v3/foot.js',
+        '/js/v3/alerts.js',
+        '/js/merge.js',
+        '/js/parse.js',
+        '/js/overlap.js',
+        '/js/v3/aura.js',
+        '/js/v3/pins.js',
+        '/js/fold.mjs',
+        '/js/v3/links.js',
+        '/js/v3/pick-file.js',
+        '/js/festival-match.mjs',
+        '/js/v3/who-motion.js',
+        '/js/v3/import-match.js',
+        '/js/v3/plan-rows.js',
+        '/js/v3/file-rules.js',
+      ].forEach(function (href) {
+        var link = document.createElement('link');
+        link.rel = 'modulepreload';
+        link.href = href;
+        document.head.appendChild(link);
+      });
+    </script>
+    <!-- PRELOAD:END -->
     <!-- What NOW landed on, said to a screen reader (focus stays on NOW). Here
          from the first paint, empty: a live region added later is often not
          heard. -->
     <div id="now-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <script src="/vendor/html2canvas.min.js" defer></script>
     <!-- The page's own net for an app that never starts (2026-10-01). A file
          of app.js's graph that never arrives (one lost on a weak signal, on a
          first visit nothing is cached yet), hangs, or arrives and cannot link

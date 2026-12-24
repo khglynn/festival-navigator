@@ -105,3 +105,33 @@ test('(b) no pending work: the poll leaves the dot alone', async () => {
   answer(mkRes(200, doc()));
   await poll;
 });
+
+// A phone with bars and no data (2026-12-24): the browser calls it online, no
+// answer comes, and the dot was red all afternoon in a field.
+test('no answer is offline, a wrong answer is an error — on a poll and on a push', async () => {
+  freshCrew('honesttoken_e_0123456789');
+  sync.setStayOffline(false);
+  const noAnswer = [
+    ['the request died', async () => { throw new TypeError('Failed to fetch'); }],
+    ['it hung past its time', async () => { throw new DOMException('signal timed out', 'TimeoutError'); }],
+    ['the service worker answered for the network', async () => ({ ...mkRes(503, {}), headers: { get: (k) => (k === 'X-FN-No-Signal' ? '1' : 'application/json') } })],
+  ];
+  const wrongAnswer = [
+    ['the server fell over', async () => mkRes(500, {})],
+    ['a wifi login page', async () => ({ ...mkRes(200, null), json: async () => { throw new SyntaxError('Unexpected token <'); } })],
+  ];
+  let level = 0;
+  for (const [cases, want] of [[noAnswer, 'offline'], [wrongAnswer, 'error']]) {
+    for (const [why, fetch] of cases) {
+      globalThis.fetch = fetch;
+      sync.setSyncStatus('online');
+      await sync.pollSync();
+      assert.equal(sync.syncState(), want, `poll: ${why}`);
+      state.recordSelection('GRiZ', 'K', (level += 1) % 4 + 1);
+      sync.setSyncStatus('online');
+      await sync.pushSync();
+      assert.equal(sync.syncState(), want, `push: ${why}`);
+      assert.equal(state.hasPending(), true, 'and the pick still waits');
+    }
+  }
+});

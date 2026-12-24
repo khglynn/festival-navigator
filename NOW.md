@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-23 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-24 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -10,13 +10,17 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v132 from `main` (#147, checked 2026-12-23;
+- **Live:** v133 from `main` (#150, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v133** (2026-12-24, live once its PR is merged): the map link beside the
-  festival's name takes a finger. The season feed also learns to show the
-  ticket seller's start when a source read before it is hours off, but no
-  show changes yet: an Austin run stops at Do512 and writes nothing until
-  Kevin picks what replaces it (item 9; DEVLOG).
+- **v134** (2026-12-24, live once its PR is merged): what a crew would trip on
+  in a field. Closing a card no longer picks the artist at a festival with no
+  days yet, no signal is gray and not red, a reload lands on now, and the first
+  open on weak signal says so early (DEVLOG).
+- **v133** (2026-12-24): the map link beside the festival's name takes a
+  finger. The season feed also learns to show the ticket seller's start when a
+  source read before it is hours off, but no show changes yet: an Austin run
+  stops at Do512 and writes nothing until Kevin picks what replaces it (item 9;
+  DEVLOG).
 - **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
   database and a made-up crew of eight (`scripts/local.mjs`), and
   `vercel dev` refuses to start on the live one; plus what a friend hit when
@@ -43,6 +47,7 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   build and asset stamp).
 - **Alerts:** PostHog → Slack for a new error and one that came back
   (`ops/posthog/`), plus one usage rule: 3+ phones red on sync in an hour.
+  From v134 a server nobody can reach shows gray, so that rule won't count it.
 - **Read it:** the pinned PostHog dashboard "Festival health" (2163278):
   errors and phones by build, opens, speed, sync, features, devices.
 

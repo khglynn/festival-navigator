@@ -2,6 +2,35 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v134: the things a crew would trip on in a field
+
+- **Why.** Kevin asked for the app to be "something a stranger could be sent
+  to tomorrow". Walked on the safe copy: thumb and keyboard, full and empty
+  fests, a crew of one and of nine, dead and weak signal, big text, sideways.
+- **Fixed, each seen first on the safe copy:**
+  1. The card's ✕ lay under its + on a set with no time yet (six 2027 fests),
+     so closing a card picked the artist.
+  2. No signal is said as no signal: gray and a ring, never the red of a
+     refused save (`sync.js` NoAnswerError; the worker marks its stand-in 503
+     `X-FN-No-Signal`). The dot also has a shape per state: full, ring, square.
+     The "red on sync" alert no longer counts a server nobody could reach.
+  3. Pull to reload at the festival lands on now again (`maybeOpenOnDay`).
+  4. The first open on weak signal showed nothing for about 14 seconds. It says
+     "Loading your festivals…" at about 4, and the board is up about 10%
+     sooner: the page names its modules up front (`sw-stamp.mjs` writes the
+     list) and the picture maker waits until Day image wants it.
+  5. "A tap opens the card now" is for people who knew the old tap. Someone new
+     never sees it.
+  6. On a laptop, "+ note" puts the caret in the field.
+  7. Buttons and dates were in the browser's own font. They are in Inter.
+  8. Crew names take a curly apostrophe; every screen has a heading a screen
+     reader can jump to; Settings lost two gaps.
+- **Tests.** `tap-news-newcomer.test.mjs` is new; new cases in
+  `tap-shelf-contract`, `sync-status-honesty`, `app-shell-complete` and, for Day
+  image, `made-up-crew`. `boot-watchdog`'s vendor-file case counted on the page
+  loading the picture maker; it puts one on the page itself now.
+- **Nothing in `api/`, `vercel.json` or `data/`** moved.
+
 ## 2026-12-24 — v133: the map link takes a finger, and the seller's clock wins
 
 - **The map link** beside a festival's name (Pier 80) was a link, so the 44px

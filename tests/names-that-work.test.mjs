@@ -16,9 +16,9 @@ test('every festival on the list names a crew the server takes', () => {
 });
 
 test('and reads as its festival', () => {
-  assert.equal(crewNameFor({ name: 'Sips & Sounds', year: '\'27' }), 'Sips and Sounds 27');
+  assert.equal(crewNameFor({ name: 'Sips & Sounds', year: '\'27' }), 'Sips and Sounds ’27');
   assert.equal(crewNameFor({ name: 'R&B Fest' }), 'R and B Fest');
-  assert.equal(crewNameFor({ name: 'Portola', year: '\'26' }), 'Portola 26');
+  assert.equal(crewNameFor({ name: 'Portola', year: '\'26' }), 'Portola ’26');
   assert.equal(crewNameFor({ name: `${'x'.repeat(39)}🪩`, year: '\'27' }), 'x'.repeat(39), 'cut at the limit, never through an emoji');
   for (const odd of [{ name: '"<>"' }, { name: '__proto__' }, {}, null]) assert.equal(crewNameFor(odd), 'Our crew');
 });

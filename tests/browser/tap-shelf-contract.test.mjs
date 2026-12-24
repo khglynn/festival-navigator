@@ -43,7 +43,7 @@ const skipFor = (name, get) => (get() ? false : (name.startsWith('WebKit') ? 'Pl
 
 // `crowd`: four more friends on Robyn, so her who-row is one wide line at 390
 // (the corners' column law has something to hold).
-async function memberPhone(engine, { width = 390, height = 664, mouse = false, notes = null, view = null, crowd = false } = {}) {
+async function memberPhone(engine, { width = 390, height = 664, mouse = false, notes = null, view = null, crowd = false, bare = false, at = '2026-09-26T15:15:00-07:00' } = {}) {
   const CREW = randomBytes(20).toString('base64url'); // a made-up crew, never a real link
   const profile = devices['iPhone 13'] || { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 };
   const opts = { ...profile, viewport: { width, height }, timezoneId: 'America/Los_Angeles', serviceWorkers: 'block' };
@@ -83,7 +83,15 @@ async function memberPhone(engine, { width = 390, height = 664, mouse = false, n
   // the notification lands a frame later (run 36249100883, reproduced 4/6
   // locally under load, 2026-09-26; a follow-up for the rail, in TAP-BUILD).
   page.on('pageerror', (e) => { if (!/^ResizeObserver loop/.test(e.message)) errors.push(String(e)); });
-  await page.clock.setFixedTime(new Date('2026-09-26T15:15:00-07:00'));
+  // `bare`: the festival as it is first announced, names and nothing else.
+  if (bare) {
+    await ctx.route(`**/data/festivals/${FID}.json`, async (r) => {
+      const res = await r.fetch();
+      const { days, venues, dayMeta, artists, ...fest } = await res.json();
+      return r.fulfill({ response: res, json: { ...fest, status: 'lineup', dayMeta: {}, artists: artists.map((a) => ({ name: a.name })) } });
+    });
+  }
+  await page.clock.setFixedTime(new Date(at));
   await page.goto(`${server.origin}/#g=${CREW}&f=${FID}`, { waitUntil: 'load' });
   await page.waitForFunction(() => document.querySelectorAll('#wall-root .card').length > 20, null, { timeout: 15000 });
   await sleep(400);
@@ -734,3 +742,75 @@ for (const [name, get] of ENGINES) {
     });
   }
 }
+
+// An act with no day, no place and no picks has a name and nothing else. Its
+// card was 72px tall, the + lay over the middle of the ✕ in the corner above
+// it, and closing the card picked the artist (2026-12-24).
+for (const [name, get] of ENGINES) {
+  test(`${name}: at a festival with names and no days yet, the ✕ closes the card and picks nothing`, { skip: skipFor(name, get) }, async () => {
+    for (const width of [320, 390]) {
+      const { ctx, page, errors } = await memberPhone(get(), { bare: true, width });
+      try {
+        await tapAt(page, await cardAt(page, 'Oskar Med K'));
+        await page.waitForSelector('#artist-sheet .sheet-card .f-step.plus');
+        await motionDone(page, { within: '#artist-sheet' });
+        const box = (sel) => page.evaluate((s) => { const r = document.querySelector(`#artist-sheet .sheet-card ${s}`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, bottom: r.bottom, height: r.height }; }, sel);
+        const [x, plus] = [await box('.sheet-close'), await box('.f-step.plus')];
+        assert.ok(x.bottom <= plus.top, `the ✕ ends above the + at ${width}: ${JSON.stringify({ x, plus })}`);
+        const before = await page.evaluate(() => document.querySelector('#artist-sheet .sheet-card').getBoundingClientRect().height);
+        await tapAt(page, plus);
+        await motionDone(page, { within: '#artist-sheet' });
+        const after = await page.evaluate(() => document.querySelector('#artist-sheet .sheet-card').getBoundingClientRect().height);
+        assert.ok(Math.abs(after - before) <= 6, `and the first pick doesn’t push the card about: ${before} to ${after}`);
+        await tapAt(page, await box('.f-step.minus'));
+        await tapAt(page, await box('.sheet-close'));
+        await page.waitForFunction(() => !document.getElementById('artist-sheet'), null, { timeout: 4000 });
+        assert.equal(await level(page, 'Oskar Med K'), 0, 'closing it picked nothing');
+        assert.deepEqual(errors, []);
+      } finally { await ctx.close(); }
+    }
+  });
+}
+
+// A phone lets go of a tab in a pocket and loads it again when it is looked
+// at. The tab had landed on now once, so the reload used to stay at the top of
+// the day: 1 PM, at 9:40 at night (2026-12-24).
+test('Chromium (touch): a reload in the middle of the night lands on now again, not at the top of the day', { skip: chromium ? false : NO_BROWSER }, async () => {
+  const { ctx, page, errors } = await memberPhone(chromium, { at: '2026-09-26T21:40:00-07:00' });
+  const landed = () => page.waitForFunction(() => window.scrollY > 300, null, { timeout: 8000 }).then(() => page.evaluate(() => window.scrollY));
+  try {
+    const first = await landed();
+    // The same tab, loaded again. (Not page.reload(): the address is /f/portola-2026
+    // by now, which only Vercel answers with the page.)
+    const hash = await page.evaluate(() => location.hash);
+    await page.goto(`${server.origin}/favicon.png`);
+    await page.goto(`${server.origin}/${hash}`, { waitUntil: 'load' });
+    assert.ok(await page.evaluate(() => sessionStorage.length > 0), 'the tab remembers it landed once');
+    const again = await landed();
+    assert.ok(Math.abs(again - first) < 60, `the same place: ${first}, then ${again}`);
+    assert.deepEqual(errors, []);
+  } finally { await ctx.close(); }
+});
+
+// "+ note" says write, and on a laptop the letters typed after it went nowhere
+// (2026-12-24). A set with notes on it opens to be read, and keeps its focus.
+test('Chromium (a laptop): "+ note" puts the caret in the field, "2 notes" does not', { skip: chromium ? false : NO_BROWSER }, async () => {
+  const ts = '2026-09-26T21:00:00.000Z';
+  const notes = { artist: { Robyn: { [`Maya.${Date.parse(ts)}.n1`]: { author: 'Maya', ts, text: 'front left' } } } };
+  const { ctx, page, errors } = await memberPhone(chromium, { width: 1280, height: 800, mouse: true, notes });
+  try {
+    for (const [artist, door, want] of [['Oskar Med K', '+ note', 'hello'], ['Robyn', '1 note', '']]) {
+      const at = await cardAt(page, artist);
+      await page.mouse.move(at.x, at.y);
+      await page.locator('#zoom-layer button', { hasText: door }).click();
+      await page.waitForSelector('#artist-sheet .composer textarea');
+      await sleep(400);
+      await page.keyboard.type('hello');
+      assert.equal(await page.inputValue('#artist-sheet .composer-foot textarea'), want, `${door} on ${artist}`);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('artist-sheet'));
+      await page.mouse.move(5, 5);
+    }
+    assert.deepEqual(errors, []);
+  } finally { await ctx.close(); }
+});

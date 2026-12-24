@@ -15,7 +15,7 @@
 // this script makes one command.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,6 +65,33 @@ export function withPageBuild(html, n) {
   return html.replace(BUILD_META_RE, `$1v${n}$3`);
 }
 
+// What the first open needs: app.js and every file it reaches by a static
+// import, in the order they are met. (One loaded by import() waits until it is
+// wanted.) index.html asks for them all at once, between its PRELOAD marks.
+export function firstModules(root, entry = '/js/v3/app.js') {
+  const seen = [entry];
+  for (const file of seen) {
+    const src = readFileSync(join(root, file), 'utf8');
+    for (const m of src.matchAll(/^\s*(?:(?:import|export)\s[^'"]*?from\s+|import\s+)['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+      const dep = posix.join(posix.dirname(file), m[1]);
+      if (!seen.includes(dep)) seen.push(dep);
+    }
+  }
+  return seen;
+}
+
+const PRELOAD_RE = /(<!-- PRELOAD:BEGIN[\s\S]*?-->\r?\n)[\s\S]*?([ \t]*<!-- PRELOAD:END -->)/;
+
+export function withPreloads(html, root) {
+  if (!PRELOAD_RE.test(html)) return html;
+  const eol = html.includes('\r\n') ? '\r\n' : '\n';
+  const files = firstModules(root).map((f) => `        '${f}',${eol}`).join('');
+  const script = ['    <script>', '      [', `${files}      ].forEach(function (href) {`,
+    "        var link = document.createElement('link');", "        link.rel = 'modulepreload';", '        link.href = href;',
+    '        document.head.appendChild(link);', '      });', '    </script>', ''].join(eol);
+  return html.replace(PRELOAD_RE, (_, begin, end) => begin + script + end);
+}
+
 // The whole ritual against one checkout; the CLI below is a thin wrapper.
 // Returns { code, out } — 0 done or fresh, 1 stale (--check), 2 bad usage.
 export function stamp(root, argv = []) {
@@ -88,12 +115,15 @@ export function stamp(root, argv = []) {
     if (readPageBuild(html) !== `v${v}`) {
       return { code: 1, out: `sw-stamp: STALE — index.html says ${readPageBuild(html) || 'no build'}, the worker v${v}; run node scripts/sw-stamp.mjs --keep` };
     }
+    if (withPreloads(html, root) !== html) {
+      return { code: 1, out: 'sw-stamp: STALE — index.html asks for other files than app.js imports; run node scripts/sw-stamp.mjs' };
+    }
     const fresh = assetStamp(sw, root);
     if (current === fresh) return { code: 0, out: `sw-stamp: fresh (${fresh})` };
     return { code: 1, out: `sw-stamp: STALE — cached assets changed since ${current || 'no stamp'}; run node scripts/sw-stamp.mjs` };
   }
   const next = args.has('--keep') ? v : v + 1;
-  const nextHtml = withPageBuild(html, next);
+  const nextHtml = withPreloads(withPageBuild(html, next), root);
   if (nextHtml !== html) writeFileSync(htmlPath, nextHtml);
   const fresh = assetStamp(sw, root); // after index.html names the build it ships in
   sw = sw.replace(/const CACHE_VERSION = 'festival-nav-v\d+';/, `const CACHE_VERSION = 'festival-nav-v${next}';`);

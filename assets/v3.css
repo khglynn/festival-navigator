@@ -1163,16 +1163,20 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 /* class names match js/sync.js setSyncStatus: sync-online|syncing|offline|error|blocked */
 .sync-dot { width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--sync-ok); display: inline-block; }
 .sync-dot.sync-syncing { background: var(--sync-syncing); }
-.sync-dot.sync-offline { background: var(--sync-offline); }
+/* A shape as well as a colour, for a friend who can't tell the green from the
+ * red: a full dot is synced, a ring is no signal, a square is trouble. */
+.sync-dot.sync-offline { background: none; box-shadow: inset 0 0 0 2px var(--sync-offline); }
 /* Something is wrong and it is not just the radio — say so in the same color
  * the Settings label says it in. */
-.sync-dot.sync-error, .sync-dot.sync-blocked { background: var(--sync-error); }
+.sync-dot.sync-error, .sync-dot.sync-blocked { background: var(--sync-error); border-radius: 1px; }
 
 /* ---- settings ---------------------------------------------------------------- */
 .micro-label { color: var(--text-tertiary); font-size: var(--fs-micro); font-weight: 800;
                letter-spacing: var(--track-label); text-transform: uppercase; }
 .settings-card { background: var(--card); border: 1px solid var(--border-card);
                  border-radius: var(--r-settings); padding: 14px; }
+/* A line with nothing to say yet takes no room (they left two cards lopsided). */
+.settings-card > div:empty { display: none; }
 .settings-card.current { border: 1.5px solid rgba(var(--fest), .55); }
 /* Change color: the 24-board. A mouse gets the palette's own shape, 12 by 2;
  * a finger gets 44px circles, as many as the card holds (6 across on an
@@ -1194,7 +1198,7 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
             padding: 12px clamp(14px, 1.6vw, 20px); cursor: pointer; }
 .fest-row .fest-name { font-family: var(--font-display); letter-spacing: .04em;
                        font-size: 16px; white-space: nowrap; }
-.fest-row .fest-name .yr { font-size: .65em; opacity: .75; }
+.fest-row .fest-name .yr { font-size: .65em; opacity: .9; }
 .fest-row .fest-dates { color: var(--text-tertiary); font-size: 10.5px; font-weight: 600; margin-top: 2px;
                         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fest-row .chev { color: var(--text-tertiary); flex: none; }
@@ -2219,7 +2223,12 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
  *   Out of the flow and anchored to the floor, they never move under the
  *   finger: a step that grows the who-row grows the card upward
  *   (refreshSheetCard). The space between them is the card's, not theirs. */
-.sheet-card.steps { --step-w: 50px; }
+/* Never shorter than its two right-hand corners: the ✕ (12 down, 30 tall)
+ * above the + (52 tall). An act with no day, no place and no picks has a name
+ * and nothing else, so its card was 72px and the + lay over the middle of the
+ * ✕: closing the card picked the artist (every act of the six 2027 festivals
+ * whose lineup has no days yet, 2026-12-24). */
+.sheet-card.steps { --step-w: 50px; min-height: 96px; box-sizing: border-box; justify-content: center; }
 .sheet-card.steps > .f-name,
 .sheet-card.steps > .f-grown { max-width: calc(100% - 2 * (var(--step-w) - 16px)); }
 .sheet-card.steps > .f-chips.f-step-row {

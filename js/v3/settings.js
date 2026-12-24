@@ -1012,7 +1012,7 @@ export function renderSettings(root, ctx, actions) {
   const back = el('button', '', '‹'); back.className = 'back-btn';
   back.setAttribute('aria-label', 'Back to the wall');
   back.addEventListener('click', actions.close);
-  const title = el('div', '', 'SETTINGS'); title.className = 'screen-title';
+  const title = el('div', '', 'SETTINGS'); title.className = 'screen-title'; title.setAttribute('role', 'heading'); title.setAttribute('aria-level', '1');
   head.append(back, title);
   main.appendChild(head);
 

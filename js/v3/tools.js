@@ -165,7 +165,7 @@ export function subviewHead(title, onBack) {
   const head = el('div', 'display: flex; align-items: center; gap: 10px;');
   const back = el('button', '', '‹'); back.className = 'back-btn';
   back.addEventListener('click', onBack);
-  const t = el('div', '', title); t.className = 'screen-title';
+  const t = el('div', '', title); t.className = 'screen-title'; t.setAttribute('role', 'heading'); t.setAttribute('aria-level', '1');
   head.append(back, t);
   return head;
 }
@@ -447,8 +447,26 @@ export function dayArtistsFor(day) {
   return [];
 }
 
+// The one thing that draws a page as a picture: 46 KB over the air that only
+// this screen uses, so it is fetched here and not on everybody's first open.
+// The worker keeps a copy (APP_EXTRAS), so it works with no signal.
+let drawing = null;
+function loadCanvasTool() {
+  if (typeof window.html2canvas === 'function') return Promise.resolve();
+  if (!drawing) {
+    drawing = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = '/vendor/html2canvas.min.js';
+      s.onload = resolve;
+      s.onerror = () => { drawing = null; s.remove(); reject(new Error('html2canvas-missing')); }; // the next tap asks again
+      document.head.appendChild(s);
+    });
+  }
+  return drawing;
+}
+
 async function buildDayCanvas(day, ctx, dayLabel) {
-  if (typeof window.html2canvas !== 'function') throw new Error('html2canvas-missing');
+  await loadCanvasTool();
   const fest = state.fest();
   // Offscreen but laid out (html2canvas can't capture display:none), fixed
   // width so the share artifact is identical from any device.
@@ -480,6 +498,7 @@ export function openDayImage(host, ctx, onBack) {
   col.appendChild(subviewHead('DAY IMAGE', onBack));
   col.appendChild(el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; line-height: 1.5;',
     'Pick a day — you get a PNG of its wall with everyone’s picks, sized for a group chat.'));
+  loadCanvasTool().catch(() => { /* the tap below asks again, and says so */ });
   const status = el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600;');
   const fest = state.fest();
   const days = dayImageChoices(fest);
@@ -504,7 +523,7 @@ export function openDayImage(host, ctx, onBack) {
         status.textContent = 'Saved — check your downloads or share sheet.';
       } catch (e) {
         status.textContent = String(e.message).includes('html2canvas')
-          ? 'The image tool didn’t load — check your connection and reload the app.'
+          ? 'The image tool didn’t load — check your connection and try again.'
           : 'Couldn’t build the image — try again.';
       } finally {
         row.disabled = false;

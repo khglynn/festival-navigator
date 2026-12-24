@@ -104,9 +104,18 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     page.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) navs += 1; });
     // A SyntaxError that says "export", the words a module-link failure uses
     // too — from a vendor file it is still not the app's (Sol, round 5).
-    await page.route('**/vendor/html2canvas.min.js', (route) => route.fulfill({
-      status: 200, contentType: 'text/javascript; charset=utf-8', body: "export const broken = 1;\n",
-    }));
+    // The page itself loads no vendor file since v134 (the picture maker waits
+    // for Day image), so this one is put back where it stood.
+    await page.route(`${server.origin}/`, async (route) => {
+      const res = await route.fetch();
+      const html = (await res.text()).replace('<script type="module" src="/js/v3/app.js">', '<script src="/vendor/html2canvas.min.js" defer></script>\n    $&');
+      return route.fulfill({ response: res, body: html });
+    });
+    let vendor = 0;
+    await page.route('**/vendor/html2canvas.min.js', (route) => {
+      vendor += 1;
+      return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: "export const broken = 1;\n" });
+    });
     await page.route('**/js/v3/app.js', (route) => route.fulfill({
       status: 200, contentType: 'text/javascript; charset=utf-8',
       body: "document.getElementById('screen-landing').style.display = '';\n",
@@ -116,6 +125,7 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
       await page.waitForTimeout(2500);
       assert.ok(await visible(page, 'screen-landing'), 'the old app\u2019s screen');
       assert.ok(!(await visible(page, 'screen-error')), 'no error screen over a running app');
+      assert.equal(vendor, 1, 'the vendor file ran, and threw');
       assert.ok(!(await page.evaluate(() => window.__fnAppFailed)), 'the watchdog never fired');
       assert.equal(navs, 1, 'no second try');
     } finally { await ctx.close(); }

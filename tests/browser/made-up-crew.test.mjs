@@ -8,6 +8,7 @@
 // anything cut off?
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { startLocal } from '../../scripts/local.mjs';
 import { fontsIn, launchBrowser, launchWebkit, motionDone, NO_BROWSER, waitForAsync } from '../helpers/browser.mjs';
 import { cutOff, IPHONES, wearEdges } from '../helpers/iphone.mjs';
@@ -205,6 +206,25 @@ for (const engine of Object.keys(engines)) {
       const reachable = await page.evaluate(() => [...document.querySelectorAll('.color-board button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }).length);
       assert.equal(reachable, 24, `all 24 colours can be reached at ${size.w}`);
     }
+  });
+
+  // The picture maker is fetched when Day image opens, not on everybody's first
+  // open (v134), so nothing else would notice if it stopped arriving.
+  walk(engine, 'Day image fetches its tool when it opens, and a day saves as a picture', async (local, phone) => {
+    const { page, ...me } = await phone();
+    let asked = 0;
+    page.on('request', (r) => { if (r.url().endsWith('/vendor/html2canvas.min.js')) asked += 1; });
+    await me.asMember('Ana');
+    assert.equal(asked, 0, 'the wall opens without it');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#gear-btn').tap();
+    await page.locator('#settings-main').getByText('Day image', { exact: true }).tap();
+    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.getByRole('button', { name: 'SATURDAY' }).tap()]);
+    assert.equal(asked, 1);
+    assert.match(saved.suggestedFilename(), /^portola-saturday\.png$/);
+    const png = readFileSync(await saved.path());
+    assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    assert.equal(png.readUInt32BE(16), 2160, 'as wide as it has always been');
   });
 
   walk(engine, 'coming back: a reload with a card open, the next day, and an old link', async (local, phone) => {
