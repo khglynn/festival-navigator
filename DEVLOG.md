@@ -16,8 +16,10 @@ Both found by #154's walks, which pressed what nobody had tested.
   In the crew doc's own order (Postgres sorts keys by length) one short name at
   the front sent nine chips flying past each other.
 - **The page holds still.** A row that takes another line above what you are
-  reading moved it 29px on an engine with no scroll anchoring (Safari), so the
-  first card you can see the top of is held.
+  reading moved it 29px on an engine with no scroll anchoring (Safari), so one
+  thing is held: the field you are typing in, or the first card or row you can
+  see the top of (the review found the foot of a small screen, where no card's
+  top shows).
 - **Reduce Motion only stills things.** Since July 11 it had turned Low power
   on behind the switch, to stop the aura and the tab's icon "without the user
   hunting for a setting"; the five-minute poll came with it, and nothing says

@@ -104,10 +104,13 @@ let crewPaints = []; // the mounted page's painters
 export function refreshCrewShown() {
   // Settings put away is drawn afresh the next time it opens.
   if (document.getElementById('screen-settings')?.style.display === 'none') return;
-  // A row that takes another line pushes the page down, and Safari doesn't hold
-  // a page itself: the first card you can see the top of stays where it is.
+  // Names that take another line push the page down, and Safari doesn't hold a
+  // page itself. So one thing on the screen stays where it is: the field you are
+  // typing in, or else the first card or row you can see the top of.
   const topOf = (n) => n.getBoundingClientRect().top;
-  const seen = [...document.querySelectorAll('#settings-main :is(.settings-card, .settings-list)')].find((n) => topOf(n) >= 0);
+  const main = document.getElementById('settings-main');
+  const seen = main && [...main.querySelectorAll('input:focus'), ...main.querySelectorAll('.settings-card, .list-row')]
+    .find((n) => topOf(n) >= 0 && topOf(n) < window.innerHeight);
   const was = seen ? topOf(seen) : 0;
   for (const paint of crewPaints) paint();
   const moved = seen ? topOf(seen) - was : 0;

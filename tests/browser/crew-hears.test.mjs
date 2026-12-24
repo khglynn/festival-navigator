@@ -162,18 +162,25 @@ walk('Settings left open: who comes and goes shows in its crew list, and nothing
   assert.equal(await typing.inputValue(), 'Half a na', 'what was being typed is still there');
   assert.ok(await typing.evaluate((el) => el === document.activeElement), 'and so are the keys');
 
-  // Reading further down, names that take another line above don't move the page
-  // (Chrome holds a page by itself and Safari doesn't, so here it may not).
+  // Names that take another line don't move what is under the thumb: not the name
+  // being typed, and not the foot of the page, where a small screen shows the
+  // last list without its top. (Chrome holds a page by itself and Safari
+  // doesn't, so here it may not.)
   await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
-  const low = page.getByRole('switch', { name: 'Low power' });
-  await low.evaluate((n) => n.scrollIntoView({ block: 'center' }));
-  const at = () => low.evaluate((n) => Math.round(n.getBoundingClientRect().top));
-  const [stood, tall] = [await at(), await page.evaluate(() => document.body.scrollHeight)];
-  await tell(local, { people: { Maximiliana: { colorIndex: 21 }, Bartholomew: { colorIndex: 22 } } });
-  await pickedUp(page);
-  await names.getByText('Bartholomew').waitFor();
-  assert.ok(await page.evaluate(() => document.body.scrollHeight) > tall, 'the page grew');
-  assert.equal(await at(), stood, 'and stayed under the thumb');
+  await page.setViewportSize({ width: 390, height: 600 });
+  const at = (what) => what.evaluate((n) => Math.round(n.getBoundingClientRect().top));
+  const joined = async (what, where, ...people) => {
+    const [stood, tall] = [await at(what), await page.evaluate(() => document.body.scrollHeight)];
+    await tell(local, { people: Object.fromEntries(people.map((n, i) => [n, { colorIndex: 21 + i }])) });
+    await pickedUp(page);
+    await names.getByText(people.at(-1)).waitFor();
+    assert.ok(await page.evaluate(() => document.body.scrollHeight) > tall, 'the page grew');
+    assert.equal(await at(what), stood, `and ${where} stayed put`);
+  };
+  await typing.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 20)); // the card's top is off the screen
+  await joined(typing, 'the name being typed', 'Maximiliana', 'Bartholomew');
+  await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, document.body.scrollHeight); });
+  await joined(page.getByRole('button', { name: 'Get the latest version' }), 'the foot of the page', 'Wilhelmina', 'Montgomery');
 
   // A friend who is only on this phone so far is in the list all the same.
   await page.getByRole('switch', { name: 'Stay offline' }).tap();
@@ -184,7 +191,7 @@ walk('Settings left open: who comes and goes shows in its crew list, and nothing
   await page.getByText('ZED IS IN').waitFor();
   await ana.closeSheet();
   await names.getByText('Zed').waitFor();
-  assert.deepEqual([await names.count(), await onTheFestival.count()], [11, 11]);
+  assert.deepEqual([await names.count(), await onTheFestival.count()], [13, 13]);
   assert.equal((await local.doc()).people.Zed, undefined, 'and nothing was sent');
 });
 
