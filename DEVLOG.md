@@ -20,10 +20,11 @@ Newest first. One entry per meaningful unit of work.
   file, so v133's special case for a start hours off went (the seller is read
   first). Ticketmaster also lists rooms AXS, Etix or Eventim sell, under ids
   that start with Z; that link gives way to the room's own seller. And every
-  act any source bills stays on the bill, not only the first source's.
+  act a live source bills is on the bill, not only the first source's.
 - **The range check** (`outOfRange`) counts only what the live sources sent,
-  each against its own floor, so a broken one can't hide behind held shows. A
-  JamBase read cut off at its call cap is now a failed read too.
+  each against a floor of seven in ten of its Dec 17 read, so a broken one
+  can't hide behind held shows, on the first run either. A JamBase read cut
+  off at its call cap is now a failed read too.
 - **Replayed** on Dec 17's stored listings (`b815cb80`) without Do512, from the
   file live today: of 291 upcoming shows 289 stay as the same name, night and
   room, 61 of them untouched because only Do512 listed them; one goes to its

@@ -21,7 +21,7 @@ const tm = (id, name, date, venue, o = {}) => ({ id, name, url: `https://www.tic
 // Enough other shows to be a plausible week.
 const CROWD = {
   jambase: Array.from({ length: 420 }, (_, i) => jb(i, `Jam Act ${i}`, day(i), `Room ${i}`)),
-  ticketmaster: Array.from({ length: 420 }, (_, i) => tm(`G${i}`, `Ticket Act ${i}`, day(i), `Hall ${i}`)),
+  ticketmaster: Array.from({ length: 600 }, (_, i) => tm(`G${i}`, `Ticket Act ${i}`, day(i), `Hall ${i}`)),
 };
 const file = (id, name, date, venue, o = {}) => ({ name, day: 'January', date, venue, time: '8 PM', page: { url: `https://do512.com/${id}`, at: 'Do512' }, ...o, sources: { do512: id } });
 
@@ -44,10 +44,12 @@ test('Austin runs without Do512: what it alone listed stays until its night, and
   const alone = file('1', 'Only Do512', '2027-01-09', 'Mohawk', { with: ['Opener'], tickets: { url: 'https://www.etix.com/ticket/p/1/x', at: 'Etix' } });
   const both = file('2', 'Marc Kinchen', '2027-01-15', 'Concourse Project', { with: ['Support'] });
   const listing = jb('mk', 'MK', '2027-01-15', 'The Concourse Project', { at: '21:00' });
-  const [first, second, dropped, after] = runs([alone, both], [
-    { jambase: [listing] }, { jambase: [listing], today: '2026-12-31' }, { today: '2027-01-07' }, { today: '2027-01-14' },
+  const billing = (...acts) => ({ ...listing, performer: ['MK', ...acts].map((name) => ({ name })) });
+  const [first, second, billed, rebilled, dropped, after] = runs([alone, both], [
+    { jambase: [listing] }, { jambase: [listing], today: '2026-12-31' }, { jambase: [billing('Bo')], today: '2027-01-01' }, { jambase: [billing('Cy')], today: '2027-01-02' },
+    { today: '2027-01-07' }, { today: '2027-01-14' },
   ]);
-  for (const week of [first, second, dropped, after]) assert.equal(week.code, 0, week.err);
+  for (const week of [first, second, billed, rebilled, dropped, after]) assert.equal(week.code, 0, week.err);
   assert.match(first.err, /^asked: api\.data\.jambase\.com app\.ticketmaster\.com$/m, 'Do512 is asked nothing');
   assert.deepEqual(first.of('Only Do512'), [alone], 'byte for byte as it was');
   const [mk, ...twice] = first.of('Marc Kinchen');
@@ -55,6 +57,7 @@ test('Austin runs without Do512: what it alone listed stays until its night, and
   assert.equal(first.of('MK').length, 0, 'never a second time under the other source\'s spelling');
   assert.deepEqual([mk.time, mk.page.at, mk.with, mk.sources], ['9 PM', 'JamBase', ['Support'], { jambase: 'jambase:mk', do512: '2' }]);
   assert.deepEqual([second.of('Marc Kinchen'), second.of('Only Do512')], [[mk], [alone]], 'a second week changes neither');
+  assert.deepEqual([billed, rebilled].map((week) => week.of('Marc Kinchen')[0].with), [['Bo'], ['Cy']], 'an act that leaves the bill leaves the card');
   // JamBase drops one: that show is off. The other's night passes, and it is a past show.
   assert.equal(dropped.of('Marc Kinchen')[0].unlisted, '2027-01-07');
   assert.deepEqual(after.of('Only Do512'), [alone], 'with nothing for anyone to do');

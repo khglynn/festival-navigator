@@ -323,14 +323,18 @@ async function readTicketmaster(city, key, today, problems) {
 // a live source lists it too, it is one show, under the name its picks hang on
 // (`held.name`), and the file only fills what the live ones leave blank. Where
 // none does, it stays as it is until its date (main), and then it is a past
-// show like any other.
+// show like any other. A skipped source is read again next week, so its word
+// on a show called off, and its presales, stand meanwhile; Do512's don't.
 export function heldShows(prevShows, run, today) {
   return prevShows.filter((a) => a.date >= today && !a.unlisted).flatMap((a) => {
-    const source = Object.keys(a.sources || {}).find((src) => !run.includes(src));
+    const unread = Object.keys(a.sources || {}).filter((src) => !run.includes(src));
+    const skipped = unread.find((src) => KEYED[src]);
+    const source = skipped || unread[0];
     return source ? [{
       source, id: a.sources[source], held: a, date: a.date, time: a.time || null, venue: a.venue,
       title: a.billedAs || a.name, headliner: a.name, with: a.with || [], doors: a.doors || null,
       page: a.page || null, tickets: a.tickets || null, onSale: a.onSale || null, theatre: a.genre === 'theatre',
+      ...(skipped && { cancelled: Boolean(a.cancelled), presales: a.presales || [] }),
     }] : [];
   });
 }
@@ -482,10 +486,12 @@ function foldIn(hit, s) {
   // Doors go with their own source's start: one hours from the start shown
   // says nothing about this show's doors (a 7:30 PM show, "doors 11 AM").
   if (!hit.doors && s.doors && !(startGap(hit, s) >= DOORS_TO_START)) hit.doors = s.doors;
-  if (s.presales?.length) hit.presales = s.presales;
-  // Every act any source bills stays on the bill, another source's headliner
-  // included. A play is billed by its show alone, never its cast.
-  if (!s.theatre && !hit.theatre) for (const n of [s.headliner, ...s.with]) if (![hit.headliner, ...hit.with].some((m) => oneAct(m, n))) hit.with = [...hit.with, n];
+  if (!hit.presales?.length && s.presales?.length) hit.presales = s.presales;
+  // Every act any live source bills is on the bill, another source's headliner
+  // included. The file's bill is last week's, so it counts only where they have
+  // none, or an act that left would never leave the card. A play is billed by
+  // its show alone, never its cast.
+  if (!s.theatre && !hit.theatre && !(s.held && hit.with.length)) for (const n of s.held ? s.with : [s.headliner, ...s.with]) if (![hit.headliner, ...hit.with].some((m) => oneAct(m, n))) hit.with = [...hit.with, n];
   hit.cancelled = hit.cancelled || s.cancelled;
   hit.theatre = hit.theatre || s.theatre;
   hit.ticketEvents = [...new Set([...hit.ticketEvents, ...ticketEvents(s)])];
@@ -753,6 +759,8 @@ async function main() {
   for (const s of merged) {
     if (heldAlone(s, run)) { entries.push({ ...s.held }); continue; }
     const spelled = clampName(spellingOf(s));
+    // A held show keeps its name whatever the live sources call it: Do512 named
+    // some by an act the others bill second, or by no name they print.
     let name = s.held?.name || nameBefore(s, prevShows) || aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
     if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }

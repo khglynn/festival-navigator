@@ -256,6 +256,13 @@ test('a show the file has from a source no longer read is held; one still read, 
     { ...at, name: 'Dee', date: '2026-12-23', sources: { do512: '3' } }, { ...at, name: 'Eve', unlisted: '2026-12-10', sources: { do512: '4' } }];
   assert.deepEqual(heldShows(file, RUN, '2026-12-24').map((s) => [s.source, s.id, s.headliner]), [['do512', '1', 'Ada'], ['do512', '2', 'Bo']]);
   assert.deepEqual(heldShows(file, ['ticketmaster'], '2026-12-24').map((s) => s.headliner), ['Ada', 'Bo', 'Cy'], 'a keyed source its flag skips can\'t take a show down either');
+  // A skipped source's word stands until it is read again; Do512's gives way to a seller still selling.
+  const off = { cancelled: { on: '2026-12-17' }, presales: [{ name: 'Fans', start: '2026-12-28T16:00:00Z' }] };
+  const [skipped] = heldShows([{ ...at, ...off, sources: { do512: '1', ticketmaster: 't' } }], ['jambase'], '2026-12-24');
+  assert.deepEqual([skipped.source, skipped.cancelled, skipped.presales], ['ticketmaster', true, off.presales]);
+  const on = show({ ...at, source: 'jambase', id: 'j', headliner: 'Ada', cancelled: false });
+  assert.equal(mergeShows([{ ...on }, skipped])[0].cancelled, true);
+  assert.ok(!mergeShows([{ ...on }, heldShows([{ ...at, ...off, sources: { do512: '1' } }], RUN, '2026-12-24')[0]])[0].cancelled);
   // Nobody live lists either now: Ada was only ever Do512's, but Ticketmaster dropped Bo.
   const [ada, bo] = mergeShows(heldShows(file, RUN, '2026-12-24'));
   assert.deepEqual([heldAlone(ada, RUN), takenDown(ada, RUN)], [true, false]);
@@ -275,10 +282,12 @@ test('Ticketmaster\'s page for a room another seller sells gives way to that sel
   assert.equal(seller(tm('Z7r9jZ1A7Poo9'), show({ ...at, source: 'jambase', id: 'j' })), 'Ticketmaster', 'with no other link, it is better than none');
 });
 
-test('every act any source bills stays on the bill, and a play never bills its cast', () => {
+test('every act a live source bills is on the bill, the file\'s only where they have none, and a play never bills its cast', () => {
   const at = { headliner: 'Ada', time: '8 PM' };
-  const [one] = mergeShows([show({ ...at, source: 'ticketmaster', id: 't', with: ['Bo'] }), show({ ...at, source: 'jambase', id: 'j', with: ['BO', 'Cy'] }), held({ name: 'Ada', time: '8 PM', with: ['Dee'] })]);
-  assert.deepEqual(one.with, ['Bo', 'Cy', 'Dee']);
+  const file = held({ name: 'Ada', time: '8 PM', with: ['Dee'] });
+  const [one] = mergeShows([show({ ...at, source: 'ticketmaster', id: 't', with: ['Bo'] }), show({ ...at, source: 'jambase', id: 'j', with: ['BO', 'Cy'] }), file]);
+  assert.deepEqual(one.with, ['Bo', 'Cy'], 'Dee was last week\'s');
+  assert.deepEqual(mergeShows([show({ ...at, source: 'ticketmaster', id: 't' }), file])[0].with, ['Dee']);
   const [play] = mergeShows([show({ ...at, source: 'ticketmaster', id: 't', theatre: true }), show({ ...at, source: 'jambase', id: 'j', with: ['A Cast Member'] })]);
   assert.deepEqual(play.with, []);
 });

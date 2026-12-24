@@ -82,10 +82,11 @@ const AUSTIN = {
   festivals: /austin/i,
   // Set for two sources from what they sent on 2026-12-17: JamBase 554 and
   // Ticketmaster 454, making about 650 shows once comedy is out, 390 of them in
-  // 90 days. Each floor is six in ten of its source's; a third of JamBase going
-  // missing drops 120 shows. One source alone, the other skipped by its flag,
-  // still passes `upcoming` and `next90`.
-  expect: { read: { jambase: 330, ticketmaster: 270 }, upcoming: [300, 2500], next90: 150, gone: 100 },
+  // 90 days. Each floor is seven in ten of its source's, so a third of either
+  // gone missing stops a run, the first one too, when no show of theirs is on
+  // file yet for `gone` to miss. One source alone, the other skipped by its
+  // flag, still passes `upcoming` and `next90`.
+  expect: { read: { jambase: 400, ticketmaster: 320 }, upcoming: [300, 2500], next90: 150, gone: 100 },
 };
 
 // Dallas–Fort Worth (Kevin, 2026-11-29: "I'd also do events and festivals

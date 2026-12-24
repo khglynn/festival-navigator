@@ -105,10 +105,10 @@ test('Austin\'s range check passes what its two sources sent on 2026-12-17 and s
   const wrong = (o = {}, run = SOURCES) => outOfRange(CITIES.austin, run, { read: { jambase: 554, ticketmaster: 454, ...o.read }, upcoming: 644, next90: 388, unlisted: 3, ...o.made });
   assert.deepEqual(wrong(), []);
   // The counts are a replay of that day's listings with part of a source taken out.
-  assert.match(wrong({ read: { jambase: 0 } }).join(), /JamBase sent 0 shows, under 330/);
-  assert.match(wrong({ read: { jambase: 277 } }).join(), /JamBase sent 277/, 'half of it');
-  assert.match(wrong({ read: { ticketmaster: 227 } }).join(), /Ticketmaster sent 227/);
-  assert.match(wrong({ read: { jambase: 369 }, made: { upcoming: 524, next90: 268, unlisted: 120 } }).join(), /120 shows vanished/, 'a third of JamBase gone still sends enough to look whole');
+  assert.match(wrong({ read: { jambase: 0 } }).join(), /JamBase sent 0 shows, under 400/);
+  assert.match(wrong({ read: { jambase: 369 }, made: { upcoming: 524, next90: 268, unlisted: 2 } }).join(), /JamBase sent 369/, 'a third of it gone, on the first run, when nothing has vanished yet');
+  assert.match(wrong({ read: { ticketmaster: 303 } }).join(), /Ticketmaster sent 303/);
+  assert.match(wrong({ made: { unlisted: 120 } }).join(), /120 shows vanished/, 'enough sent, and the wrong shows');
   assert.match(wrong({ made: { upcoming: 40, next90: 12 } }).join(), /40 upcoming shows is outside.*only 12 shows/s);
   // One source skipped by its flag is asked nothing, and the other alone is a run.
   assert.deepEqual(wrong({ read: { jambase: 0 }, made: { upcoming: 360, next90: 179, unlisted: 0 } }, ['ticketmaster']), []);
