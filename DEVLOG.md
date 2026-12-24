@@ -2,6 +2,36 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v133: the map link takes a finger, and the seller's clock wins
+
+- **The map link** beside a festival's name (Pier 80) was a link, so the 44px
+  floor on `button` never reached it: 16 points to a finger, on the wall and on
+  the Settings card. It borrows 44 now and nothing moved. Three things were in
+  the way: its line clamps to two and clips hit-testing too, so the line takes
+  the reach inside its own box, masked so a third line can't show there; the
+  back button stands right over it, 5px too close for 44 each, so the button
+  keeps its 44 by reaching up and the line between them falls midway (the link
+  has 38 to 40 right under the arrow, 44 past it); and the Settings roster, names
+  nobody taps, took taps from the link above and Share invite below.
+- **The season feed.** Do512 prints noon when it has no curtain time (Phantom
+  of the Opera, Jan 20 2027, 7:30 PM on the tickets). Joined to a Ticketmaster
+  listing an hour and a half or more away, a show now takes the seller's start,
+  and the doors printed beside the wrong one go, whichever source prints them.
+  Nearer than that is doors beside a start, as before; a matinee and an evening
+  stay two shows. A start Ticketmaster flags as not announced is no clock, and
+  two starts either side of midnight are as close as they are. Run over the 291
+  Do512 shows on file with the Dec 17 Ticketmaster read, it changes Phantom and
+  nothing else.
+- **That rule is not at work yet.** It corrects a source read before
+  Ticketmaster, and Do512 is the only one. An Austin run stops at Do512's closed
+  pages and writes nothing until Kevin picks what replaces it. If he carries on
+  without one, Ticketmaster is read first and its start shows anyway.
+- **Tests.** `tests/season-feed.test.mjs`, and a walk in
+  `tests/browser/made-up-crew.test.mjs` that taps the link's edges and the back
+  button's at three widths in both engines. Both fail on v132.
+- **Left as it is:** the doors on an opened card (order, place, Info) are 16
+  points each and 20 apart. 44 there means a different card.
+
 ## 2026-12-23 — v132: a safe place to test, and what a friend would have hit
 
 - **Why.** Kevin, on the clipped first screen (2026-12-21): "we should a, be

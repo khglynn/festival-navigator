@@ -10,6 +10,7 @@ import {
   nearName, mergeShows, clampName, monthOf, seasonOf,
 } from '../scripts/season-feed.mjs';
 import * as feed from '../scripts/season-feed.mjs';
+import { CITIES } from '../scripts/season-cities.mjs';
 
 const pickSeason = (s) => [s.id, s.name, s.year, s.startsOn, s.endsOn];
 
@@ -240,6 +241,32 @@ test('a matinee and an evening stay two shows, even when another source lists on
   const link = tix('https://www.prekindle.com/promo/id/-2852527948948570371');
   const shared = mergeShows([show({ source: 'jambase', id: 'm', headliner: 'Beetlejuice', time: '2 PM', ...link }), show({ source: 'jambase', id: 'e', headliner: 'Beetlejuice', time: '8 PM', ...link })]);
   assert.equal(shared.length, 2);
+});
+
+test('hours apart on one start, the ticket seller\'s clock is the one shown; doors beside a start still stand', () => {
+  // Do512 prints noon when it has no curtain time: Phantom of the Opera,
+  // Jan 20 2027, 7:30 PM on the tickets and on the theatre's own calendar.
+  const at = { venue: 'Bass Concert Hall', date: '2027-01-20', theatre: true };
+  const noon = (o = {}) => show({ ...at, source: 'do512', id: 'd', headliner: 'Phantom of the Opera', time: '12 PM', ...o });
+  const sold = (id, time) => show({ ...at, source: 'ticketmaster', id, headliner: 'Phantom Of The Opera', title: 'Phantom Of The Opera (Touring)', time });
+  const seen = (all) => mergeShows(all).map((s) => [s.time, s.sources]);
+  assert.deepEqual(seen([noon(), sold('e', '7:30 PM')]), [['7:30 PM', { do512: 'd', ticketmaster: 'e' }]]);
+  assert.equal(mergeShows([noon({ time: '8 PM', doors: '7 PM' }), sold('m', '2 PM')])[0].doors, null, 'the wrong start takes its doors with it: never doors after the show');
+  assert.deepEqual(seen([noon({ time: '7 PM' }), sold('e', '8 PM')]), [['7 PM', { do512: 'd', ticketmaster: 'e' }]], 'an hour apart is doors and start: nothing moves');
+  assert.deepEqual(seen([noon(), sold('e', null)]), [['12 PM', { do512: 'd', ticketmaster: 'e' }]], 'a seller with no clock corrects nothing');
+  assert.deepEqual(seen([noon(), sold('e', '7:30 PM'), show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time: '12 PM' })]).map(([t]) => t), ['7:30 PM'], 'JamBase sells nothing, so it never moves the clock back');
+  // JamBase comes last, and may share the wrong start: its doors stay out too.
+  const jam = (time, doors) => show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time, doors });
+  const withJam = (j) => mergeShows([noon({ doors: '11 AM' }), sold('e', '7:30 PM'), j]).map((s) => [s.time, s.doors]);
+  assert.deepEqual(withJam(jam('12 PM', '11 AM')), [['7:30 PM', null]], 'a 7:30 PM show never says doors at 11 AM');
+  assert.deepEqual(withJam(jam('7:30 PM', '6:30 PM')), [['7:30 PM', '6:30 PM']], 'a source that agrees on the start still brings its doors');
+  const late = mergeShows([noon({ time: '11:30 PM', doors: '11 PM' }), sold('e', '12:30 AM')]);
+  assert.deepEqual(late.map((s) => [s.time, s.doors]), [['11:30 PM', '11 PM']], 'an hour apart across midnight is an hour');
+  const flagged = (start) => feed.ticketmasterShow({ id: 'x', name: 'Phantom', dates: { start: { localDate: '2027-01-20', localTime: '12:00:00', ...start } } }, CITIES.austin, true);
+  assert.deepEqual([flagged({}).time, flagged({ timeTBA: true }).time, flagged({ noSpecificTime: true }).time], ['12 PM', null, null], 'a start the seller has not announced is no clock');
+  // The seller lists a matinee and an evening: two shows, whatever noon says.
+  assert.deepEqual(seen([noon(), sold('m', '2 PM'), sold('e', '8 PM')]), [['2 PM', { do512: 'd', ticketmaster: 'm' }], ['8 PM', { ticketmaster: 'e' }]]);
+  assert.deepEqual(seen([noon({ id: 'dm', time: '2 PM' }), noon({ id: 'de', time: '8 PM' }), sold('e', '8 PM')]), [['2 PM', { do512: 'dm' }], ['8 PM', { do512: 'de', ticketmaster: 'e' }]], 'nor does a matinee only Do512 lists take the evening\'s clock');
 });
 
 test('one source listing one start twice is one show, though another source prints its doors', () => {
