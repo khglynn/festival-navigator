@@ -219,9 +219,9 @@ for (const engine of Object.keys(engines)) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('#gear-btn').tap();
     await page.locator('#settings-main').getByText('Day image', { exact: true }).tap();
-    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.getByRole('button', { name: 'SATURDAY' }).tap()]);
+    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.getByRole('button', { name: /^Sat/ }).tap()]);
     assert.equal(asked, 1);
-    assert.match(saved.suggestedFilename(), /^portola-saturday\.png$/);
+    assert.match(saved.suggestedFilename(), /^portola-sat-sep-26\.png$/);
     const png = readFileSync(await saved.path());
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.equal(png.readUInt32BE(16), 2160, 'as wide as it has always been');

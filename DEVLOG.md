@@ -16,9 +16,8 @@ Newest first. One entry per meaningful unit of work.
      The "red on sync" alert no longer counts a server nobody could reach.
   3. Pull to reload at the festival lands on now again (`maybeOpenOnDay`).
   4. The first open on weak signal showed nothing for about 14 seconds. It says
-     "Loading your festivals…" at about 4, and the board is up about 10%
-     sooner: the page names its modules up front (`sw-stamp.mjs` writes the
-     list) and the picture maker waits until Day image wants it.
+     "Loading your festivals…" at about 4, and the picture maker waits until
+     Day image wants it.
   5. "A tap opens the card now" is for people who knew the old tap. Someone new
      never sees it.
   6. On a laptop, "+ note" puts the caret in the field.
@@ -26,9 +25,13 @@ Newest first. One entry per meaningful unit of work.
   8. Crew names take a curly apostrophe; every screen has a heading a screen
      reader can jump to; Settings lost two gaps.
 - **Tests.** `tap-news-newcomer.test.mjs` is new; new cases in
-  `tap-shelf-contract`, `sync-status-honesty`, `app-shell-complete` and, for Day
-  image, `made-up-crew`. `boot-watchdog`'s vendor-file case counted on the page
+  `tap-shelf-contract`, `sync-status-honesty` and, for Day image,
+  `made-up-crew`. `boot-watchdog`'s vendor-file case counted on the page
   loading the picture maker; it puts one on the page itself now.
+- **Tried and taken out: naming every module up front** (`modulepreload`), for a
+  board about 10% sooner on a weak first open. In Safari's engine the reload
+  onto a new build ran the build before it: the new page and the new worker,
+  over the old `app.js` (`release-upgrade`, WebKit). Chromium was fine.
 - **Nothing in `api/`, `vercel.json` or `data/`** moved.
 
 ## 2026-12-24 — v133: the map link takes a finger, and the seller's clock wins

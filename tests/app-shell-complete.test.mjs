@@ -78,14 +78,3 @@ test('the service worker stamp matches the cached assets (run node scripts/sw-st
   const sw = readFileSync(join(ROOT, 'service-worker.js'), 'utf8');
   assert.equal(readStamp(sw), assetStamp(sw), 'cached assets changed — node scripts/sw-stamp.mjs bumps CACHE_VERSION and re-stamps');
 });
-
-test('index.html asks at once for every file the first open needs, and only those', async () => {
-  const { firstModules, withPreloads } = await import('../scripts/sw-stamp.mjs');
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  const [block] = html.match(/<!-- PRELOAD:BEGIN[\s\S]*?PRELOAD:END -->/);
-  const asked = [...block.matchAll(/^\s*'(\/js\/[^']+)',$/gm)].map((m) => m[1]);
-  assert.deepEqual(asked, firstModules(ROOT), 'run node scripts/sw-stamp.mjs');
-  assert.ok(asked.length > 40, `the walker found the graph (${asked.length})`);
-  assert.ok(!asked.includes('/js/v3/attach.js'), 'a file fetched when it is wanted is not asked for up front');
-  assert.equal(withPreloads(html, ROOT), html, 'a second run changes nothing');
-});
