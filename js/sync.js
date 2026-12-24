@@ -145,6 +145,11 @@ async function ask(url, options) {
   if (res.headers?.get?.('X-FN-No-Signal') === '1') throw new NoAnswerError('no signal'); // the service worker's stand-in answer
   return res;
 }
+// The road can die halfway through an answer too. Words that arrived whole and
+// are not JSON are a wrong answer; anything else here is one that never finished.
+async function read(res) {
+  try { return await res.json(); } catch (e) { throw e instanceof SyntaxError ? e : new NoAnswerError(String((e && e.message) || e), { cause: e }); }
+}
 const statusFor = (e) => (stayOffline || !navigator.onLine || e instanceof NoAnswerError ? 'offline' : 'error');
 
 async function fetchRemote() {
@@ -154,7 +159,7 @@ async function fetchRemote() {
   // (broken deploy, stale SW) is transient and must never forget crews.
   if (isApiNotFound(res)) throw new CrewGoneError();
   if (!res.ok) throw new Error('GET failed: ' + res.status);
-  return await res.json();
+  return read(res);
 }
 
 function applyRemote(remote) {
@@ -268,7 +273,7 @@ async function post(token, data) {
     return { status: res.status, reason: errorText(body, 'These changes can’t sync — the crew may have hit a limit.') };
   }
   if (!res.ok) throw new Error('POST failed: ' + res.status);
-  return { status: 200, doc: await res.json() };
+  return { status: 200, doc: await read(res) };
 }
 
 // A refused push, sent again in halves until each bad edit stands alone: a

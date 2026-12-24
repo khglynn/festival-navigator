@@ -86,7 +86,14 @@ test('a cold open waiting on the crew shows the loader after a beat, and the wal
       localStorage.setItem(`fn_crew_fest_v3_${t}`, f);
     }, [TOKEN, FID]);
     // bootFade: what the page asks of the loader's fade-in, the moment it asks.
+    // firstBeat: the same beat on the page's own first words (#screen-first,
+    // v134), read before app.js runs. Once they show, the loader takes their
+    // place without a fade, so on a slow machine it never asks for one.
     await ctx.addInitScript(() => {
+      document.addEventListener('readystatechange', () => {
+        const first = document.getElementById('screen-first');
+        if (document.readyState === 'interactive' && first) window.__firstBeat = parseFloat(getComputedStyle(first).animationDelay) * 1000;
+      });
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (keyframes, options) {
         if (this.id === 'screen-boot') window.__bootFade = { delay: options && options.delay, at: performance.now() };
@@ -113,11 +120,11 @@ test('a cold open waiting on the crew shows the loader after a beat, and the wal
     const early = await page.evaluate(() => {
       const el = document.getElementById('screen-boot');
       const f = window.__bootFade;
-      return el ? { opacity: Number(getComputedStyle(el).opacity), delay: f ? f.delay : null, elapsed: f ? performance.now() - f.at : null } : null;
+      return el ? { opacity: Number(getComputedStyle(el).opacity), first: window.__firstBeat, delay: f ? f.delay : null, elapsed: f ? performance.now() - f.at : null } : null;
     });
     assert.ok(early, 'the loader is there while the crew is on its way');
-    assert.ok(early.delay >= 300, `it arrives after a beat, so a quick boot never flashes it: ${JSON.stringify(early)}`);
-    if (early.elapsed < early.delay - 50) assert.equal(early.opacity, 0, `and it is not yet seen while the beat lasts: ${JSON.stringify(early)}`);
+    assert.ok(early.first >= 300 && (early.delay === null || early.delay >= 300), `it arrives after a beat, so a quick boot never flashes it: ${JSON.stringify(early)}`);
+    if (early.delay !== null && early.elapsed < early.delay - 50) assert.equal(early.opacity, 0, `and it is not yet seen while the beat lasts: ${JSON.stringify(early)}`);
     await sleep(900);
     assert.equal(await loaderOpacity(), 1, 'a slow boot shows it');
     assert.ok(await page.isVisible('#screen-boot .eq-loader'));

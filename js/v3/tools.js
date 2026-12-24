@@ -457,8 +457,9 @@ function loadCanvasTool() {
     drawing = new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = '/vendor/html2canvas.min.js';
-      s.onload = resolve;
-      s.onerror = () => { drawing = null; s.remove(); reject(new Error('html2canvas-missing')); }; // the next tap asks again
+      const missing = () => { drawing = null; s.remove(); reject(new Error('html2canvas-missing')); }; // the next tap asks again
+      s.onload = () => (typeof window.html2canvas === 'function' ? resolve() : missing()); // a wifi login page loads too
+      s.onerror = missing;
       document.head.appendChild(s);
     });
   }

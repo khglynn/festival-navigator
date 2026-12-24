@@ -114,6 +114,7 @@ test('no answer is offline, a wrong answer is an error — on a poll and on a pu
   const noAnswer = [
     ['the request died', async () => { throw new TypeError('Failed to fetch'); }],
     ['it hung past its time', async () => { throw new DOMException('signal timed out', 'TimeoutError'); }],
+    ['it stopped halfway through the answer', async () => ({ ...mkRes(200, null), json: async () => { throw new DOMException('signal timed out', 'TimeoutError'); } })],
     ['the service worker answered for the network', async () => ({ ...mkRes(503, {}), headers: { get: (k) => (k === 'X-FN-No-Signal' ? '1' : 'application/json') } })],
   ];
   const wrongAnswer = [

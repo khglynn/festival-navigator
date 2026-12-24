@@ -2341,7 +2341,7 @@ function maybeOpenOnDay() {
   // at 9:40 at night. This page's first open lands if it is still at its top.
   const first = !openedHere.has(key);
   openedHere.add(key);
-  if (scrolledBefore(key) && !(first && window.scrollY === 0)) return;
+  if (scrolledBefore(key) && !(first && window.scrollY <= 0)) return;
   // A season opens on today (Kevin, at kickoff): the month it is, from
   // today — which is the first month block, since the wall starts today. The
   // one thing that can sit above it is YOURS, whose tab arrives in the dock
