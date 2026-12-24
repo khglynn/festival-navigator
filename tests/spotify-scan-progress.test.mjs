@@ -126,6 +126,13 @@ test('the drill re-renders under the running scan, and the NEW card still hears 
   assert.ok(tileImg(), 'covers flick by in the card you are looking at');
 });
 
+test('Low power gets the numbers and downloads no covers, as its row in Settings promises', async () => {
+  openSubviewByKey('sub:spotify', { ...ctx, lowPower: true }, actions);
+  assert.match(counter().textContent, /50 of 100 liked songs/);
+  await settle(5);
+  assert.equal(tileImg(), null);
+});
+
 test('a card mounted mid-scan catches up at once from the latest page', async () => {
   openSubviewByKey('sub:spotify', ctx, actions); // a remote-sync repaint, back/forward …
   assert.match(counter().textContent, /50 of 100 liked songs/, 'no waiting for the next page to know where it is');

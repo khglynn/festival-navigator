@@ -10,19 +10,17 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v133 from `main` (#150, checked 2026-12-24;
+- **Live:** v134 from `main` (#155, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v134** (2026-12-24, live once its PR is merged): what a crew would trip on
+- **v135** (2026-12-24, live once its PR is merged): what a crew would trip on
   in a field. Closing a card no longer picks the artist at a festival with no
   days yet, no signal is gray and not red, a reload lands on now, and the first
   open on weak signal says so early (DEVLOG).
+- **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
+  Motion stops the movement without slowing the crew's news (DEVLOG).
 - **v133** (2026-12-24): the map link beside the
   festival's name takes a finger, and the ticket seller's start time wins in
   the season feed (DEVLOG).
-- **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
-  database and a made-up crew of eight (`scripts/local.mjs`), and
-  `vercel dev` refuses to start on the live one; plus nine things a friend
-  hit (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
@@ -45,7 +43,7 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   build and asset stamp).
 - **Alerts:** PostHog → Slack for a new error and one that came back
   (`ops/posthog/`), plus one usage rule: 3+ phones red on sync in an hour.
-  From v134 a server nobody can reach shows gray, so that rule won't count it.
+  From v135 a server nobody can reach shows gray, so that rule won't count it.
 - **Read it:** the pinned PostHog dashboard "Festival health" (2163278):
   errors and phones by build, opens, speed, sync, features, devices.
 

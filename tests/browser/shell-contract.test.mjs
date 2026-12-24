@@ -87,7 +87,7 @@ test('a cold open waiting on the crew shows the loader after a beat, and the wal
     }, [TOKEN, FID]);
     // bootFade: what the page asks of the loader's fade-in, the moment it asks.
     // firstBeat: the same beat on the page's own first words (#screen-first,
-    // v134), read before app.js runs. Once they show, the loader takes their
+    // v135), read before app.js runs. Once they show, the loader takes their
     // place without a fade, so on a slow machine it never asks for one.
     await ctx.addInitScript(() => {
       document.addEventListener('readystatechange', () => {
@@ -319,9 +319,10 @@ test('seven tabs on a phone: the day you are in is in the row, and the clipped e
 
 // Diagnostics answers "the stage names stutter" on its own (2026-09-23): the
 // paste says whether motion is off and which way the strip on the wall
-// follows — and a phone that asks for reduced motion (which boots the app
-// into Low power too) still has its strip on the grid's timeline, running.
-test('Diagnostics names the motion settings and the strip route; Reduce Motion still rides the timeline', { skip }, async () => {
+// follows — and a phone that asks for reduced motion still has its strip on the
+// grid's timeline, running. Everything else that moves by itself stands still
+// for it, and Low power stays off: that switch also spaces the syncs out.
+test('Reduce Motion stills the page without Low power, the strip still rides the timeline, and Diagnostics names them all', { skip }, async () => {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     const { ctx, page } = await phone();
     const TOKEN = 'diagcontract_0123456789'; // a made-up crew
@@ -333,8 +334,11 @@ test('Diagnostics names the motion settings and the strip route; Reduce Motion s
         localStorage.setItem(`fn_me_v3_${t}`, 'Kevin');
         localStorage.setItem(`fn_crew_fest_v3_${t}`, f);
         localStorage.setItem('fn_welcome_v1', '1');
+        window.jumps = [];
+        const own = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (how) { window.jumps.push(how?.behavior); return own.call(this, how); };
       }, [TOKEN, FID]);
-      const doc = { v: 4, meta: { name: 'Contract', inviteFestId: FID }, spotify: {}, affinity: {}, people: { Kevin: { colorIndex: 0 } }, festivals: { [FID]: { selections: {} } } };
+      const doc = { v: 4, meta: { name: 'Contract', inviteFestId: FID }, spotify: {}, affinity: {}, people: { Kevin: { colorIndex: 0 } }, festivals: { [FID]: { selections: { Kettama: { Kevin: 4 } } } } };
       await ctx.route('**/api/crew**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(doc) }));
       await ctx.route('**/api/festival-add**', (route) => route.fulfill({ contentType: 'application/json', body: '{"festivals":[]}' }));
       await ctx.route('**/api/person**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -343,9 +347,17 @@ test('Diagnostics names the motion settings and the strip route; Reduce Motion s
       const d = await page.evaluate(() => import('/js/errlog.js').then((m) => m.diagnostics()));
       const reduce = reducedMotion === 'reduce';
       assert.equal(d.reducedMotion, reduce, 'the OS setting, as the page sees it');
-      assert.equal(d.lowPower, reduce, 'Reduce Motion boots the app into Low power');
+      assert.equal(d.lowPower, false, 'Low power is its switch in Settings, and nobody touched it');
       assert.equal(d.stripRoute, 'timeline', `the strip rides the timeline (reduce: ${reduce})`);
       assert.equal(d.stripAnimation, 'strip-follow', `and the engine runs it — no kill rule froze it (reduce: ${reduce})`);
+      await page.click('#dock-days .day-tab:last-child');
+      const moves = await page.evaluate(() => ({
+        aura: !!document.querySelector('#wall-root .card.animated'),
+        tabIcon: !!document.querySelector('link[rel="icon"][data-living]'),
+        dayTab: window.jumps.includes('smooth'),
+        anything: document.getAnimations().some((a) => a.animationName !== 'strip-follow'),
+      }));
+      assert.deepEqual(moves, { aura: !reduce, tabIcon: !reduce, dayTab: !reduce, anything: !reduce }, `what moves by itself (reduce: ${reduce})`);
     } finally {
       await ctx.close();
     }

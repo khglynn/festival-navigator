@@ -104,7 +104,7 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     page.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) navs += 1; });
     // A SyntaxError that says "export", the words a module-link failure uses
     // too — from a vendor file it is still not the app's (Sol, round 5).
-    // The page itself loads no vendor file since v134 (the picture maker waits
+    // The page itself loads no vendor file since v135 (the picture maker waits
     // for Day image), so this one is put back where it stood.
     await page.route(`${server.origin}/`, async (route) => {
       const res = await route.fetch();

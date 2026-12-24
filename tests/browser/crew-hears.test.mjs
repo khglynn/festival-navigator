@@ -22,6 +22,11 @@ const walk = (name, fn) => test(name, { skip: browser ? false : NO_BROWSER }, as
 
 // The phone picked up again: what the browser tells a page that is back on screen.
 const pickedUp = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+// Somebody else's phone, telling the crew.
+async function tell(local, data) {
+  const res = await fetch(`${local.origin}/api/crew?t=${local.crew.token}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data, sv: 4 }) });
+  assert.equal(res.status, 200, await res.text());
+}
 // Press and hold, which is how a finger finds a note's Edit.
 async function hold(page, what) {
   const box = await what.boundingBox();
@@ -103,9 +108,7 @@ walk('a friend added by name is in the crew, and their own link makes them that 
   const added = await crewHas(local, 'Zed', (d) => d.people.Zed);
   assert.ok(!Object.entries(added.people).some(([n, p]) => n !== 'Zed' && p.colorIndex === added.people.Zed.colorIndex), 'in a colour of their own');
   const link = await page.getByLabel('Zed\'s personal invite link').inputValue();
-  await ana.closeSheet();
-  await ana.back();
-  await ana.settings();
+  await ana.closeSheet(); // on Settings again, which was under the sheet all along
   await page.getByRole('button', { name: 'Zed — get their personal link' }).tap();
   await page.getByRole('button', { name: 'Copy Zed’s link' }).tap();
   await page.getByRole('button', { name: 'Copied ✓' }).waitFor();
@@ -135,6 +138,61 @@ walk('a friend added by name is in the crew, and their own link makes them that 
   await next.waitForSelector('#wall-root .card', { state: 'visible' });
   await again.settings();
   await again.is('Zed');
+});
+
+walk('Settings left open: who comes and goes shows in its crew list, and nothing you were doing there is lost', async (local, phone) => {
+  const { page, ...ana } = await phone({ moves: true });
+  await ana.asMember('Ana');
+  await ana.settings();
+  const names = page.locator('#settings-main button.person-chip:not(.add)');
+  const onTheFestival = page.locator('#settings-main .person-chip.static'); // the same people, on its card above
+  const crew = await names.allTextContents();
+  assert.equal(crew.length, 8, 'the made-up crew');
+
+  // Half way through a new name for the crew, one friend joins and one is taken off.
+  await page.getByRole('button', { name: 'Rename', exact: true }).tap();
+  const typing = page.getByLabel('Crew name');
+  await typing.fill('Half a na');
+  await tell(local, { people: { Yaz: { colorIndex: 20 }, Hal: { removed: true } }, meta: { name: 'Named by Yaz' } });
+  await pickedUp(page);
+  await names.getByText('Yaz').waitFor();
+  assert.deepEqual((await names.allTextContents()).sort(), [...crew.filter((n) => n !== 'Hal'), 'Yaz'].sort(), 'Yaz in, Hal out');
+  assert.deepEqual(await onTheFestival.allTextContents(), await names.allTextContents());
+  await page.locator('#settings-main').getByText('Named by Yaz', { exact: true }).waitFor();
+  assert.equal(await typing.inputValue(), 'Half a na', 'what was being typed is still there');
+  assert.ok(await typing.evaluate((el) => el === document.activeElement), 'and so are the keys');
+
+  // Names that take another line don't move what is under the thumb: not the name
+  // being typed, and not the foot of the page, where a small screen shows the
+  // last list without its top. (Chrome holds a page by itself and Safari
+  // doesn't, so here it may not.)
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  await page.setViewportSize({ width: 390, height: 600 });
+  const at = (what) => what.evaluate((n) => Math.round(n.getBoundingClientRect().top));
+  const joined = async (what, where, ...people) => {
+    const [stood, tall] = [await at(what), await page.evaluate(() => document.body.scrollHeight)];
+    await tell(local, { people: Object.fromEntries(people.map((n, i) => [n, { colorIndex: 21 + i }])) });
+    await pickedUp(page);
+    await names.getByText(people.at(-1)).waitFor();
+    assert.ok(await page.evaluate(() => document.body.scrollHeight) > tall, 'the page grew');
+    assert.equal(await at(what), stood, `and ${where} stayed put`);
+  };
+  await typing.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 20)); // the card's top is off the screen
+  await joined(typing, 'the name being typed', 'Maximiliana', 'Bartholomew');
+  await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, document.body.scrollHeight); });
+  await joined(page.getByRole('button', { name: 'Get the latest version' }), 'the foot of the page', 'Wilhelmina', 'Montgomery');
+
+  // A friend who is only on this phone so far is in the list all the same.
+  await page.getByRole('switch', { name: 'Stay offline' }).tap();
+  await page.getByRole('button', { name: '+ Invite someone' }).tap();
+  await page.locator('.inv-friend').tap();
+  await page.getByLabel('Their name').fill('Zed');
+  await page.getByRole('button', { name: 'Add', exact: true }).tap();
+  await page.getByText('ZED IS IN').waitFor();
+  await ana.closeSheet();
+  await names.getByText('Zed').waitFor();
+  assert.deepEqual([await names.count(), await onTheFestival.count()], [13, 13]);
+  assert.equal((await local.doc()).people.Zed, undefined, 'and nothing was sent');
 });
 
 walk('a note, its answer, a change of words and a change of mind: each reaches the other phone', async (local, phone) => {
@@ -176,18 +234,55 @@ walk('a note, its answer, a change of words and a change of mind: each reaches t
   assert.equal(await theirs.locator('#artist-sheet .n-reply').getByText('with you in ten').count(), 1, 'the answer stays');
 });
 
-walk('a phone left open on the wall hears the crew without being touched', async (local, phone) => {
-  const { page, ctx, ...me } = await phone({ moves: true });
-  // Everything the page does every so often, fifty times as often.
-  await ctx.addInitScript(() => { const own = window.setInterval; window.setInterval = (fn, ms, ...a) => own(fn, ms / 50, ...a); });
-  await me.asMember('Ana');
-  const bens = page.locator('#wall-root .card[data-artist="Soulwax"]').first();
-  const before = await bens.getAttribute('aria-label');
-  const had = (await local.doc()).festivals[FID].selections.Soulwax?.Cy || 0;
-  const res = await fetch(`${local.origin}/api/crew?t=${local.crew.token}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { festivals: { [FID]: { selections: { Soulwax: { Cy: had ? 0 : 4 } } } } }, sv: 4 }) });
-  assert.equal(res.status, 200);
-  await page.waitForFunction((was) => document.querySelector('#wall-root .card[data-artist="Soulwax"]')?.getAttribute('aria-label') !== was, before);
-});
+// How often a phone asks for news is Low power's business alone. Reduce Motion
+// used to turn Low power on behind its switch, and a friend's pick took five
+// minutes to show. The page's 25 second beat is held here and struck by hand, so
+// this counts beats, not how fast the computer is.
+for (const [which, { moves, low }] of Object.entries({
+  'a phone left open': { moves: true, low: false },
+  'one with Reduce Motion on': { moves: false, low: false },
+  'one with Low power on': { moves: true, low: true },
+})) {
+  const often = low ? 'every twelfth beat, and not for being picked up' : 'every beat, and when it is picked up';
+  walk(`${which} hears the crew ${often}`, async (local, phone) => {
+    const { page, ctx, ...me } = await phone({ moves });
+    await ctx.addInitScript(() => {
+      const own = window.setInterval;
+      window.setInterval = (fn, ms, ...a) => { if (ms !== 25000) return own(fn, ms, ...a); window.beat = fn; return 0; };
+    });
+    await me.asMember('Ana');
+    await me.settings();
+    const lowPower = page.getByRole('switch', { name: 'Low power' });
+    if (low) await lowPower.tap();
+    assert.equal(await lowPower.getAttribute('aria-checked'), String(low), 'what Settings says');
+    await me.back();
+    await me.dot('online');
+
+    let asked = 0;
+    page.on('request', (r) => { if (r.method() === 'GET' && r.url().includes('/api/crew')) asked += 1; });
+    const beats = (n) => page.evaluate(async (times) => { for (let i = 0; i < times; i += 1) await window.beat(); }, n);
+    const says = () => page.locator('#wall-root .card[data-artist="Soulwax"]').first().getAttribute('aria-label');
+    // Cy picks, or takes it back; `heard` is this phone's card saying so.
+    let had = (await local.doc()).festivals[FID].selections.Soulwax?.Cy || 0;
+    let was;
+    const cyPicks = async () => {
+      was = await says();
+      had = had ? 0 : 4;
+      await tell(local, { festivals: { [FID]: { selections: { Soulwax: { Cy: had } } } } });
+    };
+    const heard = () => page.waitForFunction((old) => document.querySelector('#wall-root .card[data-artist="Soulwax"]')?.getAttribute('aria-label') !== old, was);
+
+    await cyPicks();
+    if (low) { await pickedUp(page); await beats(11); assert.equal(asked, 0, 'not yet'); }
+    await beats(1);
+    await heard();
+    assert.equal(asked, 1);
+    if (low) return;
+    await cyPicks();
+    await pickedUp(page);
+    await heard();
+  });
+}
 
 walk('a pick made on the way into a pocket is in the crew', async (local, phone) => {
   // Both inside the beat a pick waits before it is sent. A phone that locks tells
@@ -215,10 +310,6 @@ walk('a pick made on the way into a pocket is in the crew', async (local, phone)
 });
 
 walk('at the door: a friend taken off the list comes back as themselves, a full crew says so, and ben is Ben', async (local, phone) => {
-  const tell = async (people) => {
-    const res = await fetch(`${local.origin}/api/crew?t=${local.crew.token}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { people }, sv: 4 }) });
-    assert.equal(res.status, 200, await res.text());
-  };
   const stranger = async (types) => {
     const p = await phone();
     await p.open('/join', '#wall-root .card');
@@ -228,7 +319,7 @@ walk('at the door: a friend taken off the list comes back as themselves, a full 
   };
   const say = async (page, name) => { await page.locator('.js-field').fill(name); await page.locator('.js-go').tap(); };
 
-  await tell({ Hal: { removed: true } });
+  await tell(local, { people: { Hal: { removed: true } } });
   await stranger(async (page) => {
     assert.equal(await page.locator('.js-name').filter({ hasText: 'Hal' }).count(), 0, 'off the list');
     await say(page, 'Hal');
@@ -237,7 +328,7 @@ walk('at the door: a friend taken off the list comes back as themselves, a full 
   const back = await crewHas(local, 'Hal, back', (d) => d.people.Hal.removed === false && d.people.Hal.pid);
   assert.equal(Object.keys(back.people).length, 8);
 
-  await tell(Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`Friend ${i}`, { colorIndex: i + 8 }])));
+  await tell(local, { people: Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`Friend ${i}`, { colorIndex: i + 8 }])) });
   await stranger((page) => say(page, 'Zoe'));
   const full = await crewHas(local, 'Zoe, the last one in', (d) => d.people.Zoe?.pid);
   assert.ok(!Object.entries(full.people).some(([n, p]) => n !== 'Zoe' && p.colorIndex === full.people.Zoe.colorIndex), 'in a colour nobody has');

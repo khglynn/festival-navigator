@@ -144,7 +144,7 @@ for (const engine of Object.keys(engines)) {
   });
 
   // The picture maker is fetched when Day image opens, not on everybody's first
-  // open (v134), so nothing else would notice if it stopped arriving.
+  // open (v135), so nothing else would notice if it stopped arriving.
   walk(engine, 'Day image fetches its tool when it opens, and a day saves as a picture', async (local, phone) => {
     const { page, ...me } = await phone();
     let asked = 0;
