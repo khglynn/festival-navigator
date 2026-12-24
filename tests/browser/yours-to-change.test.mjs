@@ -212,14 +212,14 @@ walk('Spotify: ask for a spot, change your mind, sign in, and what you listen to
     // Cancel at Spotify's own page: back in the app, told so, and able to try again.
     await page.getByRole('button', { name: 'Connect my Spotify' }).tap();
     await page.getByText('Cancel').tap();
-    await page.getByText('Spotify said: access_denied').waitFor({ timeout: 15000 });
+    await page.getByText('Spotify said: access_denied').waitFor();
     // An answer to a question this phone never asked signs nobody in.
     await page.getByRole('button', { name: 'Try connecting again' }).tap();
     await page.getByText('A link from someone else').tap();
-    await page.getByText('Auth state mismatch').waitFor({ timeout: 15000 });
+    await page.getByText('Auth state mismatch').waitFor();
     await page.getByRole('button', { name: 'Try connecting again' }).tap();
     await page.getByText('Agree').tap();
-    await page.getByText(/^Badged 3 artists across 3 festivals/).waitFor({ timeout: 15000 });
+    await page.getByText(/^Badged 3 artists across 3 festivals/).waitFor();
     assert.equal(spotify.asked.client_id, 'c'.repeat(32));
     assert.equal(spotify.asked.redirect_uri, `${local.origin}/spotify-callback`, 'the one address Spotify will come back to');
     assert.equal(spotify.library, 1, 'the library is read once');

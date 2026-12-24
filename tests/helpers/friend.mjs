@@ -10,6 +10,10 @@ export const FID = 'portola-2026';
 export const ACL = 'acl-2026';
 export const SATURDAY = '2026-09-26T21:40:00-07:00'; // sets playing
 const PHONE = IPHONES[2];
+// How long one step may take before it is a failure. Closing Settings draws the
+// whole wall again, and on a starved computer that alone went past 8 seconds
+// (2026-12-24; a phone slowed 20 times shows it). A run that passes never waits.
+const PATIENCE = 30000;
 const NO_EDGES = { top: 0, bottom: 0, left: 0, right: 0 };
 
 export async function phoneOf(browser, local, { size = PHONE, worker = false, moves = false } = {}) {
@@ -23,7 +27,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
   if (!worker) await ctx.addInitScript(() => { if (navigator.serviceWorker) navigator.serviceWorker.register = () => new Promise(() => {}); });
   await lateStarts(ctx); // LATE_CLICK_MS and the rest: a busy runner, on any machine
   const page = await ctx.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(PATIENCE);
   const faults = [];
   page.on('pageerror', (e) => faults.push(String(e)));
   // Only Chrome can wear a phone's edges; and with them on, a page that opens
@@ -34,7 +38,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
     ctx, page, faults,
     async open(where, ready) {
       await page.goto(local.origin + where, { waitUntil: 'load' });
-      await page.waitForSelector(ready, { state: 'visible', timeout: 15000 });
+      await page.waitForSelector(ready, { state: 'visible' });
       await fontsIn(page);
     },
     // Fonts move the wall as they land, and a tap in that beat can miss.
@@ -65,7 +69,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
       await page.waitForFunction(() => {
         const shown = (s) => !!document.querySelector(s)?.offsetParent;
         return shown('#settings-main') || (shown('#wall-root .card') && !(history.state && history.state.layers));
-      }, null, { timeout: 15000 });
+      });
       if (await page.locator('#settings-main').isVisible()) return;
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.locator('#gear-btn').tap();
@@ -75,7 +79,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
     // Who this phone says you are.
     is: (name) => page.locator('#settings-main .settings-card').filter({ hasText: 'Not you? Switch' }).getByText(name, { exact: true }).waitFor(),
     copied: () => page.evaluate(() => navigator.clipboard.readText()), // Chrome only
-    dot: (says) => page.waitForFunction((w) => document.getElementById('sync-label')?.textContent === w, says, { timeout: 15000 }),
+    dot: (says) => page.waitForFunction((w) => document.getElementById('sync-label')?.textContent === w, says),
   };
   return phone;
 }
@@ -91,7 +95,7 @@ export async function withPhones(browser, local, fn) {
 
 // The crew's own copy, as the database holds it, once `check` says yes.
 export async function crewHas(local, what, check, token) {
-  const end = Date.now() + 15000;
+  const end = Date.now() + PATIENCE;
   for (;;) {
     const doc = await local.doc(token);
     if (doc && check(doc)) return doc;

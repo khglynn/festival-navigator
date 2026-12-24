@@ -45,7 +45,7 @@ walk('two festivals added at once are two crews, each opens its own, and My link
   await page.locator('#create-go-multi').tap();
   await page.locator('#create-name-input').fill('Sam');
   await page.locator('#create-name-input').press('Enter');
-  await page.getByText(/^2 festivals ready/).waitFor({ timeout: 15000 });
+  await page.getByText(/^2 festivals ready/).waitFor();
   const { rows } = await local.db.query('SELECT token, doc FROM crews WHERE token <> $1', [local.crew.token]);
   const crewOf = Object.fromEntries(rows.map(({ token, doc }) => [Object.keys(doc.festivals).join(), { token, doc }]));
   assert.deepEqual(Object.keys(crewOf).sort(), [first.id, second.id].sort(), 'a crew each');
@@ -146,8 +146,8 @@ walk('a note, its answer, a change of words and a change of mind: each reaches t
   await pickedUp(page);
   await page.locator('#artist-sheet .n-reply').getByText('with you in ten').waitFor();
 
-  const hers = (p) => p.locator('#artist-sheet .n-note:not(.n-reply)');
-  const edit = async () => { await hold(page, hers(page).locator('.n-text')); await hers(page).getByRole('button', { name: 'Edit' }).tap(); };
+  const written = (p) => p.locator('#artist-sheet .n-note:not(.n-reply)');
+  const edit = async () => { await hold(page, written(page).locator('.n-text')); await written(page).getByRole('button', { name: 'Edit' }).tap(); };
   await edit();
   await page.getByLabel('Edit your note').fill('back right, by the bar');
   await page.getByLabel('Edit your note').press('Enter');
