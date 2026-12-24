@@ -99,6 +99,30 @@ test('a push completing mid-poll wins: the stale poll doc is discarded', async (
   );
 });
 
+// Nobody ever sees people in a crew they aren't in. A slow answer for the crew
+// you just left must not land on the one you opened.
+for (const [what, go] of [['poll', () => sync.pollSync()], ['push', () => sync.pushSync()]]) {
+  test(`a ${what} answered after you opened another crew changes nothing there`, async () => {
+    freshCrew(`hardtoken_left_${what}_01234`);
+    if (what === 'push') state.recordSelection('GRiZ', 'K', 2);
+    let answer = null;
+    globalThis.fetch = () => new Promise((resolve) => { answer = resolve; });
+    const asked = go();
+    while (!answer) await new Promise((resolve) => { setImmediate(resolve); });
+
+    const opened = `hardtoken_open_${what}_01234`;
+    freshCrew(opened);
+    const before = JSON.stringify(state.crewDoc);
+    answer(mkRes(200, {
+      v: 4, meta: { name: 'The crew you left' }, spotify: {}, people: { K: { colorIndex: 0 }, Stranger: { colorIndex: 5 } },
+      festivals: { 'hard-fest': { selections: { GRiZ: { Stranger: 4 } } } }, affinity: {},
+    }));
+    await asked;
+    assert.equal(JSON.stringify(state.crewDoc), before);
+    assert.doesNotMatch(store.get(state.LS.doc(opened)) || '', /Stranger/, 'nor in what this phone keeps of it');
+  });
+}
+
 test('two tabs: persistPending merges with disk; clearPending writes true empty', () => {
   const TOKEN = 'hardtoken_tabs_012345678';
   freshCrew(TOKEN);
