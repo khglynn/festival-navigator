@@ -4,9 +4,9 @@
 // festival file per season (data/festivals/<city>-<fall|winter|spring|summer>-<year>.json),
 // their index rows and, the week a season is born, their frozen names and
 // link-preview pictures (assets/og/<id>.jpg). A city is an entry in
-// scripts/season-cities.mjs (Austin: Do512, JamBase, Ticketmaster; DFW:
-// JamBase, Ticketmaster). Plan: claude-plans/2026-11-29-season-2027/PLAN.md;
-// history in claude-plans/2026-09-25-season-v0/PLAN.md, UX.md "Seasons".
+// scripts/season-cities.mjs (both read JamBase and Ticketmaster). Plan:
+// claude-plans/2026-11-29-season-2027/PLAN.md; history in
+// claude-plans/2026-09-25-season-v0/PLAN.md, UX.md "Seasons".
 // Run one city at a time (one failing city never holds up another):
 //
 //   # JAMBASE_API_KEY and TICKETMASTER_API_KEY in the environment
@@ -16,16 +16,20 @@
 // shell): follow it with the tests and a data PR. No restamp, no new build,
 // no reload strip on anyone's phone.
 //
-// Why these three (the sources study, claude-plans/2026-09-24-city-seasons/STUDY.md):
-// Do512 had 84% of the shows at our venues and was wrong twice, and its buy
-// links pay Do512; JamBase fills the months Do512 is thin on; Ticketmaster's
-// API carries on-sale and presale times, which an alert needs.
+// Why these two (the sources study, claude-plans/2026-09-24-city-seasons/STUDY.md):
+// Ticketmaster's API carries on-sale and presale times, which an alert needs;
+// JamBase lists the rooms Ticketmaster doesn't sell. Austin read a third,
+// Do512, until its pages closed and its robots.txt refused AI readers
+// (2026-12-22); it is never asked again. What it last said stays in the files
+// (heldShows).
 //
 // The laws it keeps:
 // - Names are pick keys and never disappear. A show no source lists any more
-//   stays in the file with `unlisted` set; a past show stays as it was. A new
-//   spelling of a known artist maps to the name already in the file
-//   (data/seasons/<city>-artists.json holds every alias seen).
+//   stays in the file with `unlisted` set; a past show stays as it was. Only
+//   a source this run read can take a show down: one known from nowhere else
+//   stays as it is until its date. A new spelling of a known artist maps to
+//   the name already in the file (data/seasons/<city>-artists.json holds every
+//   alias seen).
 // - Nothing is guessed. A field no source printed stays absent.
 // - It validates before it writes: a run that would break the validator, or
 //   that lands outside the expected ranges, writes nothing and says why.
@@ -54,14 +58,8 @@ const argv = process.argv.slice(2);
 const args = new Set(argv);
 const DRY = args.has('--dry');
 
-// Do512 answers a named, honest user agent with 403, so this one reads as a
-// browser (Kevin chose to keep it on 2026-12-05, when its robots.txt blocked no
-// reader; the record is line 2026-12-02-do512-reader in Gabby's ledger).
-// By 2026-12-22 its /venues/<slug>.json pages answer 404 and its robots.txt
-// disallows ClaudeBot and GPTBot, as its Dallas sister Do214's does (which is
-// why Dallas never read that one). An Austin run stops there as a failed read;
-// what replaces Do512 is Kevin's call again.
-// The keyed APIs are read with the same header; they key on the apikey.
+// The header both keyed APIs have always been read with; what lets a run in is
+// its key.
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
 const JAMBASE_MAX_CALLS = 40; // a city's run; the free tier is 1,000 a month
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -108,7 +106,7 @@ export function headlinerFromTitle(title) {
 }
 // What a listing adds to an artist's name that is not the artist: "ZHU (Night
 // 1) at The Concourse Project" is ZHU, and night 2 must share night 1's pick.
-// Ticketmaster marks a Broadway tour "(Touring)", and Do512 doesn't: "The
+// Ticketmaster marks a Broadway tour "(Touring)", and nobody else does: "The
 // Book of Mormon (Touring)" is The Book of Mormon (review of #130).
 export function tidyHeadliner(name, venue) {
   let n = clean(name).replace(/\s*\((night|show|early|late|matinee|evening|touring|\d{1,2}(:\d\d)?\s*(am|pm))\b[^)]*\)/gi, '')
@@ -169,45 +167,6 @@ function destinationOf(url) {
   } catch { /* not a URL */ }
   return url;
 }
-// Do512's start, as a date and a clock. A touring run Do512 lists with no
-// curtain time says 03:59, a stand-in rather than a time (Beetlejuice's page
-// is /events/2027/3/19 and its begin_time 03:59 on the 19th; review of #108,
-// 2026-11-29): read as a clock, the night-before rule moved seven shows a day
-// early with a "3:59 AM" start. So 03:59 is no clock, and the date stands.
-// Who a Do512 listing is billed to. Its artists list is sometimes
-// alphabetical, so the first name can be a support act (Rossi.'s Dec 11
-// Concourse show came out as "Blaise Bracic"; review of #108). The title is
-// what the venue billed: when it names one of the acts, the earliest-named one
-// headlines. Otherwise the first act, or the title read as a bill. A title
-// that names none of its acts ("The Jungle Show w/ Gibbons, Vaughan…") is
-// never made the name: YOURS matches a show by its name, so Billy F Gibbons
-// would vanish from his listeners' row (the keyed sources name such events
-// better; they come with the scheduled run).
-export function billOf(title, artists) {
-  const t = keyOf(title || '');
-  const tight = t.replace(/ /g, ''); // "LaLa Brooks" in a title is La La Brooks
-  const named = (artists || [])
-    .map((a, i) => {
-      const k = keyOf(a), kt = k.replace(/ /g, '');
-      // A whole-word match, or (for a name long enough not to hide inside
-      // another word) the same letters with the spaces taken out.
-      const whole = k.length >= 3 && ` ${t} `.includes(` ${k} `);
-      const at = whole || kt.length >= 6 ? tight.indexOf(kt) : -1;
-      return { a, i, at };
-    })
-    .filter((x) => x.at >= 0)
-    .sort((x, y) => x.at - y.at || x.i - y.i);
-  if (named.length) {
-    const head = named[0].a;
-    return { headliner: head, with: artists.filter((a) => a !== head) };
-  }
-  return { headliner: (artists || [])[0] || headlinerFromTitle(title), with: (artists || []).slice(1) };
-}
-export function do512Clock(beginTime) {
-  const begin = String(beginTime || '');
-  const date = begin.slice(0, 10), hhmm = begin.slice(11, 16);
-  return { date, hhmm: hhmm === '03:59' ? '' : hhmm };
-}
 export function ticketsOf(url) {
   if (typeof url !== 'string') return null;
   const https = url.replace(/^http:\/\//, 'https://');
@@ -237,44 +196,6 @@ async function getJson(url, headers = {}) {
 }
 const FAILED = 'read failed: ';
 
-async function readDo512(city, problems) {
-  const shows = [];
-  for (const [slug, name] of city.do512) {
-    for (let page = 1; page <= 8; page++) {
-      let d;
-      try { d = await getJson(`https://do512.com/venues/${slug}.json?page=${page}`); } catch (e) { problems.push(`${FAILED}do512 ${slug}: ${e.message}`); break; }
-      for (const g of d.event_groups || []) {
-        for (const e of g.events || []) {
-          if (e.category_param && !/music|concert|dj|dance|festival|theat(re|er)/i.test(e.category_param)) continue;
-          // A play or a touring musical is named for the show, not its first
-          // cast member, and says it is theatre (the zoom's first line).
-          const theatre = /theat(re|er)/i.test(e.category_param || '');
-          const { date, hhmm } = do512Clock(e.begin_time);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-          const artists = (e.artists || []).map((a) => clean(a.title)).filter(Boolean);
-          // A festival listing is the festival, with its lineup as the bill:
-          // naming it after its first act would make Freaky Deaky "AHEE".
-          const fest = /festival/i.test(e.category_param || '') && artists.length > 2;
-          shows.push({
-            source: 'do512', id: String(e.id), date: nightOf(date, hhmm), time: clockOf(hhmm), venue: name,
-            title: clean(e.title),
-            ...(fest || theatre ? { headliner: clean(e.title), with: fest ? artists : [] } : billOf(e.title, artists)),
-            theatre,
-            doors: typeof e.doors === 'string' && /\d/.test(e.doors) ? e.doors : null,
-            page: e.permalink ? { url: `https://do512.com${e.permalink}`, at: 'Do512' } : null,
-            tickets: ticketsOf(e.buy_url), onSale: e.ticket_onsale_time || null,
-            cancelled: /cancel/i.test(e.title || ''), soldOut: e.sold_out === true,
-          });
-        }
-      }
-      const paging = d.paging || {};
-      if (!paging.total_pages || page >= paging.total_pages) break;
-      await sleep(500);
-    }
-  }
-  return shows;
-}
-
 export const jamBaseUrl = (city) => `https://api.data.jambase.com/v3/events?geoLatitude=${city.center.lat}&geoLongitude=${city.center.lon}&geoRadiusAmount=${city.center.miles}&geoRadiusUnits=mi&perPage=100`;
 // One JamBase event as a show. JamBase prints each room's town
 // (addressLocality), which a room's map search needs in a city of many towns.
@@ -294,7 +215,7 @@ export function jamBaseShow(e, city) {
     doors: e.doorTime ? clockOf(String(e.doorTime).slice(11, 16)) : null,
     page: e.url && /^https:\/\//.test(e.url) ? { url: e.url, at: 'JamBase' } : null,
     tickets: offers.length ? ticketsOf(offers[0].url) : null, onSale: null,
-    cancelled: /cancel|postpon/i.test(e.eventStatus || ''), soldOut: false,
+    cancelled: /cancel|postpon/i.test(e.eventStatus || ''),
   };
 }
 
@@ -314,7 +235,7 @@ async function readJamBase(city, key, problems) {
     next = d.pagination?.nextPage || null;
     if (next) await sleep(400);
   }
-  if (next) problems.push(`jambase: stopped at the ${JAMBASE_MAX_CALLS}-call cap with pages left`);
+  if (next && calls >= JAMBASE_MAX_CALLS) problems.push(`${FAILED}jambase: stopped at the ${JAMBASE_MAX_CALLS}-call cap with pages left`);
   return { shows, calls };
 }
 
@@ -362,7 +283,7 @@ export function ticketmasterShow(e, city, theatre) {
     tickets: e.url ? { url: e.url.replace(/^http:/, 'https:'), at: 'Ticketmaster' } : null,
     // Ticketmaster writes 1900-01-01 for "not known"; a date that can't be true is no date.
     onSale: pub && !pub.startsWith('1900') ? pub : null, presales,
-    cancelled: e.dates?.status?.code === 'cancelled', soldOut: false,
+    cancelled: e.dates?.status?.code === 'cancelled',
   };
 }
 
@@ -395,6 +316,29 @@ async function readTicketmaster(city, key, today, problems) {
   return { shows, calls };
 }
 
+// ---- what the files hold ------------------------------------------------------------
+// A show this city's files have from a source this run doesn't read: Do512, or
+// one skipped by its flag. That source can't say the show is off, so the show
+// goes into the merge beside the live listings, as the file last had it. Where
+// a live source lists it too, it is one show, under the name its picks hang on
+// (`held.name`), and the file only fills what the live ones leave blank. Where
+// none does, it stays as it is until its date (main), and then it is a past
+// show like any other.
+export function heldShows(prevShows, run, today) {
+  return prevShows.filter((a) => a.date >= today && !a.unlisted).flatMap((a) => {
+    const source = Object.keys(a.sources || {}).find((src) => !run.includes(src));
+    return source ? [{
+      source, id: a.sources[source], held: a, date: a.date, time: a.time || null, venue: a.venue,
+      title: a.billedAs || a.name, headliner: a.name, with: a.with || [], doors: a.doors || null,
+      page: a.page || null, tickets: a.tickets || null, onSale: a.onSale || null, theatre: a.genre === 'theatre',
+    }] : [];
+  });
+}
+// A merged show no source this run read lists, only the file; and one of those
+// that a source it did read used to list, so that source took it down.
+export const heldAlone = (s, run) => Object.keys(s.sources).every((src) => !run.includes(src));
+export const takenDown = (s, run) => heldAlone(s, run) && Object.keys(s.held.sources).some((src) => run.includes(src));
+
 // ---- merge -----------------------------------------------------------------------
 // One show = one location, one night, one headliner (by name, by a shared name
 // on the bill, or by one ticket event). A second start time an hour or more
@@ -405,7 +349,7 @@ const minutes = (t) => { const m = String(t || '').match(/^(\d{1,2})(?::(\d{2}))
 // one night are an hour); null when either has no clock.
 const startGap = (a, b) => { const x = minutes(a.time), y = minutes(b.time); if (x == null || y == null) return null; const d = Math.abs(x - y); return Math.min(d, 1440 - d); };
 // Doors to start: two clocks nearer than this can both be right about one show
-// (Do512 prints the doors, 7 PM, where Ticketmaster prints the start, 8 PM).
+// (one prints the doors, 7 PM, where Ticketmaster prints the start, 8 PM).
 // Further apart, one of them is wrong or they are two shows.
 const DOORS_TO_START = 90;
 // Words one source adds to a show's name and another leaves off ("Dancing with
@@ -461,7 +405,7 @@ const shareTicket = (a, b) => ticketEvents(a).some((e) => ticketEvents(b).includ
 const says = (text, key) => key.length >= 3 && ` ${text} `.includes(` ${key} `);
 // What a listing says besides its headliner: its title, and the act its ticket
 // link is filed under (JamBase billed "Smokey Brights" with the link
-// ".../babes-in-canyon-tickets", the act Do512 named).
+// ".../babes-in-canyon-tickets", an act the other source named).
 function wording(s) {
   let slug = '';
   try { slug = new URL(destinationOf(s.tickets.url)).pathname; } catch { /* no link */ }
@@ -476,10 +420,12 @@ function nearRoom(x, y) {
 }
 export function sameShow(a, b) {
   if (a.date !== b.date) return false;
+  // Two shows the files hold are two shows: joined, one would leave the wall.
+  if (a.held && b.held) return false;
   const sameSource = a.source === b.source || Boolean(a.sources?.[b.source]);
   const ka = keyOf(a.headliner), kb = keyOf(b.headliner);
   // A source is compared with its own clock: Ticketmaster listing one 8 PM show
-  // twice is not two shows because Do512 printed that show's 7 PM doors.
+  // twice is not two shows because another source printed its 7 PM doors.
   const gap = startGap({ time: (sameSource && a.starts?.[b.source]) || a.time }, b);
   const near = nearName(ka, kb);
   // Another room is another show, unless the same act is in both and the room
@@ -508,41 +454,38 @@ export function sameShow(a, b) {
 // One show two sources put on neighbouring nights (Silva Bumpa, 2027: Do512
 // said Mar 13, JamBase and the venue Mar 12): the same act, room, start and
 // ticket event, and neither source lists the other night. A source that lists
-// both nights means a two-night run, however its links read.
+// both nights means a two-night run, however its links read. The night is the
+// one read first (mergeShows), never a held show's.
 function sameShowOffByANight(a, b, listedOn) {
   return Math.abs(Date.parse(a.date) - Date.parse(b.date)) === 864e5
     && !a.sources[b.source] && keyOf(a.headliner) === keyOf(b.headliner) && keyOf(a.venue) === keyOf(b.venue)
     && startGap(a, b) === 0 && shareTicket(a, b)
     && !listedOn(b.source, b, a.date) && !Object.keys(a.sources).some((src) => listedOn(src, a, b.date));
 }
-// Which source wins each field (the study): Do512's page and links (they pay
-// Do512); Ticketmaster's artist name and on-sale times; JamBase fills gaps.
-const RANK = ['do512', 'ticketmaster', 'jambase'];
+// The order sources are read in, which is who wins each field: Ticketmaster
+// sells the show, so its name, start and on-sale times; JamBase fills the gaps;
+// what the files hold comes last (mergeShows).
+const RANK = ['ticketmaster', 'jambase'];
+// Ticketmaster also lists rooms another seller sells (ACL Live is AXS's, Mohawk
+// Etix's), under event ids that start with Z, and its page there is not the box
+// office. That link stands only until another source brings the room's own.
+const notBoxOffice = (tickets) => /ticketmaster\.com\/event\/Z/.test(destinationOf(tickets?.url || ''));
 // Two names on one show's bill that are one act, looser than nearName since
 // the show is already known to be one ("ALASKA" / "Alaska Thunderfuck").
 const oneAct = (m, n) => { const x = keyOf(m), y = keyOf(n); return nearName(x, y) || says(x, y) || says(y, x); };
 function foldIn(hit, s) {
-  // A show's name from Ticketmaster comes from its first Ticketmaster
-  // listing, never a second one folded in after it (review of #130: a
-  // second listing's name renamed the show), and it keeps that listing's id.
-  if (s.source === 'ticketmaster' && !hit.sources.ticketmaster) {
-    if (s.headliner) hit.tmName = s.headliner;
-    // Hours apart on the start, the ticket seller is right: Do512 prints noon
-    // for a show whose curtain it doesn't know (Phantom of the Opera, Jan 20
-    // 2027, sold for 7:30 PM). The doors printed beside the wrong start go
-    // with it (below too); `starts` keeps what each source said.
-    if (startGap(hit, s) >= DOORS_TO_START) { hit.time = s.time; hit.doors = null; }
-  }
+  hit.held ||= s.held;
   hit.sources[s.source] ||= s.id;
   hit.starts[s.source] ||= s.time;
+  if (s.tickets && notBoxOffice(hit.tickets) && !notBoxOffice(s.tickets)) hit.tickets = s.tickets;
   for (const f of ['time', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];
   // Doors go with their own source's start: one hours from the start shown
   // says nothing about this show's doors (a 7:30 PM show, "doors 11 AM").
   if (!hit.doors && s.doors && !(startGap(hit, s) >= DOORS_TO_START)) hit.doors = s.doors;
   if (s.presales?.length) hit.presales = s.presales;
-  if (!hit.with.length && s.with.length) hit.with = s.with;
-  // Another act billed over the same show stays on its bill.
-  if (!s.theatre && !hit.theatre && ![hit.headliner, ...hit.with].some((n) => oneAct(n, s.headliner))) hit.with = [...hit.with, s.headliner];
+  // Every act any source bills stays on the bill, another source's headliner
+  // included. A play is billed by its show alone, never its cast.
+  if (!s.theatre && !hit.theatre) for (const n of [s.headliner, ...s.with]) if (![hit.headliner, ...hit.with].some((m) => oneAct(m, n))) hit.with = [...hit.with, n];
   hit.cancelled = hit.cancelled || s.cancelled;
   hit.theatre = hit.theatre || s.theatre;
   hit.ticketEvents = [...new Set([...hit.ticketEvents, ...ticketEvents(s)])];
@@ -555,10 +498,9 @@ export function mergeShows(all) {
   const listed = new Set(all.map((s) => listing(s.source, s, s.date)));
   const listedOn = (source, s, date) => listed.has(listing(source, s, date));
   const closeness = (x, s) => startGap(x, s) ?? 720;
-  for (const source of RANK) {
-    const batch = all.filter((s) => s.source === source);
+  for (const batch of [...RANK.map((source) => all.filter((s) => !s.held && s.source === source)), all.filter((s) => s.held)]) {
     const byDate = Map.groupBy(shows, (x) => x.date);
-    // Closest starts pair first, across the whole source: when Do512 lists an
+    // Closest starts pair first, across the whole source: when JamBase lists an
     // 8 PM and Ticketmaster a 2 PM and an 8 PM, the evening joins the evening
     // and the matinee stays a show of its own.
     const pairs = batch.flatMap((s) => (byDate.get(s.date) || []).filter((x) => sameShow(x, s)).map((x) => ({ s, x, gap: closeness(x, s) })))
@@ -573,11 +515,7 @@ export function mergeShows(all) {
       const hit = shows.filter((x) => sameShow(x, s)).sort((x, y) => closeness(x, s) - closeness(y, s))[0];
       if (hit) { foldIn(hit, s); continue; }
       const offNight = shows.find((x) => sameShowOffByANight(x, s, listedOn));
-      if (offNight) {
-        // Do512 types its dates; the other two carry the seller's.
-        if (Object.keys(offNight.sources).join() === 'do512') offNight.date = s.date;
-        foldIn(offNight, s); continue;
-      }
+      if (offNight) { foldIn(offNight, s); continue; }
       shows.push({ ...s, sources: { [s.source]: s.id }, starts: { [s.source]: s.time }, ticketEvents: ticketEvents(s), headliners: [s.headliner], titles: [s.title] });
     }
   }
@@ -599,7 +537,7 @@ export function nameBefore(s, prevShows) {
 // differently), or that act would be nowhere on the card or in the alerts.
 export function billBeside(s, name) {
   const key = keyOf(name);
-  const leads = s.theatre ? [] : [s.headliner, s.tmName].filter((n) => n && !oneAct(n, name));
+  const leads = s.theatre || oneAct(s.headliner, name) ? [] : [s.headliner];
   const bill = new Map();
   for (const n of [...leads, ...s.with]) if (keyOf(n) !== key && !bill.has(keyOf(n))) bill.set(keyOf(n), n);
   return [...bill.values()].slice(0, 8);
@@ -639,12 +577,11 @@ function festNameKeys(city) {
 const knownSpelling = new Map();
 const shouting = (n) => /[A-Z]{3}/.test(n) && n === n.toUpperCase();
 // Which spelling a new name takes: the app's own (another festival's), then
-// Ticketmaster's unless it is shouting and another source is not, then the
-// source that listed it.
+// the source that listed it first, unless it is shouting and another source
+// spells the same name without.
 function spellingOf(s) {
-  for (const n of [s.tmName, s.headliner]) if (n && knownSpelling.has(keyOf(n))) return knownSpelling.get(keyOf(n));
-  if (s.tmName && !(shouting(s.tmName) && s.headliner && !shouting(s.headliner) && keyOf(s.headliner) === keyOf(s.tmName))) return s.tmName;
-  return s.headliner;
+  const spelled = s.headliners.filter((n) => keyOf(n) === keyOf(s.headliner));
+  return knownSpelling.get(keyOf(s.headliner)) || spelled.find((n) => !shouting(n)) || s.headliner;
 }
 // A pick key the crew document accepts is at most 100 characters.
 export const clampName = (n) => (n.length <= 100 ? n : n.slice(0, 100).replace(/\s+\S*$/, '').trim());
@@ -719,13 +656,28 @@ export function seasonOf(iso, city = CITIES.austin) {
   };
 }
 
-// The keyed sources, by name: the flag that skips one and the variable that
-// holds its key.
+// The sources, by name: the flag that skips one and the variable that holds its
+// key.
 const KEYED = { jambase: ['--no-jambase', 'JAMBASE_API_KEY'], ticketmaster: ['--no-ticketmaster', 'TICKETMASTER_API_KEY'] };
-const SOURCE_HOME = { do512: 'https://do512.com/', jambase: 'https://data.jambase.com/', ticketmaster: 'https://developer.ticketmaster.com/' };
-// Which of a city's sources this run reads: a keyed one unless its --no- flag
-// says skip it.
-export const sourcesRun = (city, flags) => city.sources.filter((src) => !(KEYED[src] && flags.has(KEYED[src][0])));
+const SOURCE_NAME = { jambase: 'JamBase', ticketmaster: 'Ticketmaster' };
+const SOURCE_HOME = { jambase: 'https://data.jambase.com/', ticketmaster: 'https://developer.ticketmaster.com/' };
+// Which of a city's sources this run reads: each one unless its --no- flag says
+// skip it.
+export const sourcesRun = (city, flags) => city.sources.filter((src) => !flags.has(KEYED[src][0]));
+// The range check (the data rule: decide what is plausible before trusting a
+// run), from the city's own numbers: what each source sent, how many shows the
+// live listings make and how many of last week's they dropped. The shows the
+// files hold count for none of it, or a source that broke would hide behind
+// them. Returns what is wrong, in words; a run with anything here writes nothing.
+export function outOfRange(city, run, { read, upcoming, next90, unlisted }) {
+  const out = [], { expect } = city;
+  for (const src of run) if (!(read[src] >= expect.read[src])) out.push(`${SOURCE_NAME[src]} sent ${read[src]} shows, under ${expect.read[src]}: a broken read`);
+  const [low, high] = expect.upcoming;
+  if (upcoming < low || upcoming > high) out.push(`${upcoming} upcoming shows is outside ${low}–${high}`);
+  if (next90 < expect.next90) out.push(`only ${next90} shows in the next 90 days, under ${expect.next90}`);
+  if (unlisted > expect.gone) out.push(`${unlisted} shows vanished from every source at once, over ${expect.gone}: a source is probably broken`);
+  return out;
+}
 
 async function main() {
   const problems = [];
@@ -752,14 +704,14 @@ async function main() {
     console.error(`--fresh refused: ${frozenSeasons.join(', ')} ${frozenSeasons.length === 1 ? 'is' : 'are'} frozen (crews pick in them). Run without --fresh.`);
     process.exit(2);
   }
-  // A source with no key is a source silently missing, which would mark its
-  // shows unlisted and drop every on-sale time: name it or skip it on purpose.
+  // A source with no key is a source silently missing, which would leave its new
+  // shows and every on-sale time out: name it or skip it on purpose.
   const run = sourcesRun(city, args);
   for (const src of run) {
-    const [flag, envKey] = KEYED[src] || [];
-    if (envKey && !process.env[envKey]) { console.error(`${envKey} is not set: put it in the environment, or pass ${flag} to run without it`); process.exit(2); }
+    const [flag, envKey] = KEYED[src];
+    if (!process.env[envKey]) { console.error(`${envKey} is not set: put it in the environment, or pass ${flag} to run without it`); process.exit(2); }
   }
-  if (!run.length) { console.error(`${city.name}: every source is skipped, so a run would mark every show unlisted`); process.exit(2); }
+  if (!run.length) { console.error(`${city.name}: every source is skipped, so a run would learn nothing`); process.exit(2); }
   // --fresh ignores the files on disk: only while no season has reached
   // production, since every name it drops must also leave the freeze. After
   // that, never: names are pick keys.
@@ -778,29 +730,30 @@ async function main() {
   for (const [name, aliases] of Object.entries(registry.names)) for (const a of [name, ...aliases]) aliasToName.set(keyOf(a), name);
   for (const a of prevShows) if (!aliasToName.has(keyOf(a.name))) aliasToName.set(keyOf(a.name), a.name);
 
-  const do512 = run.includes('do512') ? await readDo512(city, problems) : [];
   const jb = run.includes('jambase') ? await readJamBase(city, process.env.JAMBASE_API_KEY, problems) : { shows: [], calls: 0 };
   const tm = run.includes('ticketmaster') ? await readTicketmaster(city, process.env.TICKETMASTER_API_KEY, today, problems) : { shows: [], calls: 0 };
-  const raw = [...do512, ...jb.shows, ...tm.shows].filter((s) => s.date >= today && s.venue && s.headliner
+  const live = [...jb.shows, ...tm.shows].filter((s) => s.date >= today && s.venue && s.headliner
     && !(city.grounds && city.grounds.test(s.venue)) && !offScope(s) && !isAddOn(s));
+  for (const s of live) s.headliner = tidyHeadliner(s.headliner, s.venue);
   const elsewhere = otherFestShows(city);
   const festNames = festNameKeys(city);
-  const inOtherFest = (s) => [s.headliner, s.tmName].some((n) => n && elsewhere.has(`${s.date}|${keyOf(n)}`))
+  const inOtherFest = (s) => s.headliners.some((n) => elsewhere.has(`${s.date}|${keyOf(n)}`))
     || festNames.some((k) => keyOf(s.title).includes(k) || keyOf(s.headliner).includes(k));
-  for (const s of raw) s.headliner = tidyHeadliner(s.headliner, s.venue);
-  const allMerged = mergeShows(raw);
-  // JamBase alone putting an artist in one room while Do512 or Ticketmaster
+  const allMerged = mergeShows([...live, ...heldShows(prevShows, run, today)]).filter((s) => !takenDown(s, run));
+  // JamBase alone putting an artist in one room while Ticketmaster or the file
   // puts them in another that night is a show that moved (Jane Remover, Sep
   // 29: Emo's on JamBase, Stubb's everywhere else). The better sources win.
-  const trusted = new Set(allMerged.filter((s) => s.sources.do512 || s.sources.ticketmaster).map((s) => `${s.date}|${keyOf(s.headliner)}`));
-  const moved = (s) => Object.keys(s.sources).join() === 'jambase' && trusted.has(`${s.date}|${keyOf(s.headliner)}`);
+  const jamBaseAlone = (s) => Object.keys(s.sources).join() === 'jambase';
+  const trusted = new Set(allMerged.filter((s) => !jamBaseAlone(s)).map((s) => `${s.date}|${keyOf(s.headliner)}`));
+  const moved = (s) => jamBaseAlone(s) && trusted.has(`${s.date}|${keyOf(s.headliner)}`);
   const merged = allMerged.filter((s) => !inOtherFest(s) && !moved(s));
 
   const before = new Map(prevShows.map((a) => [`${a.name}|${a.date}|${a.venue}`, a]));
   const entries = [];
   for (const s of merged) {
+    if (heldAlone(s, run)) { entries.push({ ...s.held }); continue; }
     const spelled = clampName(spellingOf(s));
-    let name = nameBefore(s, prevShows) || aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
+    let name = s.held?.name || nameBefore(s, prevShows) || aliasToName.get(keyOf(spelled)) || aliasToName.get(keyOf(s.headliner));
     if (!name) { name = spelled; aliasToName.set(keyOf(spelled), name); }
     if (isLetGo(letGo, seasonOf(s.date, city).id, name)) { letGoSkipped++; continue; }
     const aliases = (registry.names[name] ||= []);
@@ -810,8 +763,8 @@ async function main() {
     // counts for the rest of this run too, so a later listing printed only
     // that way takes this name rather than becoming a second one (review of
     // #130: "Hell's Kitchen" and "Hell's Kitchen (Touring)" split one tour).
-    for (const a of [s.headliner, s.tmName]) {
-      if (!a || a === name || !nearName(keyOf(a), keyOf(name))) continue;
+    for (const a of s.headliners) {
+      if (a === name || !nearName(keyOf(a), keyOf(name))) continue;
       if (!aliases.includes(a)) aliases.push(a);
       if (!aliasToName.has(keyOf(a))) aliasToName.set(keyOf(a), name);
     }
@@ -828,7 +781,6 @@ async function main() {
     if (saleBefore(s.onSale, s.date)) e.onSale = s.onSale;
     const presales = (s.presales || []).filter((p) => saleBefore(p.start, s.date));
     if (presales.length) e.presales = presales.slice(0, 4);
-    if (s.soldOut) e.soldOut = true;
     if (s.theatre) e.genre = 'theatre';
     if (s.cancelled) e.cancelled = before.get(`${name}|${s.date}|${s.venue}`)?.cancelled || { on: today, source: s.page?.url || s.tickets?.url || SOURCE_HOME[Object.keys(s.sources)[0]], note: 'A source lists it as cancelled.' };
     e.sources = s.sources;
@@ -849,7 +801,7 @@ async function main() {
   }
   entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (minutes(a.time) ?? 1440) - (minutes(b.time) ?? 1440) || a.venue.localeCompare(b.venue)));
 
-  const counts = { do512: do512.length, jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted, letGoSkipped };
+  const counts = { jambase: jb.shows.length, ticketmaster: tm.shows.length, jambaseCalls: jb.calls, ticketmasterCalls: tm.calls, merged: merged.length, heldAlone: merged.filter((s) => heldAlone(s, run)).length, inAnotherFest: allMerged.filter(inOtherFest).length, movedPerJamBaseOnly: allMerged.filter((s) => !inOtherFest(s) && moved(s)).length, keptFromBefore: kept, newlyUnlisted: unlisted, letGoSkipped };
   // Where a room is, as a source printed it: its street and its town (a
   // DFW room can be in Irving or Grand Prairie, never "Dallas–Fort Worth").
   // The fullest a source printed wins: a street and a town over a town alone.
@@ -888,24 +840,20 @@ async function main() {
     };
   });
 
-  // Expected ranges (the data rule: decide what is plausible before trusting a run).
   const future = entries.filter((e) => e.date >= today && !e.unlisted);
-  const next90 = future.filter((e) => e.date <= new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10));
-  const range = [];
-  const [low, high] = city.expect.upcoming;
-  if (future.length < low || future.length > high) range.push(`${future.length} upcoming shows is outside ${low}–${high}`);
-  if (next90.length < city.expect.next90) range.push(`only ${next90.length} shows in the next 90 days`);
-  for (const p of problems) if (p.startsWith(FAILED)) range.push(p);
-  if (run.includes('do512') && !do512.length) range.push('Do512 returned nothing');
-  if (run.includes('jambase') && !jb.shows.length) range.push('JamBase returned nothing');
-  if (run.includes('ticketmaster') && !tm.shows.length) range.push('Ticketmaster returned nothing');
-  if (unlisted > 150) range.push(`${unlisted} shows vanished from every source at once — a source is probably broken`);
+  const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+  const listedNow = merged.filter((s) => !heldAlone(s, run));
+  const next90 = listedNow.filter((s) => s.date <= soon).length;
+  const range = [
+    ...problems.filter((p) => p.startsWith(FAILED)),
+    ...outOfRange(city, run, { read: { jambase: jb.shows.length, ticketmaster: tm.shows.length }, upcoming: listedNow.length, next90, unlisted }),
+  ];
   const errors = [], warnings = [];
   for (const f of files) {
     const r = validateFestivalDoc(f, { filename: `${f.id}.json` });
     errors.push(...r.errors.map((x) => `${f.id}: ${x}`)); warnings.push(...r.warnings);
   }
-  const report = { counts, upcoming: future.length, next90: next90.length, seasons: Object.fromEntries(files.map((f) => [f.id, f.artists.length])), problems, range, errors: errors.slice(0, 10), warnings: warnings.length };
+  const report = { counts, upcoming: future.length, next90, seasons: Object.fromEntries(files.map((f) => [f.id, f.artists.length])), problems, range, errors: errors.slice(0, 10), warnings: warnings.length };
   console.log(JSON.stringify(report, null, 1));
   // Names only grow: a season missing a name it held, or one its freeze
   // holds, stops the run before anything is written (freezeUpdate).

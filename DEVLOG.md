@@ -2,6 +2,38 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — Austin's show list carries on without Do512
+
+- **Why.** Do512 closed the pages the feed read and its robots.txt now refuses
+  AI readers, so an Austin run stopped there and wrote nothing (Dec 24's did).
+  The question to Kevin went by its pick: carry on without it.
+- **Two sources.** `scripts/season-cities.mjs` lists JamBase and Ticketmaster
+  for both cities; Do512's reader, its rooms and its clock and bill rules are
+  gone, and a test fails if its address comes back.
+- **What Do512 last said is held, not lost.** `heldShows` puts each show the
+  files have from a source a run doesn't read into the merge beside the live
+  listings. Nobody else lists it: it stays exactly as it was until its night.
+  Somebody does: one show, under the name its picks hang on, with the live
+  facts first and the file filling the gaps (its page, its openers). A source
+  that is read and drops a show still takes it down.
+- **Live first changed three rules.** The order is Ticketmaster, JamBase, the
+  file, so v133's special case for a start hours off went (the seller is read
+  first). Ticketmaster also lists rooms AXS, Etix or Eventim sell, under ids
+  that start with Z; that link gives way to the room's own seller. And every
+  act any source bills stays on the bill, not only the first source's.
+- **The range check** (`outOfRange`) counts only what the live sources sent,
+  each against its own floor, so a broken one can't hide behind held shows. A
+  JamBase read cut off at its call cap is now a failed read too.
+- **Replayed** on Dec 17's stored listings (`b815cb80`) without Do512, from the
+  file live today: of 291 upcoming shows 289 stay as the same name, night and
+  room, 61 of them untouched because only Do512 listed them; one goes to its
+  right night and one to the room it moved to; no name is lost; 416 are new. A
+  second week changes nothing. With a third, half or all of a source missing,
+  the run writes nothing.
+- **What two sources can't do.** A show only Do512 listed that is called off or
+  moved stays as it was; its Do512 page is still linked. Shows Do512 alone
+  would have listed from now on are missed.
+
 ## 2026-12-24 — v133: the map link takes a finger, and the seller's clock wins
 
 - **The map link** beside a festival's name (Pier 80) was a link, so the 44px

@@ -57,9 +57,10 @@ fall as tours announce.
 
 ## Sources
 
-- **Austin:** Do512 (`do512.com/venues/<slug>.json?page=N`, 25 a page; a
-  bare slug like `mohawk` 301s to `mohawk-austin`) + JamBase API + Ticketmaster
-  Discovery API, as the feed already does.
+- **Austin:** JamBase API + Ticketmaster Discovery API. Do512 was the third
+  until 2026-12-24: its pages closed and its robots.txt refuses AI readers
+  (seen 2026-12-22), so it is not read again without DoStuff's OK. The shows
+  only it listed stay in the files until their date.
 - **Dallas–Fort Worth:** Do214 is a SvelteKit site with no `.json` venue
   route; `do214.com/venues/<slug>/__data.json?page=N` works (devalue-encoded,
   10 a page, unofficial). **Its robots.txt disallows GPTBot and ClaudeBot and

@@ -10,14 +10,14 @@ import { readFileSync } from 'node:fs';
 import { CITIES } from '../scripts/season-cities.mjs';
 import {
   venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow, mergeShows,
-  isAddOn, offScope, saleBefore, tidyHeadliner,
+  isAddOn, offScope, saleBefore, tidyHeadliner, outOfRange,
 } from '../scripts/season-feed.mjs';
 import { placeOf } from '../scripts/season-alert.mjs';
 import { seasonLead, seasonNeighbours, seasonOrder } from '../js/v3/events.js';
 
 const cities = Object.values(CITIES);
 const INDEX = JSON.parse(readFileSync(new URL('../data/festivals/index.json', import.meta.url), 'utf8'));
-const SOURCES = ['do512', 'jambase', 'ticketmaster'];
+const SOURCES = ['jambase', 'ticketmaster'];
 
 test('every city: an id that names it alone, its own location, a real zone, and only the sources we may read', () => {
   for (const c of cities) {
@@ -29,22 +29,22 @@ test('every city: an id that names it alone, its own location, a real zone, and 
     assert.ok(c.center && Math.abs(c.center.lat) <= 90 && Math.abs(c.center.lon) <= 180 && c.center.miles > 0 && c.center.miles <= 40);
     assert.ok(c.sources.length, `${c.id} reads something`);
     for (const s of c.sources) assert.ok(SOURCES.includes(s), `${c.id}: ${s} is a source the feed has a reader for`);
-    assert.equal(c.sources.includes('do512'), c.do512.length > 0, `${c.id}: Do512 rooms exactly when Do512 is read`);
-    const [low, high] = c.expect.upcoming;
-    assert.ok(low > 0 && high > low && c.expect.next90 > 0, `${c.id}: an expected range`);
+    const { read, upcoming: [low, high], next90, gone } = c.expect;
+    assert.ok(low > 0 && high > low && next90 > 0 && gone > 0, `${c.id}: an expected range`);
+    for (const s of c.sources) assert.ok(read[s] > 0, `${c.id}: the least ${s} may send`);
   }
   assert.equal(new Set(cities.map((c) => c.location)).size, cities.length, 'no two cities share a location');
 });
 
-test('the sources we never read stay unread (Do214 and Resident Advisor by robots.txt, Edmtrain by its API terms)', () => {
+test('the sources we never read stay unread (Do512, Do214 and Resident Advisor by robots.txt, Edmtrain by its API terms)', () => {
   const feed = readFileSync(new URL('../scripts/season-feed.mjs', import.meta.url), 'utf8');
-  for (const host of ['do214.com', 'edmtrain.com', 'ra.co', 'residentadvisor.net']) assert.ok(!feed.includes(host), `the feed has no ${host} URL`);
-  for (const c of cities) for (const s of c.sources) assert.ok(!/do214|edmtrain|resident/i.test(s), `${c.id} reads ${s}`);
+  for (const host of ['do512.com', 'do214.com', 'edmtrain.com', 'ra.co', 'residentadvisor.net']) assert.ok(!feed.includes(host), `the feed has no ${host} URL`);
+  for (const c of cities) for (const s of c.sources) assert.ok(!/do512|do214|edmtrain|resident/i.test(s), `${c.id} reads ${s}`);
 });
 
 test('each room name a city maps to is its own name again, and every hand-checked map is for one of its rooms', () => {
   for (const c of cities) {
-    const names = new Set([...c.rooms.map(([, n]) => n), ...c.do512.map(([, n]) => n)]);
+    const names = new Set(c.rooms.map(([, n]) => n));
     for (const n of names) assert.equal(venueName(n, c), n, `${c.id}: "${n}" reads as itself`);
     for (const n of Object.keys(c.maps)) {
       assert.ok(names.has(n), `${c.id}: a map for ${n}, which is one of its rooms`);
@@ -95,11 +95,23 @@ test('every season in the index belongs to a city here, and carries that city\'s
   }
 });
 
-test('a keyed source skipped by its flag is not read; Do512 is never skipped by a key flag', () => {
-  assert.deepEqual(sourcesRun(CITIES.dfw, new Set()), ['jambase', 'ticketmaster']);
+test('a source skipped by its flag is not read', () => {
+  for (const c of cities) assert.deepEqual(sourcesRun(c, new Set()), ['jambase', 'ticketmaster']);
   assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase'])), ['ticketmaster']);
-  assert.deepEqual(sourcesRun(CITIES.austin, new Set(['--no-jambase', '--no-ticketmaster'])), ['do512']);
   assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase', '--no-ticketmaster'])), [], 'the run refuses an empty list');
+});
+
+test('Austin\'s range check passes what its two sources sent on 2026-12-17 and stops a broken read', () => {
+  const wrong = (o = {}, run = SOURCES) => outOfRange(CITIES.austin, run, { read: { jambase: 554, ticketmaster: 454, ...o.read }, upcoming: 644, next90: 388, unlisted: 3, ...o.made });
+  assert.deepEqual(wrong(), []);
+  // The counts are a replay of that day's listings with part of a source taken out.
+  assert.match(wrong({ read: { jambase: 0 } }).join(), /JamBase sent 0 shows, under 330/);
+  assert.match(wrong({ read: { jambase: 277 } }).join(), /JamBase sent 277/, 'half of it');
+  assert.match(wrong({ read: { ticketmaster: 227 } }).join(), /Ticketmaster sent 227/);
+  assert.match(wrong({ read: { jambase: 369 }, made: { upcoming: 524, next90: 268, unlisted: 120 } }).join(), /120 shows vanished/, 'a third of JamBase gone still sends enough to look whole');
+  assert.match(wrong({ made: { upcoming: 40, next90: 12 } }).join(), /40 upcoming shows is outside.*only 12 shows/s);
+  // One source skipped by its flag is asked nothing, and the other alone is a run.
+  assert.deepEqual(wrong({ read: { jambase: 0 }, made: { upcoming: 360, next90: 179, unlisted: 0 } }, ['ticketmaster']), []);
 });
 
 test('Ticketmaster is asked a month at a time, so no search reaches its 1,000-result ceiling', () => {
@@ -221,11 +233,10 @@ test('a ticket add-on is never a show, and a second Ticketmaster listing never r
   const [one, ...rest] = mergeShows([real, suite]);
   assert.equal(rest.length, 0);
   assert.equal(one.headliner, 'Greta Van Fleet');
-  assert.equal(one.tmName, undefined, 'no second Ticketmaster name');
   assert.equal(one.sources.ticketmaster, 'real');
-  // A Ticketmaster listing joining another source's show still lends its name.
-  const do512 = { source: 'do512', id: 'd', date: real.date, venue: real.venue, time: '7:30 PM', title: 'GRETA VAN FLEET', headliner: 'GRETA VAN FLEET', with: [] };
-  assert.equal(mergeShows([real, do512])[0].tmName, 'Greta Van Fleet');
+  // Whichever order the listings come in, Ticketmaster names the show.
+  const jam = { source: 'jambase', id: 'j', date: real.date, venue: real.venue, time: '7:30 PM', title: 'GRETA VAN FLEET', headliner: 'GRETA VAN FLEET', with: [] };
+  assert.equal(mergeShows([jam, real])[0].headliner, 'Greta Van Fleet');
 });
 
 test('stand-up from the theatre search reads as comedy by its own genre, and mangled quote bytes are mended', () => {
@@ -241,7 +252,7 @@ test('stand-up from the theatre search reads as comedy by its own genre, and man
   assert.equal(tidyHeadliner('Rawayana - ¿Dónde Es El After?'), 'Rawayana - ¿Dónde Es El After?', 'real accents stay');
 });
 
-test('a tour Ticketmaster marks "(Touring)" is the same show Do512 names plainly', () => {
+test('a tour Ticketmaster marks "(Touring)" is the same show another source names plainly', () => {
   assert.equal(tidyHeadliner('The Book of Mormon (Touring)'), 'The Book of Mormon');
   assert.equal(tidyHeadliner("Hell's Kitchen (Touring)"), "Hell's Kitchen");
 });
