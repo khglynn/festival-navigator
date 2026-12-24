@@ -13,18 +13,18 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **Live:** v132 from `main` (#147, checked 2026-12-23;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
 - **v133** (2026-12-24, live once its PR is merged): the map link beside the
-  festival's name takes a finger anywhere in 44 points, and the season feed
-  shows the ticket seller's start when a source is hours off it (DEVLOG).
+  festival's name takes a finger anywhere in 44 points; and from the next
+  Austin run (item 9) the season feed shows the ticket seller's start when
+  Do512 is hours off it (DEVLOG).
 - **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
   database and a made-up crew of eight (`scripts/local.mjs`), and
   `vercel dev` refuses to start on the live one; plus what a friend hit when
   the app was walked on it, nine things (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
-  `api/`, `vercel.json` or `data/`.
+  `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
+  too (item 9) nobody has said: ask Gabby.
 - **No build** (PR #107): the unit suite runs in about half the time, and
   `npm run coverage` is new.
-- **v119** (2026-10-30): a researched festival gets a row under Your
-  festivals, and saving one makes it current.
 - **v118** (PR #102, 2026-10-30): the Settings research add brings back
   stages and set times when a published schedule prints them, else the
   lineup with a note (`api/_lib/festival-research.mjs`). v117 (#101) was

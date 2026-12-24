@@ -341,7 +341,10 @@ export function ticketmasterShow(e, city, theatre) {
   // localTime is "01:00:00": the clock is its first five, or the night-before
   // rule never sees it and a 1 AM set lands a day late (and apart from the
   // same set from JamBase, which prints "01:00").
-  const date = e.dates?.start?.localDate, hhmm = String(e.dates?.start?.localTime || '').slice(0, 5);
+  // A start Ticketmaster itself flags as not announced is no clock, since its
+  // clock is the one a joined show takes (foldIn).
+  const start = e.dates?.start || {};
+  const date = start.localDate, hhmm = start.timeTBA || start.noSpecificTime ? '' : String(start.localTime || '').slice(0, 5);
   if (!date) return null;
   const attractions = (e._embedded?.attractions || []).map((a) => clean(a.name)).filter(Boolean);
   const pub = e.sales?.public?.startDateTime;
@@ -398,8 +401,9 @@ async function readTicketmaster(city, key, today, problems) {
 // apart is a second show. The mistake to fear is the other one: two real shows
 // made one hides a show, so every rule here needs two things to agree.
 const minutes = (t) => { const m = String(t || '').match(/^(\d{1,2})(?::(\d{2}))? (AM|PM)$/); if (!m) return null; return ((Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2] || 0); };
-// How far apart two starts are; null when either has no clock.
-const startGap = (a, b) => { const x = minutes(a.time), y = minutes(b.time); return x == null || y == null ? null : Math.abs(x - y); };
+// How far apart two starts are, round midnight too (11:30 PM and 12:30 AM on
+// one night are an hour); null when either has no clock.
+const startGap = (a, b) => { const x = minutes(a.time), y = minutes(b.time); if (x == null || y == null) return null; const d = Math.abs(x - y); return Math.min(d, 1440 - d); };
 // Doors to start: two clocks nearer than this can both be right about one show
 // (Do512 prints the doors, 7 PM, where Ticketmaster prints the start, 8 PM).
 // Further apart, one of them is wrong or they are two shows.

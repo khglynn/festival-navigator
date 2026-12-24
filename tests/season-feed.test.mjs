@@ -10,6 +10,7 @@ import {
   nearName, mergeShows, clampName, monthOf, seasonOf,
 } from '../scripts/season-feed.mjs';
 import * as feed from '../scripts/season-feed.mjs';
+import { CITIES } from '../scripts/season-cities.mjs';
 
 const pickSeason = (s) => [s.id, s.name, s.year, s.startsOn, s.endsOn];
 
@@ -254,6 +255,10 @@ test('hours apart on one start, the ticket seller\'s clock is the one shown; doo
   assert.deepEqual(seen([noon({ time: '7 PM' }), sold('e', '8 PM')]), [['7 PM', { do512: 'd', ticketmaster: 'e' }]], 'an hour apart is doors and start: nothing moves');
   assert.deepEqual(seen([noon(), sold('e', null)]), [['12 PM', { do512: 'd', ticketmaster: 'e' }]], 'a seller with no clock corrects nothing');
   assert.deepEqual(seen([noon(), sold('e', '7:30 PM'), show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time: '12 PM' })]).map(([t]) => t), ['7:30 PM'], 'JamBase sells nothing, so it never moves the clock back');
+  const late = mergeShows([noon({ time: '11:30 PM', doors: '11 PM' }), sold('e', '12:30 AM')]);
+  assert.deepEqual(late.map((s) => [s.time, s.doors]), [['11:30 PM', '11 PM']], 'an hour apart across midnight is an hour');
+  const flagged = (start) => feed.ticketmasterShow({ id: 'x', name: 'Phantom', dates: { start: { localDate: '2027-01-20', localTime: '12:00:00', ...start } } }, CITIES.austin, true);
+  assert.deepEqual([flagged({}).time, flagged({ timeTBA: true }).time, flagged({ noSpecificTime: true }).time], ['12 PM', null, null], 'a start the seller has not announced is no clock');
   // The seller lists a matinee and an evening: two shows, whatever noon says.
   assert.deepEqual(seen([noon(), sold('m', '2 PM'), sold('e', '8 PM')]), [['2 PM', { do512: 'd', ticketmaster: 'm' }], ['8 PM', { ticketmaster: 'e' }]]);
   assert.deepEqual(seen([noon({ id: 'dm', time: '2 PM' }), noon({ id: 'de', time: '8 PM' }), sold('e', '8 PM')]), [['2 PM', { do512: 'dm' }], ['8 PM', { do512: 'de', ticketmaster: 'e' }]], 'nor does a matinee only Do512 lists take the evening\'s clock');

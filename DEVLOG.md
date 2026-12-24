@@ -17,7 +17,9 @@ Newest first. One entry per meaningful unit of work.
   and the doors printed beside the wrong one go. Nearer than that is doors
   beside a start, as before; a matinee and an evening stay two shows. Run over
   the 291 Do512 shows on file with the Dec 17 Ticketmaster read, it changes
-  Phantom and nothing else.
+  Phantom and nothing else. It starts with Austin's next run (Dallas has no
+  Do512). A start Ticketmaster flags as not announced is no clock, and two
+  starts either side of midnight are as close as they are.
 - **Tests.** `tests/season-feed.test.mjs`, and a walk in
   `tests/browser/made-up-crew.test.mjs` that taps the edges of 44 at three
   widths in both engines. Both fail on v132.
