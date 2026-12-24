@@ -2,6 +2,30 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v134: a friend you add shows at once, and Reduce Motion is not Low power
+
+Both found by #154's walks, which pressed what nobody had tested.
+
+- **Settings follows the crew while it is open.** It names everyone twice (the
+  festival's card and the crew's) and drew both once, so a friend added from
+  the sheet over it, or one who joined on their own phone, was missing until
+  you left and came back. One `peopleRow` paints both now and `refreshCrewShown`
+  repaints it, and the crew's name, wherever a remote change repaints the wall.
+  In place, never the page again: a half-typed name and its keys survive.
+- **A newcomer goes last,** by + Invite someone, until Settings is next opened.
+  In the crew doc's own order (Postgres sorts keys by length) one short name at
+  the front sent nine chips flying past each other.
+- **The page holds still.** A row that takes another line above what you are
+  reading moved it 29px on an engine with no scroll anchoring (Safari), so the
+  first card you can see the top of is held.
+- **Reduce Motion only stills things.** Since July 11 it had turned Low power
+  on behind the switch, to stop the aura and the tab's icon "without the user
+  hunting for a setting"; the five-minute poll came with it, and nothing says
+  that was meant. `still(ctx)` in `motion.js` is the one answer to "hold
+  still?" (Reduce Motion or Low power), and the poll reads Low power alone. The
+  wall under Reduce Motion is the same picture, pixel for pixel. Low power now
+  stills the Spotify scan's covers too, as its row promises.
+
 ## 2026-12-24 — Austin's show list carries on without Do512
 
 - **Why.** Do512 closed the pages the feed read and its robots.txt now refuses

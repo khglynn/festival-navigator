@@ -12,13 +12,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 - **Live:** v133 from `main` (#150, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
+- **v134** (2026-12-24, live once its PR is merged): a friend you add shows in Settings at once, and
+  Reduce Motion stops the movement without slowing the crew's news (DEVLOG).
 - **v133** (2026-12-24): the map link beside the
   festival's name takes a finger, and the ticket seller's start time wins in
   the season feed (DEVLOG).
-- **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
-  database and a made-up crew of eight (`scripts/local.mjs`), and
-  `vercel dev` refuses to start on the live one; plus what a friend hit when
-  the app was walked on it, nine things (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.

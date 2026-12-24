@@ -15,9 +15,13 @@ export const EASE_SURFACE = 'cubic-bezier(.4, 0, .2, 1)';     // refresh crossfa
 export const reduced = () => typeof window !== 'undefined' && !!window.matchMedia
   && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Low Power promises "no animation" and CSS cannot reach Element.animate() —
-// the gate lives in code (survey, 2026-08-30). jsdom has no animate(), so
-// every test path is the instant one; the motion itself is a real-browser
-// walk's job.
-export const canAnimate = (node, ctx) => !!node && typeof node.animate === 'function'
-  && !reduced() && !(ctx && ctx.lowPower);
+// Should things hold still? The phone's Reduce Motion asks for it, and so does
+// the app's Low power. That is all the two share: Low power also spaces the
+// syncs out, and until v134 Reduce Motion turned it on, so a phone that only
+// asked for less movement heard from its crew every five minutes.
+export const still = (ctx) => reduced() || !!(ctx && ctx.lowPower);
+
+// CSS cannot reach Element.animate(), so the gate lives in code (survey,
+// 2026-08-30). jsdom has no animate(), so every test path is the instant one;
+// the motion itself is a real-browser walk's job.
+export const canAnimate = (node, ctx) => !!node && typeof node.animate === 'function' && !still(ctx);

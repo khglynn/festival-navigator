@@ -19,7 +19,7 @@ import { passesPeople, COL, FEST_ROOM } from './filters.js';
 import { BY_TIME, sectionLayoutOf, timeBandsOf, areaOf } from './events.js'; // the list by time (v94) — its own line, like isCancelled's
 import { nowOnDay, nowOffsetPx, clockLabel, festivalClock } from './now.js';
 import { eventModelOf, venueGroupsOf, dateRuleLabel, occOf, hourLabelOf, approxMark, parseEventTime, weekdayOfIso, shortDate } from './events.js';
-import { reduced, canAnimate, GROW_MS, OUT_MS, STAGGER_MS, REFRESH_MS, EASE_ARRIVE, EASE_SURFACE } from './motion.js';
+import { reduced, still, canAnimate, GROW_MS, OUT_MS, STAGGER_MS, REFRESH_MS, EASE_ARRIVE, EASE_SURFACE } from './motion.js';
 import { jumpLine } from './foot.js';
 import { isCancelled } from './events.js'; // a cancelled act (2026-09-23) — its own line, so the list above can grow without a merge
 import { isRunMember } from './events.js'; // the List (Phase 1): a run member's time line says its start
@@ -109,7 +109,7 @@ export function renderCard(artistName, ctx, opts = {}) {
     el.appendChild(tag);
   }
   el.style.background = facts.background;
-  if (facts.animated && !ctx.lowPower) {
+  if (facts.animated && !still(ctx)) {
     el.classList.add('animated');
     const grain = document.createElement('span');
     grain.className = 'card-grain';

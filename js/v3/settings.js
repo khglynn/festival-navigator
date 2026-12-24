@@ -15,6 +15,7 @@ import { festPlaceLine } from './card-facts.js'; // the fest's place line, share
 import { recent as recentErrors, diagnostics, SETTINGS_KEY, reportKey, reportsOn, clearReports, noteSettings, pageBuild, track, hostKind } from '../errlog.js';
 import { el, subviewHead, eqLoader, festRow, openExportLikes, openBulkPaste, openDayImage, gearIcon, lineGlyph, appendPairs } from './tools.js';
 import { router } from './router.js';
+import { canAnimate, still, CASCADE_MS, REFRESH_MS, EASE_ARRIVE, EASE_SURFACE } from './motion.js';
 import { alertsHere, alertLevel, alertsLine, chooseAlerts, lastAlerts, refreshAlerts } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { matchFestival } from '../festival-match.mjs';
@@ -93,6 +94,73 @@ function linkRow(title, onOpen) {
   return row;
 }
 
+// ---- who is in the crew --------------------------------------------------------------
+// Settings names the crew twice, on the festival's card and on the crew's, and
+// the crew can change while it is up: a friend added from the sheet over it, one
+// who joins on their own phone. Both rows, and the crew's name, follow in place
+// (v134), never by drawing the page again, which would take a half-typed name
+// or an open link with it.
+let crewPaints = []; // the mounted page's painters
+export function refreshCrewShown() {
+  // Settings put away is drawn afresh the next time it opens.
+  if (document.getElementById('screen-settings')?.style.display === 'none') return;
+  // A row that takes another line pushes the page down, and Safari doesn't hold
+  // a page itself: the first card you can see the top of stays where it is.
+  const topOf = (n) => n.getBoundingClientRect().top;
+  const seen = [...document.querySelectorAll('#settings-main :is(.settings-card, .settings-list)')].find((n) => topOf(n) >= 0);
+  const was = seen ? topOf(seen) : 0;
+  for (const paint of crewPaints) paint();
+  const moved = seen ? topOf(seen) - was : 0;
+  if (Math.abs(moved) >= 1) window.scrollTo({ top: window.scrollY + moved, behavior: 'auto' });
+}
+// One size for every chip in a row, or the taller one stretches its line.
+const CHIP_SIZE = 'font-size: 11px; padding: 4px 11px;';
+// A row of everyone here. `make(name)` is one person's chip, which stays the
+// same node for as long as they do; `left(name)` hears who went. Whoever comes
+// while it is up goes last, by "+ Invite someone", so nobody else has to move.
+function peopleRow(ctx, css, make, left = () => {}) {
+  const row = el('div', `display: flex; gap: 5px; flex-wrap: wrap; ${css}`);
+  const chipOf = new Map();
+  const paint = () => {
+    const here = new Map(state.activePeople());
+    const from = new Map([...row.children].map((c) => [c, c.getBoundingClientRect()]));
+    for (const [name, chip] of chipOf) {
+      if (here.has(name)) continue;
+      chip.remove();
+      chipOf.delete(name);
+      left(name);
+    }
+    for (const [name, p] of here) {
+      const mine = name === ctx.meName;
+      if (!chipOf.has(name)) {
+        const made = make(name);
+        made.classList.add('person-chip');
+        made.classList.toggle('you', mine);
+        made.style.cssText += CHIP_SIZE;
+        chipOf.set(name, made);
+        row.insertBefore(made, row.querySelector('.add'));
+      }
+      const chip = chipOf.get(name);
+      const ci = colorIndexOf(name, p);
+      chip.style.background = hslOf(ci, 0.5);
+      chip.style.border = '1px solid ' + strokeOf(ci, mine);
+    }
+    // Whoever arrives grows in and what stands after them makes room. Every
+    // place is read before the first one moves.
+    if (!from.size || !canAnimate(row, ctx)) return;
+    const now = [...row.children].map((c) => [c, from.get(c), c.getBoundingClientRect()]);
+    for (const [c, was, is] of now) {
+      if (!was) c.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: CASCADE_MS, easing: EASE_ARRIVE });
+      else if (was.left !== is.left || was.top !== is.top) {
+        c.animate([{ transform: `translate(${was.left - is.left}px, ${was.top - is.top}px)` }, { transform: 'none' }], { duration: REFRESH_MS, easing: EASE_SURFACE });
+      }
+    }
+  };
+  paint();
+  crewPaints.push(paint);
+  return row;
+}
+
 // ---- YOUR FESTIVALS ---------------------------------------------------------------
 function currentFestCard(ctx, actions) {
   const fest = state.fest();
@@ -127,20 +195,13 @@ function currentFestCard(ctx, actions) {
   head.append(nm, dates, syncLabel);
   card.appendChild(head);
 
-  const chips = el('div', 'display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px;');
-  for (const [name, p] of state.activePeople()) {
-    // A roster, not a control — `static` drops the cursor:pointer this chip
-    // inherits, so it stops promising a tap it never handled.
+  // A roster, not a control — `static` drops the cursor:pointer a name chip
+  // carries, so it doesn't promise a tap it never handled.
+  card.appendChild(peopleRow(ctx, 'margin-top: 10px;', (name) => {
     const chip = el('span', '', name);
-    chip.className = 'person-chip static' + (name === ctx.meName ? ' you' : '');
-    const ci = colorIndexOf(name, p);
-    chip.style.background = hslOf(ci, 0.5);
-    chip.style.border = '1px solid ' + strokeOf(ci, name === ctx.meName);
-    chip.style.fontSize = '11px';
-    chip.style.padding = '4px 11px';
-    chips.appendChild(chip);
-  }
-  card.appendChild(chips);
+    chip.className = 'static';
+    return chip;
+  }));
 
   const row = el('div', 'display: flex; gap: 8px; margin-top: 10px;');
   const share = el('button', 'flex: 1; font-size: 12px; padding: 9px;', 'Share invite');
@@ -661,6 +722,7 @@ function crewSection(ctx, actions) {
   const nm = el('span', 'color: #fff; font-weight: 800; font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;', state.crewName());
   const renameBtn = el('button', 'font-size: 11.5px; padding: 6px 12px; flex: none;', 'Rename');
   renameBtn.className = 'btn-ghost';
+  crewPaints.push(() => { nm.textContent = state.crewName(); });
   nameRow.append(nm);
   if (ctx.meName) nameRow.append(renameBtn); // a guest renames nothing (v92)
   card.appendChild(nameRow);
@@ -695,18 +757,13 @@ function crewSection(ctx, actions) {
   // switch (FLOW-8 still holds): "send Drew HIS link" after adding him on
   // your phone is the whole shared-phone story (Kevin note 5).
   const memberLinkHost = el('div');
-  const chips = el('div', 'display: flex; gap: 5px; flex-wrap: wrap;');
-  for (const [name, p] of state.activePeople()) {
+  let linkOf = null; // whose link is open under the chips
+  const chips = peopleRow(ctx, '', (name) => {
     const chip = el('button', 'cursor: pointer;', name);
-    chip.className = 'person-chip' + (name === ctx.meName ? ' you' : '');
     chip.setAttribute('aria-label', `${name} — get their personal link`);
-    const ci = colorIndexOf(name, p);
-    chip.style.background = hslOf(ci, 0.5);
-    chip.style.border = '1px solid ' + strokeOf(ci, name === ctx.meName);
-    chip.style.fontSize = '11px';
-    chip.style.padding = '4px 11px';
     chip.addEventListener('click', () => {
       memberLinkHost.textContent = '';
+      linkOf = name;
       const mLink = actions.inviteLink ? actions.inviteLink(name) : crew.shareLink(state.getCrewToken(), state.activeFestivalId, name);
       const mRow = el('div', 'display: flex; gap: 8px; align-items: center;');
       const mBox = el('input');
@@ -730,15 +787,15 @@ function crewSection(ctx, actions) {
       // link below is theirs if they ever want it.
       memberLinkHost.append(mRow,
         el('div', 'color: var(--text-tertiary); font-size: 10.5px; font-weight: 600; margin-top: 4px;',
-          p.pid
+          state.people()[name]?.pid
             ? `${name}’s in. This link still gets them back in.`
             // The same sentence the Invite sheet says on an add: one idea, one wording.
             : `If ${name} ever wants to pick, send this link. Opening it makes the picks theirs.`));
     });
-    chips.appendChild(chip);
-  }
+    return chip;
+  }, (name) => { if (linkOf === name) memberLinkHost.textContent = ''; });
   if (ctx.meName && actions.addMember) {
-    const add = el('button', 'cursor: pointer;', '+ Invite someone');
+    const add = el('button', `cursor: pointer; ${CHIP_SIZE}`, '+ Invite someone');
     add.className = 'person-chip add';
     add.addEventListener('click', actions.addMember);
     chips.appendChild(add);
@@ -1002,6 +1059,7 @@ function alertsRow() {
 // ---- the settings screen --------------------------------------------------------------
 export function renderSettings(root, ctx, actions) {
   root.textContent = '';
+  crewPaints = [];
   // margin-block auto = vertical centering that degrades to normal scroll
   // when content is taller than the window (the entry screens' own pattern).
   const sub = el('div', 'margin-block: auto;'); sub.id = 'settings-subview';
@@ -1962,9 +2020,10 @@ function openSpotifyDrill(ctx, actions) {
 
     // Real progress, not a spinner promise: album covers flick by as pages
     // stream in (fest-relevant finds hold a beat longer + tint green), over a
-    // live counter and a bar. Reduced-motion gets the numbers without the
-    // flicker (Kevin, 2026-07-13: "communication of progress" — the covers
-    // are the proof the scan is really reading YOUR library).
+    // live counter and a bar (Kevin, 2026-07-13: "communication of progress" —
+    // the covers are the proof the scan is really reading YOUR library).
+    // Reduced motion and Low power get the numbers without the flicker, or the
+    // covers it downloads.
     const ticker = el('div', 'display: flex; gap: 12px; align-items: center; width: 100%;');
     const tile = el('div');
     tile.className = 'scan-tile';
@@ -2001,7 +2060,6 @@ function openSpotifyDrill(ctx, actions) {
       finds.textContent = '';
     };
 
-    const noMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let lastFlick = 0, holdUntil = 0;
     const onProgress = (p) => {
       numbersArrived();
@@ -2013,7 +2071,7 @@ function openSpotifyDrill(ctx, actions) {
       if (p.total > 0 && p.phase === 'likes') bar.style.width = `${Math.min(100, (p.scanned / p.total) * 95)}%`;
       if (p.phase === 'follows') bar.style.width = '97%';
       const now = Date.now();
-      if (p.cover && !noMotion && now >= holdUntil && now - lastFlick > 350) {
+      if (p.cover && !still(ctx) && now >= holdUntil && now - lastFlick > 350) {
         lastFlick = now;
         if (p.coverIsFind) { holdUntil = now + 1100; tile.classList.add('find'); }
         else tile.classList.remove('find');

@@ -1,7 +1,8 @@
 // Living favicon (design 21 intro + README): a 32px canvas gradient square
 // (violet -> pink, ~22% corner radius) that breathes between the active
 // fest's accent and brand violet, redrawn ~10s. Chrome/FF/Edge tabs only —
-// Safari + PWA keep the static favicon.png. Skipped entirely in low power.
+// Safari + PWA keep the static favicon.png, and so does everyone when things
+// hold still (motion.js).
 let timer = null;
 let phase = 0;
 
@@ -40,15 +41,15 @@ function swap(href) {
 }
 
 // Start (or restart) the living favicon for the given "R, G, B" accent.
-export function startFavicon(accentRgb, { lowPower = false } = {}) {
+export function startFavicon(accentRgb, { still = false } = {}) {
   stopFavicon();
-  if (lowPower) return; // static favicon.png stays
+  if (still) return; // static favicon.png stays
   const tick = () => { swap(draw(accentRgb)); phase = 1 - phase; };
   tick();
   timer = setInterval(tick, 10000);
 }
 
-export function stopFavicon() {
+function stopFavicon() {
   if (timer) { clearInterval(timer); timer = null; }
   const link = document.querySelector('link[rel="icon"][data-living]');
   if (link) link.remove(); // the static <link rel=icon favicon.png> takes over
