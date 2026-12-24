@@ -11,7 +11,7 @@ import * as model from './model.js';
 import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX, defaultFestivalId } from '../festivals.js';
 import { renderWall, listOffered, refreshCard, showToast, wireScrollspy, restDayRow, holdDayRowEdges, colorIndexOf, positionNowLines, positionNowMarks, scrollToNowLine, dayNavOf, roomsOf, cardFor, roomOf, isStripScroller, DAY_ANCHOR, wallAnchors, pickWallAnchor, resolveWallAnchor, festLinkLabel, nowLanding, nowStops, nowStep, nowPulseable, nowLabelOf, nowSaid, stackRowKey, listFilters, rowKey, dockLinkLabel, LOCATION_KEY } from './wall.js';
 import { loadPeopleFilter, savePeopleFilter, togglePerson, pruneToActive, loadFolded, saveFolded, applyFoldToggle, showOf, foldFromShow, showLabel, foldIsSet, showSeeded, rememberShowSeeded, loadView, saveView, viewIsSet, LIST, BOARD } from './filters.js';
-import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate } from './motion.js';
+import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate, still } from './motion.js';
 import { scrolledBefore, rememberScrolled, dayOfScrollKey, festivalClock } from './now.js';
 import { dayLabelParts } from '../time.js';
 import { disclosureFold, eqLoader, festRow, gearIcon, lineGlyph, seasonsHead, appendPairs, laterSeasonsFold } from './tools.js';
@@ -19,7 +19,7 @@ import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet,
 import { openViewer, closeViewer } from './viewer.js';
 import { initOutbox, fetchAhead, forgetFiles } from './outbox.js';
 import { tickSending } from './media.js';
-import { renderSettings, appSettings, openSubviewByKey } from './settings.js';
+import { renderSettings, refreshCrewShown, appSettings, openSubviewByKey } from './settings.js';
 import { onStorageWriteFail, saveLS, errorText, timeoutSignal, initialOf } from '../util.js';
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
 import { wireCardZoom, wireCardFocusZoom, zoomCard, unzoom, dismissZoom, zoomedCard, zoomContains, zoomSnapshot, refreshZoom, festPlaceLine, fingerHand, keyHand, focusQuietly } from './card-facts.js';
@@ -65,7 +65,7 @@ import { createSortControl } from './sort-control.js';
 import { buildHighlightMenu, paintHighlightMenu, menuActionRow, ensurePill, setSlot, markRects, marksFromFaces, faceRects, PEOPLE_WORDS, PILL_FACES, pillWidth } from './people-menu.js';
 import { passesPeople } from './filters.js';
 import { nameProblem, ACTIVE_PEOPLE_MAX } from '../name-rules.mjs';
-import { startFavicon, stopFavicon } from './favicon.js';
+import { startFavicon } from './favicon.js';
 import { hslOf, strokeOf, nextColorIndex } from './palette.js';
 // Entering a crew you already have a life in (2026-09-23): recognized on
 // open, and the one-time offer to bring your picks from another crew.
@@ -1516,7 +1516,7 @@ function applyFestTheme() {
   $('rail-fest-name').textContent = festLinkLabel(fest);
   holdSeasonNameWidth(fest);
   document.title = `${fest.name} — Festival Navigator`;
-  startFavicon(fest.accent, { lowPower: ctx.lowPower });
+  startFavicon(fest.accent, { still: still(ctx) });
 }
 
 // On a city season the name at the end of the dock and the rail is as wide
@@ -2573,7 +2573,7 @@ function renderDayNav() {
         repaintWall();
         target = document.querySelector(anchorFor(at));
       }
-      if (target) target.scrollIntoView({ behavior: ctx.lowPower ? 'auto' : 'smooth', block: 'start' });
+      if (target) target.scrollIntoView({ behavior: still(ctx) ? 'auto' : 'smooth', block: 'start' });
     };
     for (const [host, tab] of [[dock, dayTab(day, day.short, { withNum: true })], [rail, dayTab(day, day.long)]]) {
       tab.addEventListener('click', jump);
@@ -4903,8 +4903,9 @@ function openInvite({ moment = false } = {}) {
 // on success the sheet takes only the name it sent (the personal link is built
 // from it); and the doc itself comes the one ordered way every doc comes —
 // sync.afterServerWrite: any poll already out is stale and discarded, and a
-// fresh one runs now (or right after a push that is out). The menu and the
-// people row repaint when it lands, like any other remote change.
+// fresh one runs now (or right after a push that is out). The menu, the people
+// row and Settings under the sheet repaint when it lands, like any other remote
+// change.
 //
 // One add per crew at a time, for the page (a reopened sheet reads it:
 // "Adding Mo…", every way in waiting), and never for longer than the join's
@@ -4958,7 +4959,7 @@ function addPerson(token, canonical, person) {
     state.crewDoc.people[canonical] = { ...(state.crewDoc.people[canonical] || {}), ...person };
     state.persist();
     sync.scheduleSync();
-    refreshCtx(); renderPersonChips(); repaintWall();
+    refreshCtx(); renderPersonChips(); repaintWall(); refreshCrewShown();
     finish({ ok: true, canonical, offline: true });
   };
   // Stay offline means this phone sends nothing: no POST at all — the add is
@@ -5025,8 +5026,7 @@ function goToFestList() {
 function applyLowPower(on) {
   ctx.lowPower = !!on;
   document.body.classList.toggle('low-power', ctx.lowPower);
-  if (ctx.lowPower) stopFavicon();
-  else if (state.getCrewToken()) startFavicon(state.fest()?.accent, { lowPower: false });
+  if (state.getCrewToken()) startFavicon(state.fest()?.accent, { still: still(ctx) });
 }
 
 // The most recent settings actions object — the router's forward re-open of
@@ -6617,7 +6617,7 @@ function repaintFromRemote() {
     const cap = setTimeout(go, GROW_MS * 3 + 50);
     return;
   }
-  repaintWall(); renderPersonChips(); renderYou(); refreshOpenSheet();
+  repaintWall(); renderPersonChips(); renderYou(); refreshOpenSheet(); refreshCrewShown();
 }
 
 // ---- wiring ----------------------------------------------------------------------
@@ -6855,9 +6855,7 @@ export function init() {
   enterClicks('join-name-input', 'join-add-btn');
   enterClicks('badlink-input', 'badlink-open');
   const saved = appSettings();
-  // prefers-reduced-motion rides the same path as Low power (quality floor):
-  // the aura/favicon animations stop without the user hunting for a setting.
-  applyLowPower(saved.lowPower || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  applyLowPower(saved.lowPower); // the switch alone: Reduce Motion stills things by itself (motion.js still)
   sync.setStayOffline(saved.stayOffline);
   // Poll every 25s normally; low power stretches to every 5 min (design 21h).
   let lowTick = 0;

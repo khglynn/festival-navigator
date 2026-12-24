@@ -37,7 +37,7 @@ import * as model from './model.js';
 import { hslOf, strokeOf } from './palette.js';
 import { colorIndexOf } from './wall.js';
 import { factsFor, sheetCard, shelfStep, refreshSheetCard, focusQuietly, handNow } from './card-facts.js';
-import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_SURFACE } from './motion.js';
+import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_SURFACE, canAnimate } from './motion.js';
 import { router } from './router.js';
 import { safeTop } from './foot.js';
 import { saveLS, getLS, initialOf } from '../util.js';
@@ -74,12 +74,6 @@ const DOOR_H = 44;         // the open door's height — also the touch floor
 const ARRIVE_MS = 260, UNFOLD_MS = 220, LEAVE_MS = 180;
 const EASE_ARRIVE = 'cubic-bezier(.2, 1.15, .35, 1)';
 const EASE_LEAVE = 'cubic-bezier(.4, 0, 1, 1)';
-const reduced = () => typeof window !== 'undefined' && !!window.matchMedia
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// A deliberate twin of card-facts.js's gate — that module does not export it,
-// and it is not this round's file to change. If a third copy is ever wanted,
-// that is the moment to lift both into a shared motion module instead.
-const canAnimate = (node, ctx) => typeof node.animate === 'function' && !reduced() && !(ctx && ctx.lowPower);
 
 // Sheet dismissals go through history (FLOW-2) so browser back and the
 // backdrop agree; the direct close stays as the desync-proof fallback.

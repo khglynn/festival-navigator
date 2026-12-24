@@ -282,11 +282,11 @@ UPDATE, a second write waits on the row lock and then merges against the
 first one's committed row, so two writes can't race by construction.
 
 Other phones poll the merged doc every 25 seconds and again when the app
-comes back to the screen. In Low power, or with the phone's Reduce Motion
-on (it rides the same switch), the poll stretches to every 5 minutes and
-coming back does not jump the queue. Removals sync as **tombstones**
-(`removed: true`, and level-`0` picks) because a deep merge can't express
-deletion.
+comes back to the screen. In Low power (a switch in Settings) the poll
+stretches to every 5 minutes and coming back does not jump the queue. The
+phone's own Reduce Motion stops the movement and changes nothing here.
+Removals sync as **tombstones** (`removed: true`, and level-`0` picks)
+because a deep merge can't express deletion.
 
 Two consequences worth knowing before you change anything here:
 
