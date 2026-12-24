@@ -16,12 +16,13 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   in a field. Closing a card no longer picks the artist at a festival with no
   days yet, no signal is gray and not red, a reload lands on now, and the first
   open on weak signal says so early (DEVLOG).
-- **v133** (2026-12-24): the map link takes a finger. The season feed learned
-  to show the ticket seller's start when a source read before it is hours off;
-  no show changes until Kevin picks what replaces Do512 (item 9).
+- **v133** (2026-12-24): the map link beside the
+  festival's name takes a finger, and the ticket seller's start time wins in
+  the season feed (DEVLOG).
 - **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
   database and a made-up crew of eight (`scripts/local.mjs`), and
-  `vercel dev` refuses to start on the live one.
+  `vercel dev` refuses to start on the live one; plus nine things a friend
+  hit (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
@@ -155,9 +156,10 @@ Each has a default; "3: yes" is enough.
    strip), a festival whose lineup isn't out sits as a waiting row (dates,
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
    Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
-   arrive with the next keyed run). Do512 closed the pages Austin's feed
-   reads and now refuses AI readers (seen 2026-12-22), so Austin's list
-   stays at Dec 10 until Kevin picks what replaces it. On the Air,
+   arrive with the next keyed run). Do512 closed its pages and refuses AI
+   readers, so since 2026-12-24 Austin reads JamBase and Ticketmaster alone;
+   the shows only Do512 listed stay until their date. That went by the pick on
+   the question to Kevin; reverting its PR undoes it. On the Air,
    `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a
    day and the season feed on Thursdays; each week's show-list PR merges by
    itself through the gate's data lane (since 2026-12-13; #119 first). The

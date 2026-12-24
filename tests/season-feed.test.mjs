@@ -1,13 +1,14 @@
-// The Austin season feed's judgment calls (2026-09-25), each pinned to the
-// real listing that taught it. The feed (scripts/season-feed.mjs) merges
-// Do512, JamBase and Ticketmaster into one file per Austin season, and every
-// name it writes becomes a pick key that can never be renamed, so a wrong
-// merge or a wrong split is permanent. These run offline: no source is read.
+// The season feed's judgment calls (2026-09-25), each pinned to the real
+// listing that taught it. The feed (scripts/season-feed.mjs) merges JamBase,
+// Ticketmaster and what the files still hold (Do512's shows) into one file per
+// season, and every name it writes becomes a pick key that can never be
+// renamed, so a wrong merge or a wrong split is permanent. These run offline:
+// no source is read.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   keyOf, venueName, headlinerFromTitle, tidyHeadliner, nightOf, ticketsOf,
-  nearName, mergeShows, clampName, monthOf, seasonOf,
+  nearName, mergeShows, heldShows, heldAlone, takenDown, clampName, monthOf, seasonOf,
 } from '../scripts/season-feed.mjs';
 import * as feed from '../scripts/season-feed.mjs';
 import { CITIES } from '../scripts/season-cities.mjs';
@@ -15,22 +16,27 @@ import { CITIES } from '../scripts/season-cities.mjs';
 const pickSeason = (s) => [s.id, s.name, s.year, s.startsOn, s.endsOn];
 
 const show = (o) => ({ date: '2026-10-02', venue: 'Mohawk', title: o.headliner, with: [], ...o });
+// A show a season file has from Do512, which no run reads any more, as the merge meets it.
+const RUN = ['jambase', 'ticketmaster'];
+const held = ({ id = 'd', sources = { do512: id }, ...o }) => heldShows([{ date: '2026-10-02', venue: 'Mohawk', ...o, sources }], RUN, '2026-01-01')[0];
 
 test('one headliner in one room on one night is one show, whatever the two clocks say', () => {
-  // Do512 printed the doors (7 PM), Ticketmaster the start (8 PM): the trial
+  // Do512 had printed the doors (7 PM), Ticketmaster the start (8 PM): the trial
   // run of 2026-09-25 had "Fcukers 7 PM / Fcukers 8 PM" as two cards.
   const out = mergeShows([
-    show({ source: 'do512', id: '1', headliner: 'Fcukers', time: '7 PM', page: { url: 'https://do512.com/x', at: 'Do512' } }),
+    held({ id: '1', name: 'Fcukers', time: '7 PM', page: { url: 'https://do512.com/x', at: 'Do512' }, with: ['Opener'] }),
     show({ source: 'ticketmaster', id: 't1', headliner: 'Fcukers', time: '8 PM', presales: [] }),
   ]);
   assert.equal(out.length, 1);
-  assert.deepEqual(Object.keys(out[0].sources).sort(), ['do512', 'ticketmaster']);
+  assert.deepEqual(out[0].sources, { do512: '1', ticketmaster: 't1' });
+  assert.equal(out[0].time, '8 PM', 'the seller is read now, the file was read weeks ago');
+  assert.deepEqual([out[0].page.at, out[0].with], ['Do512', ['Opener']], 'and what only the file knows stays');
 });
 
 test('one source listing an early and a late show keeps two shows, and each pairs with its own time', () => {
   const out = mergeShows([
-    show({ source: 'do512', id: 'e', headliner: 'Matt Mathews', time: '7 PM' }),
-    show({ source: 'do512', id: 'l', headliner: 'Matt Mathews', time: '10:15 PM' }),
+    held({ id: 'e', name: 'Matt Mathews', time: '7 PM' }),
+    held({ id: 'l', name: 'Matt Mathews', time: '10:15 PM' }),
     show({ source: 'ticketmaster', id: 'tl', headliner: 'Matt Mathews', time: '10:15 PM', tickets: { url: 'https://www.ticketmaster.com/l', at: 'Ticketmaster' } }),
   ]);
   assert.equal(out.length, 2);
@@ -58,7 +64,7 @@ test('a source listing one show twice at the same minute is one show', () => {
 
 test('two rooms or two nights are never merged', () => {
   const out = mergeShows([
-    show({ source: 'do512', id: '1', headliner: 'ZHU', time: '9 PM', date: '2026-10-23' }),
+    held({ id: '1', name: 'ZHU', time: '9 PM', date: '2026-10-23' }),
     show({ source: 'ticketmaster', id: '2', headliner: 'ZHU', time: '9 PM', date: '2026-10-25' }),
     show({ source: 'ticketmaster', id: '3', headliner: 'ZHU', time: '9 PM', date: '2026-10-23', venue: "Stubb's" }),
   ]);
@@ -109,7 +115,7 @@ test('a short name is not the start of a longer one (review, 2026-09-25)', () =>
   // "The Band" keys as "band"; "Band of Horses" in the same room that night is another act.
   assert.equal(nearName(keyOf('The Band'), keyOf('Band of Horses')), false);
   const out = mergeShows([
-    show({ source: 'do512', id: '1', headliner: 'The Band', time: '7 PM' }),
+    held({ id: '1', name: 'The Band', time: '7 PM' }),
     show({ source: 'ticketmaster', id: '2', headliner: 'Band of Horses', time: '10 PM' }),
   ]);
   assert.equal(out.length, 2);
@@ -117,7 +123,7 @@ test('a short name is not the start of a longer one (review, 2026-09-25)', () =>
 
 test('a near spelling hours apart is another show', () => {
   const out = mergeShows([
-    show({ source: 'do512', id: '1', headliner: 'Gable Price', time: '6 PM' }),
+    held({ id: '1', name: 'Gable Price', time: '6 PM' }),
     show({ source: 'jambase', id: '2', headliner: 'Gable Price And Friends', time: '10 PM' }),
   ]);
   assert.equal(out.length, 2);
@@ -128,7 +134,7 @@ test('names with no Latin letters keep keys of their own, and never an empty one
   assert.notEqual(keyOf('坂本龍一'), keyOf('宇多田ヒカル'));
   assert.equal(keyOf('!!!'), '!!!');
   const out = mergeShows([
-    show({ source: 'do512', id: '1', headliner: '坂本龍一', time: '8 PM' }),
+    held({ id: '1', name: '坂本龍一', time: '8 PM' }),
     show({ source: 'ticketmaster', id: '2', headliner: '宇多田ヒカル', time: '8 PM' }),
   ]);
   assert.equal(out.length, 2);
@@ -145,33 +151,10 @@ test('a city runs in seasons, each its own entry with a window (Kevin, 2026-09-2
   assert.equal(monthOf('2027-01-15'), 'January', 'a season is three months, so a month label is just its name');
 });
 
-test('a Do512 03:59 start is no clock: the touring run keeps its own date and gets no "3:59 AM" (review of #108)', () => {
-  assert.deepEqual(feed.do512Clock('2027-03-19T03:59:00-05:00'), { date: '2027-03-19', hhmm: '' });
-  assert.equal(feed.nightOf('2027-03-19', feed.do512Clock('2027-03-19T03:59:00-05:00').hhmm), '2027-03-19', 'never moved to the night before');
-  assert.deepEqual(feed.do512Clock('2027-03-20T01:30:00-05:00'), { date: '2027-03-20', hhmm: '01:30' }, 'a real after-midnight start is still a clock');
-  assert.equal(feed.nightOf('2027-03-20', '01:30'), '2027-03-19', 'and still belongs to the night before');
-  assert.deepEqual(feed.do512Clock(null), { date: '', hhmm: '' });
-});
-
 test('the Long Center answers to its main hall’s name, so one show is never listed twice', () => {
   assert.equal(feed.venueName('Michael & Susan Dell Hall'), 'Long Center');
   assert.equal(feed.venueName('Dell Hall at the Long Center'), 'Long Center');
   assert.equal(feed.venueName('Long Center for the Performing Arts'), 'Long Center');
-});
-
-test('a Do512 bill: the act the title names headlines, else the first act (review of #108)', () => {
-  assert.deepEqual(feed.billOf('Rossi. at The Concourse Project', ['Blaise Bracic', 'Rossi.']), { headliner: 'Rossi.', with: ['Blaise Bracic'] },
-    'an alphabetical list does not crown the support act');
-  assert.deepEqual(feed.billOf('The Jungle Show w/ Gibbons, Vaughan', ['Billy F Gibbons', 'Jimmie Vaughan', 'Mike Flanigin']), { headliner: 'Billy F Gibbons', with: ['Jimmie Vaughan', 'Mike Flanigin'] },
-    'a title naming none of its acts is never the name: YOURS matches by name');
-  assert.deepEqual(feed.billOf('Spoon with The Lemonheads', ['The Lemonheads', 'Spoon']), { headliner: 'Spoon', with: ['The Lemonheads'] }, 'the earliest-named act');
-  assert.deepEqual(feed.billOf('An Evening of Songs', ['Ashe', 'Fink']), { headliner: 'Ashe', with: ['Fink'] }, 'two acts the title does not name: the first, as before');
-  assert.deepEqual(feed.billOf('Sap at Mohawk', ['Sapphire Lane']), { headliner: 'Sapphire Lane', with: [] }, 'a name is matched whole, never inside another word');
-  assert.equal(feed.billOf('Toadies', []).headliner, 'Toadies', 'no list: the title is the bill');
-  assert.equal(feed.billOf("Antone's R&B Christmas: LaLa Brooks (The Crystals), Willie Buck & More", ['La La Brooks', 'Soul Man Sam', 'Willie Buck']).headliner, 'La La Brooks',
-    'the same letters without the spaces: the act named first headlines');
-  assert.equal(feed.billOf('Big Sapphire Night', ['Sap', 'Lone Star']).headliner, 'Sap', 'a short name never matches inside a word (nothing named: the first act)');
-  assert.equal(feed.billOf('Big Sapphire Night', ['Lone Star', 'Sap']).headliner, 'Lone Star');
 });
 
 // One show under two spellings splits its picks (2026-12-22): the pairs below
@@ -194,7 +177,7 @@ test('a ticket link gives the seller\'s own number for the night, through any af
 
 test('two sources selling one ticket event list one show, whatever each calls it', () => {
   const dancing = mergeShows([
-    show({ source: 'do512', id: 'd', venue: 'Moody Center', headliner: 'Dancing with Stars: Live!', time: '7:30 PM', ...tix('https://www.ticketmaster.com/event/3A006538C5B915A0?utm_source=moodysite') }),
+    held({ id: 'd', venue: 'Moody Center', name: 'Dancing with Stars: Live!', time: '7:30 PM', ...tix('https://www.ticketmaster.com/event/3A006538C5B915A0?utm_source=moodysite') }),
     show({ source: 'ticketmaster', id: 't', venue: 'Moody Center', headliner: 'Dancing with the Stars', title: 'Dancing with the Stars: Live! - 2027 Tour', time: '7:30 PM', ...tix('https://www.ticketmaster.com/dancing-with-the-stars-live-2027/event/3A006538C5B915A0') }),
   ]);
   assert.equal(dancing.length, 1);
@@ -209,7 +192,7 @@ test('two sources selling one ticket event list one show, whatever each calls it
 test('the same names without a ticket in common: initials, spacing and filler words are spellings of one act', () => {
   for (const [a, b] of [['MK', 'Marc Kinchen'], ['Crush40', 'Crush 40'], ['Dancing with Stars: Live!', 'Dancing with the Stars'], ['Reggae Rise Up Festival', 'Reggae Rise Up Texas (Dallas)']]) {
     assert.equal(nearName(keyOf(a), keyOf(b)), true, `${a} / ${b}`);
-    assert.equal(mergeShows([show({ source: 'do512', id: '1', headliner: a, time: '9 PM' }), show({ source: 'jambase', id: '2', headliner: b, time: '9 PM' })]).length, 1, `${a} / ${b}`);
+    assert.equal(mergeShows([held({ id: '1', name: a, time: '9 PM' }), show({ source: 'jambase', id: '2', headliner: b, time: '9 PM' })]).length, 1, `${a} / ${b}`);
   }
   for (const [a, b] of [['MK', 'Marc Kinchen Trio'], ['Dillstradamus', 'Flosstradamus'], ['Texas Live', 'Austin Tour'], ['The Blues Festival', 'Austin Blues'], ['Ballet Austin', 'Ballet Dallas']]) {
     assert.equal(nearName(keyOf(a), keyOf(b)), false, `${a} / ${b}`);
@@ -227,51 +210,91 @@ test('one act in one room under two spellings of the room is one show; in two re
 
 test('a co-headliner is found by the act the ticket link is filed under', () => {
   const [one, ...rest] = mergeShows([
-    show({ source: 'do512', id: 'd', venue: '3TEN', headliner: 'Babes In Canyon', time: '8 PM' }),
+    held({ id: 'd', venue: '3TEN', name: 'Babes In Canyon', time: '8 PM' }),
     show({ source: 'jambase', id: 'j', venue: '3TEN', headliner: 'Smokey Brights', time: '8 PM', ...tix('https://www.axs.com/events/1690509/babes-in-canyon-tickets') }),
   ]);
   assert.equal(rest.length, 0);
-  assert.deepEqual([one.headliner, one.with], ['Babes In Canyon', ['Smokey Brights']]);
+  assert.deepEqual([one.held.name, feed.billBeside(one, one.held.name)], ['Babes In Canyon', ['Smokey Brights']], 'the name its picks hang on, and the act now billed first beside it');
 });
 
 test('a matinee and an evening stay two shows, even when another source lists only one, or one link sells both', () => {
   const tm = [show({ source: 'ticketmaster', id: 'm', headliner: 'Beetlejuice', time: '2 PM' }), show({ source: 'ticketmaster', id: 'e', headliner: 'Beetlejuice', time: '8 PM' })];
-  const one = mergeShows([show({ source: 'do512', id: 'd', headliner: 'Beetlejuice', time: '8 PM' }), ...tm.map((s) => ({ ...s }))]);
+  const one = mergeShows([held({ id: 'd', name: 'Beetlejuice', time: '8 PM' }), ...tm.map((s) => ({ ...s }))]);
   assert.deepEqual(one.map((s) => [s.time, s.sources.ticketmaster, s.sources.do512]).sort(), [['2 PM', 'm', undefined], ['8 PM', 'e', 'd']]);
   const link = tix('https://www.prekindle.com/promo/id/-2852527948948570371');
   const shared = mergeShows([show({ source: 'jambase', id: 'm', headliner: 'Beetlejuice', time: '2 PM', ...link }), show({ source: 'jambase', id: 'e', headliner: 'Beetlejuice', time: '8 PM', ...link })]);
   assert.equal(shared.length, 2);
 });
 
-test('hours apart on one start, the ticket seller\'s clock is the one shown; doors beside a start still stand', () => {
-  // Do512 prints noon when it has no curtain time: Phantom of the Opera,
+test('the seller\'s clock is the one shown, and doors beside another start stay out', () => {
+  // Do512 printed noon when it had no curtain time: Phantom of the Opera,
   // Jan 20 2027, 7:30 PM on the tickets and on the theatre's own calendar.
-  const at = { venue: 'Bass Concert Hall', date: '2027-01-20', theatre: true };
-  const noon = (o = {}) => show({ ...at, source: 'do512', id: 'd', headliner: 'Phantom of the Opera', time: '12 PM', ...o });
-  const sold = (id, time) => show({ ...at, source: 'ticketmaster', id, headliner: 'Phantom Of The Opera', title: 'Phantom Of The Opera (Touring)', time });
-  const seen = (all) => mergeShows(all).map((s) => [s.time, s.sources]);
-  assert.deepEqual(seen([noon(), sold('e', '7:30 PM')]), [['7:30 PM', { do512: 'd', ticketmaster: 'e' }]]);
-  assert.equal(mergeShows([noon({ time: '8 PM', doors: '7 PM' }), sold('m', '2 PM')])[0].doors, null, 'the wrong start takes its doors with it: never doors after the show');
-  assert.deepEqual(seen([noon({ time: '7 PM' }), sold('e', '8 PM')]), [['7 PM', { do512: 'd', ticketmaster: 'e' }]], 'an hour apart is doors and start: nothing moves');
-  assert.deepEqual(seen([noon(), sold('e', null)]), [['12 PM', { do512: 'd', ticketmaster: 'e' }]], 'a seller with no clock corrects nothing');
-  assert.deepEqual(seen([noon(), sold('e', '7:30 PM'), show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time: '12 PM' })]).map(([t]) => t), ['7:30 PM'], 'JamBase sells nothing, so it never moves the clock back');
-  // JamBase comes last, and may share the wrong start: its doors stay out too.
+  const at = { venue: 'Bass Concert Hall', date: '2027-01-20' };
+  const noon = (o = {}) => held({ ...at, id: 'd', name: 'Phantom of the Opera', time: '12 PM', genre: 'theatre', ...o });
+  const sold = (id, time, o = {}) => show({ ...at, source: 'ticketmaster', id, headliner: 'Phantom Of The Opera', title: 'Phantom Of The Opera (Touring)', time, theatre: true, ...o });
   const jam = (time, doors) => show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time, doors });
-  const withJam = (j) => mergeShows([noon({ doors: '11 AM' }), sold('e', '7:30 PM'), j]).map((s) => [s.time, s.doors]);
-  assert.deepEqual(withJam(jam('12 PM', '11 AM')), [['7:30 PM', null]], 'a 7:30 PM show never says doors at 11 AM');
-  assert.deepEqual(withJam(jam('7:30 PM', '6:30 PM')), [['7:30 PM', '6:30 PM']], 'a source that agrees on the start still brings its doors');
-  const late = mergeShows([noon({ time: '11:30 PM', doors: '11 PM' }), sold('e', '12:30 AM')]);
-  assert.deepEqual(late.map((s) => [s.time, s.doors]), [['11:30 PM', '11 PM']], 'an hour apart across midnight is an hour');
+  const seen = (all) => mergeShows(all).map((s) => [s.time, s.sources]).sort();
+  assert.deepEqual(seen([noon(), sold('e', '7:30 PM')]), [['7:30 PM', { do512: 'd', ticketmaster: 'e' }]]);
+  assert.deepEqual(seen([noon(), jam('7:30 PM')]), [['7:30 PM', { do512: 'd', jambase: 'j' }]], 'nor does the file outrank JamBase');
+  assert.deepEqual(seen([noon(), sold('e', null)]), [['12 PM', { do512: 'd', ticketmaster: 'e' }]], 'a seller with no clock corrects nothing');
+  assert.deepEqual(mergeShows([sold('e', '7:30 PM'), jam('12 PM')]).map((s) => s.time), ['7:30 PM'], 'JamBase sells nothing, so it never moves the clock');
+  const doors = (...all) => mergeShows([sold('e', '7:30 PM'), ...all]).map((s) => [s.time, s.doors || null]);
+  assert.deepEqual(doors(noon({ doors: '11 AM' }), jam('12 PM', '11 AM')), [['7:30 PM', null]], 'a 7:30 PM show never says doors at 11 AM');
+  assert.deepEqual(doors(jam('7:30 PM', '6:30 PM')), [['7:30 PM', '6:30 PM']], 'a source that agrees on the start brings its doors');
+  const late = mergeShows([sold('e', '12:30 AM'), noon({ time: '11:30 PM', doors: '11 PM' })]);
+  assert.deepEqual(late.map((s) => [s.time, s.doors]), [['12:30 AM', '11 PM']], 'an hour apart across midnight is an hour');
   const flagged = (start) => feed.ticketmasterShow({ id: 'x', name: 'Phantom', dates: { start: { localDate: '2027-01-20', localTime: '12:00:00', ...start } } }, CITIES.austin, true);
   assert.deepEqual([flagged({}).time, flagged({ timeTBA: true }).time, flagged({ noSpecificTime: true }).time], ['12 PM', null, null], 'a start the seller has not announced is no clock');
   // The seller lists a matinee and an evening: two shows, whatever noon says.
   assert.deepEqual(seen([noon(), sold('m', '2 PM'), sold('e', '8 PM')]), [['2 PM', { do512: 'd', ticketmaster: 'm' }], ['8 PM', { ticketmaster: 'e' }]]);
-  assert.deepEqual(seen([noon({ id: 'dm', time: '2 PM' }), noon({ id: 'de', time: '8 PM' }), sold('e', '8 PM')]), [['2 PM', { do512: 'dm' }], ['8 PM', { do512: 'de', ticketmaster: 'e' }]], 'nor does a matinee only Do512 lists take the evening\'s clock');
+  assert.deepEqual(seen([noon({ id: 'dm', time: '2 PM' }), noon({ id: 'de', time: '8 PM' }), sold('e', '8 PM')]), [['2 PM', { do512: 'dm' }], ['8 PM', { do512: 'de', ticketmaster: 'e' }]], 'nor does a matinee only the file has take the evening\'s clock');
+});
+
+test('a show the file has from a source no longer read is held; one still read, over or unlisted is not', () => {
+  const at = { name: 'Ada', venue: 'Mohawk', date: '2027-01-09' };
+  const file = [{ ...at, sources: { do512: '1' } }, { ...at, name: 'Bo', sources: { do512: '2', ticketmaster: 't' } }, { ...at, name: 'Cy', sources: { jambase: 'j' } },
+    { ...at, name: 'Dee', date: '2026-12-23', sources: { do512: '3' } }, { ...at, name: 'Eve', unlisted: '2026-12-10', sources: { do512: '4' } }];
+  assert.deepEqual(heldShows(file, RUN, '2026-12-24').map((s) => [s.source, s.id, s.headliner]), [['do512', '1', 'Ada'], ['do512', '2', 'Bo']]);
+  assert.deepEqual(heldShows(file, ['ticketmaster'], '2026-12-24').map((s) => s.headliner), ['Ada', 'Bo', 'Cy'], 'a keyed source its flag skips can\'t take a show down either');
+  // A skipped source's word stands until it is read again; Do512's gives way to a seller still selling.
+  const off = { cancelled: { on: '2026-12-17' }, presales: [{ name: 'Fans', start: '2026-12-28T16:00:00Z' }] };
+  const [skipped] = heldShows([{ ...at, ...off, sources: { do512: '1', ticketmaster: 't' } }], ['jambase'], '2026-12-24');
+  assert.deepEqual([skipped.source, skipped.cancelled, skipped.presales], ['ticketmaster', true, off.presales]);
+  const on = show({ ...at, source: 'jambase', id: 'j', headliner: 'Ada', cancelled: false });
+  assert.equal(mergeShows([{ ...on }, skipped])[0].cancelled, true);
+  assert.ok(!mergeShows([{ ...on }, heldShows([{ ...at, ...off, sources: { do512: '1' } }], RUN, '2026-12-24')[0]])[0].cancelled);
+  // Nobody live lists either now: Ada was only ever Do512's, but Ticketmaster dropped Bo.
+  const [ada, bo] = mergeShows(heldShows(file, RUN, '2026-12-24'));
+  assert.deepEqual([heldAlone(ada, RUN), takenDown(ada, RUN)], [true, false]);
+  assert.deepEqual([heldAlone(bo, RUN), takenDown(bo, RUN)], [true, true]);
+  const [again] = mergeShows([...heldShows([file[1]], RUN, '2026-12-24'), show({ ...at, source: 'jambase', id: 'j', headliner: 'Bo' })]);
+  assert.deepEqual([heldAlone(again, RUN), takenDown(again, RUN), again.held.name], [false, false, 'Bo'], 'another live source still lists it');
+});
+
+test('Ticketmaster\'s page for a room another seller sells gives way to that seller\'s', () => {
+  const at = { venue: 'ACL Live', headliner: 'Wheeler Walker Jr.', time: '8 PM' };
+  const tm = (event) => show({ ...at, source: 'ticketmaster', id: event, ...tix(`https://www.ticketmaster.com/event/${event}`) });
+  const axs = tix('https://www.axs.com/events/1479213/wheeler-walker-jr-tickets');
+  const seller = (...all) => mergeShows(all)[0].tickets.at;
+  assert.equal(seller(tm('Z7r9jZ1A7Poo9'), show({ ...at, source: 'jambase', id: 'j', ...axs })), 'AXS');
+  assert.equal(seller(tm('Z7r9jZ1A7Poo9'), held({ venue: at.venue, name: at.headliner, time: at.time, ...axs })), 'AXS', 'the link the file already had counts');
+  assert.equal(seller(tm('3A0064D4B74DB03F'), show({ ...at, source: 'jambase', id: 'j', ...axs })), 'Ticketmaster', 'its own sale stands');
+  assert.equal(seller(tm('Z7r9jZ1A7Poo9'), show({ ...at, source: 'jambase', id: 'j' })), 'Ticketmaster', 'with no other link, it is better than none');
+});
+
+test('every act a live source bills is on the bill, the file\'s only where they have none, and a play never bills its cast', () => {
+  const at = { headliner: 'Ada', time: '8 PM' };
+  const file = held({ name: 'Ada', time: '8 PM', with: ['Dee'] });
+  const [one] = mergeShows([show({ ...at, source: 'ticketmaster', id: 't', with: ['Bo'] }), show({ ...at, source: 'jambase', id: 'j', with: ['BO', 'Cy'] }), file]);
+  assert.deepEqual(one.with, ['Bo', 'Cy'], 'Dee was last week\'s');
+  assert.deepEqual(mergeShows([show({ ...at, source: 'ticketmaster', id: 't' }), file])[0].with, ['Dee']);
+  const [play] = mergeShows([show({ ...at, source: 'ticketmaster', id: 't', theatre: true }), show({ ...at, source: 'jambase', id: 'j', with: ['A Cast Member'] })]);
+  assert.deepEqual(play.with, []);
 });
 
 test('one source listing one start twice is one show, though another source prints its doors', () => {
   const out = mergeShows([
-    show({ source: 'do512', id: 'd', headliner: 'New Order', time: '7 PM' }),
+    held({ id: 'd', name: 'New Order', time: '7 PM' }),
     show({ source: 'ticketmaster', id: 't1', headliner: 'New Order', time: '8 PM' }),
     show({ source: 'ticketmaster', id: 't2', headliner: 'New Order', time: '8 PM' }),
   ]);
@@ -279,12 +302,13 @@ test('one source listing one start twice is one show, though another source prin
 });
 
 test('two acts in one room an hour apart stay two, and a short name inside another word is no match', () => {
-  assert.equal(mergeShows([show({ source: 'do512', id: '1', headliner: 'Brooke Alexx', time: '5:30 PM' }), show({ source: 'do512', id: '2', headliner: 'DIIV', time: '6:30 PM' })]).length, 2);
-  assert.equal(mergeShows([show({ source: 'do512', id: '1', headliner: 'Nashville Pussy', time: '8 PM' }), show({ source: 'jambase', id: '2', headliner: 'Ash', time: '8 PM' })]).length, 2);
+  assert.equal(mergeShows([held({ id: '1', name: 'Brooke Alexx', time: '5:30 PM' }), held({ id: '2', name: 'DIIV', time: '6:30 PM' })]).length, 2);
+  assert.equal(mergeShows([held({ id: '1', name: 'Nashville Pussy', time: '8 PM' }), show({ source: 'jambase', id: '2', headliner: 'Ash', time: '8 PM' })]).length, 2);
 });
 
-test('two nights stay two; only one ticket event no source lists on both nights is one show, on the seller\'s date', () => {
-  const night = (source, id, date, n, o = {}) => show({ ...MK, source, id, date, headliner: 'Silva Bumpa', title: 'Silva Bumpa', ...tix(source === 'do512' ? EVENTIM(n) : SEE(n)), ...o });
+test('two nights stay two; only one ticket event no source lists on both nights is one show, on the live listing\'s date', () => {
+  const night = (source, id, date, n) => (source === 'do512' ? held({ ...MK, id, date, name: 'Silva Bumpa', ...tix(EVENTIM(n)) })
+    : show({ ...MK, source, id, date, headliner: 'Silva Bumpa', title: 'Silva Bumpa', ...tix(SEE(n)) }));
   const one = mergeShows([night('do512', 'd', '2027-03-13', 712486), night('jambase', 'j', '2027-03-12', 712486)]);
   assert.deepEqual(one.map((s) => s.date), ['2027-03-12'], 'Do512 had the wrong night; the venue\'s calendar says the 12th');
   assert.equal(mergeShows([night('do512', 'd', '2027-03-13', 1), night('jambase', 'j', '2027-03-12', 2)]).length, 2, 'two ticket events');
@@ -311,7 +335,7 @@ test('a show that keeps its name keeps the act another source bills first', () =
   assert.equal(name, 'Armored Saint');
   assert.deepEqual(feed.billBeside(now, name), ['Metal Church', 'Opener']);
   assert.deepEqual(feed.billBeside({ headliner: 'ALASKA', with: [] }, 'Alaska Thunderfuck'), [], 'a shorter spelling of the name is not another act');
-  assert.deepEqual(feed.billBeside({ headliner: 'Hell’s Kitchen', tmName: 'A Cast Member', with: [], theatre: true }, 'The Musical'), [], 'theatre is billed by its show alone');
+  assert.deepEqual(feed.billBeside({ headliner: 'Hell’s Kitchen', with: [], theatre: true }, 'The Musical'), [], 'theatre is billed by its show alone');
 });
 
 // The freeze moves only when a season is born, so a routine week's PR is data

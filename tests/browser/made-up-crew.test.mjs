@@ -10,80 +10,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { startLocal } from '../../scripts/local.mjs';
-import { fontsIn, launchBrowser, launchWebkit, motionDone, NO_BROWSER, waitForAsync } from '../helpers/browser.mjs';
-import { cutOff, IPHONES, wearEdges } from '../helpers/iphone.mjs';
+import { launchBrowser, launchWebkit, motionDone, NO_BROWSER, waitForAsync } from '../helpers/browser.mjs';
+import { FID, inCrew, notesOn, SATURDAY, withPhones } from '../helpers/friend.mjs';
+import { IPHONES } from '../helpers/iphone.mjs';
 
-const FID = 'portola-2026';
-const SATURDAY = '2026-09-26T21:40:00-07:00'; // sets playing
 const engines = { Chromium: await launchBrowser(), WebKit: await launchWebkit() };
 test.after(async () => { for (const b of Object.values(engines)) if (b) await b.close(); });
-
-const PHONE = IPHONES[2];
-const NO_EDGES = { top: 0, bottom: 0, left: 0, right: 0 };
-
-// One phone in a friend's hand.
-async function phoneOf(engine, local, { size = PHONE, worker = false } = {}) {
-  const ctx = await engines[engine].newContext({
-    viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1,
-    timezoneId: 'America/Los_Angeles', reducedMotion: 'reduce', serviceWorkers: worker ? 'allow' : 'block',
-  });
-  const page = await ctx.newPage();
-  page.setDefaultTimeout(8000);
-  const faults = [];
-  page.on('pageerror', (e) => faults.push(String(e)));
-  // Only Chrome can wear a phone's edges; and with them on, a page that opens
-  // with no signal is told it has some, so the phone with a worker goes without.
-  const edges = engine === 'Chromium' && !worker ? size.up : NO_EDGES;
-  if (edges !== NO_EDGES) await wearEdges(page, edges);
-  const phone = {
-    ctx, page, faults,
-    async open(where, ready) {
-      await page.goto(local.origin + where, { waitUntil: 'load' });
-      await page.waitForSelector(ready, { state: 'visible', timeout: 15000 });
-      await fontsIn(page);
-    },
-    async asMember(name) {
-      await phone.open(`/as/${name}`, '#screen-landing');
-      await page.locator('#landing-fests').getByText('The local crew').tap();
-      await page.waitForSelector('#wall-root .card', { state: 'visible' });
-    },
-    async looksWhole(where) {
-      await motionDone(page);
-      const cut = await cutOff(page, edges);
-      assert.deepEqual(cut.map((c) => `${c.what} "${c.text}" is ${c.by}px past the ${c.side} (${c.at})`), [], `${where}: nothing is cut off`);
-    },
-    async openCard(artist) {
-      await page.locator(`#wall-root .card[data-artist="${artist}"]`).first().tap();
-      await page.waitForSelector('#artist-sheet');
-    },
-    async closeSheet() { await page.locator('.sheet .sheet-close:visible').first().tap(); await page.waitForSelector('.sheet', { state: 'detached' }); },
-    more: () => page.locator('#artist-sheet button').filter({ hasText: /^\+$/ }).first().tap(),
-    async note(text) {
-      await page.locator('#artist-sheet textarea').first().fill(text);
-      await page.locator('#artist-sheet .composer .btn-tonal').first().tap();
-    },
-    dot: (says) => page.waitForFunction((w) => document.getElementById('sync-label')?.textContent === w, says, { timeout: 15000 }),
-  };
-  return phone;
-}
-
-async function inCrew(local, what, check) { // the crew's own copy, as the database holds it
-  const end = Date.now() + 15000;
-  for (;;) {
-    const f = (await local.doc()).festivals[FID];
-    if (check(f)) return f;
-    if (Date.now() > end) assert.fail(`the crew never got it: ${what}`);
-    await new Promise((r) => { setTimeout(r, 100); });
-  }
-}
-const notesOn = (f, artist) => Object.values(f.notes.artist[artist] || {});
 const walk = (engine, name, fn, opts = {}) => test(`${engine}: ${name}`, { skip: engines[engine] ? false : NO_BROWSER }, async () => {
   const local = await startLocal({ at: SATURDAY, quiet: true, ...opts });
-  const phones = [];
-  try {
-    await fn(local, async (o) => { const p = await phoneOf(engine, local, o); phones.push(p); return p; });
-    for (const p of phones) assert.deepEqual(p.faults, [], 'no page errors on the walk');
-  } finally { for (const p of phones) await p.ctx.close(); await local.close(); }
+  try { await withPhones(engines[engine], local, fn); } finally { await local.close(); }
 });
 
 for (const engine of Object.keys(engines)) {

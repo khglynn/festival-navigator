@@ -44,9 +44,19 @@ So **no test runs on the machine's clock by accident.**
 5. **The safe copy** (`startLocal()` in `scripts/local.mjs`, the one `npm run dev`
    runs) is the real server code on a database of its own, with a made-up crew of
    eight. `at` is the moment its pages believe it is, `believe(moment)` moves them to
-   another, and `signal(false)` is no signal. `tests/browser/made-up-crew.test.mjs`
-   walks a friend's weekend on it; reach for it when what matters is the whole way
-   through, and for a typed-in answer when it is one behaviour.
+   another, and `signal(false)` is no signal. Reach for it when what matters is the
+   whole way through, and for a typed-in answer when it is one behaviour. On it today:
+   - `tests/browser/made-up-crew.test.mjs`: a friend's weekend, in Chrome and WebKit.
+   - `tests/browser/crew-hears.test.mjs`: what one friend does and the next one's phone
+     shows. Making crews, joining, the home list, notes, a pick made as the phone locks.
+   - `tests/browser/yours-to-change.test.mjs`: Settings. A new name or colour, Stay
+     offline, leaving a crew, moving picks, Spotify (against a made-up Spotify).
+   - `tests/server-answers.test.mjs`: the server alone, asked the way phones already out
+     there ask it. An installed app or a phone in a field runs last week's page, so
+     change an answer here only when every page still in use can take the new one.
+   The phone those walks hold is `tests/helpers/friend.mjs`: `phoneOf` (open, pick, note,
+   settings), `withPhones` (closes them and fails on any page error) and `crewHas`, which
+   waits for the server to hold what a friend did.
 
 `tests/test-clocks.test.mjs` keeps this true. It fails when the script loses the pin,
 when a CI step runs the unit suite around it, when a browser test launches its own
