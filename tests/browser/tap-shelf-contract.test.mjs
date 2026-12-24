@@ -756,7 +756,7 @@ for (const [name, get] of ENGINES) {
         await motionDone(page, { within: '#artist-sheet' });
         const box = (sel) => page.evaluate((s) => { const r = document.querySelector(`#artist-sheet .sheet-card ${s}`).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, bottom: r.bottom, height: r.height }; }, sel);
         const [x, plus] = [await box('.sheet-close'), await box('.f-step.plus')];
-        assert.ok(x.bottom <= plus.top, `the ✕ ends above the + at ${width}: ${JSON.stringify({ x, plus })}`);
+        assert.ok(x.y + 22 <= plus.top, `the ✕ has its whole 44 above the + at ${width}: ${JSON.stringify({ x, plus })}`);
         const before = await page.evaluate(() => document.querySelector('#artist-sheet .sheet-card').getBoundingClientRect().height);
         await tapAt(page, plus);
         await motionDone(page, { within: '#artist-sheet' });

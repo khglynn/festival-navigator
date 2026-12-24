@@ -2223,12 +2223,12 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
  *   Out of the flow and anchored to the floor, they never move under the
  *   finger: a step that grows the who-row grows the card upward
  *   (refreshSheetCard). The space between them is the card's, not theirs. */
-/* Never shorter than its two right-hand corners: the ✕ (12 down, 30 tall)
- * above the + (52 tall). An act with no day, no place and no picks has a name
+/* Never shorter than its two right-hand corners: the ✕ (12 down, 30 tall, and
+ * 44 to a finger) above the + (52 tall). An act with no day, no place and no picks has a name
  * and nothing else, so its card was 72px and the + lay over the middle of the
  * ✕: closing the card picked the artist (every act of the six 2027 festivals
  * whose lineup has no days yet, 2026-12-24). */
-.sheet-card.steps { --step-w: 50px; min-height: 96px; box-sizing: border-box; justify-content: center; }
+.sheet-card.steps { --step-w: 50px; min-height: 104px; box-sizing: border-box; justify-content: center; }
 .sheet-card.steps > .f-name,
 .sheet-card.steps > .f-grown { max-width: calc(100% - 2 * (var(--step-w) - 16px)); }
 .sheet-card.steps > .f-chips.f-step-row {
