@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-23 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-24 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -10,13 +10,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v132 from `main` (#147, checked 2026-12-23;
+- **Live:** v133 from `main` (#150, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v133** (2026-12-24, live once its PR is merged): the map link beside the
-  festival's name takes a finger. The season feed also learns to show the
-  ticket seller's start when a source read before it is hours off, but no
-  show changes yet: an Austin run stops at Do512 and writes nothing until
-  Kevin picks what replaces it (item 9; DEVLOG).
+- **v133** (2026-12-24): the map link beside the
+  festival's name takes a finger, and the ticket seller's start time wins in
+  the season feed (DEVLOG).
 - **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
   database and a made-up crew of eight (`scripts/local.mjs`), and
   `vercel dev` refuses to start on the live one; plus what a friend hit when
@@ -153,9 +151,10 @@ Each has a default; "3: yes" is enough.
    strip), a festival whose lineup isn't out sits as a waiting row (dates,
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
    Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
-   arrive with the next keyed run). Do512 closed the pages Austin's feed
-   reads and now refuses AI readers (seen 2026-12-22), so Austin's list
-   stays at Dec 10 until Kevin picks what replaces it. On the Air,
+   arrive with the next keyed run). Do512 closed its pages and refuses AI
+   readers, so since 2026-12-24 Austin reads JamBase and Ticketmaster alone;
+   the shows only Do512 listed stay until their date. That went by the pick on
+   the question to Kevin; reverting its PR undoes it. On the Air,
    `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a
    day and the season feed on Thursdays; each week's show-list PR merges by
    itself through the gate's data lane (since 2026-12-13; #119 first). The

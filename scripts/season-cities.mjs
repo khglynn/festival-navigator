@@ -15,15 +15,14 @@
 //   exactly this.
 // - timezone: the city's clock (the "updated today" line, on-sale times).
 // - center: where the keyed sources look, and how far (miles).
-// - sources: which readers run. 'do512' is Austin's local listings site; the
-//   keyed ones are JamBase and Ticketmaster. Not read, on purpose: Do214
-//   (DoStuff's Dallas site; its robots.txt disallows ClaudeBot and GPTBot and
-//   says ai-train=no, so not without DoStuff's OK), Edmtrain (its API terms
+// - sources: which readers run, JamBase and Ticketmaster. Not read, on purpose:
+//   Do512 and Do214 (DoStuff's Austin and Dallas sites; their robots.txt
+//   disallows ClaudeBot and GPTBot, so not without DoStuff's OK; Austin read
+//   Do512 until December 2026, before it did), Edmtrain (its API terms
 //   forbid combining its events with other sources, showing them more than a
 //   day old, and storing past shows, which is everything this feed does) and
 //   Resident Advisor (robots.txt refuses Claude). PLAN: claude-plans/
 //   2026-11-29-season-2027/PLAN.md, Sources.
-// - do512: the rooms Do512 is read for, by slug, with the name the app shows.
 // - rooms: how sources spell the city's main rooms, mapped to one name each
 //   (two spellings of one room would be two locations, and could split a show
 //   in two). Any room not named here keeps its own (tidied) name.
@@ -32,8 +31,10 @@
 // - grounds: festival grounds, whose shows belong to that festival's own file.
 // - festivals: which of the app's festivals are in this city (by their
 //   `location`), so a show a festival file already carries is not doubled.
-// - expect: the plausible run, decided before trusting one (the data rule):
-//   upcoming shows between [low, high], and at least `next90` in 90 days.
+// - expect: the plausible run, decided before trusting one (the data rule;
+//   season-feed.mjs outOfRange): at least this many shows from each source it
+//   reads; between them, upcoming shows in [low, high] and at least `next90` in
+//   90 days; and at most `gone` of last week's dropped by every source.
 
 const AUSTIN = {
   id: 'austin',
@@ -41,19 +42,9 @@ const AUSTIN = {
   location: 'Austin, TX',
   timezone: 'America/Chicago',
   center: { lat: 30.2672, lon: -97.7431, miles: 15 },
-  sources: ['do512', 'jambase', 'ticketmaster'],
-  do512: [
-    ['moody-center', 'Moody Center'], ['moody-amphitheater-at-waterloo-park', 'Moody Amphitheater'],
-    ['acl-live-at-the-moody-theater', 'ACL Live'], ['3ten', '3TEN'], ['germania-insurance-amphitheater', 'Germania Amphitheater'],
-    ['stubb-s', "Stubb's"], ['mohawk-austin', 'Mohawk'], ['historic-scoot-inn', 'Scoot Inn'], ['emo-s', "Emo's"],
-    ['antone-s', "Antone's"], ['the-continental-club', 'Continental Club'], ['the-concourse-project', 'Concourse Project'],
-    ['brushy-street-commons', 'Brushy Street'], ['kingdom-austin', 'Kingdom'], ['vulcan-gas-company', 'Vulcan Gas Co.'],
-    // The theatre rooms (Kevin, 2026-11-29: "We're doing theatre shows too
-    // yeah?"): touring Broadway, ballet and plays as well as concerts.
-    ['bass-concert-hall', 'Bass Concert Hall'], ['long-center-for-the-performing-arts', 'Long Center'],
-    ['paramount-and-stateside-theatres', 'Paramount Theatre'],
-  ],
-  // How the sources spell those rooms (checked 2026-09-24/25).
+  sources: ['jambase', 'ticketmaster'],
+  // Checked 2026-09-24/25. The theatre rooms are here too (Kevin, 2026-11-29:
+  // "We're doing theatre shows too yeah?"): touring Broadway, ballet and plays.
   rooms: [
     [/^(acl live|austin city limits live)\b/, 'ACL Live'], [/^3ten\b/, '3TEN'],
     [/^moody amphitheater/, 'Moody Amphitheater'], [/^moody center/, 'Moody Center'],
@@ -89,7 +80,13 @@ const AUSTIN = {
   },
   grounds: /^(zilker park|auditorium shores)$/i,
   festivals: /austin/i,
-  expect: { upcoming: [200, 6000], next90: 100 },
+  // Set for two sources from what they sent on 2026-12-17: JamBase 554 and
+  // Ticketmaster 454, making about 650 shows once comedy is out, 390 of them in
+  // 90 days. Each floor is seven in ten of its source's, so a third of either
+  // gone missing stops a run, the first one too, when no show of theirs is on
+  // file yet for `gone` to miss. One source alone, the other skipped by its
+  // flag, still passes `upcoming` and `next90`.
+  expect: { read: { jambase: 400, ticketmaster: 320 }, upcoming: [300, 2500], next90: 150, gone: 100 },
 };
 
 // Dallas–Fort Worth (Kevin, 2026-11-29: "I'd also do events and festivals
@@ -109,7 +106,6 @@ const DFW = {
   timezone: 'America/Chicago',
   center: { lat: 32.7668, lon: -97.0639, miles: 32 },
   sources: ['jambase', 'ticketmaster'],
-  do512: [],
   rooms: [
     [/^american airlines center/, 'American Airlines Center'],
     [/^(dos equis|gexa energy|starplex) pavilion/, 'Dos Equis Pavilion'],
@@ -152,7 +148,9 @@ const DFW = {
   festivals: /dallas|fort worth|arlington|irving|grand prairie|frisco/i,
   // The 2026-11-29 count of 22 main rooms alone was 136 in December and 77,
   // 76, 72 after; the keyed sources reach every room in 32 miles.
-  expect: { upcoming: [200, 8000], next90: 100 },
+  // Its first keyed read (2026-12-17) was 896 from JamBase and 1,194 from
+  // Ticketmaster; a floor of a third of each until it has a few weeks behind it.
+  expect: { read: { jambase: 300, ticketmaster: 400 }, upcoming: [200, 8000], next90: 100, gone: 150 },
 };
 
 export const CITIES = { austin: AUSTIN, dfw: DFW };
