@@ -2731,7 +2731,9 @@ function landSeason(atTop) {
   if (atTop || !month) window.scrollTo({ top: 0, behavior: 'auto' });
   else landOnDay(month);
   // The open has happened for today: a later close of Settings must not yank.
-  rememberScrolled(dayOfScrollKey(ctx.fid, new Date(), state.fest().timezone || null));
+  const key = dayOfScrollKey(ctx.fid, new Date(), state.fest().timezone || null);
+  openedHere.add(key);
+  rememberScrolled(key);
 }
 
 // ---- the show menu (MODEL-V4 §3.1) ------------------------------------------------
