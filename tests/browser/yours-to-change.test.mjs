@@ -79,8 +79,8 @@ walk('Not you? Switch: this phone picks as somebody else, and nobody’s record 
   await me.back();
   const artist = Object.keys(before.festivals[FID].selections).find((a) => !before.festivals[FID].selections[a].Gus);
   await me.openCard(artist);
-  await me.more();
-  const after = await crewHas(local, 'the pick under Gus’s name', (d) => d.festivals[FID].selections[artist].Gus === 1);
+  await me.more(3);
+  const after = await crewHas(local, 'three bars under Gus’s name, not a must', (d) => d.festivals[FID].selections[artist].Gus === 3);
   assert.deepEqual([picksOf(after, 'Ana'), after.people], [picksOf(before, 'Ana'), before.people]);
   const { rows } = await local.db.query('SELECT doc FROM persons WHERE token = $1', [local.people.Ana.token]);
   assert.equal(rows[0].doc.crews[local.crew.token].name, 'Ana', 'Ana’s own link still opens as Ana');

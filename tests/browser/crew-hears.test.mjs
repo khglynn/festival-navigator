@@ -80,6 +80,17 @@ walk('two festivals added at once are two crews, each opens its own, and My link
   await sam.is('Sam');
 });
 
+walk('the home list: tap a festival, get that festival, though the crew was last on another', async (local, phone) => {
+  const { page, ...me } = await phone();
+  await me.asMember('Ana');
+  for (const name of ['ACL', 'Portola']) {
+    await page.locator('#fest-list-btn').tap();
+    await page.locator('#landing-fests .fest-row').filter({ hasText: name }).tap();
+    await page.locator('#fest-name').getByText(name).waitFor();
+    await page.waitForSelector('#wall-root .card', { state: 'visible' });
+  }
+});
+
 walk('a friend added by name is in the crew, and their own link makes them that friend', async (local, phone) => {
   const { page, ...ana } = await phone();
   await ana.asMember('Ana');
@@ -180,22 +191,26 @@ walk('a phone left open on the wall hears the crew without being touched', async
 
 walk('a pick made on the way into a pocket is in the crew', async (local, phone) => {
   // Both inside the beat a pick waits before it is sent. A phone that locks tells
-  // the page it is hidden and stops it there; nothing after that ever runs.
+  // the page it is hidden and stops it there: not one more line of it runs.
+  // (Chrome won't freeze a page a test is watching, so the debugger stops it.)
   const locked = async (page) => {
     const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Debugger.enable');
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    await cdp.send('Page.setWebLifecycleState', { state: 'frozen' });
+    await cdp.send('Debugger.pause');
   };
   const closed = (page) => page.goto('about:blank');
   for (const [who, away] of [['Ana', locked], ['Ben', closed]]) {
     const { page, ...me } = await phone();
     await me.asMember(who);
     await me.dot('online');
-    const had = (await local.doc()).festivals[FID].selections.Kettama?.[who] || 0;
-    await me.openCard('Kettama');
-    await me.more();
+    const { selections } = (await local.doc()).festivals[FID];
+    const cards = await page.locator('#wall-root .card').evaluateAll((all) => all.map((c) => c.dataset.artist));
+    const artist = cards.find((a) => !selections[a]?.[who]);
+    await me.openCard(artist);
+    await me.more(3);
     await away(page);
-    await inCrew(local, `${who}’s pick, the phone ${away.name}`, (f) => (f.selections.Kettama?.[who] || 0) !== had);
+    await inCrew(local, `${who}’s three bars, the phone ${away.name}`, (f) => f.selections[artist]?.[who] === 3);
   }
 });
 

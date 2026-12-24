@@ -59,7 +59,7 @@ export async function phoneOf(browser, local, { size = PHONE, worker = false, mo
       assert.equal(await page.locator('#artist-sheet .f-name').first().textContent(), artist, 'the card that was tapped');
     },
     async closeSheet() { await page.locator('.sheet .sheet-close:visible').first().tap(); await page.waitForSelector('.sheet', { state: 'detached' }); },
-    more: () => page.locator('#artist-sheet button').filter({ hasText: /^\+$/ }).first().tap(),
+    async more(times = 1) { for (let n = 0; n < times; n += 1) await page.locator('#artist-sheet button').filter({ hasText: /^\+$/ }).first().tap(); },
     async note(text) {
       await page.locator('#artist-sheet textarea').first().fill(text);
       await page.locator('#artist-sheet .composer .btn-tonal').first().tap();
