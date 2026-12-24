@@ -400,6 +400,10 @@ async function readTicketmaster(city, key, today, problems) {
 const minutes = (t) => { const m = String(t || '').match(/^(\d{1,2})(?::(\d{2}))? (AM|PM)$/); if (!m) return null; return ((Number(m[1]) % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2] || 0); };
 // How far apart two starts are; null when either has no clock.
 const startGap = (a, b) => { const x = minutes(a.time), y = minutes(b.time); return x == null || y == null ? null : Math.abs(x - y); };
+// Doors to start: two clocks nearer than this can both be right about one show
+// (Do512 prints the doors, 7 PM, where Ticketmaster prints the start, 8 PM).
+// Further apart, one of them is wrong or they are two shows.
+const DOORS_TO_START = 90;
 // Words one source adds to a show's name and another leaves off ("Dancing with
 // Stars: Live!" / "Dancing with the Stars", "Reggae Rise Up Festival" /
 // "Reggae Rise Up Texas (Dallas)").
@@ -478,18 +482,17 @@ export function sameShow(a, b) {
   // is a second spelling or the ticket is the same one (a show that moved).
   if (keyOf(a.venue) !== keyOf(b.venue)) {
     if (!near || !(nearRoom(a.venue, b.venue) || shareTicket(a, b))) return false;
-    return sameSource ? gap === 0 : gap == null || gap < 90;
+    return sameSource ? gap === 0 : gap == null || gap < DOORS_TO_START;
   }
   // One source listing a night twice, an hour or more apart, means two shows
   // (early and late, matinee and evening), whatever else matches.
   if (sameSource && gap != null && gap >= 60) return false;
   if (shareTicket(a, b)) return true;
   // The same headliner in one room on one night is one show, whatever the
-  // clocks say: Do512 prints the doors (7 PM) where Ticketmaster prints the
-  // start (8 PM).
+  // clocks say (foldIn says which clock it shows).
   if (!sameSource && ka === kb) return true;
   // A near spelling is the same act only within doors-to-start of each other.
-  if (!sameSource && near && (gap == null || gap < 90)) return true;
+  if (!sameSource && near && (gap == null || gap < DOORS_TO_START)) return true;
   // One source listing a show twice (JamBase: "Alaska Thunderfuck" and
   // "Alaska Thunderf**k", both 8 PM): one act cannot open two shows at once.
   if (gap === 0 && near) return true;
@@ -518,7 +521,14 @@ function foldIn(hit, s) {
   // A show's name from Ticketmaster comes from its first Ticketmaster
   // listing, never a second one folded in after it (review of #130: a
   // second listing's name renamed the show), and it keeps that listing's id.
-  if (s.source === 'ticketmaster' && s.headliner && !hit.sources.ticketmaster) hit.tmName = s.headliner;
+  if (s.source === 'ticketmaster' && !hit.sources.ticketmaster) {
+    if (s.headliner) hit.tmName = s.headliner;
+    // Hours apart on the start, the ticket seller is right: Do512 prints noon
+    // for a show whose curtain it doesn't know (Phantom of the Opera, Jan 20
+    // 2027, sold for 7:30 PM). The doors printed beside the wrong start go
+    // with it; `starts` keeps what each source said.
+    if (startGap(hit, s) >= DOORS_TO_START) { hit.time = s.time; hit.doors = null; }
+  }
   hit.sources[s.source] ||= s.id;
   hit.starts[s.source] ||= s.time;
   for (const f of ['time', 'doors', 'page', 'tickets', 'onSale', 'address', 'town']) if (!hit[f] && s[f]) hit[f] = s[f];

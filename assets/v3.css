@@ -1032,6 +1032,9 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
   .dock .day-tab::after, .day-rail .day-tab::after, .now-tab::after {
     content: ''; position: absolute; inset: -14px -2px;
   }
+  /* A roster chip (Settings) answers nothing, so it borrows nothing: its reach
+   * was taking taps from the map door above it and Share invite below. */
+  .person-chip.static::after { content: none; }
   /* The day rows scroll sideways, and a scroller clips — hit-testing
    * included — so the tabs' borrowed 14px above and below were cut off at
    * the row's edge: NOW (in the row since v93) and every day tab answered a
@@ -1047,6 +1050,23 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
   .sheet-close::after, .sheet-back::after, .chip-notes::after, button.avatar::after {
     content: ''; position: absolute; inset: -14px -12px;
   }
+
+  /* The map door beside a festival's name (card-facts.js festPlaceLine: the
+   * wall's header, the Settings card) is a link, so the floor above never
+   * reached it: 16px of text to a finger until 2026-12-24. It borrows 44, and
+   * ends exactly where the search field begins. Its line clamps to two and so
+   * clips, hit-testing included (the day rows' trap, above): the line takes
+   * the reach inside its own box and gives it back in margin, and the mask
+   * keeps a third line from showing in that room. */
+  a.fest-place { position: relative; }
+  a.fest-place::after { content: ''; position: absolute; left: 0; right: 0; bottom: -14px; height: 44px; min-width: 44px; }
+  span:has(> a.fest-place) { -webkit-mask: linear-gradient(#000 0 0) content-box; mask: linear-gradient(#000 0 0) content-box; }
+  .settings-card span:has(> a.fest-place) { padding-block: 15px 13px; margin-block: -15px -13px; }
+  .app-header .sub:has(> a.fest-place) { padding-block: 15px 13px; margin-block: -15px -11px; } /* its own 2px, kept (index.html) */
+  /* On a phone the back button stands right over that door, and the two are
+   * too close for 44 each: the door wins the space between them, and the back
+   * button takes what is free above it. */
+  .app-header .back-btn::after { top: -18px; }
 
   /* The ZOOMED card is a deliberate preview with room — its chips get real
    * height and their own borrowed space (outranks the card-wide ::after

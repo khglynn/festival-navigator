@@ -10,14 +10,17 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v131 from `main` (#144 to #146 are the newest merges, checked
-  2026-12-23; `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v132** (2026-12-23, live once its PR is merged): `npm run dev` is a safe
-  copy of the app with its own database and a made-up crew of eight
-  (`scripts/local.mjs`), and `vercel dev` refuses to start on the live one;
-  plus what a friend hit when the app was walked on it, nine things (DEVLOG).
-  Nothing in `api/`, `vercel.json` or `data/` moved: those wait for Apple's
-  review of the iPhone app.
+- **Live:** v132 from `main` (#147, checked 2026-12-23;
+  `node ops/prod-smoke.mjs` says what the three hosts serve).
+- **v133** (2026-12-24, live once its PR is merged): the map link beside the
+  festival's name takes a finger anywhere in 44 points, and the season feed
+  shows the ticket seller's start when a source is hours off it (DEVLOG).
+- **v132** (2026-12-23): `npm run dev` is a safe copy of the app with its own
+  database and a made-up crew of eight (`scripts/local.mjs`), and
+  `vercel dev` refuses to start on the live one; plus what a friend hit when
+  the app was walked on it, nine things (DEVLOG).
+- **Held for Apple's review** of the iPhone app: any merge that changes
+  `api/`, `vercel.json` or `data/`.
 - **No build** (PR #107): the unit suite runs in about half the time, and
   `npm run coverage` is new.
 - **v119** (2026-10-30): a researched festival gets a row under Your

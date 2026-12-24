@@ -242,6 +242,23 @@ test('a matinee and an evening stay two shows, even when another source lists on
   assert.equal(shared.length, 2);
 });
 
+test('hours apart on one start, the ticket seller\'s clock is the one shown; doors beside a start still stand', () => {
+  // Do512 prints noon when it has no curtain time: Phantom of the Opera,
+  // Jan 20 2027, 7:30 PM on the tickets and on the theatre's own calendar.
+  const at = { venue: 'Bass Concert Hall', date: '2027-01-20', theatre: true };
+  const noon = (o = {}) => show({ ...at, source: 'do512', id: 'd', headliner: 'Phantom of the Opera', time: '12 PM', ...o });
+  const sold = (id, time) => show({ ...at, source: 'ticketmaster', id, headliner: 'Phantom Of The Opera', title: 'Phantom Of The Opera (Touring)', time });
+  const seen = (all) => mergeShows(all).map((s) => [s.time, s.sources]);
+  assert.deepEqual(seen([noon(), sold('e', '7:30 PM')]), [['7:30 PM', { do512: 'd', ticketmaster: 'e' }]]);
+  assert.equal(mergeShows([noon({ time: '8 PM', doors: '7 PM' }), sold('m', '2 PM')])[0].doors, null, 'the wrong start takes its doors with it: never doors after the show');
+  assert.deepEqual(seen([noon({ time: '7 PM' }), sold('e', '8 PM')]), [['7 PM', { do512: 'd', ticketmaster: 'e' }]], 'an hour apart is doors and start: nothing moves');
+  assert.deepEqual(seen([noon(), sold('e', null)]), [['12 PM', { do512: 'd', ticketmaster: 'e' }]], 'a seller with no clock corrects nothing');
+  assert.deepEqual(seen([noon(), sold('e', '7:30 PM'), show({ ...at, source: 'jambase', id: 'j', headliner: 'Phantom of the Opera', time: '12 PM' })]).map(([t]) => t), ['7:30 PM'], 'JamBase sells nothing, so it never moves the clock back');
+  // The seller lists a matinee and an evening: two shows, whatever noon says.
+  assert.deepEqual(seen([noon(), sold('m', '2 PM'), sold('e', '8 PM')]), [['2 PM', { do512: 'd', ticketmaster: 'm' }], ['8 PM', { ticketmaster: 'e' }]]);
+  assert.deepEqual(seen([noon({ id: 'dm', time: '2 PM' }), noon({ id: 'de', time: '8 PM' }), sold('e', '8 PM')]), [['2 PM', { do512: 'dm' }], ['8 PM', { do512: 'de', ticketmaster: 'e' }]], 'nor does a matinee only Do512 lists take the evening\'s clock');
+});
+
 test('one source listing one start twice is one show, though another source prints its doors', () => {
   const out = mergeShows([
     show({ source: 'do512', id: 'd', headliner: 'New Order', time: '7 PM' }),
