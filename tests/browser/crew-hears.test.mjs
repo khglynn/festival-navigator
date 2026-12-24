@@ -93,6 +93,8 @@ walk('a friend added by name is in the crew, and their own link makes them that 
   assert.ok(!Object.entries(added.people).some(([n, p]) => n !== 'Zed' && p.colorIndex === added.people.Zed.colorIndex), 'in a colour of their own');
   const link = await page.getByLabel('Zed\'s personal invite link').inputValue();
   await ana.closeSheet();
+  await ana.back();
+  await ana.settings();
   await page.getByRole('button', { name: 'Zed — get their personal link' }).tap();
   await page.getByRole('button', { name: 'Copy Zed’s link' }).tap();
   await page.getByRole('button', { name: 'Copied ✓' }).waitFor();
