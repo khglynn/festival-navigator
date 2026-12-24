@@ -22,11 +22,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HELPER = './tests/helpers/night-clock.mjs';
 const SELF = path.basename(fileURLToPath(import.meta.url));
 
-// Every unit test file that mentions a season, this one excepted, and the
-// season feed's end-to-end run (season-preview), which runs the feed on the
-// machine's own date whatever the pinned clock says, so a rerun here would
-// only repeat its 20-odd seconds.
-const NOT_DATED = new Set([SELF, 'season-preview.test.mjs']);
+// Every unit test file that mentions a season, this one excepted, and two a
+// rerun here would only repeat. The season feed's end-to-end run
+// (season-preview) runs the feed on the machine's own date whatever the pinned
+// clock says. The names check (season-names-base) reads no date; it fetches
+// main from git, and two at once in one checkout fail on git's shallow.lock
+// (#155's CI, 2026-12-24).
+const NOT_DATED = new Set([SELF, 'season-preview.test.mjs', 'season-names-base.test.mjs']);
 const SEASON_FILES = fs.readdirSync(path.join(ROOT, 'tests'))
   .filter((f) => f.endsWith('.test.mjs') && !NOT_DATED.has(f))
   .filter((f) => /season/i.test(fs.readFileSync(path.join(ROOT, 'tests', f), 'utf8')))
