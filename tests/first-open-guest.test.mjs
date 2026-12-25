@@ -478,6 +478,7 @@ test('a guest never sends: an earlier owner’s queued edit stays queued, untouc
   await settle(1500); // past the push debounce
   await sync.pushSync(); // and asked outright
   assert.equal(sync.flushOnHide(), false, 'the unload beacon sends nothing either');
+  assert.equal(sync.toSend(), false, 'so a page put away can rest');
   assert.equal(await sync.requestMigration(), false, 'nor the one-shot update');
   assert.deepEqual(crewWrites(LEFTOVER), [], 'no POST, not even an empty one');
   assert.equal(localStorage.getItem(`fn_crew_pending_v3_${LEFTOVER}`), queued, 'Kevin’s edit is still queued, for Kevin');

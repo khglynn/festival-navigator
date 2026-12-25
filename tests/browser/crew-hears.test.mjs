@@ -299,7 +299,7 @@ for (const engine of Object.keys(engines)) {
       // it is picked up, on Low power too: its turn came round in there.
       await cyPicks();
       await putAway(page);
-      await beats(page, 144);
+      await beats(page, 150);
       assert.equal(asked.n, 1, 'nobody was looking');
       await pickedUp(page);
       await heard();
@@ -308,7 +308,7 @@ for (const engine of Object.keys(engines)) {
       await putAway(page);
       await pickedUp(page);
       await beats(page, 11);
-      assert.equal(asked.n, 2, 'and then five minutes again');
+      assert.equal(asked.n, 2, 'and then its five minutes start over');
     }, engine);
   }
 

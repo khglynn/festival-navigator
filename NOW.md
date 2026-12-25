@@ -10,10 +10,13 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v133 from `main` (#150, checked 2026-12-24;
+- **Live:** v134 from `main` (#155, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v134** (2026-12-24, live once its PR is merged): a friend you add shows in Settings at once, and
-  Reduce Motion stops the movement without slowing the crew's news (DEVLOG).
+- **v136** (2026-12-24, live once its PR is merged; v135 is #152's, which waits
+  on Kevin): the app stops asking for news while nobody can see it, and "Look
+  it up anyway" goes straight to the preview (DEVLOG).
+- **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
+  Motion stops the movement without slowing the crew's news (DEVLOG).
 - **v133** (2026-12-24): the map link beside the
   festival's name takes a finger, and the ticket seller's start time wins in
   the season feed (DEVLOG).

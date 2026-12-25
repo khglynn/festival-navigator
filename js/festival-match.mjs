@@ -6,7 +6,8 @@
 // catches a spelling the first look missed ("electric forrest" comes back as
 // Electric Forest 2027). Either way the answer is an offer, never a wall: the
 // card says "Already here" with Open it, and "Look it up anyway" beside it,
-// since a near name can be a different festival.
+// since a near name can be a different festival. Said once, that answer holds:
+// the same festival isn't offered again on what the lookup found.
 //
 // Pure and DOM-free; the Node suite pins it (tests/festival-match.test.mjs).
 

@@ -2,6 +2,27 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v136: a page nobody can see rests, and "Look it up anyway" is an answer
+
+Two from the day's audit. v135 is #152's number, which waits on Kevin.
+
+- **A hidden page stops polling.** Every ask is the whole crew document, and it
+  went out every 25 seconds from a background tab. Now a beat is skipped while
+  the page is hidden, unless this phone owes the crew something: a pick whose
+  send failed is sent again by this beat and nothing else, so it goes on until
+  it lands. `toSend()` in `sync.js` is the one answer to "is there anything to
+  send?" (not a guest's queue, not an edit the server refused); the way out
+  (`flushOnHide`) and the dot asked the same three questions by hand.
+- **Low power would have paid for it.** It doesn't ask for being picked up, so
+  news held back in a pocket would have waited five minutes more on the screen.
+  If a turn came round while the page was away, coming back asks, and the five
+  minutes start over.
+- **"Look it up anyway" holds.** The flag was cleared before the lookup, so
+  finding the same festival said "Already here" a second time. Add a festival
+  remembers which one was passed over until you leave it, by its name and year
+  (a crew's own copy is the same festival). A different listed one is still
+  offered, and the preview still says the copy stays with your crew.
+
 ## 2026-12-24 — v134: a friend you add shows at once, and Reduce Motion is not Low power
 
 Both found by #154's walks, which pressed what nobody had tested.
