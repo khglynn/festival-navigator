@@ -10,18 +10,17 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v136 from `main` (#156, checked 2026-12-24;
+- **Live:** v137 from `main` (#152, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v137** (2026-12-24, live once its PR is merged): closing a card never picks
+- **v138** (2026-12-24, live once its PR is merged): the weekly list takes no
+  new JamBase shows, and a season with theirs on it credits them (DEVLOG).
+- **v137** (2026-12-24): closing a card never picks
   the artist, no signal is gray and not red, a reload lands on now, and a weak
   first open says so early (DEVLOG). There was no v135.
 - **v136** (2026-12-24): the app stops asking for news while nobody can see
   it, and "Look it up anyway" goes straight to the preview (DEVLOG).
 - **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
   Motion stops the movement without slowing the crew's news (DEVLOG).
-- **v133** (2026-12-24): the map link beside the
-  festival's name takes a finger, and the ticket seller's start time wins in
-  the season feed (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
@@ -156,9 +155,10 @@ Each has a default; "3: yes" is enough.
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
    Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
    arrive with the next keyed run). Do512 closed its pages and refuses AI
-   readers, so since 2026-12-24 Austin reads JamBase and Ticketmaster alone;
-   the shows only Do512 listed stay until their date. That went by the pick on
-   the question to Kevin; reverting its PR undoes it. On the Air,
+   readers, so since 2026-12-24 it isn't read; the shows only it listed stay
+   until their date. The public list takes no new JamBase show either (v138,
+   its terms: `scripts/season-cities.mjs`, `sources`), so Austin and DFW
+   grow from Ticketmaster alone until JamBase says yes. On the Air,
    `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a
    day and the season feed on Thursdays; each week's show-list PR merges by
    itself through the gate's data lane (since 2026-12-13; #119 first). The

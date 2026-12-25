@@ -625,7 +625,7 @@ test('the grown card: two lines in one WHEN piece — the window, then the door 
   assert.equal(door.textContent, 'Guessing they’re 3rd of 4');
   assert.equal(door.getAttribute('href'), member.order.source);
   assert.equal(door.getAttribute('target'), '_blank');
-  assert.equal(door.getAttribute('rel'), 'noopener');
+  assert.equal(door.getAttribute('rel'), 'noopener nofollow');
   let picked = 0;
   card.addEventListener('click', () => { picked += 1; });
   click(door);

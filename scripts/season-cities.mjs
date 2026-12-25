@@ -15,7 +15,14 @@
 //   exactly this.
 // - timezone: the city's clock (the "updated today" line, on-sale times).
 // - center: where the keyed sources look, and how far (miles).
-// - sources: which readers run, JamBase and Ticketmaster. Not read, on purpose:
+// - sources: which readers run: Ticketmaster. JamBase has a reader too, and only
+//   a run that asks for it by name (--with-jambase) uses it: its free plan is
+//   for "hobbyist sites with no revenue model" and bars redistributing its data
+//   (data.jambase.com/legal/developer-terms, read 2026-12-24), while this site
+//   has a coffee link and its files are public. Until JamBase says yes the
+//   public list takes no new show of theirs; the ones already in the files stay,
+//   with JamBase's credit on the wall (js/v3/wall.js sourceCredit). A yes is
+//   'jambase' back in each city's list. Not read at all, on purpose:
 //   Do512 and Do214 (DoStuff's Austin and Dallas sites; their robots.txt
 //   disallows ClaudeBot and GPTBot, so not without DoStuff's OK; Austin read
 //   Do512 until December 2026, before it did), Edmtrain (its API terms
@@ -42,7 +49,7 @@ const AUSTIN = {
   location: 'Austin, TX',
   timezone: 'America/Chicago',
   center: { lat: 30.2672, lon: -97.7431, miles: 15 },
-  sources: ['jambase', 'ticketmaster'],
+  sources: ['ticketmaster'],
   // Checked 2026-09-24/25. The theatre rooms are here too (Kevin, 2026-11-29:
   // "We're doing theatre shows too yeah?"): touring Broadway, ballet and plays.
   rooms: [
@@ -105,7 +112,7 @@ const DFW = {
   location: 'Dallas–Fort Worth, TX',
   timezone: 'America/Chicago',
   center: { lat: 32.7668, lon: -97.0639, miles: 32 },
-  sources: ['jambase', 'ticketmaster'],
+  sources: ['ticketmaster'],
   rooms: [
     [/^american airlines center/, 'American Airlines Center'],
     [/^(dos equis|gexa energy|starplex) pavilion/, 'Dos Equis Pavilion'],
