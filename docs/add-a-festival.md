@@ -148,6 +148,9 @@ Two files:
      2. Transcribe the official poster into `days{}` using the EXISTING
         `artists[]` spellings; billing extras ("(DJ Set)", "(Live)",
         "(Skrillex + Boys Noize)") go in `meta.note`, never in the name.
+        `meta.note` is public, so keep it to what a visitor or the next agent
+        needs: a source, a date, a billing extra. What someone said, who is
+        going and working out loud go in project memory, which isn't in the repo.
         Read the poster more than once — two independent readings diffed
         box-by-box is the bar; the Portola drop used three.
      3. New names on the poster (Portola's Kaytree) get an `artists[]` entry too.
@@ -294,7 +297,7 @@ the time goes, the crew's marks still on it), sorts last in its room, is never
 lit as playing now, answers a search as cancelled, is marked in the day
 image, and never goes into a playlist made from picks. Tapping it picks like
 any card. Re-time the sets around it from the new poster the same day, and
-add a dated line to `meta.note`.
+add a dated line with the source to `meta.note`.
 
 The validator errors on a malformed `cancelled` (not an object, an unknown
 key, `on` not a real date, `source` not https, a note that is long or

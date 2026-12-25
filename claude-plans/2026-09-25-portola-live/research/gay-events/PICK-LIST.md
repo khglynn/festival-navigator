@@ -1,6 +1,6 @@
 # Folsom weekend — every gay party we could find and verify
 
-**Window:** Thu Sep 24 – Mon Sep 28, 2026, San Francisco. **Built:** 2026-09-25, merged and verified from four independent research sweeps plus the earlier five-named-party lookup (`../folsom-events.md`). Every event below was opened at its own link and checked for date, venue and (where posted) time before being kept — nothing here is a guess. `SOURCES.md` in this folder lists where to check for updates; `pick-list.json` has the same data in a structured form.
+**Window:** Thu Sep 24 – Mon Sep 28, 2026, San Francisco. **Built:** 2026-09-25, merged and verified from four independent research sweeps plus an earlier lookup of five parties. Every event below was opened at its own link and checked for date, venue and (where posted) time before being kept — nothing here is a guess. `SOURCES.md` in this folder lists where to check for updates; `pick-list.json` has the same data in a structured form.
 
 **How to read this:** ✪ marks Kevin's five named parties (Mull, Pervert, Aftershock, Real Bad, Big Muscle). 🏳️ marks the two events actually produced by the Folsom Street nonprofit (the fair itself, plus Magnitude and Deviants which it co-produces/produces as benefits) — everything else on this list is independent, which is normal for this weekend. Times are posted by the venue/promoter unless marked "not posted."
 

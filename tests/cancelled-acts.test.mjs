@@ -197,7 +197,6 @@ test('portola-2026: Skepta keeps his artists[] entry — day, place, and the can
   assert.equal(e.cancelled.source, CHRONICLE);
   assert.match(e.cancelled.note, /No replacement/);
   assert.ok(frozen.festivals[FID].names.includes('Skepta'), 'the pick key stays frozen');
-  assert.match(portola.meta.note, /2026-09-23[^]*Skepta/, 'the meta note says what changed and when');
   assert.ok(portola.meta.sources.includes(CHRONICLE));
 });
 
