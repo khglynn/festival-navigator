@@ -12,8 +12,8 @@
 // build; the edges are the phone's own. No crew is read or written: the crew
 // call is answered here and every other server call is refused.
 //
-// On the way it stops three times and says FN-PICTURE, for ci/simulator.sh to
-// take one: somebody else's note with Report open, Settings, and the monthly
+// On the way it stops three times, says FN-PICTURE and waits for ci/simulator.sh
+// to take one: somebody else's note with Report open, Settings, and the monthly
 // tip's sheet. A Simulator has no price from Apple, so that last one wears
 // made-up amounts, put into what the app itself had just said.
 (function () {
@@ -78,9 +78,21 @@
     await pause(1200);
     cut(name);
     console.log('FN-PICTURE ' + name);
-    if (!app) return;
-    await pause(20000); // ci/simulator.sh is taking it; a first one took 12 s there
-    console.log('FN-PICTURE-OVER ' + name);
+    // Stand still until ci/simulator.sh says it has it, by putting this file in
+    // the installed app. A fixed wait was once too short: one took 11 seconds.
+    for (var i = 0; app && !(await there('/native-picture-' + name + '.txt')); i++) {
+      if (i > 180) throw new Error('nobody took the picture of ' + name);
+      await pause(500);
+    }
+  }
+  function there(path) { // around the shell: XMLHttpRequest reads the app's own files
+    return new Promise(function (resolve) {
+      var x = new XMLHttpRequest();
+      x.open('GET', path);
+      x.onload = function () { resolve(x.status === 200 && x.responseText.trim() === 'taken'); };
+      x.onerror = function () { resolve(false); };
+      x.send();
+    });
   }
   var shop = null;
   window.addEventListener('kevinhg:shop', function (e) { if (e.isTrusted === false && !(e.detail && e.detail.madeUp)) shop = e.detail; });

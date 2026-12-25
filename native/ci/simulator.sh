@@ -102,11 +102,9 @@ shoot() {
     if [ -n "$asked" ]; then
       taken=$((taken + 1))
       xcrun simctl io "$UDID" screenshot "$OUT/$asked.png"
-      # Too late, and it is a picture of whatever came next.
-      if grep -a -q "FN-PICTURE-OVER $asked" "$OUT/$name.console.log"; then
-        echo "simulator.sh: the picture of $asked was taken after the page had moved on"
-        exit 1
-      fi
+      # And tell the page, which is standing still for it: a file in the
+      # installed app, where the page can read it.
+      echo taken > "$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" app)/public/native-picture-$asked.txt"
     fi
     if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
   done
