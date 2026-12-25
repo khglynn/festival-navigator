@@ -22,9 +22,6 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   it, and "Look it up anyway" goes straight to the preview (DEVLOG).
 - **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
   Motion stops the movement without slowing the crew's news (DEVLOG).
-- **v133** (2026-12-24): the map link beside the
-  festival's name takes a finger, and the ticket seller's start time wins in
-  the season feed (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
