@@ -246,18 +246,25 @@ walk('a note, its answer, a change of words and a change of mind: each reaches t
 // used to turn Low power on behind its switch, and a friend's pick took five
 // minutes to show. And a phone nobody is looking at doesn't ask at all: it used to
 // fetch the whole crew every 25 seconds in a pocket. The page's 25 second beat is
-// held here and struck by hand, so this counts beats, not how fast the computer is.
+// held here and struck by hand, the page's clock moved on by as much each time, so
+// this counts beats, not how fast the computer is. A phone that sleeps right
+// through (asleep) has no beats, only a later clock.
 const holdTheBeat = (ctx) => ctx.addInitScript(() => {
-  const own = window.setInterval;
+  const own = window.setInterval, now = Date.now;
+  let on = 0;
+  Date.now = () => now() + on;
+  window.later = (secs) => { on += secs * 1000; };
   window.setInterval = (fn, ms, ...a) => { if (ms !== 25000) return own(fn, ms, ...a); window.beat = fn; return 0; };
 });
-const beats = (page, n) => page.evaluate(async (times) => { for (let i = 0; i < times; i += 1) await window.beat(); }, n);
+const beats = (page, n) => page.evaluate(async (times) => { for (let i = 0; i < times; i += 1) { window.later(25); await window.beat(); } }, n);
+const asleep = (page, minutes) => page.evaluate((m) => window.later(m * 60), minutes);
 const asks = (page) => {
   const count = { n: 0 };
   page.on('request', (r) => { if (r.method() === 'GET' && r.url().includes('/api/crew')) count.n += 1; });
   return count;
 };
-const SOULWAX = '#wall-root .card[data-artist="Soulwax"]';
+const SUNDAY = 'Parcels'; // tomorrow's, so nothing on the card changes with the clock
+const CARD = `#wall-root .card[data-artist="${SUNDAY}"]`;
 
 for (const engine of Object.keys(engines)) {
   for (const [which, { moves, low }] of Object.entries({
@@ -265,7 +272,7 @@ for (const engine of Object.keys(engines)) {
     'one with Reduce Motion on': { moves: false, low: false },
     'one with Low power on': { moves: true, low: true },
   })) {
-    const often = low ? 'every twelfth beat, and once picked up if one passed in the pocket' : 'every beat, and when it is picked up';
+    const often = low ? 'every five minutes, and when it is picked up after longer' : 'every beat, and when it is picked up';
     walk(`${engine}: ${which} hears the crew ${often}`, async (local, phone) => {
       const { page, ctx, ...me } = await phone({ moves });
       await holdTheBeat(ctx);
@@ -278,16 +285,16 @@ for (const engine of Object.keys(engines)) {
       await me.dot('online');
 
       const asked = asks(page);
-      const says = () => page.locator(SOULWAX).first().getAttribute('aria-label');
+      const says = () => page.locator(CARD).first().getAttribute('aria-label');
       // Cy picks, or takes it back; `heard` is this phone's card saying so.
-      let had = (await local.doc()).festivals[FID].selections.Soulwax?.Cy || 0;
+      let had = (await local.doc()).festivals[FID].selections[SUNDAY]?.Cy || 0;
       let was;
       const cyPicks = async () => {
         was = await says();
         had = had ? 0 : 4;
-        await tell(local, { festivals: { [FID]: { selections: { Soulwax: { Cy: had } } } } });
+        await tell(local, { festivals: { [FID]: { selections: { [SUNDAY]: { Cy: had } } } } });
       };
-      const heard = () => page.waitForFunction(([card, old]) => document.querySelector(card)?.getAttribute('aria-label') !== old, [SOULWAX, was]);
+      const heard = () => page.waitForFunction(([card, old]) => { const c = document.querySelector(card); return c && c.getAttribute('aria-label') !== old; }, [CARD, was]);
 
       await cyPicks();
       if (low) { await putAway(page); await pickedUp(page); await beats(page, 11); assert.equal(asked.n, 0, 'not yet'); }
@@ -295,20 +302,23 @@ for (const engine of Object.keys(engines)) {
       await heard();
       assert.equal(asked.n, 1);
 
-      // An hour in a pocket, and not one ask. It hears what it missed the moment
-      // it is picked up, on Low power too: its turn came round in there.
-      await cyPicks();
-      await putAway(page);
-      await beats(page, 150);
-      assert.equal(asked.n, 1, 'nobody was looking');
-      await pickedUp(page);
-      await heard();
-      assert.equal(asked.n, 2);
+      // Twenty minutes in a pocket, awake and then asleep, and not one ask. It
+      // hears what it missed the moment it is picked up, on Low power too.
+      for (const away of [() => beats(page, 48), () => asleep(page, 20)]) {
+        const before = asked.n;
+        await cyPicks();
+        await putAway(page);
+        await away();
+        assert.equal(asked.n, before, 'nobody was looking');
+        await pickedUp(page);
+        await heard();
+        assert.equal(asked.n, before + 1);
+      }
       if (!low) return;
+      await beats(page, 11);
       await putAway(page);
       await pickedUp(page);
-      await beats(page, 11);
-      assert.equal(asked.n, 2, 'and then its five minutes start over');
+      assert.equal(asked.n, 3, 'and then its five minutes start over');
     }, engine);
   }
 
@@ -335,7 +345,7 @@ for (const engine of Object.keys(engines)) {
     await inCrew(local, 'the pick, sent from the pocket', (f) => f.selections[artist]?.Ana === 1);
     await me.dot('online');
     const asked = asks(page);
-    await beats(page, 144);
+    await beats(page, 48);
     assert.equal(asked.n, 0, 'nothing left to send');
   }, engine);
 }

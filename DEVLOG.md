@@ -13,10 +13,11 @@ Two from the day's audit. v135 is #152's number, which waits on Kevin.
   it lands. `toSend()` in `sync.js` is the one answer to "is there anything to
   send?" (not a guest's queue, not an edit the server refused); the way out
   (`flushOnHide`) and the dot asked the same three questions by hand.
-- **Low power would have paid for it.** It doesn't ask for being picked up, so
+- **Low power would have paid for it.** Being picked up never made it ask, so
   news held back in a pocket would have waited five minutes more on the screen.
-  If a turn came round while the page was away, coming back asks, and the five
-  minutes start over.
+  Its five minutes are told by the clock now, not by counting beats (a phone
+  asleep runs none, so this was already so on a phone): away longer than that,
+  coming back asks at once.
 - **"Look it up anyway" holds.** The flag was cleared before the lookup, so
   finding the same festival said "Already here" a second time. Add a festival
   remembers which one was passed over until you leave it, by its name and year

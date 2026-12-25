@@ -6857,17 +6857,19 @@ export function init() {
   const saved = appSettings();
   applyLowPower(saved.lowPower); // the switch alone: Reduce Motion stills things by itself (motion.js still)
   sync.setStayOffline(saved.stayOffline);
-  // Poll every 25s normally; low power stretches to every 5 min (design 21h).
+  // Poll every 25s normally; low power stretches to every 5 min (design 21h),
+  // told by the clock, because a phone in a pocket may run no timers at all.
+  const LOW_POWER_MS = 5 * 60 * 1000 - 5000; // the twelfth beat, even one that comes a hair early
+  let askedAt = Date.now(); // the boot below asks for itself
+  const due = () => !ctx.lowPower || Date.now() - askedAt >= LOW_POWER_MS;
+  const askCrew = () => { askedAt = Date.now(); sync.pollSync(); };
   // A page nobody can see rests: every ask is the whole crew doc, battery and
   // data for news no one is reading. Not while this phone owes the crew
   // something (a pick that hasn't landed, the migration): this beat is what
   // sends it again.
-  let lowTick = 0;
-  let missed = false; // an ask came due while nobody was looking
+  const resting = () => document.hidden && !ctx.migrationPending && !sync.toSend();
   setInterval(async () => {
-    if (ctx.lowPower && (lowTick = (lowTick + 1) % 12) !== 0) return;
-    missed = document.hidden && !ctx.migrationPending && !sync.toSend();
-    if (missed) return;
+    if (!due() || resting()) return;
     // Retry the one-shot migration until it lands (offline first-open case),
     // then unlock writes.
     if (ctx.migrationPending && navigator.onLine) {
@@ -6876,12 +6878,12 @@ export function init() {
         if (!ctx.migrationPending) { repaintWall(); applyWaitingPick(); }
       }
     }
-    sync.pollSync();
+    askCrew();
   }, 25000);
   document.addEventListener('visibilitychange', () => {
-    // Back on screen, ask at once. Low power keeps its 5 minutes: it asks only
-    // if its turn came round while the page was away, and counts again from here.
-    if (!document.hidden && (!ctx.lowPower || missed)) { missed = false; lowTick = 0; sync.pollSync(); }
+    // Back on screen, ask at once. Low power keeps its 5 minutes: coming back
+    // sooner than that doesn't bypass them.
+    if (!document.hidden && due()) askCrew();
     // Going away is the dangerous direction: a pick made inside the 1.2s
     // debounce dies with a backgrounded tab. Beacon it out before we lose the
     // chance — this is the last code that is guaranteed to run.
