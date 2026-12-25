@@ -65,6 +65,12 @@ const asideIn = (token) => (aside && aside.token === token ? aside.doc : null);
 const owed = (token) => (asideIn(token) ? state.editsWithout(asideIn(token)) : state.pendingChanges);
 const isOwed = (token) => Object.keys(owed(token)).length > 0;
 const isStuck = (token) => isRefused(owed(token), token) || (!!asideIn(token) && !isOwed(token));
+// Is there anything here the server would still take from this phone? Not a
+// guest's queue (v92: it waits for its owner), and not an edit already refused,
+// which waits for a change, here or in the crew.
+export function toSend(token = state.getCrewToken()) {
+  return !!token && state.mayWrite() && state.hasPending() && !isStuck(token);
+}
 const roster = () => sig(state.activePeople().map(([name]) => name).sort());
 // After a push lands: what was set aside and has since been changed or sent is
 // no longer waiting, and a crew whose people changed may take the rest.
@@ -373,10 +379,8 @@ export function afterServerWrite() {
 // Sending twice is free; not sending once loses somebody's pick.
 export function flushOnHide() {
   if (stayOffline || !navigator.onLine) return false;
-  if (!state.mayWrite()) return false; // a guest sends nothing (v92)
   const token = state.getCrewToken();
-  if (!token || !state.hasPending()) return false;
-  if (isStuck(token)) return false; // the server already said no
+  if (!toSend(token)) return false;
   if (typeof navigator.sendBeacon !== 'function') return false;
   try {
     const body = new Blob(
@@ -423,7 +427,7 @@ export async function pollSync() {
   // blocked → syncing → blocked flicker (gate find, 2026-08-23).
   // A guest's queue is not being sent (v92), so it is never "syncing".
   const sending = state.mayWrite();
-  if (sending && state.hasPending() && !isStuck(tokenAtStart)) setSyncStatus('syncing');
+  if (toSend(tokenAtStart)) setSyncStatus('syncing');
   try {
     const remote = await fetchRemote();
     if (state.getCrewToken() !== tokenAtStart) return;

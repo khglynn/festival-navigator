@@ -233,7 +233,9 @@ test('a refused edit that is put right clears the dot at once', async () => {
   state.recordNote(FID, 'fest', null, id, { ...at, text: 'x'.repeat(501) }); // one over what a note may hold
   await sync.pushSync();
   assert.equal(sync.syncState(), 'blocked');
+  assert.equal(sync.toSend(), false, 'nothing to ask again for: a page put away rests');
   state.recordNote(FID, 'fest', null, id, { ...at, text: 'short' });
+  assert.equal(sync.toSend(), true);
   await sync.pushSync();
   assert.equal((await onServer(token)).festivals[FID].notes.fest[id].text, 'short');
   assert.equal(sync.syncState(), 'online');

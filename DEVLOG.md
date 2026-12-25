@@ -2,8 +2,10 @@
 
 Newest first. One entry per meaningful unit of work.
 
-## 2026-12-24 — v135: the things a crew would trip on in a field
+## 2026-12-24 — v137: the things a crew would trip on in a field
 
+- **The number.** It waited on Kevin as v134 and v135 while others went out;
+  no v135 was ever released.
 - **Why.** Kevin asked for the app to be "something a stranger could be sent
   to tomorrow". Walked on the safe copy: thumb and keyboard, full and empty
   fests, a crew of one and of nine, dead and weak signal, big text, sideways.
@@ -33,6 +35,28 @@ Newest first. One entry per meaningful unit of work.
   onto a new build ran the build before it: the new page and the new worker,
   over the old `app.js` (`release-upgrade`, WebKit). Chromium was fine.
 - **Nothing in `api/`, `vercel.json` or `data/`** moved.
+
+## 2026-12-24 — v136: a page nobody can see rests, and "Look it up anyway" is an answer
+
+Two from the day's audit. v135 is #152's number, which waits on Kevin.
+
+- **A hidden page stops polling.** Every ask is the whole crew document, and it
+  went out every 25 seconds from a background tab. Now a beat is skipped while
+  the page is hidden, unless this phone owes the crew something: a pick whose
+  send failed is sent again by this beat and nothing else, so it goes on until
+  it lands. `toSend()` in `sync.js` is the one answer to "is there anything to
+  send?" (not a guest's queue, not an edit the server refused); the way out
+  (`flushOnHide`) and the dot asked the same three questions by hand.
+- **Low power would have paid for it.** Being picked up never made it ask, so
+  news held back in a pocket would have waited five minutes more on the screen.
+  Its five minutes are told by the clock now, not by counting beats (a phone
+  asleep runs none, so this was already so on a phone): away longer than that,
+  coming back asks at once.
+- **"Look it up anyway" holds.** The flag was cleared before the lookup, so
+  finding the same festival said "Already here" a second time. Add a festival
+  remembers which one was passed over until you leave it, by its name and year
+  (a crew's own copy is the same festival). A different listed one is still
+  offered, and the preview still says the copy stays with your crew.
 
 ## 2026-12-24 — v134: a friend you add shows at once, and Reduce Motion is not Low power
 

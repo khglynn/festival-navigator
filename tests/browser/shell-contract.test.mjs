@@ -87,7 +87,7 @@ test('a cold open waiting on the crew shows the loader after a beat, and the wal
     }, [TOKEN, FID]);
     // bootFade: what the page asks of the loader's fade-in, the moment it asks.
     // firstBeat: the same beat on the page's own first words (#screen-first,
-    // v135), read before app.js runs. Once they show, the loader takes their
+    // v137), read before app.js runs. Once they show, the loader takes their
     // place without a fade, so on a slow machine it never asks for one.
     await ctx.addInitScript(() => {
       document.addEventListener('readystatechange', () => {

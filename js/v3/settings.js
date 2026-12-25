@@ -365,12 +365,16 @@ function openAddFestival(actions) {
   // "Already here" (add yours, 2026-12-16): a festival the list has gets a
   // card that opens it, asked before a lookup is spent (a crew has three a
   // day) and again on what the lookup found. Never a wall: a near name can be
-  // a different festival, so the other button goes on anyway.
+  // a different festival, so the other button goes on anyway, and "Look it up
+  // anyway" is an answer: that festival isn't offered again while this is open.
+  const named = (f) => `${f.name || ''} ${f.year || ''}`.trim();
+  let passedOver = null; // the festival it was said about
+  const offer = (hit) => (hit && named(hit) !== passedOver ? hit : null);
   const alreadyCard = (hit, otherLabel, onOther) => {
     const card = el('div'); card.className = 'settings-card';
     card.appendChild(el('div', 'font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);', 'Already here'));
     card.appendChild(el('div', 'color: var(--text-secondary); font-size: 12px; font-weight: 600; margin-top: 4px; line-height: 1.5;',
-      `${`${hit.name || ''} ${hit.year || ''}`.trim()} is ${hit.custom ? 'in your festivals' : 'on the list'}. Open it?`));
+      `${named(hit)} is ${hit.custom ? 'in your festivals' : 'on the list'}. Open it?`));
     const btns = el('div', 'display: flex; gap: 8px; margin-top: 10px;');
     const open = el('button', 'flex: 1; font-size: 12px; padding: 9px;', 'Open it');
     open.className = 'btn-tonal';
@@ -382,17 +386,15 @@ function openAddFestival(actions) {
     card.appendChild(btns);
     return card;
   };
-  let lookAnyway = false;
 
   go.addEventListener('click', async () => {
     const name = input.value.trim();
     if (name.length < 2) return;
-    const known = lookAnyway ? null : matchFestival(name, FESTIVAL_INDEX);
-    lookAnyway = false;
+    const known = offer(matchFestival(name, FESTIVAL_INDEX));
     if (known) {
       status.textContent = '';
       preview.textContent = '';
-      preview.appendChild(alreadyCard(known, 'Look it up anyway', () => { lookAnyway = true; go.click(); }));
+      preview.appendChild(alreadyCard(known, 'Look it up anyway', () => { passedOver = named(known); go.click(); }));
       return;
     }
     go.disabled = true;
@@ -411,11 +413,11 @@ function openAddFestival(actions) {
       // What the lookup found may be one the list has under the name it
       // really goes by ("electric forrest" → Electric Forest 2027).
       const found = FESTIVAL_INDEX.find((f) => f.id === c.id && !f.custom)
-        || matchFestival(`${c.name || ''} ${c.year || ''}`, FESTIVAL_INDEX);
+        || matchFestival(named(c), FESTIVAL_INDEX);
       const showCandidate = () => {
         const shadow = FESTIVAL_INDEX.some((f) => f.id === c.id && !f.custom);
         const card = el('div'); card.className = 'settings-card';
-        const nm = el('div', `font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);`, `${c.name || ''} ${c.year || ''}`.trim());
+        const nm = el('div', `font-family: var(--font-display); letter-spacing: .04em; font-size: 18px; color: var(--text-header);`, named(c));
         card.appendChild(nm);
         card.appendChild(el('div', 'color: var(--text-secondary); font-size: 12px; font-weight: 600; margin-top: 4px;',
           [c.subtitle, c.location, c.dates].filter(Boolean).join(' · ')));
@@ -557,7 +559,7 @@ function openAddFestival(actions) {
         card.appendChild(confirmRow);
         preview.appendChild(card);
       };
-      if (found) preview.appendChild(alreadyCard(found, 'Show what it found', () => { preview.textContent = ''; showCandidate(); }));
+      if (offer(found)) preview.appendChild(alreadyCard(found, 'Show what it found', () => { preview.textContent = ''; showCandidate(); }));
       else showCandidate();
     } catch {
       // Honest recovery paths only — no promising a manual entry that
