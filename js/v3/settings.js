@@ -7,7 +7,7 @@ import * as crew from '../crew.js';
 import * as spotify from '../spotify.js';
 import * as sync from '../sync.js';
 import * as model from './model.js';
-import { FESTIVAL_INDEX, FESTIVALS, cachedCustomFestivals } from '../festivals.js';
+import { FESTIVAL_INDEX, FESTIVALS, cachedCustomFestivals, notInApp } from '../festivals.js';
 import { BOARD, hslOf, strokeOf } from './palette.js';
 import { colorIndexOf, meterChip, crewMark, showToast } from './wall.js';
 import { meterOf, whoCorner } from './aura.js';
@@ -258,7 +258,7 @@ function festivalsSection(ctx, actions) {
   // I've picked — we don't need to repeat all the pick-fest options here").
   // Same-circle fests switch in place; boards in other circles open the way
   // landing rows do. Adding a fest goes to the shared multi-pick page.
-  const pairs = model.landingPairs(crew.knownCrews(), state.cachedDoc, FESTIVAL_INDEX)
+  const pairs = model.landingPairs(crew.knownCrews(), state.cachedDoc, FESTIVAL_INDEX, { skip: notInApp })
     .filter((p) => p.fid && !(p.token === state.getCrewToken() && p.fid === state.activeFestivalId));
   // The seasons follow the festivals under their own small head — the next
   // two, and any this crew already has something in; the rest behind "Later

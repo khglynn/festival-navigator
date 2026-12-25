@@ -31,6 +31,7 @@ const APP_CORE = [
   '/js/sync.js',
   '/js/crew.js',
   '/js/festivals.js',
+  '/js/app-content.js',
   '/js/merge.js',
   '/js/time.js',
   '/js/overlap.js',

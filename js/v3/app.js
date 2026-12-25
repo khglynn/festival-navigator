@@ -8,7 +8,7 @@ import * as crew from '../crew.js';
 import * as sync from '../sync.js';
 import * as spotify from '../spotify.js';
 import * as model from './model.js';
-import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX, defaultFestivalId } from '../festivals.js';
+import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX, defaultFestivalId, notInApp } from '../festivals.js';
 import { renderWall, listOffered, refreshCard, showToast, wireScrollspy, restDayRow, holdDayRowEdges, colorIndexOf, positionNowLines, positionNowMarks, scrollToNowLine, dayNavOf, roomsOf, cardFor, roomOf, isStripScroller, DAY_ANCHOR, wallAnchors, pickWallAnchor, resolveWallAnchor, festLinkLabel, nowLanding, nowStops, nowStep, nowPulseable, nowLabelOf, nowSaid, stackRowKey, listFilters, rowKey, dockLinkLabel, LOCATION_KEY } from './wall.js';
 import { loadPeopleFilter, savePeopleFilter, togglePerson, pruneToActive, loadFolded, saveFolded, applyFoldToggle, showOf, foldFromShow, showLabel, foldIsSet, showSeeded, rememberShowSeeded, loadView, saveView, viewIsSet, LIST, BOARD } from './filters.js';
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate, still } from './motion.js';
@@ -5513,7 +5513,7 @@ function renderLanding() {
     const doc = state.cachedDoc(pair.token);
     return !!doc && (Object.keys(model.picksFor(doc, pair.fid)).length > 0 || model.totalNoteCount(doc, pair.fid) > 0);
   };
-  appendPairs(list, model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX), FESTIVAL_INDEX, { row: landingRow, kept: hasSomething });
+  appendPairs(list, model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX, { skip: notInApp }), FESTIVAL_INDEX, { row: landingRow, kept: hasSomething });
   $('landing-empty').style.display = crews.length ? 'none' : '';
 }
 
@@ -5990,7 +5990,10 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   // the list opened the catalog's default, an empty wall of somebody else's
   // festival (2026-12-23), when the crew's own was there to open.
   const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
-  const festHint = [pendingFestHint, doc.meta && doc.meta.inviteFestId, crew.me(token) ? null : guestFestOf(doc)].find(listed) || null;
+  // A city season the website has and the iPhone app doesn't (festivals.js
+  // notInApp): the crew's own festival opens in its place, and the toast below says so.
+  const websiteOnly = [pendingFestHint, getLS(state.LS.fest(token))].find(notInApp) || null;
+  const festHint = [pendingFestHint, doc.meta && doc.meta.inviteFestId, crew.me(token) && !websiteOnly ? null : guestFestOf(doc)].find(listed) || null;
   const festByLink = !!pendingFestHint;
   pendingFestHint = null;
   state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null });
@@ -6074,7 +6077,10 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   // otherwise the board just changes underneath the person and the landing
   // row that promised "tap this fest, get this fest" has quietly lied.
   // (Never on a warm open: it only runs when the saved festival IS listed.)
-  if (state.missingFestivalId) {
+  if (websiteOnly) {
+    saveLS(state.LS.fest(token), state.activeFestivalId); // said once, not on every open
+    showToast($('toast-root'), `${model.festLabelFor(websiteOnly, FESTIVAL_INDEX).name} is on the website, not in the app. Opened ${model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name} instead. Your picks are safe.`, 6000);
+  } else if (state.missingFestivalId) {
     const gone = model.festLabelFor(state.missingFestivalId, FESTIVAL_INDEX).name;
     const here = model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name;
     showToast($('toast-root'), `${gone} isn’t in the lineup any more — opened ${here} instead. Its picks are still saved.`, 6000);

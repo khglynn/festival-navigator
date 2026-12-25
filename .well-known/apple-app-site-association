@@ -25,6 +25,16 @@
             "comment": "A hash holding a second # stays in the browser: no link the site makes has one, and the page reads #p= anywhere in the hash"
           },
           {
+            "/": "/f/austin-*",
+            "exclude": true,
+            "comment": "A city season's link stays in the browser: the seasons are on the website, not in the app (js/app-content.js)"
+          },
+          {
+            "/": "/f/dfw-*",
+            "exclude": true,
+            "comment": "The same, for Dallas and Fort Worth"
+          },
+          {
             "/": "/",
             "#": "p=?*",
             "comment": "Your own me link: /#p=<person token> alone, so someone who used the site first arrives in the app as themselves (Kevin, 2026-12-18)"

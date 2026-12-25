@@ -345,7 +345,7 @@ export function findNote(doc, fid, noteId) {
 // merged-board arc. A crew whose doc was never cached can't name its fests
 // and falls back to a single crew-named row (fid null).
 
-export function landingPairs(crews, docFor, festIndex, { now = new Date() } = {}) {
+export function landingPairs(crews, docFor, festIndex, { now = new Date(), skip = () => false } = {}) {
   // Date order, not index order (Kevin, 2026-07-14: "sort by and show dates").
   // Upcoming fests soonest-first; archived ones sink below, most recent
   // first, muted by the renderer. startsOn is an ISO string, so plain string
@@ -375,7 +375,7 @@ export function landingPairs(crews, docFor, festIndex, { now = new Date() } = {}
   const pairs = [];
   for (const c of crews) {
     const doc = docFor(c.token);
-    const fids = doc ? Object.keys(doc.festivals || {}) : [];
+    const fids = doc ? Object.keys(doc.festivals || {}).filter((fid) => !skip(fid)) : []; // skip: what the iPhone app leaves out (festivals.js notInApp)
     const people = doc
       ? Object.entries(doc.people || {}).filter(([, p]) => p && !p.removed).map(([n, p]) => ({ name: n, p }))
       : [];

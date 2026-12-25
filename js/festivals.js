@@ -10,14 +10,29 @@
 // present; days{}/stages/dayMeta only when a real schedule exists).
 
 import { timeoutSignal } from './util.js';
+import { hostKind } from './errlog.js';
+import { appCatalog, appFestival } from './app-content.js';
 
 export const FESTIVALS = {};      // id -> full festival object (loaded so far)
 export let FESTIVAL_INDEX = [];   // [{id, name, year, status, dates, location, accent}]
 
+// The iPhone app shows less of these files than the website does (app-content.js
+// says what and why), so everything read here goes through these two first.
+// `notInApp`: a festival the website has and this app leaves out.
+const leftOut = new Set();
+export const notInApp = (id) => leftOut.has(id);
+function catalogHere(list) {
+  if (hostKind() !== 'app' || !Array.isArray(list)) return list;
+  const { list: ours, left } = appCatalog(list);
+  for (const id of left) leftOut.add(id);
+  return ours;
+}
+const festivalHere = (fest) => (hostKind() === 'app' ? appFestival(fest) : fest);
+
 export async function loadFestivalIndex() {
   const res = await fetch('/data/festivals/index.json');
   if (!res.ok) throw new Error('festival index failed: ' + res.status);
-  FESTIVAL_INDEX = await res.json();
+  FESTIVAL_INDEX = catalogHere(await res.json());
   return FESTIVAL_INDEX;
 }
 
@@ -55,7 +70,7 @@ export async function loadFestival(id) {
       // worker hands back live headers inside its 4 s budget and the rest
       // never comes (2026-10-01).
       try { text = await res.text(); } catch (e) { throw networkFailure(e); }
-      return JSON.parse(text);
+      return festivalHere(JSON.parse(text));
     })();
     live.catch(() => { /* a loser of the race below must not surface as an unhandled rejection */ });
     const late = new Promise((resolve, reject) => {
@@ -70,8 +85,8 @@ export async function loadFestival(id) {
   // The worker answers from its copy when the network fails outright; this
   // covers the two cases it cannot see — a body cut after the headers, and a
   // page no worker controls yet.
-  if (!fest) fest = await cachedJSON(path);
-  if (!fest) throw failure;
+  if (!fest) fest = festivalHere(await cachedJSON(path));
+  if (!fest) throw failure || new Error(`festival ${id} isn't in the app`);
   if (!FESTIVALS[id]) FESTIVALS[id] = fest;
   return FESTIVALS[id];
 }
@@ -191,7 +206,7 @@ async function nativeCopy(path) {
 // holds a catalog, either way. Never replaces one that is already here.
 export async function festivalIndexFromCache() {
   if (FESTIVAL_INDEX.length) return true;
-  const list = await cachedJSON('/data/festivals/index.json');
+  const list = catalogHere(await cachedJSON('/data/festivals/index.json'));
   if (Array.isArray(list) && list.length && !FESTIVAL_INDEX.length) FESTIVAL_INDEX = list;
   return FESTIVAL_INDEX.length > 0;
 }
@@ -199,7 +214,7 @@ export async function festivalIndexFromCache() {
 // A festival file this page or this phone already holds; null when neither.
 export async function festivalFromCache(id) {
   if (FESTIVALS[id]) return FESTIVALS[id];
-  const fest = await cachedJSON(`/data/festivals/${id}.json`);
+  const fest = festivalHere(await cachedJSON(`/data/festivals/${id}.json`));
   if (fest && !FESTIVALS[id]) FESTIVALS[id] = fest;
   return FESTIVALS[id] || null;
 }
@@ -217,7 +232,7 @@ const peeked = new Map();
 export async function peekFestival(id) {
   if (FESTIVALS[id]) return FESTIVALS[id];
   if (peeked.has(id)) return peeked.get(id);
-  const fest = await cachedJSON(`/data/festivals/${id}.json`);
+  const fest = festivalHere(await cachedJSON(`/data/festivals/${id}.json`));
   if (fest && typeof fest === 'object') peeked.set(id, fest);
   return FESTIVALS[id] || fest || null;
 }
@@ -228,7 +243,7 @@ export async function peekFestival(id) {
 export async function fetchFestivalFile(id) {
   try {
     const res = await fetch(`/data/festivals/${id}.json`);
-    return res.ok ? await res.json() : null;
+    return res.ok ? festivalHere(await res.json()) : null;
   } catch { return null; }
 }
 
