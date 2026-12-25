@@ -58,11 +58,14 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
    both, and open in Safari.
 
 7. **Some of the festival data stays on the website** (`js/app-content.js`,
-   2026-12-24): the city seasons, and the late-night lists Do512 and
-   DoTheBay wrote. Apple asks for the right to other companies' content
-   (guideline 5.2.2). It is left out twice, from the copies in the bundle and
-   from the live files as they are read. A new list from a company that hasn't
-   said yes goes in that file's `LISTED_BY`.
+   2026-12-24): the city seasons, and the nights around a festival that came
+   off other companies' listings (ACL's late nights, Portola's Afters and
+   Folsom). Apple asks for the right to other companies' content (guideline
+   5.2.2). An entry with a `page` or `tickets` link is one of those; a
+   festival's own lineup has neither. They are left out twice, from the copies
+   in the bundle and from the live files as they are read. A crew whose only
+   festival is a season opens on another one for that open only, says so, and
+   writes nothing (`tests/native-season-crew.test.mjs`).
 
 ## Notes, and what Apple asks of them
 

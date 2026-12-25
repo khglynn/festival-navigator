@@ -11,9 +11,13 @@ Newest first. One entry per meaningful unit of work.
 - **Notes**: Report, Hide and a word check, on the website too, because the
   notes are shared. Neither is counted in usage: every event carries a name,
   and Privacy says nobody is told who reported or hid.
-- **The app leaves out** the city seasons and the Do512 and DoTheBay lists. A
-  saved or linked season opens the crew's own festival there and says so. The
-  website keeps them all, and season links stay in the browser.
+- **The app leaves out** the city seasons, and every night around a festival
+  that came off another company's listing: ACL's late nights, Portola's Afters
+  and Folsom. A saved or linked season opens the crew's own festival there and
+  says so. The website keeps them all, and season links stay in the browser.
+- **Caught by the independent review:** a crew with nothing but a season would
+  have had the catalog's default festival written into it, for everyone. It
+  gets a stand-in for that open now, saved nowhere.
 - **The tip**: the shared kit's files, unchanged, on Capacitor
   (`native/README.md`, "The monthly tip").
 - **Caught by the edge check:** the bundled list names a season by id alone,
