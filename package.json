@@ -16,7 +16,7 @@
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.13.0",
     "libheif-js": "1.23.7",
-    "pdfjs-dist": "4.10.38"
+    "pdfjs-dist": "6.5.438"
   },
   "keywords": [
     "festival",
