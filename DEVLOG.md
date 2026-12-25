@@ -2,6 +2,30 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v139: the iPhone app, ready for Apple
+
+- **Why.** Kevin wants his apps up with a monthly tip and no obvious refusal.
+  What Apple would have refused: notes with no report, block or filter
+  (guideline 1.2), other companies' show lists (5.2.2), and a schedule photo
+  sent to an AI nobody named (5.1.2(i)).
+- **Notes**: Report, Hide and a word check, on the website too, because the
+  notes are shared. Neither is counted in usage: every event carries a name,
+  and Privacy says nobody is told who reported or hid.
+- **The app leaves out** the city seasons, and every night around a festival
+  that came off another company's listing: ACL's late nights, Portola's Afters
+  and Folsom. A saved or linked season opens the crew's own festival there and
+  says so. The website keeps them all, and season links stay in the browser.
+- **Caught by the independent review:** a crew with nothing but a season would
+  have had the catalog's default festival written into it, for everyone. It
+  gets a stand-in for that open now, saved nowhere.
+- **The tip**: the shared kit's files, unchanged, on Capacitor
+  (`native/README.md`, "The monthly tip").
+- **Caught by the edge check:** the bundled list names a season by id alone,
+  and a page that didn't know it was the app fell over on the missing name.
+  That list is now read the same way wherever it is opened.
+- **Nothing in `api/`, `vercel.json` or `data/`** moved. The server half of
+  Report is #160.
+
 ## 2026-12-24 — v138: the public list takes no new JamBase shows, and credits the ones it has
 
 - **Why.** JamBase's free plan is for "hobbyist sites with no revenue model"

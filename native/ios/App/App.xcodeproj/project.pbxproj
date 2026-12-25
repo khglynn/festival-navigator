@@ -16,6 +16,11 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		3564EBAEB0423BD51011D1D8 /* Shop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF36DAA5B3D5914D2DD4934 /* Shop.swift */; };
+		3AE1FED1DC16157F615A784E /* ShopDoor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E2989BF41598CE269B3063F /* ShopDoor.swift */; };
+		9ADA28A687569FA0904A7035 /* AppleTill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1856E385C8E5782A05302FE6 /* AppleTill.swift */; };
+		A4039A480E050533213F7261 /* tips.js in Resources */ = {isa = PBXBuildFile; fileRef = 50D5B2497B0E98C9CFF82A7F /* tips.js */; };
+		410792C2DFC1289C2808FFBB /* products.json in Resources */ = {isa = PBXBuildFile; fileRef = F6891FE0B1165B6D9D29BAB2 /* products.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +35,11 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		3CF36DAA5B3D5914D2DD4934 /* Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shop.swift; sourceTree = "<group>"; };
+		3E2989BF41598CE269B3063F /* ShopDoor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopDoor.swift; sourceTree = "<group>"; };
+		1856E385C8E5782A05302FE6 /* AppleTill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleTill.swift; sourceTree = "<group>"; };
+		50D5B2497B0E98C9CFF82A7F /* tips.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = tips.js; sourceTree = "<group>"; };
+		F6891FE0B1165B6D9D29BAB2 /* products.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = products.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -67,6 +77,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+				894E1944628827F6F48B2EBD /* Shop */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -75,6 +86,18 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		894E1944628827F6F48B2EBD /* Shop */ = {
+			isa = PBXGroup;
+			children = (
+				3CF36DAA5B3D5914D2DD4934 /* Shop.swift */,
+				3E2989BF41598CE269B3063F /* ShopDoor.swift */,
+				1856E385C8E5782A05302FE6 /* AppleTill.swift */,
+				50D5B2497B0E98C9CFF82A7F /* tips.js */,
+				F6891FE0B1165B6D9D29BAB2 /* products.json */,
+			);
+			path = Shop;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -145,6 +168,8 @@
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
+				A4039A480E050533213F7261 /* tips.js in Resources */,
+				410792C2DFC1289C2808FFBB /* products.json in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
@@ -159,6 +184,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				3564EBAEB0423BD51011D1D8 /* Shop.swift in Sources */,
+				3AE1FED1DC16157F615A784E /* ShopDoor.swift in Sources */,
+				9ADA28A687569FA0904A7035 /* AppleTill.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

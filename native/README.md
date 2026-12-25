@@ -19,11 +19,12 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `edgecheck.html`, `edgecheck.js` | The Simulator run's walk through the festival list, a made-up crew's wall and Settings: is anything under the clock, the island or the home indicator? Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results and takes four pictures; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results and takes its pictures; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
+| `take-shop.mjs` | Copies the monthly tip's five files from the kit Kevin's apps share, at one commit (The monthly tip, below). The only thing that writes `ios/App/App/Shop/`. |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
+| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe and the tip's door in `SceneDelegate.swift`, the `Shop` group in the project file, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
 
 ## How the app differs from the web, and where each difference lives
 
@@ -46,15 +47,56 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 5. **Set alerts exist only here** (Set alerts, below): the website shows and
    schedules nothing.
 6. **Settings hides two rows and words one differently** (`js/v3/settings.js`,
-   each behind `hostKind() !== 'app'`). The coffee link is hidden until the
-   app is approved (outside the US storefront a link out to pay is refused
-   under guideline 3.1.1; the app plan's "Buy me a coffee" entry says so).
+   each behind `hostKind() !== 'app'`). The coffee link stays on the website:
+   outside the US storefront a link out to pay is refused under guideline
+   3.1.1. The app has the monthly tip there instead (below).
    "Get the latest version" is hidden: the app's code changes only with a
    new build, and it has no worker to ask (Diagnostics still names the
    build). The reports switch's line drops "rough location"
    (`reportsLine`): Vercel's visit count, the only thing that reads one,
    runs on the web hosts only. Privacy and Support are the same rows on
    both, and open in Safari.
+
+7. **Some of the festival data stays on the website** (`js/app-content.js`,
+   2026-12-24): the city seasons, and the nights around a festival that came
+   off other companies' listings (ACL's late nights, Portola's Afters and
+   Folsom). Apple asks for the right to other companies' content (guideline
+   5.2.2). An entry with a `page` or `tickets` link is one of those; a
+   festival's own lineup has neither. They are left out twice, from the copies
+   in the bundle and from the live files as they are read. A crew whose only
+   festival is a season opens on another one for that open only, says so, and
+   writes nothing (`tests/native-season-crew.test.mjs`).
+
+## Notes, and what Apple asks of them
+
+Guideline 1.2 asks four things of an app where people post to each other. They
+are in the web code, so the website has them too:
+
+- **Report**, on anybody else's note (press and hold) and under an open photo
+  (`js/v3/report.js`). It goes to `POST /api/report`; when that can't take
+  it, the person gets the same report as an email, already written.
+- **Block** is Hide, in the same panel and in Settings › Crew
+  (`js/v3/hidden.js`). It is kept on that phone and never written to the crew.
+  Picks stay: they are the plan.
+- **A filter** when a note is saved (`js/word-check.js`): slurs and calls to
+  self-harm stop, swearing passes.
+- **A way to reach Kevin**: ping@kevinhg.com, on `/support`.
+
+## The monthly tip
+
+Settings has one empty tag, `<tip-jar>`. The app puts a button in it once Apple
+gives a price, and `assets/v3.css` hides the row until then, so nobody meets a
+dead button. What it looks like is the `--tip-*` values there.
+
+The buying, the sheet and its words are the shared kit's
+(github.com/khglynn/ios-apps), copied unchanged: `node native/take-shop.mjs
+<commit>`. Fix a fault there first, then take it again;
+`tests/native-shop.test.mjs` fails when a copy was changed here. No amount is
+written in this repo: Apple holds them.
+
+Festival stays on Capacitor and takes only those files. Moving to the kit's own
+shell would change the page's origin, and every crew and name saved on a phone
+would be left behind.
 
 ## Not in the app yet
 
@@ -89,7 +131,8 @@ The tests for all of this run with the rest of the suite (`npm test`):
 `tests/native-shell.test.mjs`, `tests/native-bundle.test.mjs`,
 `tests/native-server.test.mjs`, `tests/native-host.test.mjs`,
 `tests/native-links.test.mjs`, `tests/native-alerts.test.mjs`,
-`tests/native-store.test.mjs`.
+`tests/native-store.test.mjs`, `tests/native-content.test.mjs`,
+`tests/native-shop.test.mjs`.
 
 ## Crew links
 
@@ -168,7 +211,9 @@ TestFlight build on a phone is the test of an alert itself.
 `native/ci/simulator.sh [out-dir]` builds a test build (the self-check page
 and the fixture gallery inside, crash reports off), boots the newest iPhone
 Simulator, and opens the app four times: on the self-check, as a new person
-sees it, on the edge check (above), and on `gallery.html`. The self-check prints one `FN-CHECK` line a
+sees it, on the edge check (above), and on `gallery.html`. The edge check stops
+for three more pictures: Report open, Settings, and the tip's sheet, wearing
+made-up amounts because a Simulator has no price from Apple. The self-check prints one `FN-CHECK` line a
 check on the app's console and the script fails unless all pass. Its server
 checks read the live site, so they pass only once the server change that
 lets the app's origin in is live (v122). Last, it runs

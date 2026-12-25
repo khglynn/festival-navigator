@@ -8,14 +8,14 @@ import * as crew from '../crew.js';
 import * as sync from '../sync.js';
 import * as spotify from '../spotify.js';
 import * as model from './model.js';
-import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX, defaultFestivalId } from '../festivals.js';
+import { loadFestivalIndex, loadFestival, fetchCustomFestivals, mergeCustoms, FESTIVAL_INDEX, defaultFestivalId, notInApp } from '../festivals.js';
 import { renderWall, listOffered, refreshCard, showToast, wireScrollspy, restDayRow, holdDayRowEdges, colorIndexOf, positionNowLines, positionNowMarks, scrollToNowLine, dayNavOf, roomsOf, cardFor, roomOf, isStripScroller, DAY_ANCHOR, wallAnchors, pickWallAnchor, resolveWallAnchor, festLinkLabel, nowLanding, nowStops, nowStep, nowPulseable, nowLabelOf, nowSaid, stackRowKey, listFilters, rowKey, dockLinkLabel, LOCATION_KEY } from './wall.js';
 import { loadPeopleFilter, savePeopleFilter, togglePerson, pruneToActive, loadFolded, saveFolded, applyFoldToggle, showOf, foldFromShow, showLabel, foldIsSet, showSeeded, rememberShowSeeded, loadView, saveView, viewIsSet, LIST, BOARD } from './filters.js';
 import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_SURFACE, canAnimate, still } from './motion.js';
 import { scrolledBefore, rememberScrolled, dayOfScrollKey, festivalClock } from './now.js';
 import { dayLabelParts } from '../time.js';
 import { disclosureFold, eqLoader, festRow, gearIcon, lineGlyph, seasonsHead, appendPairs, laterSeasonsFold } from './tools.js';
-import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys, avatarFor, relTime, setPin } from './notes.js';
+import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, reportInSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys, avatarFor, relTime, setPin } from './notes.js';
 import { openViewer, closeViewer } from './viewer.js';
 import { initOutbox, fetchAhead, forgetFiles } from './outbox.js';
 import { tickSending } from './media.js';
@@ -185,6 +185,14 @@ const ctx = {
     router.push(`view:${ctx.fid}|${what.note.id}`);
   },
   onNotesChange: () => onNotesChange(),
+  // A report that failed after its sheet was closed: nothing is left on screen
+  // to say so, and the person believes it went.
+  onReportUnsent: () => showToast($('toast-root'), 'Your report didn’t send. Open the note and tap Report to try again.', 8000),
+  onHidden: (name) => {
+    repaintWall();
+    refreshOpenSheet();
+    showToast($('toast-root'), `${name}’s notes and photos are hidden on this phone. Settings brings them back.`, 6000);
+  },
   openingKey: () => { const day = openingDay(); return day ? day.anchor || day.key : null; },
   // A guest's door in from a notes sheet (v92): the join shelf, no pick waiting.
   onJoin: () => joinFromLayer(),
@@ -283,8 +291,8 @@ function showFile({ note, scope, target, from = null, inThread = false }) {
   const root = !note.re;
   const thread = root ? model.threadsFor(state.crewDoc, ctx.fid, scope, target).find((t) => t.root && t.root.id === note.id) : null;
   const replies = thread ? thread.replies.length : 0;
-  const toThread = () => {
-    const at = { at: note.re || note.id, reply: !replies };
+  const toThread = ({ report = false } = {}) => {
+    const at = report ? { at: note.id, report } : { at: note.re || note.id, reply: !replies };
     closeViewer({ instant: true });
     if (scope === 'fest') ctx.onOpenFestNotes(at);
     else if (scope === 'day') ctx.onOpenDayNotes(target, null, at);
@@ -298,6 +306,9 @@ function showFile({ note, scope, target, from = null, inThread = false }) {
     pinned: model.pinsOf(state.crewDoc, ctx.fid).has(note.id),
     onThread: inThread ? null : toThread,
     onPin: root && ctx.meName && !note.sending ? (on) => { setPin(ctx, scope, target, note.id, on); onNotesChange(); refreshOpenSheet(); } : null,
+    onReport: note.author === ctx.meName || note.sending ? null
+      : inThread ? () => { if (!router.requestClose()) closeViewer(); reportInSheet(note.id); }
+        : () => toThread({ report: true }),
     onClose: () => { if (!router.requestClose()) closeViewer(); },
   });
 }
@@ -5052,6 +5063,7 @@ let settingsActions = null;
 // A welcome that could not show (a refresh restored Settings over the wall)
 // gets its turn here, v92; the offer still waits for its "Got it".
 function closeSettings() {
+  document.querySelector('.tip-sheet')?.close(); // the app's tip sheet stands over Settings, and Back takes both (tips.js)
   const back = settingsLeftWall;
   show('screen-app');
   keepWallAddress();
@@ -5513,7 +5525,7 @@ function renderLanding() {
     const doc = state.cachedDoc(pair.token);
     return !!doc && (Object.keys(model.picksFor(doc, pair.fid)).length > 0 || model.totalNoteCount(doc, pair.fid) > 0);
   };
-  appendPairs(list, model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX), FESTIVAL_INDEX, { row: landingRow, kept: hasSomething });
+  appendPairs(list, model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX, { skip: notInApp }), FESTIVAL_INDEX, { row: landingRow, kept: hasSomething });
   $('landing-empty').style.display = crews.length ? 'none' : '';
 }
 
@@ -5794,7 +5806,12 @@ function joinAnswers(token, doc, { festHint = null, hold = () => {}, say = () =>
       // round 3). And said plainly: the crew hasn't seen them yet.
       crew.setMe(token, name);
       guestOf = null;
-      state.activateCrew(token, doc, festHint);
+      // A stand-in is no more the crew's here than on any other open (state.js):
+      // not its row, and not as the festival this join asked for.
+      const kept = state.withoutStandIns(doc);
+      const asked = state.getCrewToken() === token && state.isShownForNow() ? state.festivalForLinks() : festHint;
+      const at = festivalFor(token, kept, asked);
+      state.activateCrew(token, kept, at.festHint, { insteadOf: at.standIn });
       state.recordPerson(name, person);
       try {
         await entered(enterApp(token, state.crewDoc, undefined, undefined, { joined: true, member: true }), claim, name);
@@ -5939,6 +5956,36 @@ async function stampIdentity(token, current = () => true, { renameFrom = null } 
   } catch { /* next open retries */ }
 }
 
+// Which festival a crew opens on when this phone's own choice doesn't say:
+// `festHint` for activateCrew, and, in the iPhone app, the season it can't show.
+function festivalFor(token, doc, linked) {
+  // Invite festival context (FLOW-1): the link's &f= wins (freshest), then the
+  // doc's stamp. Consumed once — only fills the void on a fest-less device.
+  // A guest (v92) with neither — an old link, an old doc — lands where the
+  // crew's picks are rather than on the catalog's default, which is also a
+  // festival the crew may not have (and opening one records it in the doc).
+  // Failing that (a crew with no picks yet), any festival the crew already
+  // holds — never one it doesn't (review, 2026-09-25).
+  // Each only if the catalog still has it: a link to a festival since taken off
+  // the list opened the catalog's default, an empty wall of somebody else's
+  // festival (2026-12-23), when the crew's own was there to open.
+  const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
+  // A city season the website has and the iPhone app doesn't (festivals.js
+  // notInApp): the crew's own festival opens in its place, and the toast below
+  // says so. A crew with nothing the app can show gets a stand-in for this open
+  // only: opening the catalog's default for real would write that festival into
+  // the crew, for everyone (review, 2026-12-24).
+  const savedFest = getLS(state.LS.fest(token));
+  const stamped = (doc.meta && doc.meta.inviteFestId) || null;
+  const seasonsHeld = Object.keys(doc.festivals || {}).filter(notInApp);
+  const here = [linked, savedFest].find(listed) || null; // what this phone or its link asked for, and the app has
+  const websiteOnly = [linked, savedFest, here ? null : stamped].find(notInApp)
+    || (here || listed(stamped) || guestFestOf(doc) ? null : seasonsHeld[0]) || null;
+  const festHint = [linked, stamped, crew.me(token) && !websiteOnly ? null : guestFestOf(doc)].find(listed) || null;
+  const standIn = websiteOnly && !here && !festHint ? websiteOnly : null;
+  return { festHint, websiteOnly, standIn, seasonsHeld };
+}
+
 // `customs` is the crew's custom-festival fetch — boot starts it beside the
 // catalog; any other entry starts it here. Merged only now, catalog in hand.
 // `recognized` (boot only): the name recognizeOnOpen claimed for this device.
@@ -5948,6 +5995,11 @@ async function stampIdentity(token, current = () => true, { renameFrom = null } 
 // `joined` (v92): this entry is the join screen's answer — someone new to the
 // crew, who gets the welcome (once per phone) like a guest does.
 async function enterApp(token, doc, current = () => true, customs = fetchCustomFestivals(token), { recognized = null, warm = null, holdOffer = false, joined = false, member = false } = {}) {
+  // A stand-in's empty row is never the crew's festival (state.js). Some doors
+  // hand this the page's own doc, which holds one (taking a name on the shelf,
+  // "Not me", an offline join), so it goes here, where all of them pass: read
+  // as the crew's, it was written into the crew for everyone (2026-12-25).
+  doc = state.withoutStandIns(doc);
   // Guest or member, decided ONCE, here, for this session in this crew — read
   // before activation, which asks it (a guest queues no festival row).
   // `member`: the caller has just set this phone's name (a join), and a
@@ -5979,27 +6031,18 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   crew.rememberCrew(token, (doc.meta && doc.meta.name) || '');
   mergeCustoms(await customs); // crew-private fests join the catalog first
   if (!current()) return;
-  // Invite festival context (FLOW-1): the link's &f= wins (freshest), then the
-  // doc's stamp. Consumed once — only fills the void on a fest-less device.
-  // A guest (v92) with neither — an old link, an old doc — lands where the
-  // crew's picks are rather than on the catalog's default, which is also a
-  // festival the crew may not have (and opening one records it in the doc).
-  // Failing that (a crew with no picks yet), any festival the crew already
-  // holds — never one it doesn't (review, 2026-09-25).
-  // Each only if the catalog still has it: a link to a festival since taken off
-  // the list opened the catalog's default, an empty wall of somebody else's
-  // festival (2026-12-23), when the crew's own was there to open.
-  const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
-  const festHint = [pendingFestHint, doc.meta && doc.meta.inviteFestId, crew.me(token) ? null : guestFestOf(doc)].find(listed) || null;
+  const { festHint, websiteOnly, standIn, seasonsHeld } = festivalFor(token, doc, pendingFestHint);
   const festByLink = !!pendingFestHint;
   pendingFestHint = null;
-  state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null });
+  state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null, insteadOf: standIn });
   // Backfill (audit re-run finding): crews older than the fix never got the
   // stamp, so THEIR links — the ones already in group chats — still showed
   // joiners no festival. Any claimed member's boot heals the doc once, from
   // the crew's busiest fest (where the picks live), through the sanctioned
   // carve-out field. Share invite keeps refreshing it afterwards.
-  if (crew.me(token) && !(state.crewDoc.meta && state.crewDoc.meta.inviteFestId)) {
+  // (Not from the app while the crew holds a season: the app can't tell which
+  // festival is busiest without it. The website does it on its next open.)
+  if (crew.me(token) && !(state.crewDoc.meta && state.crewDoc.meta.inviteFestId) && !seasonsHeld.length) {
     const stamp = model.busiestFestival(state.crewDoc, FESTIVAL_INDEX.map((f) => f.id))
       || state.activeFestivalId;
     if (FESTIVAL_INDEX.some((f) => f.id === stamp)) {
@@ -6074,7 +6117,13 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   // otherwise the board just changes underneath the person and the landing
   // row that promised "tap this fest, get this fest" has quietly lied.
   // (Never on a warm open: it only runs when the saved festival IS listed.)
-  if (state.missingFestivalId) {
+  if (websiteOnly) {
+    const away = model.festLabelFor(websiteOnly, FESTIVAL_INDEX).name;
+    const opened = model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name;
+    showToast($('toast-root'), standIn
+      ? `${away} is on the website, not in the app. Showing ${opened} for now. Your crew’s picks are safe.`
+      : `${away} is on the website, not in the app. Opened ${opened} instead. Your picks are safe.`, 6000);
+  } else if (state.missingFestivalId) {
     const gone = model.festLabelFor(state.missingFestivalId, FESTIVAL_INDEX).name;
     const here = model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name;
     showToast($('toast-root'), `${gone} isn’t in the lineup any more — opened ${here} instead. Its picks are still saved.`, 6000);

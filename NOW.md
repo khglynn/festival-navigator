@@ -10,19 +10,13 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v137 from `main` (#152, checked 2026-12-24;
-  `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v138** (2026-12-24, live once its PR is merged): the weekly list takes no
-  new JamBase shows, and a season with theirs on it credits them (DEVLOG).
-- **v137** (2026-12-24): closing a card never picks
-  the artist, no signal is gray and not red, a reload lands on now, and a weak
-  first open says so early (DEVLOG). There was no v135.
-- **v136** (2026-12-24): the app stops asking for news while nobody can see
-  it, and "Look it up anyway" goes straight to the preview (DEVLOG).
-- **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
-  Motion stops the movement without slowing the crew's news (DEVLOG).
+- **Live:** v138 from `main` (#157, seen 2026-12-25; `node ops/prod-smoke.mjs`
+  says what the three hosts serve): the weekly list takes no new JamBase
+  shows, and a season credits the ones it has.
+- **v139** (live once #159 is merged): Report, Hide and a word check on notes,
+  and the iPhone app made ready for Apple (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
-  `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
+  `api/`, `vercel.json` or `data/`, #160 aside. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
 - **No build** (PR #107): the unit suite runs in about half the time, and
   `npm run coverage` is new.
@@ -94,6 +88,11 @@ workflows that run them: `native/README.md`).
   sets, Off · Musts · All my picks, 15 minutes before each start, on the
   phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
   on a phone: the Simulator run builds it, nothing there fires an alert.
+- **Ready for Apple** (v139, #159): Report, Hide and a word check on notes,
+  festivals' own lineups only in the app, and a monthly tip in Settings. Seen
+  in the Simulator on 2026-12-25, not yet on a phone: next is a TestFlight run
+  from `main`. Before Submit: Report's server half (#160) live, and the tip's
+  amounts in App Store Connect (its row stays hidden until then).
 - **Not in the app yet**, each a part of its own, in this order: updates
   without a new build, Spotify sign-in, the person token in the Keychain,
   and the widget he is "not convinced about" (2026-09-29).
