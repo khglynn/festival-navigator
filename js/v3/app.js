@@ -5814,7 +5814,7 @@ function joinAnswers(token, doc, { festHint = null, hold = () => {}, say = () =>
       state.activateCrew(token, kept, at.festHint, { insteadOf: at.standIn });
       state.recordPerson(name, person);
       try {
-        await entered(enterApp(token, state.withoutStandIns(state.crewDoc), undefined, undefined, { joined: true, member: true }), claim, name);
+        await entered(enterApp(token, state.crewDoc, undefined, undefined, { joined: true, member: true }), claim, name);
       } catch (e) {
         if (e && e.offline) { failedEntry('join:offline', e); return; }
         record('join:offline', e);
@@ -5995,6 +5995,11 @@ function festivalFor(token, doc, linked) {
 // `joined` (v92): this entry is the join screen's answer — someone new to the
 // crew, who gets the welcome (once per phone) like a guest does.
 async function enterApp(token, doc, current = () => true, customs = fetchCustomFestivals(token), { recognized = null, warm = null, holdOffer = false, joined = false, member = false } = {}) {
+  // A stand-in's empty row is never the crew's festival (state.js). Some doors
+  // hand this the page's own doc, which holds one (taking a name on the shelf,
+  // "Not me", an offline join), so it goes here, where all of them pass: read
+  // as the crew's, it was written into the crew for everyone (2026-12-25).
+  doc = state.withoutStandIns(doc);
   // Guest or member, decided ONCE, here, for this session in this crew — read
   // before activation, which asks it (a guest queues no festival row).
   // `member`: the caller has just set this phone's name (a join), and a
@@ -6115,7 +6120,6 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   if (websiteOnly) {
     const away = model.festLabelFor(websiteOnly, FESTIVAL_INDEX).name;
     const opened = model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name;
-    if (!standIn) saveLS(state.LS.fest(token), state.activeFestivalId); // said once, not on every open
     showToast($('toast-root'), standIn
       ? `${away} is on the website, not in the app. Showing ${opened} for now. Your crew’s picks are safe.`
       : `${away} is on the website, not in the app. Opened ${opened} instead. Your picks are safe.`, 6000);
