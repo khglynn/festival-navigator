@@ -10,13 +10,13 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v138 from `main` (#157, seen on fest.kevinhg.com 2026-12-25;
-  `node ops/prod-smoke.mjs` says what the three hosts serve): the weekly list
-  takes no new JamBase shows, and a season credits the ones it has.
+- **Live:** v138 from `main` (#157, seen 2026-12-25; `node ops/prod-smoke.mjs`
+  says what the three hosts serve): the weekly list takes no new JamBase
+  shows, and a season credits the ones it has.
 - **v139** (live once #159 is merged): Report, Hide and a word check on notes,
   and the iPhone app made ready for Apple (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
-  `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
+  `api/`, `vercel.json` or `data/`, #160 aside. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
 - **No build** (PR #107): the unit suite runs in about half the time, and
   `npm run coverage` is new.
