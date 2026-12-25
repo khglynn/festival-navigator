@@ -16,12 +16,16 @@ import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { serveStatic } from '../../tests/helpers/static-server.mjs';
 import { fontsIn, motionDone } from '../../tests/helpers/browser.mjs';
+import { appFestival } from '../../js/app-content.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const OUT = path.resolve(process.argv[2] || path.join(HERE, 'screenshots'));
 const NINE = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/plan-crew-nine.json'), 'utf8'));
 const FID = 'portola-2026';
+// As the app shows it: this page is a plain browser, which would get the
+// website's whole file, nights the app leaves out included (js/app-content.js).
+const FEST = JSON.stringify(appFestival(JSON.parse(readFileSync(path.join(ROOT, `data/festivals/${FID}.json`), 'utf8'))));
 const AT = new Date('2026-09-26T21:40:00-07:00'); // Saturday, 9:40 PM: Dog Blood on the Pier Stage
 const PHONE = { width: 440, height: 956 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -60,6 +64,7 @@ async function phone() {
   await ctx.route('**/api/crew**', (r) => (r.request().method() === 'GET'
     ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(doc) })
     : r.fulfill({ status: 503, contentType: 'application/json', body: '{}' })));
+  await ctx.route(`**/data/festivals/${FID}.json`, (r) => r.fulfill({ contentType: 'application/json', body: FEST }));
   await ctx.route('**/fn-i/**', (r) => r.fulfill({ status: 200, body: '{}' }));
   await ctx.addInitScript(([t, fid]) => {
     localStorage.setItem('fn_crews_v3', JSON.stringify([{ token: t, name: 'Portola crew' }]));

@@ -89,7 +89,7 @@ workflows that run them: `native/README.md`).
   phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
   on a phone: the Simulator run builds it, nothing there fires an alert.
 - **Ready for Apple** (v138, #159, a draft on 2026-12-24): Report, Hide and a
-  word check on notes, no city seasons or Do512 lists in the app, and a
+  word check on notes, festivals' own lineups only in the app, and a
   monthly tip in Settings. Not yet seen in the Simulator or on a phone. The
   server half of Report is #160, held with `api/`; it should be live before
   Submit. The tip shows nothing until its amounts exist in App Store Connect.

@@ -78,7 +78,9 @@
     await pause(1200);
     cut(name);
     console.log('FN-PICTURE ' + name);
-    if (app) await pause(7000); // ci/simulator.sh is taking it
+    if (!app) return;
+    await pause(20000); // ci/simulator.sh is taking it; a first one took 12 s there
+    console.log('FN-PICTURE-OVER ' + name);
   }
   var shop = null;
   window.addEventListener('kevinhg:shop', function (e) { if (e.isTrusted === false && !(e.detail && e.detail.madeUp)) shop = e.detail; });

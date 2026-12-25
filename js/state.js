@@ -161,13 +161,16 @@ export function festivalNameForLinks() {
 // next save put it on disk.
 const madeRowIsEmpty = (row) => !Object.keys(row.selections || {}).length && !row.notes;
 export function persist() {
-  let d = crewDoc;
+  saveLS(LS.doc(crewToken), JSON.stringify(withoutStandIns(crewDoc)));
+}
+export function withoutStandIns(doc) {
+  let d = doc;
   const made = Object.entries(d.festivals || {}).filter(([, row]) => row && madeForNow.has(row) && madeRowIsEmpty(row));
   if (made.length) {
     d = { ...d, festivals: { ...d.festivals } };
     for (const [fid] of made) delete d.festivals[fid];
   }
-  saveLS(LS.doc(crewToken), JSON.stringify(d));
+  return d;
 }
 
 // Merge with what's already on disk, never a blind overwrite: two tabs on the

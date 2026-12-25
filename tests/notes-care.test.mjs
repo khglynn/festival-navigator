@@ -114,6 +114,8 @@ test('a report that fails after its sheet is closed still says so', async () => 
   assert.equal(unsent, 1);
   notes.openFestNotes(mine, () => {});
   send();
+  tap(button(row('Ben.1.a'), WHYS[2][1]));
+  assert.equal(button(row('Ben.1.a'), 'Sending…').disabled, true, 'a second reason while it sends doesn’t send twice');
   answer(new Response('', { status: 502 }));
   await settled(); await settled();
   assert.equal(unsent, 1, 'with the panel still there, the panel says it');

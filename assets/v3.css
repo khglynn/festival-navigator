@@ -1205,7 +1205,7 @@ tip-jar .tip-open::after { content: '›'; margin-left: auto; color: var(--text-
 tip-jar .tip-line { margin: 0; padding: 13px 14px 0; color: var(--text-secondary); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
 .tip-sheet { border-top: 1px solid var(--border-card); border-radius: 20px 20px 0 0; }
 .tip-sheet .tip-title { font-family: var(--font-display); font-weight: 400; font-size: 26px; letter-spacing: var(--track-display); text-transform: uppercase; color: var(--text-header); }
-.tip-sheet .tip-title:focus { outline: none; } /* it takes the focus so nothing for sale does; it is not a control */
+.tip-sheet .tip-title:focus-visible { outline: none !important; } /* it takes the focus so nothing for sale does; it is not a control */
 .tip-sheet .tip-manage, .tip-sheet .tip-again { font-size: 14.5px; font-weight: 700; }
 .tip-sheet .tip-words { font-size: 15px; font-weight: 500; line-height: 1.5; }
 .tip-sheet .tip-amount { border: 1px solid var(--border-input); font-size: 14.5px; font-weight: 700; cursor: pointer; }

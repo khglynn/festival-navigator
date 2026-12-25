@@ -5806,10 +5806,15 @@ function joinAnswers(token, doc, { festHint = null, hold = () => {}, say = () =>
       // round 3). And said plainly: the crew hasn't seen them yet.
       crew.setMe(token, name);
       guestOf = null;
-      state.activateCrew(token, doc, festHint);
+      // A stand-in is no more the crew's here than on any other open (state.js):
+      // not its row, and not as the festival this join asked for.
+      const kept = state.withoutStandIns(doc);
+      const asked = state.getCrewToken() === token && state.isShownForNow() ? state.festivalForLinks() : festHint;
+      const at = festivalFor(token, kept, asked);
+      state.activateCrew(token, kept, at.festHint, { insteadOf: at.standIn });
       state.recordPerson(name, person);
       try {
-        await entered(enterApp(token, state.crewDoc, undefined, undefined, { joined: true, member: true }), claim, name);
+        await entered(enterApp(token, state.withoutStandIns(state.crewDoc), undefined, undefined, { joined: true, member: true }), claim, name);
       } catch (e) {
         if (e && e.offline) { failedEntry('join:offline', e); return; }
         record('join:offline', e);
@@ -5951,6 +5956,36 @@ async function stampIdentity(token, current = () => true, { renameFrom = null } 
   } catch { /* next open retries */ }
 }
 
+// Which festival a crew opens on when this phone's own choice doesn't say:
+// `festHint` for activateCrew, and, in the iPhone app, the season it can't show.
+function festivalFor(token, doc, linked) {
+  // Invite festival context (FLOW-1): the link's &f= wins (freshest), then the
+  // doc's stamp. Consumed once — only fills the void on a fest-less device.
+  // A guest (v92) with neither — an old link, an old doc — lands where the
+  // crew's picks are rather than on the catalog's default, which is also a
+  // festival the crew may not have (and opening one records it in the doc).
+  // Failing that (a crew with no picks yet), any festival the crew already
+  // holds — never one it doesn't (review, 2026-09-25).
+  // Each only if the catalog still has it: a link to a festival since taken off
+  // the list opened the catalog's default, an empty wall of somebody else's
+  // festival (2026-12-23), when the crew's own was there to open.
+  const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
+  // A city season the website has and the iPhone app doesn't (festivals.js
+  // notInApp): the crew's own festival opens in its place, and the toast below
+  // says so. A crew with nothing the app can show gets a stand-in for this open
+  // only: opening the catalog's default for real would write that festival into
+  // the crew, for everyone (review, 2026-12-24).
+  const savedFest = getLS(state.LS.fest(token));
+  const stamped = (doc.meta && doc.meta.inviteFestId) || null;
+  const seasonsHeld = Object.keys(doc.festivals || {}).filter(notInApp);
+  const here = [linked, savedFest].find(listed) || null; // what this phone or its link asked for, and the app has
+  const websiteOnly = [linked, savedFest, here ? null : stamped].find(notInApp)
+    || (here || listed(stamped) || guestFestOf(doc) ? null : seasonsHeld[0]) || null;
+  const festHint = [linked, stamped, crew.me(token) && !websiteOnly ? null : guestFestOf(doc)].find(listed) || null;
+  const standIn = websiteOnly && !here && !festHint ? websiteOnly : null;
+  return { festHint, websiteOnly, standIn, seasonsHeld };
+}
+
 // `customs` is the crew's custom-festival fetch — boot starts it beside the
 // catalog; any other entry starts it here. Merged only now, catalog in hand.
 // `recognized` (boot only): the name recognizeOnOpen claimed for this device.
@@ -5991,30 +6026,7 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   crew.rememberCrew(token, (doc.meta && doc.meta.name) || '');
   mergeCustoms(await customs); // crew-private fests join the catalog first
   if (!current()) return;
-  // Invite festival context (FLOW-1): the link's &f= wins (freshest), then the
-  // doc's stamp. Consumed once — only fills the void on a fest-less device.
-  // A guest (v92) with neither — an old link, an old doc — lands where the
-  // crew's picks are rather than on the catalog's default, which is also a
-  // festival the crew may not have (and opening one records it in the doc).
-  // Failing that (a crew with no picks yet), any festival the crew already
-  // holds — never one it doesn't (review, 2026-09-25).
-  // Each only if the catalog still has it: a link to a festival since taken off
-  // the list opened the catalog's default, an empty wall of somebody else's
-  // festival (2026-12-23), when the crew's own was there to open.
-  const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
-  // A city season the website has and the iPhone app doesn't (festivals.js
-  // notInApp): the crew's own festival opens in its place, and the toast below
-  // says so. A crew with nothing the app can show gets a stand-in for this open
-  // only: opening the catalog's default for real would write that festival into
-  // the crew, for everyone (review, 2026-12-24).
-  const savedFest = getLS(state.LS.fest(token));
-  const stamped = (doc.meta && doc.meta.inviteFestId) || null;
-  const seasonsHeld = Object.keys(doc.festivals || {}).filter(notInApp);
-  const here = [pendingFestHint, savedFest].find(listed) || null; // what this phone or its link asked for, and the app has
-  const websiteOnly = [pendingFestHint, savedFest, here ? null : stamped].find(notInApp)
-    || (here || listed(stamped) || guestFestOf(doc) ? null : seasonsHeld[0]) || null;
-  const festHint = [pendingFestHint, stamped, crew.me(token) && !websiteOnly ? null : guestFestOf(doc)].find(listed) || null;
-  const standIn = websiteOnly && !here && !festHint ? websiteOnly : null;
+  const { festHint, websiteOnly, standIn, seasonsHeld } = festivalFor(token, doc, pendingFestHint);
   const festByLink = !!pendingFestHint;
   pendingFestHint = null;
   state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null, insteadOf: standIn });

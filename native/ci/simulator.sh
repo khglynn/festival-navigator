@@ -99,7 +99,15 @@ shoot() {
     waited=$((waited + 1))
     # The page stopped for a picture (edgecheck.js): take it under its own name.
     asked="$(grep -a -o 'FN-PICTURE [a-z-]*' "$OUT/$name.console.log" 2>/dev/null | sed -n "$((taken + 1))p" | cut -d' ' -f2)" || true
-    if [ -n "$asked" ]; then taken=$((taken + 1)); xcrun simctl io "$UDID" screenshot "$OUT/$asked.png"; fi
+    if [ -n "$asked" ]; then
+      taken=$((taken + 1))
+      xcrun simctl io "$UDID" screenshot "$OUT/$asked.png"
+      # Too late, and it is a picture of whatever came next.
+      if grep -a -q "FN-PICTURE-OVER $asked" "$OUT/$name.console.log"; then
+        echo "simulator.sh: the picture of $asked was taken after the page had moved on"
+        exit 1
+      fi
+    fi
     if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
   done
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
@@ -116,7 +124,7 @@ shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
 echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
-shoot wall native-edgecheck.html FN-EDGES 180
+shoot wall native-edgecheck.html FN-EDGES 240
 echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
 shoot gallery gallery.html "" 20
 
