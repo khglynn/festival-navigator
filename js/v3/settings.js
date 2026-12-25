@@ -1181,7 +1181,7 @@ export function renderSettings(root, ctx, actions) {
   // 2026-12-18 App Store build is that revisit, and it hides the link in the
   // app until the app is approved: outside the US storefront, a link out to
   // pay is what App Review refuses under guideline 3.1.1.
-  if (hostKind() !== 'app') list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
+  if (hostKind() !== 'app' && !crew.privateCopy()) list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
   main.appendChild(list);
 
   root.append(sub, main);

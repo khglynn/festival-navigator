@@ -117,6 +117,20 @@ test('a switch away from a stand-in leaves its empty made row off the disk too',
   assert.ok(saved.festivals['held-next'], 'the festival switched to is there');
 });
 
+// A private copy's own season (`onlyHere` on its row): a friend can't open it,
+// so looking at it tells the crew nothing, and a pick still goes out.
+test('a season only a private copy has: opening it queues nothing, a pick in it does', () => {
+  FESTIVAL_INDEX.push({ id: 'copy-only', status: 'scheduled', onlyHere: true });
+  localStorage.removeItem(`fn_crew_pending_v3_${TOKEN}`);
+  state.activateCrew(TOKEN, base(), null, { festival: 'sync-fest' });
+  state.setActiveFestivalId('copy-only');
+  state.ensureFestivalState('copy-only');
+  assert.ok(state.crewDoc.festivals['copy-only'], 'it renders');
+  assert.equal((state.pendingChanges.festivals || {})['copy-only'], undefined, 'and the crew hears nothing');
+  state.recordSelection('Robyn', 'Kevin', 2);
+  assert.deepEqual(state.pendingChanges.festivals['copy-only'], { selections: { Robyn: { Kevin: 2 } } }, 'a pick is a real write');
+});
+
 // …and choosing the stand-in's OWN festival in Settings makes it a real one:
 // its row joins the crew like any festival added, membership queued — the
 // made row used to stay, so the choice saved without telling anyone.

@@ -207,6 +207,11 @@ export function ensureFestivalState(fid) {
     // write, and theirs waits until they have a name here. A stand-in shown
     // for this open (showFestivalForNow) is rendered and never recorded.
     if (!mayWrite() || fid === shownForNow) return;
+    // A private copy can hold a season the public list doesn't (its server
+    // marks the row `onlyHere`). Only looking at it isn't the crew's news: on
+    // a friend's phone it'd be a row for a festival they can't open. A pick
+    // made there is a real write, as anywhere.
+    if (FESTIVAL_INDEX.find((f) => f.id === fid)?.onlyHere) return;
     // Sync the membership, not just the local render: this write is what
     // makes "the crew has this festival" true for OTHER devices. Without it,
     // every added festival was a ghost only this device could see — The

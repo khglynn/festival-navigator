@@ -107,6 +107,17 @@ test('shareLink: a preview, staging, localhost or any other host keeps its own a
   }
 });
 
+test('a private copy (its server sets fn_copy) hands out links a friend can open; the address bar keeps its own', () => {
+  const host = 'https://mine.example.org';
+  onHost(host);
+  const cookies = (cookie) => withMeta('fest.kevinhg.com', () => { document.cookie = cookie; return crew.shareOrigin(); });
+  assert.equal(cookies('fn_copy=1'), 'https://fest.kevinhg.com');
+  assert.equal(cookies('a=b; fn_copy=1; c=d'), 'https://fest.kevinhg.com');
+  for (const not of ['', 'fn_copy=0', 'xfn_copy=1', 'fn_copy=https://evil.example', 'fn_copy=1x']) assert.equal(cookies(not), host, `"${not}" is not a copy's cookie`);
+  withMeta('fest.kevinhg.com', () => { document.cookie = 'fn_copy=1'; assert.equal(crew.crewLink(TOKEN), `${host}/#g=${TOKEN}`); assert.equal(crew.privateCopy(), true); });
+  assert.equal(crew.privateCopy(), false, 'no document at all (Node)');
+});
+
 test('shareOrigin reads index.html’s fn-canonical-host meta (one value, one home), with the literal as the fallback', () => {
   onHost('https://crew.kevinhg.com');
   assert.equal(withMeta('fest.kevinhg.com', () => crew.shareOrigin()), 'https://fest.kevinhg.com');
