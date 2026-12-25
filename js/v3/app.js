@@ -185,6 +185,9 @@ const ctx = {
     router.push(`view:${ctx.fid}|${what.note.id}`);
   },
   onNotesChange: () => onNotesChange(),
+  // A report that failed after its sheet was closed: nothing is left on screen
+  // to say so, and the person believes it went.
+  onReportUnsent: () => showToast($('toast-root'), 'Your report didn’t send. Open the note and tap Report to try again.', 8000),
   onHidden: (name) => {
     repaintWall();
     refreshOpenSheet();
@@ -6000,18 +6003,29 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   // festival (2026-12-23), when the crew's own was there to open.
   const listed = (id) => !!id && (!FESTIVAL_INDEX.length || FESTIVAL_INDEX.some((f) => f.id === id));
   // A city season the website has and the iPhone app doesn't (festivals.js
-  // notInApp): the crew's own festival opens in its place, and the toast below says so.
-  const websiteOnly = [pendingFestHint, getLS(state.LS.fest(token))].find(notInApp) || null;
-  const festHint = [pendingFestHint, doc.meta && doc.meta.inviteFestId, crew.me(token) && !websiteOnly ? null : guestFestOf(doc)].find(listed) || null;
+  // notInApp): the crew's own festival opens in its place, and the toast below
+  // says so. A crew with nothing the app can show gets a stand-in for this open
+  // only: opening the catalog's default for real would write that festival into
+  // the crew, for everyone (review, 2026-12-24).
+  const savedFest = getLS(state.LS.fest(token));
+  const stamped = (doc.meta && doc.meta.inviteFestId) || null;
+  const seasonsHeld = Object.keys(doc.festivals || {}).filter(notInApp);
+  const here = [pendingFestHint, savedFest].find(listed) || null; // what this phone or its link asked for, and the app has
+  const websiteOnly = [pendingFestHint, savedFest, here ? null : stamped].find(notInApp)
+    || (here || listed(stamped) || guestFestOf(doc) ? null : seasonsHeld[0]) || null;
+  const festHint = [pendingFestHint, stamped, crew.me(token) && !websiteOnly ? null : guestFestOf(doc)].find(listed) || null;
+  const standIn = websiteOnly && !here && !festHint ? websiteOnly : null;
   const festByLink = !!pendingFestHint;
   pendingFestHint = null;
-  state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null });
+  state.activateCrew(token, doc, festHint, { festival: warm ? warm.fid : null, insteadOf: standIn });
   // Backfill (audit re-run finding): crews older than the fix never got the
   // stamp, so THEIR links — the ones already in group chats — still showed
   // joiners no festival. Any claimed member's boot heals the doc once, from
   // the crew's busiest fest (where the picks live), through the sanctioned
   // carve-out field. Share invite keeps refreshing it afterwards.
-  if (crew.me(token) && !(state.crewDoc.meta && state.crewDoc.meta.inviteFestId)) {
+  // (Not from the app while the crew holds a season: the app can't tell which
+  // festival is busiest without it. The website does it on its next open.)
+  if (crew.me(token) && !(state.crewDoc.meta && state.crewDoc.meta.inviteFestId) && !seasonsHeld.length) {
     const stamp = model.busiestFestival(state.crewDoc, FESTIVAL_INDEX.map((f) => f.id))
       || state.activeFestivalId;
     if (FESTIVAL_INDEX.some((f) => f.id === stamp)) {
@@ -6087,8 +6101,12 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   // row that promised "tap this fest, get this fest" has quietly lied.
   // (Never on a warm open: it only runs when the saved festival IS listed.)
   if (websiteOnly) {
-    saveLS(state.LS.fest(token), state.activeFestivalId); // said once, not on every open
-    showToast($('toast-root'), `${model.festLabelFor(websiteOnly, FESTIVAL_INDEX).name} is on the website, not in the app. Opened ${model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name} instead. Your picks are safe.`, 6000);
+    const away = model.festLabelFor(websiteOnly, FESTIVAL_INDEX).name;
+    const opened = model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name;
+    if (!standIn) saveLS(state.LS.fest(token), state.activeFestivalId); // said once, not on every open
+    showToast($('toast-root'), standIn
+      ? `${away} is on the website, not in the app. Showing ${opened} for now. Your crew’s picks are safe.`
+      : `${away} is on the website, not in the app. Opened ${opened} instead. Your picks are safe.`, 6000);
   } else if (state.missingFestivalId) {
     const gone = model.festLabelFor(state.missingFestivalId, FESTIVAL_INDEX).name;
     const here = model.festLabelFor(state.activeFestivalId, FESTIVAL_INDEX).name;

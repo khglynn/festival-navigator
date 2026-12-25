@@ -100,6 +100,36 @@ test('when it can’t send, an email with everything in it is offered, and never
   assert.match(decodeURIComponent(reportMail({ fid: FID, scope: 'artist', target: 'Robyn', note: { ...note('Cy', 1, ''), id: 'q', file: { k: 'photo' } }, why: 'other' })), /Attached: Photo[\s\S]*Robyn/);
 });
 
+test('a report that fails after its sheet is closed still says so', async () => {
+  fresh();
+  let answer, unsent = 0;
+  globalThis.fetch = () => new Promise((r) => { answer = r; });
+  const mine = { ...ctx, onReportUnsent: () => { unsent++; } };
+  const send = () => { tap(button(row('Ben.1.a'), 'Report')); tap(button(row('Ben.1.a'), WHYS[0][1])); tap(button(row('Ben.1.a'), 'Send to Kevin')); };
+  notes.openFestNotes(mine, () => {});
+  send();
+  notes.closeSheet();
+  answer(new Response('', { status: 502 }));
+  await settled(); await settled();
+  assert.equal(unsent, 1);
+  notes.openFestNotes(mine, () => {});
+  send();
+  answer(new Response('', { status: 502 }));
+  await settled(); await settled();
+  assert.equal(unsent, 1, 'with the panel still there, the panel says it');
+  assert.ok(button(row('Ben.1.a'), 'Email it to Kevin'));
+  notes.closeSheet();
+});
+
+test('a crew link pasted in a note never goes out in the email whole', () => {
+  fresh();
+  const other = 'anothercrewtoken_01234567';
+  const mail = decodeURIComponent(reportMail({ fid: FID, scope: 'fest', target: null, why: 'other',
+    note: { ...note('Ben', 1, `join https://fest.kevinhg.com/f/care-fest#g=${other}&f=care-fest or #p=${other} or ${TOKEN}`), id: 'x' } }));
+  assert.ok(!mail.includes(other) && !mail.includes(TOKEN), mail);
+  assert.match(mail, /join https:\/\/fest\.kevinhg\.com\/f\/care-fest#g=…&f=care-fest/);
+});
+
 test('hiding somebody takes their notes, their pins and every count of them off this phone, and nothing goes to the crew', () => {
   fresh();
   hid = [];
@@ -161,7 +191,7 @@ test('a note that fails the word check isn’t saved, the words stay in the fiel
 });
 
 test('the word check lets friends swear, and never trips on a name in the catalog', () => {
-  for (const ok of ['fuck yeah, see you there', 'this is shit', 'Niger', 'a spicy marg', 'Die Antwoord at 9', 'Dyke March, noon', '', null]) assert.equal(wordProblem(ok), null, String(ok));
+  for (const ok of ['fuck yeah, see you there', 'this is shit', 'Niger', 'a spicy marg', 'Die Antwoord at 9', 'Dyke March, noon', 'a chink in the armor', 'spic and span', '', null]) assert.equal(wordProblem(ok), null, String(ok));
   const dir = new URL('../data/festivals/', import.meta.url);
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.json') && n !== 'index.json')) {
     for (const a of JSON.parse(readFileSync(new URL(f, dir), 'utf8')).artists || []) {

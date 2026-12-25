@@ -69,7 +69,10 @@ export function setCurrentDay(d) { currentDay = d; }
 // ADMITTED against the catalog this phone held. It is shown as given — a live
 // catalog landing mid-activation must not re-decide it, nor write the saved
 // choice (Codex round 4: it picked Portola and overwrote the saved festival).
-export function activateCrew(token, doc, festHint, { festival = null } = {}) {
+// `insteadOf`: the festival this crew is really on, which this phone can't show
+// (a city season, in the iPhone app). Whatever opens then is a stand-in: never
+// saved, and never recorded in a crew that didn't ask for it (2026-12-24).
+export function activateCrew(token, doc, festHint, { festival = null, insteadOf = null } = {}) {
   crewToken = token;
   shownForNow = null; // a stand-in belongs to the open that showed it
   crewDoc = doc || loadJSON(LS.doc(token), null) || { v: 3, meta: {}, spotify: {}, people: {}, festivals: {}, affinity: {} };
@@ -99,6 +102,7 @@ export function activateCrew(token, doc, festHint, { festival = null } = {}) {
   if (!festival && hinted && activeFestivalId === hinted) saveLS(LS.fest(token), hinted);
   currentDay = null;
   Object.keys(dayCache).forEach((k) => delete dayCache[k]);
+  if (insteadOf) { shownForNow = activeFestivalId; wantedForNow = insteadOf; }
   ensureFestivalState(activeFestivalId);
 }
 

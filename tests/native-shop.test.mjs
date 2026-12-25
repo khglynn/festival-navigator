@@ -40,5 +40,5 @@ test('Settings has a place for it in the app and nowhere else, and the website k
   const settings = read('js/v3/settings.js');
   assert.match(settings, /if \(hostKind\(\) === 'app'\) \{\n\s+const tip = [^\n]+tip-row[^\n]+\n\s+tip\.appendChild\(document\.createElement\('tip-jar'\)\);/);
   assert.match(settings, /if \(hostKind\(\) !== 'app'\) list\.appendChild\(externalRow\('Buy Kevin a coffee/);
-  assert.match(read('assets/v3.css'), /\.tip-row:has\(tip-jar:empty\) \{ display: none; \}/);
+  assert.match(read('assets/v3.css'), /\.tip-row \{ display: none;[^\n]*\n\.tip-row:has\(\.tip-open\) \{ display: block; \}/);
 });

@@ -489,6 +489,7 @@ function noteRow(note, ctx, opts = {}) {
       onChange: opts.onReport,
       onClose: () => { ui.report = null; opts.onReport(); },
       onHide: () => opts.onHide(note, row),
+      onUnsent: opts.onUnsent(ui.report),
     }));
   }
   row.appendChild(body);
@@ -664,6 +665,8 @@ function renderThreads(host, scope, target, ctx, { onChange, editing, ui, quiet 
     onBeginEdit: () => onChange({ localOnly: true }),
     onCancelEdit: () => onChange({ localOnly: true }),
     onReport: () => onChange({ localOnly: true }),
+    // Only when the panel that would have said so is gone.
+    onUnsent: (report) => () => { if ((activeSheetUi !== ui || ui.report !== report) && ctx.onReportUnsent) ctx.onReportUnsent(); },
     where: (note) => ({ fid: ctx.fid, scope, target, note }),
     onHide: (note, row) => {
       ui.report = null;

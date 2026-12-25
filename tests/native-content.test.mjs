@@ -30,11 +30,19 @@ test('no season and no late-night list of theirs ships in the app, and every fes
         assert.deepEqual(index.find((x) => x.id === f.id), { id: f.id, kind: 'season' }, 'the app knows the name of what it left out, and nothing else about it');
       } else assert.ok(shipped.includes(`${f.id}.json`), `${f.id} ships`);
     }
+    // A night off another company's listing carries that listing's page or its
+    // tickets; a festival's own lineup never does.
+    for (const f of shipped.filter((n) => n !== 'index.json')) {
+      const around = JSON.parse(readFileSync(join(out, 'data/festivals', f), 'utf8')).artists.filter((a) => a.page || a.tickets);
+      assert.deepEqual(around.map((a) => a.name), [], f);
+    }
     for (const f of shipped) assert.doesNotMatch(readFileSync(join(out, 'data/festivals', f), 'utf8'), THEIRS, f);
     for (const id of ['acl-2026', 'portola-2026']) {
       const ours = JSON.parse(readFileSync(join(out, `data/festivals/${id}.json`), 'utf8'));
       assert.deepEqual(ours.days, data(`${id}.json`).days, `${id}'s own stages and times are whole`);
       const names = new Set(ours.artists.map((a) => a.name));
+      assert.deepEqual(ours.artists, data(`${id}.json`).artists.filter((a) => !a.page && !a.tickets), `${id}: the rest of its lineup is untouched`);
+      assert.ok(!Object.keys(ours.dayMeta).some((k) => /folsom|afters|late nights/i.test(k)), `${id}: no heading over nothing`);
       for (const d of Object.values(ours.days)) for (const s of d.artists || []) assert.ok(names.has(s.name), `${id}: ${s.name} is still in the lineup`);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }

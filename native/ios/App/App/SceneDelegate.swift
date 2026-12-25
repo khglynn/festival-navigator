@@ -36,8 +36,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// the door has to be in place, and Apple hands over unfinished sales once, to
 /// whoever is already listening.
 ///
-/// It lives in this file, not one of its own, so the Xcode project file never
-/// needs a hand edit.
+/// It lives in this file, not one of its own, so a change here never means a
+/// hand edit to the Xcode project file.
 class AppViewController: CAPBridgeViewController {
     private var tips: ShopDoor?
 

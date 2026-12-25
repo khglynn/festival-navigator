@@ -5,16 +5,19 @@
 // the other half (js/v3/report.js).
 //
 // Written in ROT13, so nobody meets the words themselves by reading the repo.
-const WORDS = ('avttre avttref avttn avttnf snttbg snttbgf snttbgel xvxr xvxrf fcvp fcvpf puvax puvaxf tbbx tbbxf jrgonpx jrgonpxf '
+const WORDS = ('snt sntf avttre avttref avttn avttnf snttbg snttbgf snttbgel xvxr xvxrf fcvp fcvpf puvax puvaxf tbbx tbbxf jrgonpx jrgonpxf '
   + 'genaal genaavrf enturnq enturnqf cnxv cnxvf ornare ornaref qnexvr qnexvrf xlf').split(' ');
-const PHRASES = ['xvyy lbhefrys', 'xvyy hefrys', 'xvyy he frys', 'uvgyre jnf evtug', 'tnf gur wrjf', 'fvrt urvy'];
+const PHRASES = ['xvyy lbhefrys', 'xvyy lbhefryirf', 'xvyy hefrys', 'xvyy he frys', 'uvgyre jnf evtug', 'tnf gur wrjf', 'fvrt urvy'];
+// Two old sayings that only look like one.
+const SAYINGS = /\bpuvaxf? va (?:gur|zl|lbhe|uvf|ure|bhe|gurve) nezbh?e\b|\bfcvp (?:naq|a|&) fcna\b/;
 const read = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 84) % 26) + 97));
+const sayings = new RegExp(SAYINGS.source.replace(/\\b|[a-z]/g, (c) => (c === '\\b' ? c : read(c))), 'g');
 const words = new Set(WORDS.map(read));
 const phrases = PHRASES.map(read);
 
 const LOOKS_LIKE = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
 export function wordProblem(text) {
-  const plain = String(text ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  const plain = String(text ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(sayings, ' ');
   // As written, and with the usual stand-ins read as letters.
   for (const t of [plain, plain.replace(/[013457@$!]/g, (c) => LOOKS_LIKE[c])]) {
     const said = t.split(/[^a-z]+/).filter(Boolean);
