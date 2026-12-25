@@ -11,6 +11,11 @@
 // question is tests/helpers/iphone.mjs's own function, put in this page by the
 // build; the edges are the phone's own. No crew is read or written: the crew
 // call is answered here and every other server call is refused.
+//
+// On the way it stops three times and says FN-PICTURE, for ci/simulator.sh to
+// take one: somebody else's note with Report open, Settings, and the monthly
+// tip's sheet. A Simulator has no price from Apple, so that last one wears
+// made-up amounts, put into what the app itself had just said.
 (function () {
   'use strict';
   var crewHash = null;
@@ -20,7 +25,8 @@
   var FID = 'acl-2026';
   var doc = { v: 4, meta: { name: 'Edge crew', inviteFestId: FID }, spotify: {}, affinity: {},
     people: { Ada: { colorIndex: 0 }, Bo: { colorIndex: 3 } }, festivals: {} };
-  doc.festivals[FID] = { selections: { Lorde: { Ada: 3, Bo: 4 } } };
+  doc.festivals[FID] = { selections: { Lorde: { Ada: 3, Bo: 4 } },
+    notes: { artist: { Lorde: { 'Bo.1791057600000.a': { author: 'Bo', ts: '2026-10-03T20:00:00.000Z', text: 'A note somebody else wrote.' } } } } };
   var through = window.fetch;
   window.fetch = function (input, init) {
     var url = String((input && input.url) || input);
@@ -60,6 +66,42 @@
       });
     }
   }
+  function cut(name) {
+    window.__fnCutOff(edges()).forEach(function (c) {
+      found++;
+      console.log('FN-EDGE ' + name + ': ' + c.what + ' "' + c.text + '" is ' + c.by + 'px under the ' + c.side + ' edge');
+    });
+  }
+  // Something open over the page: one look, and a picture while it stands.
+  var app = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge);
+  async function picture(name) {
+    await pause(1200);
+    cut(name);
+    console.log('FN-PICTURE ' + name);
+    if (app) await pause(7000); // ci/simulator.sh is taking it
+  }
+  var shop = null;
+  window.addEventListener('kevinhg:shop', function (e) { if (e.isTrusted === false && !(e.detail && e.detail.madeUp)) shop = e.detail; });
+  async function tip() {
+    for (var i = 0; i < 80 && !shop; i++) await pause(100);
+    if (!shop) throw new Error('the tip’s door never answered');
+    var prices = ['$1.11', '$2.22', '$3.33'];
+    var say = function () {
+      window.dispatchEvent(new CustomEvent('kevinhg:shop', { detail: Object.assign({}, shop, { madeUp: true, did: 'look', answer: 'prices', canBuy: true,
+        items: shop.items.map(function (one, n) { return Object.assign({}, one, { price: prices[n % 3] }); }) }) }));
+    };
+    await pause(4000); // Apple's own answer (none, here) comes first
+    say();
+    (await until('.tip-row .tip-open')).scrollIntoView({ block: 'center' });
+    await picture('settings');
+    say();
+    document.querySelector('.tip-row .tip-open').click();
+    await until('.tip-sheet');
+    await pause(4000);
+    say();
+    await picture('tip');
+    document.querySelector('.tip-sheet .tip-close').click();
+  }
   window.addEventListener('load', async function () {
     var broke = null;
     try {
@@ -68,9 +110,17 @@
       location.hash = crewHash;
       await until('#wall-root .card');
       await look('the wall');
+      Array.prototype.find.call(document.querySelectorAll('#wall-root .card'), function (c) { return /Lorde/.test(c.textContent); }).click();
+      var note = await until('#artist-sheet .n-note');
+      Array.prototype.find.call(note.querySelectorAll('button'), function (b) { return b.textContent === 'Report'; }).click();
+      await until('#artist-sheet .n-report');
+      await picture('report');
+      history.back();
+      await pause(900);
       (await until('#gear-btn')).click();
       await until('#settings-main');
       await look('Settings');
+      if (app) await tip();
       history.back();
       await until('#wall-root .card');
       window.scrollTo(0, 0);

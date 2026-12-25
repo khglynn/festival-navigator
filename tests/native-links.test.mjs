@@ -95,6 +95,14 @@ test('every crew link the app builds opens the app, on every host the app claims
   assert.ok(opensApp(crew.shareLink(TOKEN, 'portola-2026')), 'shareLink, the one a person is handed');
 });
 
+test('a city season’s link stays in the browser: the app has no seasons (js/app-content.js)', () => {
+  const seasons = JSON.parse(read('data/festivals/index.json')).filter((f) => f.kind === 'season').map((f) => f.id);
+  // A city whose first season isn't in the list yet counts too.
+  const cities = [...read('scripts/season-cities.mjs').matchAll(/^  id: '([a-z0-9]+)',$/gm)].map((m) => `${m[1]}-winter-2030`);
+  assert.ok(seasons.length && cities.length >= 2);
+  for (const id of [...seasons, ...cities]) assert.equal(opensApp(crew.crewLink(TOKEN, id)), false, id);
+});
+
 test('your own me link opens the app, on every host the app claims, and the page strips it there', () => {
   // js/crew.js meLink, as a person copies it (in the app too: pageOrigin is the
   // canonical host there).

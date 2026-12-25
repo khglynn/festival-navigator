@@ -22,7 +22,12 @@ export let FESTIVAL_INDEX = [];   // [{id, name, year, status, dates, location, 
 const leftOut = new Set();
 export const notInApp = (id) => leftOut.has(id);
 function catalogHere(list) {
-  if (hostKind() !== 'app' || !Array.isArray(list)) return list;
+  if (!Array.isArray(list)) return list;
+  // The app's own bundled copy names what it left out and nothing more
+  // (build-www.mjs), so it is read this way wherever it is opened: the tests
+  // open the bundle in a plain browser.
+  const bundled = list.some((f) => f && f.kind === 'season' && !f.name);
+  if (hostKind() !== 'app' && !bundled) return list;
   const { list: ours, left } = appCatalog(list);
   for (const id of left) leftOut.add(id);
   return ours;

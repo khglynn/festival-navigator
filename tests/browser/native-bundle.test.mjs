@@ -149,19 +149,21 @@ test('Chromium: the edge check walks the app and finds nothing, and finds the ol
       await ctx.route('**/assets/v3-tokens.css', (route) => route.fulfill({ contentType: 'text/css', body: tokens + css }));
       const page = await ctx.newPage();
       await wearEdges(page, phone.up);
-      const said = [];
+      const said = [], pictures = [];
       const done = new Promise((r) => page.on('console', (m) => {
         const line = m.text();
         if (line.startsWith('FN-EDGE ')) said.push(line);
+        if (line.startsWith('FN-PICTURE ')) pictures.push(line.slice(11));
         if (line.startsWith('FN-EDGES ')) r(JSON.parse(line.slice(9)));
       }));
       await page.goto(`${site.origin}/native-edgecheck.html`);
-      return { ...await done, said };
+      return { ...await done, said, pictures };
     } finally { await ctx.close(); }
   };
   try {
     const [now, before] = await Promise.all([walk(''), walk(':root { --safe-t: 0px; }')]);
     assert.deepEqual([now.broke, now.looked, now.edge && now.edge.top, now.said], [null, 9, 62, []]);
+    assert.deepEqual(now.pictures, ['report'], 'Report opens on somebody else’s note; the tip’s two wait for the app');
     assert.ok(before.said.some((l) => l.includes('fest-name')), `the wall's title under the clock is caught: ${before.said.slice(0, 5).join('; ')}`);
     assert.ok(before.said.some((l) => l.includes('SETTINGS')), 'and Settings');
   } finally { await site.close(); rmSync(out, { recursive: true, force: true }); }

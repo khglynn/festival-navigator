@@ -151,10 +151,10 @@ test('every thread ends with an open door, and no note carries a Reply', () => {
   notes.closeSheet();
 });
 
-test('the head line reveals two quiet words: Pin for anyone, Edit on your own', () => {
+test('the head line reveals two quiet words: Report and Pin on theirs, Edit on your own', () => {
   notes.openArtistSheet('GRiZ', ctx, () => {});
   const root = rows()[0];
-  assert.deepEqual(acts(root).map((b) => b.textContent), ['Pin'], "someone else's root: Pin, and nothing else");
+  assert.deepEqual(acts(root).map((b) => b.textContent), ['Report', 'Pin'], "someone else's root: Report and Pin, and nothing else");
   assert.deepEqual(acts(mine()).map((b) => b.textContent), ['Edit'], 'my own reply: Edit — a reply has no Pin, pins fold by root');
   // At rest the actions live in the head row, so nothing below them can move.
   assert.ok(root.querySelector('.n-head .n-acts'), 'they sit at the head line, not under the words');

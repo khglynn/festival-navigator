@@ -830,7 +830,7 @@ function crewSection(ctx, actions) {
       return row;
     }));
   };
-  function hideHere(name, on) { setHidden(name, on); track('hide_person', { on }); paintHidden(); }
+  function hideHere(name, on) { setHidden(name, on); paintHidden(); }
   paintHidden();
   crewPaints.push(paintHidden);
   card.appendChild(hiddenHost);

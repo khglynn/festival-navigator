@@ -469,7 +469,7 @@ function noteRow(note, ctx, opts = {}) {
   const reporting = ui && ui.report && ui.report.id === note.id;
   if (note.author !== ctx.meName && ui && !note.sending && !reporting) {
     const report = mkAction('Report');
-    report.addEventListener('click', () => { ui.report = { id: note.id, why: null, st: 'ask' }; opts.onReport(); });
+    report.addEventListener('click', () => { ui.report = { id: note.id, why: null, st: 'ask' }; opts.onReport(); bringUp(document.getElementById('artist-sheet'), note.id); });
     addAct(report);
   }
   if (opts.onPinToggle && !note.sending) {

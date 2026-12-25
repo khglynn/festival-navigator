@@ -93,10 +93,13 @@ shoot() {
   xcrun simctl install "$UDID" "$APP"
   xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > "$OUT/$name.console.log" 2>&1 &
   local console=$!
-  local waited=0
+  local waited=0 taken=0 asked
   while [ "$waited" -lt "$wait" ]; do
     sleep 1
     waited=$((waited + 1))
+    # The page stopped for a picture (edgecheck.js): take it under its own name.
+    asked="$(grep -a -o 'FN-PICTURE [a-z-]*' "$OUT/$name.console.log" 2>/dev/null | sed -n "$((taken + 1))p" | cut -d' ' -f2)" || true
+    if [ -n "$asked" ]; then taken=$((taken + 1)); xcrun simctl io "$UDID" screenshot "$OUT/$asked.png"; fi
     if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
   done
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
@@ -113,7 +116,7 @@ shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
 echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
-shoot wall native-edgecheck.html FN-EDGES 120
+shoot wall native-edgecheck.html FN-EDGES 180
 echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
 shoot gallery gallery.html "" 20
 
@@ -135,7 +138,7 @@ if [ "${LOADS:-0}" -gt 1 ]; then
   exit 1
 fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
-for picture in selfcheck first-open wall gallery; do
+for picture in selfcheck first-open report settings tip wall gallery; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
 done
 if [ "$FAILED" != "0" ]; then
