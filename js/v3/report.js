@@ -106,7 +106,7 @@ export function reportPanel(where, open, { onChange, onClose, onHide, onUnsent }
           one.classList.toggle('active', one === b);
           one.setAttribute('aria-checked', String(one === b));
         }
-        send.disabled = false;
+        send.disabled = open.st === 'sending';
       });
       group.append(b);
     }

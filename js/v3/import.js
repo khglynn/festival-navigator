@@ -235,7 +235,7 @@ export function openImportSheet(opts) {
   addGlyph.setAttribute('aria-hidden', 'true');
   const addWord = el('span', 'imp-add-word', 'OK, choose images');
   add.append(addGlyph, addWord);
-  add.setAttribute('aria-label', 'Choose schedule images');
+  add.setAttribute('aria-label', 'OK, choose schedule images');
   add.addEventListener('click', () => input.click());
   shotsRow.appendChild(add);
 

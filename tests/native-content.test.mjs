@@ -36,6 +36,10 @@ test('no season and no late-night list of theirs ships in the app, and every fes
       const around = JSON.parse(readFileSync(join(out, 'data/festivals', f), 'utf8')).artists.filter((a) => a.page || a.tickets);
       assert.deepEqual(around.map((a) => a.name), [], f);
     }
+    // Only these two have any. A third means a festival's own acts got a link
+    // of their own, and the app would drop them without a word.
+    const cut = readdirSync(join(ROOT, 'data/festivals')).filter((n) => n.endsWith('.json') && n !== 'index.json' && data(n).kind !== 'season' && data(n).artists.some((a) => a.page || a.tickets));
+    assert.deepEqual(cut, ['acl-2026.json', 'portola-2026.json']);
     for (const f of shipped) assert.doesNotMatch(readFileSync(join(out, 'data/festivals', f), 'utf8'), THEIRS, f);
     for (const id of ['acl-2026', 'portola-2026']) {
       const ours = JSON.parse(readFileSync(join(out, `data/festivals/${id}.json`), 'utf8'));

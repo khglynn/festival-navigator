@@ -67,7 +67,7 @@ for (const [name, browser] of engines) {
       await appRan(page);
       await landed(page);
       assert.equal(await page.evaluate(() => typeof window.__fnNative), 'object', 'the shell is installed in the bundled page');
-      assert.deepEqual(await catalog(page), bundledIndex.map((f) => f.id));
+      assert.deepEqual(await catalog(page), bundledIndex.filter((f) => f.kind !== 'season').map((f) => f.id), 'the seasons in it are names to know, not festivals to show');
       assert.ok(seen.some((u) => u === `${HOME}/data/festivals/index.json`), `the live catalog was asked for first: ${seen}`);
       // A festival's own file, the same way: live refused, the bundled copy answers.
       const fid = bundledIndex.find((f) => f.kind !== 'season').id;
