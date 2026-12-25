@@ -7,7 +7,7 @@
   "dates": "Sep – Nov 2027",
   "startsOn": "2027-09-01",
   "endsOn": "2027-11-30",
-  "updated": "2026-12-10",
+  "updated": "2026-12-25",
   "status": "scheduled",
   "timezone": "America/Chicago",
   "accent": "240, 146, 76",
@@ -34,18 +34,37 @@
       "venue": "Moody Center",
       "time": "7 PM",
       "with": [
-        "St. Paul & The Broken Bones"
+        "St. Paul and the Broken Bones"
       ],
-      "billedAs": "The Red Clay Strays - Grateful Tour",
       "page": {
         "url": "https://do512.com/events/2027/9/19/the-red-clay-strays-grateful-tour-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A00653DFA176D0A",
+        "url": "https://www.ticketmaster.com/the-red-clay-strays-austin-texas-09-19-2027/event/3A00653DFA176D0A",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-10-09T15:00:00Z",
+      "presales": [
+        {
+          "name": "Verified Diehards Presale",
+          "start": "2026-10-05T15:00:00Z"
+        },
+        {
+          "name": "Verified Strays Presale",
+          "start": "2026-10-05T18:00:00Z"
+        },
+        {
+          "name": "RCS App User Presale",
+          "start": "2026-10-06T15:00:00Z"
+        },
+        {
+          "name": "AEG Presale",
+          "start": "2026-10-07T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_KMBAUV1",
         "do512": "17910413"
       }
     },
@@ -54,20 +73,40 @@
       "day": "September",
       "date": "2027-09-24",
       "venue": "Moody Center",
-      "time": "7 PM",
+      "time": "7:30 PM",
       "with": [
         "Peter Cat Recording Co."
       ],
-      "billedAs": "Leon Bridges - The Happiness Anytime Tour",
+      "billedAs": "Leon Bridges Presents: The Happiness Anytime Tour",
       "page": {
         "url": "https://do512.com/events/2027/9/24/leon-bridges-the-happiness-anytime-tour-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A006547C6CE4717?utm_source=sfmc&utm_medium=email&utm_campaign=leon-bridges&utm_content=venue-presale",
+        "url": "https://www.ticketmaster.com/leon-bridges-presents-the-happiness-anytime-austin-texas-09-24-2027/event/3A006547C6CE4717",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-10-16T15:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-10-13T15:00:00Z"
+        },
+        {
+          "name": "AEG/Venue/Radio Presale",
+          "start": "2026-10-14T15:00:00Z"
+        },
+        {
+          "name": "Ticketmaster Presale",
+          "start": "2026-10-14T15:00:00Z"
+        },
+        {
+          "name": "Partner Presale",
+          "start": "2026-10-14T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_fLkS0j9",
         "do512": "17936513"
       }
     },
@@ -76,21 +115,71 @@
       "day": "September",
       "date": "2027-09-26",
       "venue": "Moody Center",
-      "time": "7 PM",
+      "time": "7:30 PM",
       "with": [
         "Dexter and The Moonrocks"
       ],
-      "billedAs": "Kings of Leon w/ Dexter and the Moonrocks",
       "page": {
         "url": "https://do512.com/events/2027/9/26/kings-of-leon-w-dexter-and-the-moonrocks-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A006564CF50A3CC?utm_source=moodysite&utm_medium=web&utm_campaign=kings-of-leon&utm_content=event-details-page&_gl=1*1zubet*_ga*MTY4MTI4Njk1My4xNzg2NTY2ODk0*_ga_VSC89FKEZX*czE3OTQzMzkyMDUkbzI1JGcxJHQxNzk0MzQxMzAwJGo2MCRs",
+        "url": "https://www.ticketmaster.com/kings-of-leon-austin-texas-09-26-2027/event/3A006564CF50A3CC",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-13T15:00:00Z",
+      "presales": [
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-11-09T15:00:00Z"
+        },
+        {
+          "name": "Venue Presale",
+          "start": "2026-11-11T15:00:00Z"
+        },
+        {
+          "name": "Partner Presale",
+          "start": "2026-11-11T15:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-11-11T15:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "G5dIZ_pK2f12G",
+        "do512": "18064546"
+      }
+    },
+    {
+      "name": "Roger Waters Presents LEGACY - A Pink Floyd Tribute Show",
+      "day": "October",
+      "date": "2027-10-03",
+      "venue": "United Heritage Hall",
+      "time": "8 PM",
+      "billedAs": "Roger Waters Presents LEGACY - A Pink Floyd Show",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7IP4",
         "at": "Ticketmaster"
       },
       "sources": {
-        "do512": "18064546"
+        "ticketmaster": "Z7r9jZ1AA7IP4"
+      }
+    },
+    {
+      "name": "Jimmy Carr",
+      "day": "October",
+      "date": "2027-10-06",
+      "venue": "United Heritage Hall",
+      "time": "7 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7-O7",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-23T15:00:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7-O7"
       }
     },
     {
@@ -104,11 +193,39 @@
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://ticketmaster.evyy.net/c/253185/264167/4272?SharedId=DoStuff&u=https%3A%2F%2Fwww.ticketmaster.com%2Fevent%2F3A006546D9F0528A",
+        "url": "https://www.ticketmaster.com/king-gizzard-and-the-lizard-wizard-austin-texas-10-07-2027/event/3A006546D9F0528A",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-11-13T17:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-11-11T17:00:00Z"
+        },
+        {
+          "name": "Levitation Presale",
+          "start": "2026-11-12T17:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_fh_HA11",
         "do512": "18063908"
+      }
+    },
+    {
+      "name": "Ed Maverick",
+      "day": "October",
+      "date": "2027-10-23",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "billedAs": "Ed Maverick - Saery Tour",
+      "tickets": {
+        "url": "https://www.axs.com/events/1737222/ed-maverick-tickets",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-17T16:00:00Z",
+      "sources": {
+        "ticketmaster": "G5dIZ__dM0rPK"
       }
     }
   ],
@@ -123,29 +240,30 @@
   "venues": {
     "Paramount Theatre": "https://maps.google.com/?q=Paramount+Theatre,+713+Congress+Ave,+Austin",
     "Moody Center": "https://maps.google.com/?q=Moody+Center,+2001+Robert+Dedman+Dr,+Austin",
-    "Germania Amphitheater": "https://maps.google.com/?q=Germania+Insurance+Amphitheater,+9201+Circuit+of+the+Americas+Blvd,+Austin"
+    "United Heritage Hall": "https://maps.google.com/?q=United+Heritage+Hall%2C+1900+E+Crossing+Place+Building+1%2C+Austin%2C+TX",
+    "Germania Amphitheater": "https://maps.google.com/?q=Germania+Insurance+Amphitheater,+9201+Circuit+of+the+Americas+Blvd,+Austin",
+    "ACL Live": "https://maps.google.com/?q=ACL+Live+at+the+Moody+Theater,+310+W+Willie+Nelson+Blvd,+Austin"
   },
   "meta": {
     "announcementStatus": "scheduled",
-    "researchedAt": "2026-12-10",
+    "researchedAt": "2026-12-25",
     "sources": [
-      "https://do512.com/",
-      "https://data.jambase.com/",
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-12-10T12:20:45.932Z",
+      "generatedAt": "2026-12-25T23:20:47.936Z",
       "counts": {
-        "do512": 381,
         "jambase": 0,
-        "ticketmaster": 0,
+        "ticketmaster": 434,
         "jambaseCalls": 0,
-        "ticketmasterCalls": 0,
-        "merged": 377,
-        "inAnotherFest": 1,
+        "ticketmasterCalls": 26,
+        "merged": 473,
+        "heldAlone": 107,
+        "inAnotherFest": 0,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 720,
-        "newlyUnlisted": 2
+        "keptFromBefore": 800,
+        "newlyUnlisted": 1,
+        "letGoSkipped": 0
       },
       "problems": []
     },
