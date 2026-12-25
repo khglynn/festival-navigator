@@ -12,9 +12,8 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 - **Live:** v137 from `main` (#152, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v138** (2026-12-24, live once its PR is merged): the weekly list stops
-  taking new JamBase shows, and a season with theirs on it says "Concert data
-  by JamBase" (DEVLOG).
+- **v138** (2026-12-24, live once its PR is merged): the weekly list takes no
+  new JamBase shows, and a season with theirs on it credits them (DEVLOG).
 - **v137** (2026-12-24): closing a card never picks
   the artist, no signal is gray and not red, a reload lands on now, and a weak
   first open says so early (DEVLOG). There was no v135.
