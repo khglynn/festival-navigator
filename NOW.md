@@ -13,7 +13,7 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **Live:** v137 from `main` (#152; fest.kevinhg.com served it on 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve). Closing a card
   never picks the artist, no signal is gray and not red, a reload lands on now
-  (DEVLOG). There was no v135.
+  (DEVLOG). There was no v135. v138 is live once #159 is merged.
 - **v133, v134, v136** (2026-12-24): the day's smaller fixes (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
@@ -88,11 +88,12 @@ workflows that run them: `native/README.md`).
   sets, Off · Musts · All my picks, 15 minutes before each start, on the
   phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
   on a phone: the Simulator run builds it, nothing there fires an alert.
-- **Ready for Apple** (v138, #159, a draft on 2026-12-24): Report, Hide and a
-  word check on notes, festivals' own lineups only in the app, and a
-  monthly tip in Settings. Not yet seen in the Simulator or on a phone. The
-  server half of Report is #160, held with `api/`; it should be live before
-  Submit. The tip shows nothing until its amounts exist in App Store Connect.
+- **Ready for Apple** (v138, #159): Report, Hide and a word check on notes,
+  festivals' own lineups only in the app, and a monthly tip in Settings. Seen
+  in the Simulator on 2026-12-25, not yet on a phone: next is a TestFlight run
+  from `main`. The server half of Report is #160, held with `api/`; it should
+  be live before Submit. The tip row stays hidden until its amounts exist in
+  App Store Connect.
 - **Not in the app yet**, each a part of its own, in this order: updates
   without a new build, Spotify sign-in, the person token in the Keychain,
   and the widget he is "not convinced about" (2026-09-29).

@@ -1,11 +1,11 @@
 {
   "repo": "khglynn/ios-apps",
-  "commit": "a37b46cf14c659a42c9c3b4d610d6fd53c10a1ea",
+  "commit": "85131faa82144c6511641b33cdee983552843794",
   "files": {
-    "Shop.swift": "90fec2b98c9f4a039b583fc5e0642afdd3a40461e07791b1e6437c41371cf005",
+    "Shop.swift": "2e23408bc7decf3841aab542f43319885a46aeadace24741287ec8ec99866926",
     "ShopDoor.swift": "eece97b4952c76096e256e6a544d5d40f61fdd688708ae8c84dc85217d52cf66",
-    "AppleTill.swift": "6ae305bfa9c74cc5fd9aff4e8a854092fa5b8dc02086d552620718b3e5bc2288",
-    "tips.js": "67e95532130f1941fb6adec8b3b231ac9b169e26e5be2814bad9c766df89a074",
+    "AppleTill.swift": "92003174d30ef6f4d590ff3cb1452825fd5302bb065d63d22bf02e6d8ed5ba33",
+    "tips.js": "7b14e2cc4587bea583ea4c76264d17d86d1baeec44d2b238ea0a7db9f2678e7f",
     "products.json": "a6eb1bb884624bb9661ff5ae6efbbf2ed5f7c01e4420a8d7cea9ae6f6adbcda5"
   }
 }
