@@ -10,9 +10,12 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v136 from `main` (#156, checked 2026-12-24;
+- **Live:** v137 from `main` (#152, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v137** (2026-12-24, live once its PR is merged): closing a card never picks
+- **v138** (2026-12-24, live once its PR is merged): the weekly list stops
+  taking new JamBase shows, and a season with theirs on it says "Concert data
+  by JamBase" (DEVLOG).
+- **v137** (2026-12-24): closing a card never picks
   the artist, no signal is gray and not red, a reload lands on now, and a weak
   first open says so early (DEVLOG). There was no v135.
 - **v136** (2026-12-24): the app stops asking for news while nobody can see
@@ -156,9 +159,10 @@ Each has a default; "3: yes" is enough.
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
    Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
    arrive with the next keyed run). Do512 closed its pages and refuses AI
-   readers, so since 2026-12-24 Austin reads JamBase and Ticketmaster alone;
-   the shows only Do512 listed stay until their date. That went by the pick on
-   the question to Kevin; reverting its PR undoes it. On the Air,
+   readers, so since 2026-12-24 it isn't read; the shows only it listed stay
+   until their date. The public list takes no new JamBase show either (v138,
+   its terms: `scripts/season-cities.mjs`, `sources`), so Austin and DFW
+   grow from Ticketmaster alone until JamBase says yes. On the Air,
    `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a
    day and the season feed on Thursdays; each week's show-list PR merges by
    itself through the gate's data lane (since 2026-12-13; #119 first). The

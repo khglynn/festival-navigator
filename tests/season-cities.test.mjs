@@ -31,7 +31,7 @@ test('every city: an id that names it alone, its own location, a real zone, and 
     for (const s of c.sources) assert.ok(SOURCES.includes(s), `${c.id}: ${s} is a source the feed has a reader for`);
     const { read, upcoming: [low, high], next90, gone } = c.expect;
     assert.ok(low > 0 && high > low && next90 > 0 && gone > 0, `${c.id}: an expected range`);
-    for (const s of c.sources) assert.ok(read[s] > 0, `${c.id}: the least ${s} may send`);
+    for (const s of SOURCES) assert.ok(read[s] > 0, `${c.id}: the least ${s} may send, JamBase's too, for a run that asks for it`);
   }
   assert.equal(new Set(cities.map((c) => c.location)).size, cities.length, 'no two cities share a location');
 });
@@ -95,10 +95,14 @@ test('every season in the index belongs to a city here, and carries that city\'s
   }
 });
 
-test('a source skipped by its flag is not read', () => {
-  for (const c of cities) assert.deepEqual(sourcesRun(c, new Set()), ['jambase', 'ticketmaster']);
-  assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase'])), ['ticketmaster']);
-  assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase', '--no-ticketmaster'])), [], 'the run refuses an empty list');
+test('the public list never reads JamBase by itself; a run that asks for it by name does, and a flag still skips a source', () => {
+  for (const c of cities) {
+    assert.deepEqual(sourcesRun(c, new Set()), ['ticketmaster'], `${c.id}: JamBase waits for its yes (scripts/season-cities.mjs, sources)`);
+    assert.deepEqual(sourcesRun(c, new Set(['--with-jambase'])), ['jambase', 'ticketmaster']);
+  }
+  assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-jambase'])), ['ticketmaster'], 'the flag older jobs pass changes nothing');
+  assert.deepEqual(sourcesRun(CITIES.dfw, new Set(['--no-ticketmaster'])), [], 'the run refuses an empty list');
+  assert.deepEqual(sourcesRun({ sources: ['jambase', 'ticketmaster'] }, new Set(['--with-jambase'])), ['jambase', 'ticketmaster'], 'read once, the day it is back in the list');
 });
 
 test('Austin\'s range check passes what its two sources sent on 2026-12-17 and stops a broken read', () => {

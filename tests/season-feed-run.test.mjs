@@ -1,7 +1,8 @@
 // A whole run of the season feed, over listings made up here: what a week does
 // to the file a crew's picks hang on. Austin's list came from Do512 alone until
 // its two other sources took over (2026-12-24), so the file each run starts
-// from is Do512's. No network: tests/helpers/season-apis.mjs answers for the
+// from is Do512's. The two-source weeks are a private copy's (--with-jambase);
+// the public list's own week is the last test. No network: tests/helpers/season-apis.mjs answers for the
 // two APIs and throws for anyone else.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,13 +26,13 @@ const CROWD = {
 };
 const file = (id, name, date, venue, o = {}) => ({ name, day: 'January', date, venue, time: '8 PM', page: { url: `https://do512.com/${id}`, at: 'Do512' }, ...o, sources: { do512: id } });
 
-function runs(prev, weeks) {
+function runs(prev, weeks, flags = ['--with-jambase']) {
   const dir = mkdtempSync(join(tmpdir(), 'season-run-'));
   try {
     writeFileSync(join(dir, WINTER), JSON.stringify({ id: 'austin-winter-2027', startsOn: '2026-12-01', artists: prev }));
     return weeks.map(({ jambase = [], ticketmaster = [], crowd = CROWD, today = TODAY }) => {
       writeFileSync(join(dir, 'apis.json'), JSON.stringify({ jambase: [...jambase, ...crowd.jambase], ticketmaster: [...ticketmaster, ...crowd.ticketmaster] }));
-      const r = spawnSync(process.execPath, ['--import', join(ROOT, 'tests/helpers/season-apis.mjs'), join(ROOT, 'scripts/season-feed.mjs'), '--city', 'austin'], {
+      const r = spawnSync(process.execPath, ['--import', join(ROOT, 'tests/helpers/season-apis.mjs'), join(ROOT, 'scripts/season-feed.mjs'), '--city', 'austin', ...flags], {
         encoding: 'utf8', env: { ...process.env, SEASON_OUT_DIR: dir, SEASON_APIS: join(dir, 'apis.json'), SEASON_TODAY: today, JAMBASE_API_KEY: 'x', TICKETMASTER_API_KEY: 'x' },
       });
       const { artists } = JSON.parse(readFileSync(join(dir, WINTER), 'utf8'));
@@ -77,4 +78,19 @@ test('a broken read writes nothing, however many shows the file still holds', ()
   assert.equal(thin.code, 1);
   assert.match(thin.out, /280 upcoming shows is outside.*only 0 shows in the next 90 days/s);
   assert.deepEqual(thin.artists, prev);
+});
+
+test('the public week: JamBase is never asked, and nothing it already listed goes', () => {
+  const jam = (id, name, date, o = {}) => ({ name, day: 'January', date, venue: 'Mohawk', time: '8 PM', page: { url: `https://www.jambase.com/show/${id}`, at: 'JamBase' }, ...o, sources: { jambase: `jambase:${id}` } });
+  const [ahead, hidden, past] = [jam('a', 'Jam Ahead', '2027-01-09'), jam('h', 'Jam Hidden', '2027-01-10', { unlisted: '2026-12-10' }), jam('p', 'Jam Past', '2026-12-05', { day: 'December' })];
+  const both = jam('b', 'Jam And Tickets', '2027-01-12');
+  const listed = tm('GB', 'Jam And Tickets', '2027-01-12', 'Mohawk');
+  const [first, second] = runs([ahead, hidden, past, both], [{ ticketmaster: [listed] }, { ticketmaster: [listed], today: '2026-12-31' }], []);
+  for (const week of [first, second]) {
+    assert.equal(week.code, 0, week.err);
+    assert.match(week.err, /^asked: app\.ticketmaster\.com$/m);
+    for (const show of [ahead, hidden, past]) assert.deepEqual(week.of(show.name), [show], `${show.name}, byte for byte`);
+    assert.deepEqual(week.of('Jam And Tickets').map((a) => a.sources), [{ ticketmaster: 'GB', jambase: 'jambase:b' }], 'still one show, and JamBase still credited for it');
+    assert.ok(!week.artists.some((a) => a.name.startsWith('Jam Act')), 'no new JamBase show');
+  }
 });
