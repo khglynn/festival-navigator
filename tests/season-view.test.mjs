@@ -228,6 +228,28 @@ test('a search answers by name or by location, in date order, and the answer say
   assert.match(none.textContent, /No shows match/);
 });
 
+test('JamBase\u2019s credit: the last line of a season with a show of theirs on it, a search included, and on no other', () => {
+  const credit = (root) => root.querySelectorAll('.source-credit');
+  assert.equal(credit(render('season-test').root).length, 0, 'none of theirs, no line');
+  const theirs = SEASON.artists.find((a) => a.name === 'Tuesday Show');
+  const last = SEASON.artists.find((a) => a.name === 'Last Sunday');
+  try {
+    last.sources = { jambase: 'jambase:0' };
+    assert.equal(credit(render('season-test').root).length, 0, 'a show of theirs that is over is not on the wall');
+    theirs.sources = { ticketmaster: 'G1', jambase: 'jambase:1' };
+    for (const query of ['', 'tuesday']) {
+      const { root } = render('season-test', { query });
+      const [line, ...more] = credit(root);
+      assert.equal(more.length, 0, 'one a screen');
+      assert.equal(line, root.lastElementChild);
+      assert.equal(line.textContent, 'Concert data by JamBase');
+      const a = line.querySelector('a');
+      assert.deepEqual([a.getAttribute('href'), a.rel, a.target], ['https://www.jambase.com', 'noopener nofollow', '_blank']);
+    }
+    assert.equal(credit(render('season-test', { query: 'early' }).root).length, 0, 'a search that answers with none of theirs');
+  } finally { delete theirs.sources; delete last.sources; }
+});
+
 test('the zoom: date, start and doors; the bill; the presale still ahead then the on-sale; the other nights', () => {
   state.setActiveFestivalId('season-test');
   const ctx = ctxFor('season-test');

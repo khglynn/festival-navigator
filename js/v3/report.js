@@ -52,6 +52,11 @@ export const withoutKeys = (text, token = state.getCrewToken()) => {
   return s.replace(/([#&?]|\b)((?:g|p|sp)=)[A-Za-z0-9_%-]{10,}/gi, '$1$2…');
 };
 
+// A note can carry a key with no `#g=` in front of it, or a link that was
+// percent-encoded, so any run of characters long enough to be one goes. The
+// note's own words only: a festival's id can be that long, and a note's is.
+export const withoutCodes = (text) => String(text).replace(/[A-Za-z0-9_-]{20,}/g, '…');
+
 // The same report as an email, everything in it already. Never the crew's link:
 // Kevin can find the crew from the names.
 export function reportMail({ fid, scope, target, note, why }) {
@@ -59,7 +64,7 @@ export function reportMail({ fid, scope, target, note, why }) {
   const lines = [
     `What’s wrong: ${(WHYS.find(([k]) => k === why) || WHYS[3])[1]}`,
     `Who wrote it: ${note.author}, ${new Date(note.ts).toLocaleString()}`,
-    note.text ? `What it says: ${note.text}` : '',
+    note.text ? `What it says: ${withoutCodes(note.text)}` : '',
     note.file ? `Attached: ${FILE_WORD[note.file.k]}` : '',
     `Where: ${[fest.name, fest.year].filter(Boolean).join(' ')}${scope === 'fest' ? '' : `, ${target}`}, in the crew “${state.crewName()}”`,
     `Note: ${note.id}`,

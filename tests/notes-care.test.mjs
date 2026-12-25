@@ -130,6 +130,13 @@ test('a crew link pasted in a note never goes out in the email whole', () => {
     note: { ...note('Ben', 1, `join https://fest.kevinhg.com/f/care-fest#g=${other}&f=care-fest or #p=${other} or ${TOKEN}`), id: 'x' } }));
   assert.ok(!mail.includes(other) && !mail.includes(TOKEN), mail);
   assert.match(mail, /join https:\/\/fest\.kevinhg\.com\/f\/care-fest#g=…&f=care-fest/);
+  // The same key with nothing to say it is one, and inside an encoded link.
+  const hidden = decodeURIComponent(reportMail({ fid: 'beyond-wonderland-gorge-2027', scope: 'fest', target: null, why: 'other',
+    note: { ...note('Ben', 1, `use ${other}, or https://x.test/?to=${encodeURIComponent(`https://fest.kevinhg.com/#g=${other}&f=care-fest`)} tonight`), id: 'Ben.1790449260000.local6' } }));
+  assert.ok(!hidden.includes(other), hidden);
+  assert.match(hidden, /use …, or https:\/\/x\.test\//, 'the rest of the note is there to read');
+  assert.match(hidden, /Beyond Wonderland/i, 'and so is a festival with a long id');
+  assert.match(hidden, /Note: Ben\.1790449260000\.local6$/, 'and which note it was');
 });
 
 test('hiding somebody takes their notes, their pins and every count of them off this phone, and nothing goes to the crew', () => {
@@ -190,6 +197,30 @@ test('a note that fails the word check isn’t saved, the words stay in the fiel
   tap(button(box, 'Save'));
   assert.equal(count(), was + 1);
   notes.closeSheet();
+});
+
+// Written turned round, like the list itself (js/word-check.js).
+const said = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 84) % 26) + 97));
+const HARM = said('xvyy lbhefrys');
+const SHORT = said('xlf');
+
+test('telling a friend not to hurt themselves getting there is saved; telling them to is not', () => {
+  for (const ok of [`don't ${HARM} getting there`, `don’t ${HARM} trying to make the first set`, `dont ${HARM} lol`, `Please do not ${HARM.toUpperCase()} over it`,
+    `don't go ${HARM} for barricade`, `you don't have to ${HARM} to get there by 2`, `no need to ${HARM}, doors are at 1`, `never ${HARM} for an opener`,
+    `try not to ${HARM} on those stairs`, `don't ${SHORT} over parking`, `you shouldn't ${HARM} for a wristband`]) assert.equal(wordProblem(ok), null, ok);
+  for (const no of [HARM, `go ${HARM}`, `just ${HARM} already`, `why don't you ${HARM}`, `why dont you go ${HARM}`, `if you don't, ${HARM}`, `don't come. ${HARM}`,
+    `you can't even ${HARM} right`, `don't ${HARM}. actually ${HARM}`, SHORT]) assert.ok(wordProblem(no), no);
+});
+
+test('Kike is somebody’s name', () => {
+  for (const ok of ['Kike', 'Kike is bringing the tent', 'ask kike', 'at Kike’s', "Kike's car", 'KIKE!!']) assert.equal(wordProblem(ok), null, ok);
+});
+
+test('a note that is stopped says which words stopped it', () => {
+  assert.equal(wordProblem(`ok ${HARM} then`), `“${HARM}” can’t go in a note. Change it and save again.`);
+  assert.match(wordProblem(`well ${SHORT}!`), new RegExp(`^“${SHORT}” can’t`));
+  const spelled = [...SHORT].join('.');
+  assert.match(wordProblem(spelled), new RegExp(`^“${SHORT}” can’t`), 'one spelled out is named whole');
 });
 
 test('the word check lets friends swear, and never trips on a name in the catalog', () => {

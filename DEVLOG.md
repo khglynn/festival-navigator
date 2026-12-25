@@ -2,7 +2,7 @@
 
 Newest first. One entry per meaningful unit of work.
 
-## 2026-12-24 — v138: the iPhone app, ready for Apple
+## 2026-12-24 — v139: the iPhone app, ready for Apple
 
 - **Why.** Kevin wants his apps up with a monthly tip and no obvious refusal.
   What Apple would have refused: notes with no report, block or filter
@@ -25,6 +25,26 @@ Newest first. One entry per meaningful unit of work.
   That list is now read the same way wherever it is opened.
 - **Nothing in `api/`, `vercel.json` or `data/`** moved. The server half of
   Report is #160.
+
+## 2026-12-24 — v138: the public list takes no new JamBase shows, and credits the ones it has
+
+- **Why.** JamBase's free plan is for "hobbyist sites with no revenue model"
+  and bars handing its data on; this site has a coffee link and its files are
+  public. The next weekly run would have added several hundred of their shows.
+  Kevin, asked whether to pause it until they answer: "fork it and other stuff
+  like it so I can keep using those features".
+- **The feed.** `sources` in `scripts/season-cities.mjs` is Ticketmaster for
+  both cities. JamBase's reader stays, for a run that asks by name
+  (`--with-jambase`), which is how a private copy keeps it. A yes from JamBase
+  is one word back in each city's list.
+- **Nothing listed goes.** A JamBase show already in a file is carried like
+  Do512's (`heldShows`): byte for byte until its night. On Dec 17's listings
+  Ticketmaster alone makes 360 upcoming Austin shows, over the range check's 300.
+- **The credit.** "Concert data by JamBase" closes a season's wall, and a search
+  of it, whenever a show on it is theirs. Today that is Austin Fall '26 alone:
+  the 23 ahead of us that JamBase listed were marked unlisted by the Dec 10 run,
+  which read only Do512, so they are on no wall. A show's links are `nofollow`,
+  the other half of their rule.
 
 ## 2026-12-24 — v137: the things a crew would trip on in a field
 

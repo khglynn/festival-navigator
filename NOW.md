@@ -10,11 +10,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v137 from `main` (#152; fest.kevinhg.com served it on 2026-12-24;
-  `node ops/prod-smoke.mjs` says what the three hosts serve). Closing a card
-  never picks the artist, no signal is gray and not red, a reload lands on now
-  (DEVLOG). There was no v135. v138 is live once #159 is merged.
-- **v133, v134, v136** (2026-12-24): the day's smaller fixes (DEVLOG).
+- **Live:** v138 from `main` (#157, seen on fest.kevinhg.com 2026-12-25;
+  `node ops/prod-smoke.mjs` says what the three hosts serve): the weekly list
+  takes no new JamBase shows, and a season credits the ones it has.
+- **v139** (live once #159 is merged): Report, Hide and a word check on notes,
+  and the iPhone app made ready for Apple (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
@@ -88,12 +88,11 @@ workflows that run them: `native/README.md`).
   sets, Off · Musts · All my picks, 15 minutes before each start, on the
   phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
   on a phone: the Simulator run builds it, nothing there fires an alert.
-- **Ready for Apple** (v138, #159): Report, Hide and a word check on notes,
+- **Ready for Apple** (v139, #159): Report, Hide and a word check on notes,
   festivals' own lineups only in the app, and a monthly tip in Settings. Seen
   in the Simulator on 2026-12-25, not yet on a phone: next is a TestFlight run
-  from `main`. The server half of Report is #160, held with `api/`; it should
-  be live before Submit. The tip row stays hidden until its amounts exist in
-  App Store Connect.
+  from `main`. Before Submit: Report's server half (#160) live, and the tip's
+  amounts in App Store Connect (its row stays hidden until then).
 - **Not in the app yet**, each a part of its own, in this order: updates
   without a new build, Spotify sign-in, the person token in the Keychain,
   and the widget he is "not convinced about" (2026-09-29).
@@ -155,9 +154,10 @@ Each has a default; "3: yes" is enough.
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
    Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
    arrive with the next keyed run). Do512 closed its pages and refuses AI
-   readers, so since 2026-12-24 Austin reads JamBase and Ticketmaster alone;
-   the shows only Do512 listed stay until their date. That went by the pick on
-   the question to Kevin; reverting its PR undoes it. On the Air,
+   readers, so since 2026-12-24 it isn't read; the shows only it listed stay
+   until their date. The public list takes no new JamBase show either (v138,
+   its terms: `scripts/season-cities.mjs`, `sources`), so Austin and DFW
+   grow from Ticketmaster alone until JamBase says yes. On the Air,
    `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a
    day and the season feed on Thursdays; each week's show-list PR merges by
    itself through the gate's data lane (since 2026-12-13; #119 first). The
