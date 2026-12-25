@@ -29,6 +29,11 @@ const said = (v) => typeof v === 'string' && v.length > 0 && v.length <= 200;
 // Slack's own three (api/access.js escapes the same ones).
 const slackText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// A crew link pasted in the note itself is a key too: its secret half goes, as
+// it does from the email (js/v3/report.js withoutKeys).
+const withoutKeys = (text, token) => String(text).split(token).join('…')
+  .replace(/([#&?]|\b)((?:g|p|sp)=)[A-Za-z0-9_%-]{10,}/gi, '$1$2…');
+
 export function noteIn(doc, { fid, scope, target, noteId }) {
   const notes = own(own(own(own(doc, 'festivals'), fid), 'notes'), scope);
   const note = own(scope === 'fest' ? notes : own(notes, target), noteId);
@@ -45,7 +50,7 @@ export function messageFor(doc, asked, note, token) {
     note.text ? `It says: ${note.text}` : '',
     file ? `It has ${file}.` : '',
     `Crew ref ${ref}, note ${asked.noteId}.`,
-  ].filter(Boolean).map(slackText).join('\n');
+  ].filter(Boolean).map((line) => slackText(withoutKeys(line, token))).join('\n');
 }
 
 export default async function handler(req, res, deps = {}) {

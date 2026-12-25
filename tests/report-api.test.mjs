@@ -7,8 +7,10 @@ process.env.DATABASE_URL = 'postgres://made-up@made-up.invalid/festival'; // nev
 const { default: handler, WHYS } = await import('../api/report.js');
 
 const TOKEN = 'reporttesttoken_0123456789';
+const OTHER = 'anothercrewtoken_01234567'; // made up, both
 const doc = { meta: { name: 'Portola <crew>' }, festivals: { 'portola-2026': { notes: {
   fest: { 'Ben.1.a': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: 'you are <!channel> all awful' }, 'Ben.2.b': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: '', deleted: true } },
+  day: { '2026-09-26': { 'Ben.4.d': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: `join https://fest.kevinhg.com/#g=${OTHER}&f=x or ${TOKEN}` } } },
   artist: { Robyn: { 'Cy.3.c': { author: 'Cy', ts: '2026-09-26T21:00:00Z', text: '', file: { k: 'photo' } } } },
 } } } };
 let n = 0;
@@ -38,6 +40,12 @@ test('the crew’s key is never in the message; a ref that finds the crew is', a
   const { told } = await ask(good);
   assert.doesNotMatch(told[0], new RegExp(TOKEN));
   assert.match(told[0], new RegExp(crypto.createHash('sha256').update(TOKEN).digest('hex').slice(0, 12)));
+});
+
+test('a crew link pasted in the note doesn’t reach Slack whole', async () => {
+  const { told } = await ask({ ...good, scope: 'day', target: '2026-09-26', noteId: 'Ben.4.d' });
+  assert.ok(!told[0].includes(OTHER) && !told[0].includes(TOKEN), told[0]);
+  assert.match(told[0], /join https:\/\/fest\.kevinhg\.com\/#g=…/);
 });
 
 test('a photo says it is one', async () => {
