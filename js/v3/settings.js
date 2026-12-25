@@ -20,6 +20,7 @@ import { alertsHere, alertLevel, alertsLine, chooseAlerts, lastAlerts, refreshAl
 import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { matchFestival } from '../festival-match.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText, initialOf } from '../util.js';
+import { hiddenNames, isHidden, setHidden } from './hidden.js'; // whose notes this phone hides (2026-12-24)
 import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
 
 // {lowPower, stayOffline, crashReports}. The key's home is js/errlog.js: the
@@ -357,7 +358,7 @@ function openAddFestival(actions) {
   row.append(input, go);
   col.appendChild(row);
   const status = el('div', 'color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; line-height: 1.5;',
-    'The lineup, and its set times once they are out, is researched live from the web, then you approve before anything is saved.');
+    'Google’s Gemini, an AI, looks up the lineup on the web, and the set times once they are out. You approve it before anything is saved.');
   col.appendChild(status);
   const preview = el('div', 'display: flex; flex-direction: column; gap: 8px;');
   col.appendChild(preview);
@@ -796,6 +797,12 @@ function crewSection(ctx, actions) {
             ? `${name}’s in. This link still gets them back in.`
             // The same sentence the Invite sheet says on an add: one idea, one wording.
             : `If ${name} ever wants to pick, send this link. Opening it makes the picks theirs.`));
+      if (name !== ctx.meName && !isHidden(name)) {
+        const hide = el('button', 'font-size: 11.5px; padding: 6px 12px; margin-top: 9px;', `Hide ${name}’s notes and photos`);
+        hide.className = 'btn-ghost';
+        hide.addEventListener('click', () => { memberLinkHost.textContent = ''; linkOf = null; hideHere(name, true); });
+        memberLinkHost.append(hide);
+      }
     });
     return chip;
   }, (name) => { if (linkOf === name) memberLinkHost.textContent = ''; });
@@ -807,6 +814,26 @@ function crewSection(ctx, actions) {
   }
   card.appendChild(chips);
   card.appendChild(memberLinkHost);
+  // Whoever this phone hides, and the way back. Nobody else ever sees this line.
+  const hiddenHost = el('div', 'display: flex; flex-direction: column; gap: 6px;');
+  hiddenHost.id = 'settings-hidden';
+  const paintHidden = () => {
+    const names = hiddenNames();
+    hiddenHost.style.display = names.length ? 'flex' : 'none';
+    hiddenHost.replaceChildren(...names.map((name) => {
+      const row = el('div', 'display: flex; align-items: center; gap: 9px;');
+      const back = el('button', 'font-size: 11.5px; padding: 6px 12px; flex: none;', 'Show again');
+      back.className = 'btn-ghost';
+      back.setAttribute('aria-label', `Show ${name}’s notes and photos again`);
+      back.addEventListener('click', () => hideHere(name, false));
+      row.append(el('span', 'flex: 1; min-width: 0; color: var(--text-secondary); font-size: 12px; font-weight: 600; line-height: 1.45;', `${name}’s notes and photos are hidden on this phone.`), back);
+      return row;
+    }));
+  };
+  function hideHere(name, on) { setHidden(name, on); track('hide_person', { on }); paintHidden(); }
+  paintHidden();
+  crewPaints.push(paintHidden);
+  card.appendChild(hiddenHost);
 
   // The invite link, always visible (FLOW-12): share sheets fail silently,
   // a printed URL never does.
@@ -1175,14 +1202,19 @@ export function renderSettings(root, ctx, actions) {
   list.appendChild(externalRow('Support', HELP_URL, 'Support — opens the support page in a new tab'));
   // The one ask this free app makes, at the foot of its own list (Kevin,
   // 2026-09-02): a coffee, never a paywall, never in the way of a pick.
-  // On the website only, for now. The app plan (claude-plans/
-  // 2026-09-29-native-apps-stack.md, "Buy me a coffee") kept the link
-  // unchanged but said to revisit before an App Store listing; the
-  // 2026-12-18 App Store build is that revisit, and it hides the link in the
-  // app until the app is approved: outside the US storefront, a link out to
-  // pay is what App Review refuses under guideline 3.1.1.
+  // On the website only: outside the US storefront, a link out to pay is what
+  // App Review refuses under guideline 3.1.1 (2026-12-18).
+  // The app has a tip of its own instead, a monthly one through Apple (Kevin,
+  // 2026-12-24), in its own row under the list. `<tip-jar>` is empty until the
+  // app fills it (native/README.md, "The monthly tip"), and v3.css hides the row
+  // with it, so nobody meets a button that does nothing.
   if (hostKind() !== 'app') list.appendChild(externalRow('Buy Kevin a coffee ☕', SUPPORT_URL, 'Buy Kevin a coffee — opens buymeacoffee.com in a new tab'));
   main.appendChild(list);
+  if (hostKind() === 'app') {
+    const tip = el('div'); tip.className = 'tip-row';
+    tip.appendChild(document.createElement('tip-jar'));
+    main.appendChild(tip);
+  }
 
   root.append(sub, main);
   // Back from a drill: the Settings page where it stood when the drill opened.

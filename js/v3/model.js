@@ -124,10 +124,16 @@ function noteMap(doc, fid, scope, target) {
   return (scope === 'fest' ? notes : notes[target]) || {};
 }
 
+// Whose notes this phone hides (hidden.js, which sets it). Read here and in
+// threadsFor's stub, so a hidden person's notes, photos and pins, and every
+// count of them, go everywhere at once.
+let hiddenHere = () => false;
+export function hideNotesBy(fn) { hiddenHere = fn; }
+
 // Sorted oldest-first (conversation order); tombstones dropped.
 export function notesFor(doc, fid, scope, target) {
   return Object.entries(noteMap(doc, fid, scope, target))
-    .filter(([, n]) => n && n.deleted !== true && typeof n.text === 'string')
+    .filter(([, n]) => n && n.deleted !== true && typeof n.text === 'string' && !hiddenHere(n.author))
     .map(([id, n]) => ({ id, ...n }))
     .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 }
@@ -290,7 +296,7 @@ export function threadsFor(doc, fid, scope, target, pinnedIds = [], extra = []) 
     if (rootIds.has(n.re)) { byRoot.get(n.re).replies.push(n); continue; }
     if (!stubs.has(n.re)) {
       const gone = map[n.re];
-      const t = { root: null, stubAuthor: (gone && gone.author) || null, replies: [] };
+      const t = { root: null, stubAuthor: (gone && gone.author) || null, stubHidden: !!gone && gone.deleted !== true && hiddenHere(gone.author), replies: [] };
       stubs.set(n.re, t); threads.push(t);
     }
     stubs.get(n.re).replies.push(n);

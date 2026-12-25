@@ -48,6 +48,9 @@ import { mark, noteFile } from './media.js';
 import { noteLine, pinsRow } from './pins.js';
 import { filePicker } from './pick-file.js';
 import { send as sendFile, waitingNotes, waitingTargets } from './outbox.js';
+import { reportPanel } from './report.js';
+import { setHidden } from './hidden.js';
+import { wordProblem } from '../word-check.js';
 
 // MODEL-V4 §4 + §3a.3 (Kevin, 2026-09-17). A note is written WHERE YOU ARE
 // STANDING, and four places are standable: the festival, a date, a section on
@@ -297,6 +300,19 @@ function growingField(value, label, { onInput, onEnter }) {
     const left = NOTE_MAX - ta.value.length;
     counter.textContent = left <= COUNTER_FROM ? `${left} left` : '';
     counter.classList.toggle('at-cap', left <= 0);
+    counter.classList.remove('refused');
+    counter.removeAttribute('role');
+  };
+  // Nothing that fails the word check is saved (word-check.js). The reason
+  // stands where the counter does until the words change.
+  const passes = () => {
+    const problem = wordProblem(ta.value);
+    if (!problem) return true;
+    counter.textContent = problem;
+    counter.classList.add('refused');
+    counter.setAttribute('role', 'alert');
+    ta.focus();
+    return false;
   };
   ta.addEventListener('input', () => { grow(); if (onInput) onInput(ta.value); });
   ta.addEventListener('keydown', (e) => {
@@ -304,7 +320,7 @@ function growingField(value, label, { onInput, onEnter }) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (onEnter) onEnter(); }
   });
   grow();
-  return { ta, counter, grow };
+  return { ta, counter, grow, passes };
 }
 
 const caretToEnd = (el) => {
@@ -383,6 +399,7 @@ function noteRow(note, ctx, opts = {}) {
     const doSave = () => {
       const v = field.ta.value.trim();
       if (!v && !note.file) return; // a photo may stand without words; a note may not
+      if (!field.passes()) return;
       editing.delete(note.id);
       opts.onEdit(note, v);
     };
@@ -448,6 +465,13 @@ function noteRow(note, ctx, opts = {}) {
     });
     addAct(edit);
   }
+  // Somebody else's note can be reported, or the person hidden (report.js).
+  const reporting = ui && ui.report && ui.report.id === note.id;
+  if (note.author !== ctx.meName && ui && !note.sending && !reporting) {
+    const report = mkAction('Report');
+    report.addEventListener('click', () => { ui.report = { id: note.id, why: null, st: 'ask' }; opts.onReport(); });
+    addAct(report);
+  }
   if (opts.onPinToggle && !note.sending) {
     const pin = mkAction(opts.pinned ? 'Unpin' : 'Pin', opts.pinned ? 'on' : '');
     pin.addEventListener('click', opts.onPinToggle);
@@ -460,6 +484,13 @@ function noteRow(note, ctx, opts = {}) {
 
   body.append(head, text);
   if (note.file) body.append(noteFile(note, { who: who.textContent, onOpen: opts.onOpenFile }));
+  if (reporting) {
+    body.append(reportPanel(opts.where(note), ui.report, {
+      onChange: opts.onReport,
+      onClose: () => { ui.report = null; opts.onReport(); },
+      onHide: () => opts.onHide(note, row),
+    }));
+  }
   row.appendChild(body);
   return row;
 }
@@ -538,7 +569,9 @@ function wireReveal(row, noteId, ui) {
 // context under this quiet stub. It carries no control of its own: the thread's
 // open door sits below the replies and answers it like any other thread, so a
 // conversation does not end because someone removed the first thing said in it.
-function stubRow(author, ctx) {
+// Someone hidden on this phone (hidden.js) leaves the same stub over what
+// others answered them.
+function stubRow(author, ctx, hidden) {
   const row = document.createElement('div');
   row.className = 'n-note stub';
   const av = document.createElement('span');
@@ -548,7 +581,7 @@ function stubRow(author, ctx) {
   const text = document.createElement('div');
   text.className = 'n-text';
   const who = author === ctx.meName ? 'you' : author;
-  text.textContent = who ? `${who} removed this note` : '…';
+  text.textContent = hidden ? `${who}’s note is hidden on this phone` : who ? `${who} removed this note` : '…';
   body.appendChild(text);
   row.append(av, body);
   return row;
@@ -630,6 +663,12 @@ function renderThreads(host, scope, target, ctx, { onChange, editing, ui, quiet 
     },
     onBeginEdit: () => onChange({ localOnly: true }),
     onCancelEdit: () => onChange({ localOnly: true }),
+    onReport: () => onChange({ localOnly: true }),
+    where: (note) => ({ fid: ctx.fid, scope, target, note }),
+    onHide: (note, row) => {
+      ui.report = null;
+      thinOut(row, ctx, () => { setHidden(note.author, true); onChange({ localOnly: true }); if (ctx.onHidden) ctx.onHidden(note.author); });
+    },
   };
   // A picture opens over its thread, which is still there when it closes.
   const opens = (note) => (from) => { if (ctx.onOpenFile) ctx.onOpenFile({ note, scope, target, from, inThread: true }); };
@@ -660,7 +699,7 @@ function renderThreads(host, scope, target, ctx, { onChange, editing, ui, quiet 
         onPinToggle: canWrite ? () => { setPin(ctx, scope, target, t.root.id, !pinned); onChange(); } : null,
       }));
     } else {
-      block.appendChild(stubRow(t.stubAuthor, ctx));
+      block.appendChild(stubRow(t.stubAuthor, ctx, t.stubHidden));
     }
     // No door under a note that hasn't gone out: there is nothing in the crew
     // for a reply to answer yet.
@@ -730,7 +769,7 @@ function inlineComposer(scope, target, threadKey, ctx, ui, onChange) {
   const { file } = reply;
   const send = () => {
     const text = field.ta.value.trim();
-    if (file.busy || (!text && !file.made)) return;
+    if (file.busy || (!text && !file.made) || !field.passes()) return;
     const id = addNote(ctx, scope, target, text, { re: threadKey, made: file.made });
     dropReply(ui);
     ui.justAdded = id;
@@ -803,7 +842,7 @@ function composer(placeholder, onSave) {
   let pin = false;
   const save = () => {
     const text = field.ta.value.trim();
-    if (file.busy || (!text && !file.made)) return;
+    if (file.busy || (!text && !file.made) || !field.passes()) return;
     const { made } = file;
     field.ta.value = '';
     file.clear();
@@ -875,6 +914,20 @@ let activeSheetRepaint = null;
 export function refreshOpenSheet() {
   if (activeSheetRepaint) activeSheetRepaint();
 }
+// Report, asked for on a picture that is open over its own thread (viewer.js):
+// the question stands under the note it is about, in the sheet still there.
+let activeSheetUi = null;
+export function reportInSheet(noteId) {
+  if (!activeSheetUi) return;
+  activeSheetUi.report = { id: noteId, why: null, st: 'ask' };
+  refreshOpenSheet();
+  bringUp(document.getElementById('artist-sheet'), noteId);
+}
+const rowOf = (sheet, noteId) => sheet && [...sheet.querySelectorAll('.n-note')].find((n) => n.dataset.note === noteId);
+function bringUp(sheet, noteId) {
+  const box = rowOf(sheet, noteId)?.querySelector('.n-report');
+  if (box && typeof box.scrollIntoView === 'function') box.scrollIntoView({ block: 'nearest' });
+}
 
 // Dialog semantics + focus management (AX-4): the sheet is a modal — it takes
 // focus on open, Tab cycles inside it, and focus returns where it was on close.
@@ -940,6 +993,7 @@ function teardownSheet() {
   document.getElementById('sheet-backdrop')?.remove();
   document.getElementById('artist-sheet')?.remove();
   activeSheetRepaint = null;
+  activeSheetUi = null;
   unride();
   unride = () => {};
 }
@@ -1048,6 +1102,7 @@ function leave(sheet, backdrop) {
   sheet.removeAttribute('id');
   backdrop.removeAttribute('id');
   activeSheetRepaint = null;
+  activeSheetUi = null;
   unride();
   unride = () => {};
   sheet.style.pointerEvents = 'none';
@@ -1119,7 +1174,7 @@ export function dialogize(sheet, label) {
 }
 
 // ---- scope sheet (artist, date or fest) — one surface, three scopes (21g / NT-2) -----
-// opts: { occ, label, at (a note to land on), reply (open its reply field) }. `target` for a day sheet is the ISO date, and `label`
+// opts: { occ, label, at (a note to land on), reply (open its reply field), report (open its report) }. `target` for a day sheet is the ISO date, and `label`
 // is what the wall's door called the date ("Saturday", "Sat · Sep 26"). It may read
 // from more than one key — the date, plus any legacy weekday key that maps to
 // it — so the threads render into one host per key, in one list. New notes only
@@ -1143,7 +1198,8 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   const editing = new Map(); // note id -> { value, focus, armed } — inline edit drafts
   // revealed: the held note's id (touch only — hover and focus live in CSS).
   // reply:    where the inline composer sits, and its draft, kept OUT of the DOM.
-  const ui = { revealed: null, reply: null, justAdded: null, unfold: false, focusOwner: null, replyFocused: false };
+  const ui = { revealed: null, reply: null, justAdded: null, unfold: false, focusOwner: null, replyFocused: false,
+    report: opts.report ? { id: opts.at, why: null, st: 'ask' } : null };
 
   let paintHeader = () => {};
   let headerHost = null;
@@ -1254,6 +1310,7 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
       : state.fest().name;
   dialogize(sheet, scope === 'artist' ? spoken : `${spoken} notes`);
   activeSheetRepaint = paint;
+  activeSheetUi = ui;
   unride = rideKeys(sheet);
   if (opts.at) landOn(sheet, opts.at, ctx);
   // Its own focus listener sets replyFocused, so the flag is only ever true
@@ -1269,7 +1326,7 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
 // Opened for one note (a pin's tile, a picture's Reply): the thread stands at
 // it, and it glows once so the eye finds it.
 function landOn(sheet, noteId, ctx) {
-  const row = [...sheet.querySelectorAll('.n-note')].find((n) => n.dataset.note === noteId);
+  const row = rowOf(sheet, noteId);
   if (!row) return;
   const to = sheet.scrollTop + row.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 24;
   if (to > 90) sheet.scrollTop = to; // the first note is already in view, under the sheet's title
@@ -1474,6 +1531,7 @@ export function openAllNotes(ctx) {
   document.body.append(backdrop, sheet);
   dialogize(sheet, 'All notes');
   activeSheetRepaint = paint;
+  activeSheetUi = ui;
   unride = rideKeys(sheet);
   if (!swapping) arrive(sheet, backdrop, ctx, [...sheet.children].slice(1, 4));
 }

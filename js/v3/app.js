@@ -15,7 +15,7 @@ import { GROW_MS, OUT_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_LEAVE, EASE_
 import { scrolledBefore, rememberScrolled, dayOfScrollKey, festivalClock } from './now.js';
 import { dayLabelParts } from '../time.js';
 import { disclosureFold, eqLoader, festRow, gearIcon, lineGlyph, seasonsHead, appendPairs, laterSeasonsFold } from './tools.js';
-import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys, avatarFor, relTime, setPin } from './notes.js';
+import { openArtistSheet, openDayNotes, openAllNotes, openFestNotes, closeSheet, refreshOpenSheet, reportInSheet, sheetChrome, dialogize, rememberOpener, shortDayLabel, rideSheetKeys, avatarFor, relTime, setPin } from './notes.js';
 import { openViewer, closeViewer } from './viewer.js';
 import { initOutbox, fetchAhead, forgetFiles } from './outbox.js';
 import { tickSending } from './media.js';
@@ -185,6 +185,12 @@ const ctx = {
     router.push(`view:${ctx.fid}|${what.note.id}`);
   },
   onNotesChange: () => onNotesChange(),
+  onHidden: (name) => {
+    repaintWall();
+    refreshOpenSheet();
+    track('hide_person', { on: true });
+    showToast($('toast-root'), `${name}’s notes and photos are hidden on this phone. Settings brings them back.`, 6000);
+  },
   openingKey: () => { const day = openingDay(); return day ? day.anchor || day.key : null; },
   // A guest's door in from a notes sheet (v92): the join shelf, no pick waiting.
   onJoin: () => joinFromLayer(),
@@ -283,8 +289,8 @@ function showFile({ note, scope, target, from = null, inThread = false }) {
   const root = !note.re;
   const thread = root ? model.threadsFor(state.crewDoc, ctx.fid, scope, target).find((t) => t.root && t.root.id === note.id) : null;
   const replies = thread ? thread.replies.length : 0;
-  const toThread = () => {
-    const at = { at: note.re || note.id, reply: !replies };
+  const toThread = ({ report = false } = {}) => {
+    const at = report ? { at: note.id, report } : { at: note.re || note.id, reply: !replies };
     closeViewer({ instant: true });
     if (scope === 'fest') ctx.onOpenFestNotes(at);
     else if (scope === 'day') ctx.onOpenDayNotes(target, null, at);
@@ -298,6 +304,9 @@ function showFile({ note, scope, target, from = null, inThread = false }) {
     pinned: model.pinsOf(state.crewDoc, ctx.fid).has(note.id),
     onThread: inThread ? null : toThread,
     onPin: root && ctx.meName && !note.sending ? (on) => { setPin(ctx, scope, target, note.id, on); onNotesChange(); refreshOpenSheet(); } : null,
+    onReport: note.author === ctx.meName || note.sending ? null
+      : inThread ? () => { if (!router.requestClose()) closeViewer(); reportInSheet(note.id); }
+        : () => toThread({ report: true }),
     onClose: () => { if (!router.requestClose()) closeViewer(); },
   });
 }
@@ -5052,6 +5061,7 @@ let settingsActions = null;
 // A welcome that could not show (a refresh restored Settings over the wall)
 // gets its turn here, v92; the offer still waits for its "Got it".
 function closeSettings() {
+  document.querySelector('.tip-sheet')?.close(); // the app's tip sheet stands over Settings, and Back takes both (tips.js)
   const back = settingsLeftWall;
   show('screen-app');
   keepWallAddress();

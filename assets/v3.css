@@ -1192,6 +1192,28 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 .list-row .row-sub { color: var(--text-tertiary); font-size: 11px; font-weight: 600; }
 .list-row .chev { color: var(--text-tertiary); margin-left: auto; }
 
+/* The monthly tip, in the iPhone app only (settings.js). The app puts the
+ * button in <tip-jar> and draws the sheet it opens (native/ios/App/App/Shop/tips.js);
+ * these are its looks. Its small print stays readable: Apple requires it. */
+:root { --tip-ground: var(--dock); --tip-ink: var(--text-body); --tip-accent: var(--tonal-fill); --tip-on-accent: #fff;
+        --tip-face: var(--font-ui); --tip-round: 12px; }
+.tip-row { background: var(--card); border: 1px solid var(--border-card); border-radius: var(--r-settings); overflow: hidden; }
+.tip-row:has(tip-jar:empty) { display: none; }
+tip-jar .tip-open { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 13px 14px; background: none; border: none; border-radius: 0;
+                    color: var(--text-primary); font: 700 13.5px/1.3 var(--font-ui); text-align: left; text-decoration: none; cursor: pointer; }
+tip-jar .tip-open::after { content: '›'; margin-left: auto; color: var(--text-tertiary); }
+tip-jar .tip-line { margin: 0; padding: 13px 14px 0; color: var(--text-secondary); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+.tip-sheet { border-top: 1px solid var(--border-card); border-radius: 20px 20px 0 0; }
+.tip-sheet .tip-title { font-family: var(--font-display); font-weight: 400; font-size: 26px; letter-spacing: var(--track-display); text-transform: uppercase; color: var(--text-header); }
+.tip-sheet .tip-words { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.tip-sheet .tip-amount { border: 1px solid var(--border-input); font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.tip-sheet .tip-price { font-size: 14.5px; }
+.tip-sheet .tip-terms { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.tip-sheet .tip-line { color: var(--text-header); font-size: 16px; font-weight: 700; }
+.tip-sheet .tip-said:empty { display: none; }
+.tip-sheet .tip-links, .tip-sheet .tip-ends { font-size: 13px; font-weight: 600; }
+@media (min-width: 720px) { .tip-sheet { margin: auto; border: 1px solid var(--border-card); border-radius: 20px; } }
+
 /* fest row (landing + settings "other festivals") — padding rides the gutter */
 .fest-row { display: flex; align-items: center; gap: 11px; background: var(--card);
             border: 1px solid var(--border-card); border-radius: var(--r-settings);
@@ -1509,6 +1531,22 @@ button:not([aria-haspopup]) > .menu-glyph { display: none; }
 .n-left { margin-left: auto; color: var(--text-tertiary); font-size: 10px; font-weight: 700;
           font-variant-numeric: tabular-nums; }
 .n-left.at-cap { color: var(--danger); }
+/* A note the word check turned back (word-check.js): why, under the field. */
+.n-fieldbar:has(.refused) { flex-wrap: wrap; }
+.n-left.refused { flex: 1 1 100%; margin-left: 0; color: var(--danger); font-size: 12px; line-height: 1.4; }
+
+/* Report, open under the note it is about (report.js): a mode in place, as
+ * Edit is, so nothing covers the words being reported. */
+.n-report { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; margin: 9px 0 3px; padding-top: 11px;
+            border-top: 1px solid var(--border-card); }
+.n-report p { margin: 0; }
+.n-report-q { color: var(--text-primary); font-size: 13px; font-weight: 700; }
+.n-report-whys { display: flex; flex-wrap: wrap; gap: 7px; }
+.n-report-line { color: var(--text-secondary); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.n-report .btn-tonal, .n-report .btn-ghost { font-size: 12.5px; padding: 9px 15px; text-decoration: none; }
+.n-report .btn-tonal:disabled { opacity: .45; cursor: default; }
+.n-report > .note-action { color: var(--text-secondary); font-size: 12px; text-decoration: none; padding: 2px 0 4px; }
+@media (pointer: coarse) { .n-report .btn-tonal { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; } }
 
 /* The sheet's header is the card, grown once more — centred, breathing only
  * when the card would (.animated; reduced-motion and low-power still win). */
@@ -2282,7 +2320,9 @@ a.f-link:hover { border-bottom-color: rgba(255, 255, 255, .75); }
 @media (min-width: 720px) {
   .sheet.import-sheet { width: min(calc(3 * var(--col-w) + 2 * var(--col-gap) + 40px), 92vw); padding: 16px 20px 0; }
 }
-.import-sheet .imp-lede { margin: 0; overflow: hidden; color: var(--text-secondary); font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.import-sheet .imp-lede { overflow: hidden; color: var(--text-secondary); font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.import-sheet .imp-lede p { margin: 0; }
+.import-sheet .imp-lede .imp-who { margin-top: 8px; color: var(--text-tertiary); }
 .import-sheet .imp-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 /* The images. Before the first choice the dashed "+" is the whole row: the
  * one thing to do here. After it, the "+" is one more tile at the row's end. */

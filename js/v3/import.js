@@ -212,8 +212,12 @@ export function openImportSheet(opts) {
   sheet.dataset.import = 'choose';
   sheetChrome(sheet, `FROM THE ${String(fest.name || '').toUpperCase()} APP`);
 
-  const lede = el('p', 'imp-lede',
-    `Export your schedule from the ${fest.name} app — it makes one image per day — then choose the images here.`);
+  // Who reads them is said before the first is chosen, and choosing is the yes:
+  // Apple wants a person told, and asked, before anything of theirs goes to an
+  // AI company (guideline 5.1.2(i)). privacy.html says the same.
+  const lede = el('div', 'imp-lede');
+  lede.append(el('p', '', `Export your schedule from the ${fest.name} app — it makes one image per day — then choose the images here.`),
+    el('p', 'imp-who', 'The images you choose are sent to Google’s Gemini, an AI, which reads the sets off them. Nothing else goes with them, and we don’t keep them.'));
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';

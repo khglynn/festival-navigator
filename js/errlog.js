@@ -934,6 +934,9 @@ export const USAGE = {
   notes_open: { target: NOTE_TARGETS },
   note_write: { target: NOTE_TARGETS, kind: ['new', 'reply', 'edit', 'delete'], len: ['short', 'medium', 'long'] },
   pin: { on: B, target: NOTE_TARGETS },
+  // A report went, and how; never whose note or what it said (report.js).
+  report: { why: ['hateful', 'sexual', 'private', 'other'], how: ['app', 'email'] },
+  hide_person: { on: B },
   // Files in notes (2026-12-18): what kind, and how it went. Never a name, a
   // size or a word about what is in one.
   file_add: { kind: FILE_KINDS, result: ['ok', 'big', 'kind', 'unreadable'] },
