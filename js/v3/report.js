@@ -13,7 +13,6 @@ import { festLabelFor } from './model.js';
 import { FILE_WORD } from './media.js';
 import { appSettings } from './settings.js';
 import { timeoutSignal } from '../util.js';
-import { track } from '../errlog.js';
 
 export const REPORT_EMAIL = 'ping@kevinhg.com'; // the one support.html and Lift give
 // The same four words api/report.js takes.
@@ -80,7 +79,6 @@ export function reportPanel(where, open, { onChange, onClose, onHide }) {
   } else if (open.st === 'failed') {
     const mail = el('a', 'btn-tonal', 'Email it to Kevin');
     mail.href = reportMail({ ...where, why: open.why });
-    mail.addEventListener('click', () => track('report', { why: open.why, how: 'email' }));
     box.append(line('It couldn’t send from here. An email gets to Kevin the same, and it’s already written.'), mail);
   } else {
     const q = el('p', 'n-report-q', 'What’s wrong with it?');
@@ -102,7 +100,6 @@ export function reportPanel(where, open, { onChange, onClose, onHide }) {
       open.st = 'sending';
       onChange();
       const sent = await sendReport({ ...where, why: open.why });
-      if (sent) track('report', { why: open.why, how: 'app' });
       open.st = sent ? 'sent' : 'failed';
       onChange();
     });

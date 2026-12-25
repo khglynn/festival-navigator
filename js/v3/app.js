@@ -188,7 +188,6 @@ const ctx = {
   onHidden: (name) => {
     repaintWall();
     refreshOpenSheet();
-    track('hide_person', { on: true });
     showToast($('toast-root'), `${name}’s notes and photos are hidden on this phone. Settings brings them back.`, 6000);
   },
   openingKey: () => { const day = openingDay(); return day ? day.anchor || day.key : null; },

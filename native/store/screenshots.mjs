@@ -24,17 +24,6 @@ const NINE = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/plan-crew-n
 const FID = 'portola-2026';
 const AT = new Date('2026-09-26T21:40:00-07:00'); // Saturday, 9:40 PM: Dog Blood on the Pier Stage
 const PHONE = { width: 440, height: 956 };
-// A city's season, a weekend in: the same crew with a few made-up picks on
-// that weekend's shows (the first ones listed, whatever the season holds).
-const CITY = 'austin-winter-2027';
-const CITY_AT = new Date('2026-12-19T19:30:00-06:00');
-const CITY_PICKS = (() => {
-  const shows = JSON.parse(readFileSync(path.join(ROOT, `data/festivals/${CITY}.json`), 'utf8')).artists
-    .filter((a) => a.date === '2026-12-19' || a.date === '2026-12-20').slice(0, 8);
-  const who = [['Ana', 'Dot', 'Gus'], ['Ben'], ['Fay', 'Eli'], [], ['Cy', 'Hal', 'Ivy'], ['Gus'], [], ['Ana', 'Fay']];
-  return Object.fromEntries(shows.map((s, i) => [s.name, Object.fromEntries((who[i] || []).map((n, j) => [n, j === 0 ? 4 : 2]))])
-    .filter(([, p]) => Object.keys(p).length));
-})();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // A short made-up thread on the card the shelf shot opens (notes are keyed
 // objects, author.ts.key, as notes.js writes them).
@@ -54,7 +43,7 @@ const browser = await chromium.launch({ headless: true });
 const server = await serveStatic(ROOT);
 mkdirSync(OUT, { recursive: true });
 
-async function phone({ fid = FID, at = AT } = {}) {
+async function phone() {
   const token = randomBytes(20).toString('base64url'); // made up, never a real link
   const ctx = await browser.newContext({
     viewport: PHONE, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
@@ -65,7 +54,6 @@ async function phone({ fid = FID, at = AT } = {}) {
     people: Object.fromEntries(NINE.members.map((n, i) => [n, { colorIndex: i }])),
     festivals: {
       [FID]: { selections: NINE.picks, notes: { artist: { 'Dog Blood': NOTES } } },
-      [CITY]: { selections: CITY_PICKS },
     },
   };
   await ctx.route('**/api/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -81,10 +69,10 @@ async function phone({ fid = FID, at = AT } = {}) {
     localStorage.setItem('fn_welcome_joined_v1', '1');
     localStorage.setItem('fn_tap_news_v1', '1');
     localStorage.setItem('fn_settings_v1', JSON.stringify({ crashReports: false })); // errlog.js SETTINGS_KEY
-  }, [token, fid]);
+  }, [token, FID]);
   const page = await ctx.newPage();
-  await page.clock.setFixedTime(at);
-  await page.goto(`${server.origin}/#g=${token}&f=${fid}`, { waitUntil: 'load' });
+  await page.clock.setFixedTime(AT);
+  await page.goto(`${server.origin}/#g=${token}&f=${FID}`, { waitUntil: 'load' });
   await fontsIn(page);
   await motionDone(page);
   await sleep(600);
@@ -130,18 +118,14 @@ const SHOTS = [
       await settle(page, '#plan');
     },
   },
-  {
-    name: '4-city', title: 'Your city,\nall season', sub: 'Austin’s shows between the fests',
-    fid: CITY, at: CITY_AT,
-  },
 ];
 
 const framer = await browser.newContext({ viewport: { width: 1320, height: 2868 }, deviceScaleFactor: 1 });
 const frame = await framer.newPage();
 const made = [];
 for (const s of SHOTS) {
-  const { ctx, page } = await phone({ fid: s.fid, at: s.at });
-  if (s.draw) await s.draw(page);
+  const { ctx, page } = await phone();
+  await s.draw(page);
   const png = await page.screenshot();
   await ctx.close();
   writeFileSync(path.join(OUT, `raw-${s.name}.png`), png);
