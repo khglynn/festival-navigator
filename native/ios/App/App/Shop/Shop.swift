@@ -183,6 +183,7 @@ import Foundation
     private func honour(_ sale: Sale) async -> Bool {
         let had = monthly
         if sale.takenBack {
+            changes += 1                                   // whatever Apple said before this is out of date
             // The month that's on, or a later one. An earlier month's refund, or one they moved up from, leaves this one alone.
             if let kept, let until = sale.until, until >= kept.until { self.kept = nil }
         }
@@ -206,7 +207,8 @@ import Foundation
         let listed = await till.monthly().flatMap { sells($0.item) ? $0 : nil }
         var over = false
         if listed == nil, let kept { over = await till.latest(kept.item)?.takenBack == true || kept.until <= now() }
-        guard changes == before else { return }            // a sale came in while Apple was answering, and it's newer
+        // Something changed while Apple was answering, so this answer may be the older one.
+        guard changes == before else { return await count() }
         if let listed { if kept != listed { kept = listed; save() } } else if over { kept = nil; save() }
     }
 
