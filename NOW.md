@@ -10,18 +10,11 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v136 from `main` (#156, checked 2026-12-24;
-  `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v137** (2026-12-24, live once its PR is merged): closing a card never picks
-  the artist, no signal is gray and not red, a reload lands on now, and a weak
-  first open says so early (DEVLOG). There was no v135.
-- **v136** (2026-12-24): the app stops asking for news while nobody can see
-  it, and "Look it up anyway" goes straight to the preview (DEVLOG).
-- **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
-  Motion stops the movement without slowing the crew's news (DEVLOG).
-- **v133** (2026-12-24): the map link beside the
-  festival's name takes a finger, and the ticket seller's start time wins in
-  the season feed (DEVLOG).
+- **Live:** v137 from `main` (#152; fest.kevinhg.com served it on 2026-12-24;
+  `node ops/prod-smoke.mjs` says what the three hosts serve). Closing a card
+  never picks the artist, no signal is gray and not red, a reload lands on now
+  (DEVLOG). There was no v135.
+- **v133, v134, v136** (2026-12-24): the day's smaller fixes (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
   `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
   too (item 9) nobody has said: ask Gabby.
