@@ -34,6 +34,12 @@ const slackText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const withoutKeys = (text, token) => String(text).split(token).join('…')
   .replace(/([#&?]|\b)((?:g|p|sp)=)[A-Za-z0-9_%-]{10,}/gi, '$1$2…');
 
+// …and one with no `#g=` in front of it, or inside a percent-encoded link, so
+// any run of characters long enough to be a key goes (crew-shared.mjs TOKEN_RE:
+// 20 and up). From the note's own words only: a festival's id can be that long,
+// and the last line's note id is how Kevin finds it.
+const withoutCodes = (text) => String(text).replace(/[A-Za-z0-9_-]{20,}/g, '…');
+
 export function noteIn(doc, { fid, scope, target, noteId }) {
   const notes = own(own(own(own(doc, 'festivals'), fid), 'notes'), scope);
   const note = own(scope === 'fest' ? notes : own(notes, target), noteId);
@@ -47,7 +53,7 @@ export function messageFor(doc, asked, note, token) {
   return [
     `Somebody reported a note as ${WHYS[asked.why]}.`,
     `${note.author} wrote it on ${where}, in the crew "${(doc.meta || {}).name || 'no name'}".`,
-    note.text ? `It says: ${note.text}` : '',
+    note.text ? `It says: ${withoutCodes(note.text)}` : '',
     file ? `It has ${file}.` : '',
     `Crew ref ${ref}, note ${asked.noteId}.`,
   ].filter(Boolean).map((line) => slackText(withoutKeys(line, token))).join('\n');

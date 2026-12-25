@@ -4,13 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 process.env.DATABASE_URL = 'postgres://made-up@made-up.invalid/festival'; // never dialled: every call below brings its own sql
-const { default: handler, WHYS } = await import('../api/report.js');
+const { default: handler, WHYS, messageFor } = await import('../api/report.js');
 
 const TOKEN = 'reporttesttoken_0123456789';
 const OTHER = 'anothercrewtoken_01234567'; // made up, both
 const doc = { meta: { name: 'Portola <crew>' }, festivals: { 'portola-2026': { notes: {
   fest: { 'Ben.1.a': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: 'you are <!channel> all awful' }, 'Ben.2.b': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: '', deleted: true } },
-  day: { '2026-09-26': { 'Ben.4.d': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: `join https://fest.kevinhg.com/#g=${OTHER}&f=x or ${TOKEN}` } } },
+  day: { '2026-09-26': { 'Ben.4.d': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: `join https://fest.kevinhg.com/#g=${OTHER}&f=x or ${TOKEN}` },
+    'Ben.1790449260000.local6': { author: 'Ben', ts: '2026-09-26T21:00:00Z', text: `use ${OTHER}, or https://x.test/?to=${encodeURIComponent(`https://fest.kevinhg.com/#g=${OTHER}&f=x`)} tonight` } } },
   artist: { Robyn: { 'Cy.3.c': { author: 'Cy', ts: '2026-09-26T21:00:00Z', text: '', file: { k: 'photo' } } } },
 } } } };
 let n = 0;
@@ -46,6 +47,15 @@ test('a crew link pasted in the note doesn’t reach Slack whole', async () => {
   const { told } = await ask({ ...good, scope: 'day', target: '2026-09-26', noteId: 'Ben.4.d' });
   assert.ok(!told[0].includes(OTHER) && !told[0].includes(TOKEN), told[0]);
   assert.match(told[0], /join https:\/\/fest\.kevinhg\.com\/#g=…/);
+});
+
+test('nor does a bare code, or one inside an encoded link; the festival and the note id stay whole', async () => {
+  const { told } = await ask({ ...good, scope: 'day', target: '2026-09-26', noteId: 'Ben.1790449260000.local6' });
+  assert.ok(!told[0].includes(OTHER), told[0]);
+  assert.match(told[0], /It says: use …, or https:\/\/x\.test\/.* tonight/, 'the rest of the note is there to read');
+  assert.match(told[0], /note Ben\.1790449260000\.local6\.$/);
+  const long = 'beyond-wonderland-gorge-2027';
+  assert.match(messageFor({ meta: { name: 'x' } }, { ...good, fid: long }, { author: 'Ben', text: 'hi' }, TOKEN), new RegExp(`wrote it on ${long},`));
 });
 
 test('a photo says it is one', async () => {
