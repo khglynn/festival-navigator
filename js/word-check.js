@@ -17,12 +17,17 @@ const read = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeA
 const sayings = new RegExp(SAYINGS.source.replace(/\\b|[a-z]/g, (c) => (c === '\\b' ? c : read(c))), 'g');
 const words = new Set(WORDS.map(read));
 const phrases = PHRASES.map(read);
-// "Don't", "never", "no need to", then the words, with nothing but a few small
-// ones between: a comma there is a new sentence, and "why don't you" is no kindness.
-// Nor are "no reason not to", "if you don't" and "you never": the first group
-// catches what turns the words round, and those stay to be stopped.
+// "Don't", "never", "no need to", then the words, with only a few small ones
+// allowed between, each where a kind sentence has it: "don't go", "don't even try
+// to". Anything looser lets an insult typed with no comma through ("don't even
+// try just ..."). A comma is a new sentence, and "why don't you" is no kindness.
+// Nor are "no reason not to", "if you don't" and "you never": TURNED catches what
+// turns the words round, and those stay to be stopped.
 // (No lookbehind: iOS 15 can't read one, and the whole app would not start.)
-const KINDLY = new RegExp(`\\b((?:(?:if|unless)\\s+\\w+|reason|excuse|why)\\s+|you\\s+(?=never))?(?:(?:do|did|should|need)(?:n['’]?t|\\s+not)|let['’]?s\\s+not|never|not\\s+to|to\\s+not|no\\s+(?:need|reason)\\s+to)(?:\\s+(?:you\\s+dare|just|literally|go|and|have|need|to|try|ever|even|actually|please|out|there))*\\s+(?:${[...HARM, 'xlf'].map(read).join('|').replace(/ /g, '\\s+')})\\b`, 'g');
+const TURNED = "((?:(?:if|unless)\\s+\\w+|reason|excuse|why)\\s+|you\\s+(?=never))?";
+const DONT = "(?:(?:do|did|should|need)(?:n['’]?t|\\s+not)|let['’]?s\\s+not|never|not\\s+to|to\\s+not|no\\s+(?:need|reason)\\s+to)";
+const BETWEEN = '(?:(?:\\s+you\\s+dare)?(?:\\s+go(?:(?:\\s+out)?(?:\\s+there)?\\s+and)?)?|(?:\\s+(?:ever|even|actually|literally))*(?:\\s+(?:have|need|try)\\s+to)?)';
+const KINDLY = new RegExp(`\\b${TURNED}${DONT}${BETWEEN}\\s+(?:${[...HARM, 'xlf'].map(read).join('|').replace(/ /g, '\\s+')})\\b`, 'g');
 
 const LOOKS_LIKE = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
 // Null, or what to tell the person: the words that stopped it, as they are read here.

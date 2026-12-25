@@ -209,11 +209,14 @@ test('telling a friend not to hurt themselves getting there is saved; telling th
     `don't go ${HARM} for barricade`, `you don't have to ${HARM} to get there by 2`, `no need to ${HARM}, doors are at 1`, `never ${HARM} for an opener`,
     `try not to ${HARM} on those stairs`, `don't ${SHORT} over parking`, `you shouldn't ${HARM} for a wristband`,
     `don't you dare ${HARM} over parking`, `you didn't have to ${HARM} for that spot`, `let's not ${HARM} over it`, `don't literally ${HARM}`,
-    `if you want to make it to Sunday don't ${HARM} tonight`]) assert.equal(wordProblem(ok), null, ok);
+    `if you want to make it to Sunday don't ${HARM} tonight`, `don't go out there and ${HARM}`, `don't even try to ${HARM} for a spot`,
+    `there's no reason to ${HARM} over parking`, `you should never ${HARM} for an opener`]) assert.equal(wordProblem(ok), null, ok);
   for (const no of [HARM, `go ${HARM}`, `just ${HARM} already`, `why don't you ${HARM}`, `why dont you go ${HARM}`, `if you don't, ${HARM}`, `don't come. ${HARM}`,
     `you can't even ${HARM} right`, `don't ${HARM}. actually ${HARM}`, SHORT,
     `there's no reason not to ${HARM}`, `no reason to not ${HARM}`, `you have no reason to not ${HARM}`, `there's no excuse not to ${HARM}`, `why not to ${HARM}`,
-    `if you don't ${HARM} I will`, `unless you don't ${HARM}`, `you never even ${HARM}`, `why do you never ${HARM}`, `how come you never ${HARM}`]) assert.ok(wordProblem(no), no);
+    `if you don't ${HARM} I will`, `unless you don't ${HARM}`, `you never even ${HARM}`, `why do you never ${HARM}`, `how come you never ${HARM}`,
+    // An insult with no comma in it.
+    `don't even try just ${SHORT}`, `you dont have to try just go ${HARM}`, `don't even try ${SHORT}`, `dont go there ${SHORT}`, `why don't you just ${HARM}`]) assert.ok(wordProblem(no), no);
 });
 
 test('Kike is somebody’s name', () => {
