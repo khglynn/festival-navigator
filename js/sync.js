@@ -137,14 +137,35 @@ export function scheduleSync() {
 
 class CrewGoneError extends Error {}
 
+// No answer came back: the request died on the way, or hung past its time. In
+// a field that is a phone with bars and no data, which the browser still calls
+// online, so navigator.onLine alone painted it red ("something's wrong", a
+// person is needed) all afternoon. It is offline: gray, and it still works. An
+// answer that is wrong (a 500, a wifi login page where the crew should be)
+// stays an error. Only the request itself is judged here: a fault in our own
+// code is a TypeError too, and must not pass for a quiet radio.
+class NoAnswerError extends Error {}
+async function ask(url, options) {
+  let res;
+  try { res = await fetch(url, { ...options, signal: timeoutSignal() }); } catch (e) { throw new NoAnswerError(String((e && e.message) || e), { cause: e }); }
+  if (res.headers?.get?.('X-FN-No-Signal') === '1') throw new NoAnswerError('no signal'); // the service worker's stand-in answer
+  return res;
+}
+// The road can die halfway through an answer too. Words that arrived whole and
+// are not JSON are a wrong answer; anything else here is one that never finished.
+async function read(res) {
+  try { return await res.json(); } catch (e) { throw e instanceof SyntaxError ? e : new NoAnswerError(String((e && e.message) || e), { cause: e }); }
+}
+const statusFor = (e) => (stayOffline || !navigator.onLine || e instanceof NoAnswerError ? 'offline' : 'error');
+
 async function fetchRemote() {
   const token = state.getCrewToken();
-  const res = await fetch(`/api/crew?t=${encodeURIComponent(token)}`, { cache: 'no-store', signal: timeoutSignal() });
+  const res = await ask(`/api/crew?t=${encodeURIComponent(token)}`, { cache: 'no-store' });
   // Only OUR API's JSON 404 means the crew is gone — a platform/routing 404
   // (broken deploy, stale SW) is transient and must never forget crews.
   if (isApiNotFound(res)) throw new CrewGoneError();
   if (!res.ok) throw new Error('GET failed: ' + res.status);
-  return await res.json();
+  return read(res);
 }
 
 function applyRemote(remote) {
@@ -234,7 +255,7 @@ export async function pushSync() {
     // which may no longer be the active one after a mid-flight switch.
     if (e instanceof CrewGoneError) { onCrewGone(tokenAtStart); return; }
     console.error('sync push failed', e);
-    setSyncStatus(navigator.onLine && !stayOffline ? 'error' : 'offline');
+    setSyncStatus(statusFor(e));
   } finally {
     isSyncing = false;
     if (syncQueued) { syncQueued = false; scheduleSync(); }
@@ -245,13 +266,12 @@ export async function pushSync() {
 // One write: { status: 200, doc }, or { status, reason } where the server
 // understood and said no. Anything else is the road, and throws.
 async function post(token, data) {
-  const res = await fetch(`/api/crew?t=${encodeURIComponent(token)}`, {
+  const res = await ask(`/api/crew?t=${encodeURIComponent(token)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     // sv:4 declares v4 pick semantics (1-3 picked, 4 must) — without it the
     // server treats level 3 as legacy "Must See" and maps it on v4 docs.
     body: JSON.stringify({ data, sv: 4 }),
-    signal: timeoutSignal(),
   });
   if (isApiNotFound(res)) throw new CrewGoneError();
   if (res.status === 413 || res.status === 400) {
@@ -259,7 +279,7 @@ async function post(token, data) {
     return { status: res.status, reason: errorText(body, 'These changes can’t sync — the crew may have hit a limit.') };
   }
   if (!res.ok) throw new Error('POST failed: ' + res.status);
-  return { status: 200, doc: await res.json() };
+  return { status: 200, doc: await read(res) };
 }
 
 // A refused push, sent again in halves until each bad edit stands alone: a
@@ -451,6 +471,6 @@ export async function pollSync() {
     announceSynced();
   } catch (e) {
     if (e instanceof CrewGoneError) { onCrewGone(tokenAtStart); return; }
-    setSyncStatus(navigator.onLine && !stayOffline ? 'error' : 'offline');
+    setSyncStatus(statusFor(e));
   }
 }

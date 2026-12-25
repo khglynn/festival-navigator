@@ -2,8 +2,8 @@
 // Bump CACHE_VERSION whenever you change cached static assets — `node
 // scripts/sw-stamp.mjs` does the bump and re-stamps; the suite fails when the
 // stamp is stale, so a silent asset change can never ship under an old version.
-const CACHE_VERSION = 'festival-nav-v136'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
-const ASSET_STAMP = 'c754279f'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
+const CACHE_VERSION = 'festival-nav-v137'; // bumped by node scripts/sw-stamp.mjs; what each build shipped is in DEVLOG.md
+const ASSET_STAMP = '893e86a4'; // sha1 of APP_CORE — node scripts/sw-stamp.mjs after any cached-asset change (the suite checks it)
 
 // Festival JSONs live in their OWN cache, outside the version-keyed shell
 // cache — because activate deletes every old version cache wholesale, and
@@ -305,9 +305,10 @@ self.addEventListener('fetch', (event) => {
 
   // API calls: always go to the network (sync needs fresh data). If offline,
   // the app already has localStorage, so a failed fetch is handled client-side.
+  // The header says this 503 is ours: no signal, never the server's own fault.
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(fetch(request).catch(() => new Response('{}', {
-      status: 503, headers: { 'Content-Type': 'application/json' }
+      status: 503, headers: { 'Content-Type': 'application/json', 'X-FN-No-Signal': '1' }
     })));
     return;
   }

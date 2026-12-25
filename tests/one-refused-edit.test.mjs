@@ -122,7 +122,7 @@ test('a signal that dies halfway through loses nothing: the next push finishes i
   for (let i = 0; i < 60; i++) state.recordSelection(i === 41 ? TOO_LONG : `Act ${i}`, 'Ana', 2);
   dieAfter = 4;
   await sync.pushSync();
-  assert.equal(sync.syncState(), 'error');
+  assert.equal(sync.syncState(), 'offline', 'no answer is no signal, not a fault');
   dieAfter = Infinity;
   await sync.pushSync();
   assert.equal(Object.keys(picksIn(await onServer(token))).length, 59);

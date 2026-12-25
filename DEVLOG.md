@@ -2,6 +2,40 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v137: the things a crew would trip on in a field
+
+- **The number.** It waited on Kevin as v134 and v135 while others went out;
+  no v135 was ever released.
+- **Why.** Kevin asked for the app to be "something a stranger could be sent
+  to tomorrow". Walked on the safe copy: thumb and keyboard, full and empty
+  fests, a crew of one and of nine, dead and weak signal, big text, sideways.
+- **Fixed, each seen first on the safe copy:**
+  1. The card's ✕ lay under its + on a set with no time yet (six 2027 fests),
+     so closing a card picked the artist.
+  2. No signal is said as no signal: gray and a ring, never the red of a
+     refused save (`sync.js` NoAnswerError; the worker marks its stand-in 503
+     `X-FN-No-Signal`). The dot also has a shape per state: full, ring, square.
+     The "red on sync" alert no longer counts a server nobody could reach.
+  3. Pull to reload at the festival lands on now again (`maybeOpenOnDay`).
+  4. The first open on weak signal showed nothing until the wall: 7.4 seconds
+     at 400 kbps. It says "Loading your festivals…" at 4.4 now, and the wall is
+     up at 6.4, because the picture maker waits until Day image wants it.
+  5. "A tap opens the card now" is for people who knew the old tap. Someone new
+     never sees it.
+  6. On a laptop, "+ note" puts the caret in the field.
+  7. Buttons and dates were in the browser's own font. They are in Inter.
+  8. Crew names take a curly apostrophe; every screen has a heading a screen
+     reader can jump to; Settings lost two gaps.
+- **Tests.** `tap-news-newcomer.test.mjs` is new; new cases in
+  `tap-shelf-contract`, `sync-status-honesty` and, for Day image,
+  `made-up-crew`. `boot-watchdog`'s vendor-file case counted on the page
+  loading the picture maker; it puts one on the page itself now.
+- **Tried and taken out: naming every module up front** (`modulepreload`), for a
+  board about 10% sooner on a weak first open. In Safari's engine the reload
+  onto a new build ran the build before it: the new page and the new worker,
+  over the old `app.js` (`release-upgrade`, WebKit). Chromium was fine.
+- **Nothing in `api/`, `vercel.json` or `data/`** moved.
+
 ## 2026-12-24 — v136: a page nobody can see rests, and "Look it up anyway" is an answer
 
 Two from the day's audit. v135 is #152's number, which waits on Kevin.

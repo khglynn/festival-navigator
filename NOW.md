@@ -10,11 +10,13 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v134 from `main` (#155, checked 2026-12-24;
+- **Live:** v136 from `main` (#156, checked 2026-12-24;
   `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v136** (2026-12-24, live once its PR is merged; v135 is #152's, which waits
-  on Kevin): the app stops asking for news while nobody can see it, and "Look
-  it up anyway" goes straight to the preview (DEVLOG).
+- **v137** (2026-12-24, live once its PR is merged): closing a card never picks
+  the artist, no signal is gray and not red, a reload lands on now, and a weak
+  first open says so early (DEVLOG). There was no v135.
+- **v136** (2026-12-24): the app stops asking for news while nobody can see
+  it, and "Look it up anyway" goes straight to the preview (DEVLOG).
 - **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
   Motion stops the movement without slowing the crew's news (DEVLOG).
 - **v133** (2026-12-24): the map link beside the
@@ -42,6 +44,7 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   build and asset stamp).
 - **Alerts:** PostHog → Slack for a new error and one that came back
   (`ops/posthog/`), plus one usage rule: 3+ phones red on sync in an hour.
+  From v137 a server nobody can reach shows gray, so that rule won't count it.
 - **Read it:** the pinned PostHog dashboard "Festival health" (2163278):
   errors and phones by build, opens, speed, sync, features, devices.
 

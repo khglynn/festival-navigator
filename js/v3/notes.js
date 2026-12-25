@@ -921,9 +921,12 @@ function tapNews(ctx) {
   const h = handNow();
   if (tapNewsSeen || !ctx.meName || (h !== 'finger' && h !== 'assistive')) return null;
   if (getLS(LS_TAP_NEWS) != null) { tapNewsSeen = true; return null; }
-  if (!pickedBefore(ctx.meName)) return null;
+  // The first card a finger opens settles it. Someone who has not picked yet
+  // never learned the old way, so for them "now" is news about nothing: it used
+  // to wait, and met every new friend on the second card they opened.
   tapNewsSeen = true;
   try { localStorage.setItem(LS_TAP_NEWS, '1'); } catch { /* memory holds it */ }
+  if (!pickedBefore(ctx.meName)) return null;
   const line = document.createElement('div');
   line.className = 'shelf-news';
   line.setAttribute('role', 'note');
@@ -1256,6 +1259,10 @@ function openScopeSheet(scope, target, ctx, onChange, opts = {}) {
   // Its own focus listener sets replyFocused, so the flag is only ever true
   // while the field really has the caret. dialogize leaves focus inside alone.
   if (ui.reply) { const ta = sheet.querySelector('.n-inline textarea'); if (ta) caretToEnd(ta); }
+  // "+ note" on a set nobody has written about: there is nothing to read, so the
+  // caret is in the field and you just type. Only for a mouse or a key: on a
+  // phone the keyboard would jump up over the card you tapped to look at.
+  else if (box && !swapping && scope === 'artist' && ['mouse', 'keyboard'].includes(handNow()) && !model.noteCount(state.crewDoc, ctx.fid, scope, target)) box.querySelector('textarea').focus();
   if (!swapping) arrive(sheet, backdrop, ctx, [headerHost || sheet.querySelector('.sheet-title'), wrap, box || door]);
 }
 

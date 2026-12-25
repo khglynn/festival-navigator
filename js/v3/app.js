@@ -2326,6 +2326,7 @@ function landOnDay(block) {
 // after a pick must never yank the scroll, and a phone resumed from the
 // background keeps its place. A fresh open (new tab, a PWA cold start) lands
 // again, which is the point. Never while searching.
+const openedHere = new Set(); // the opens this page has seen; the claim is the tab's, and outlives a reload
 function maybeOpenOnDay() {
   if (ctx.query) return;
   // One claim per festival per festival-day: the morning landing on today's
@@ -2334,7 +2335,13 @@ function maybeOpenOnDay() {
   // scroll, so an open with nothing to land on doesn't spend the claim.
   const tz = state.fest().timezone || null; // the festival's clock, not the phone's
   const key = dayOfScrollKey(ctx.fid, new Date(), tz);
-  if (scrolledBefore(key)) return;
+  // The claim outlives a reload, and the scroll it stood for doesn't: the wall
+  // is drawn after the browser has given up putting the page back. So a tab
+  // the phone let go of in a pocket came back to 1 PM at the top of the day,
+  // at 9:40 at night. This page's first open lands if it is still at its top.
+  const first = !openedHere.has(key);
+  openedHere.add(key);
+  if (scrolledBefore(key) && !(first && window.scrollY <= 0)) return;
   // A season opens on today (Kevin, at kickoff): the month it is, from
   // today — which is the first month block, since the wall starts today. The
   // one thing that can sit above it is YOURS, whose tab arrives in the dock
@@ -2724,7 +2731,9 @@ function landSeason(atTop) {
   if (atTop || !month) window.scrollTo({ top: 0, behavior: 'auto' });
   else landOnDay(month);
   // The open has happened for today: a later close of Settings must not yank.
-  rememberScrolled(dayOfScrollKey(ctx.fid, new Date(), state.fest().timezone || null));
+  const key = dayOfScrollKey(ctx.fid, new Date(), state.fest().timezone || null);
+  openedHere.add(key);
+  rememberScrolled(key);
 }
 
 // ---- the show menu (MODEL-V4 §3.1) ------------------------------------------------
@@ -3752,9 +3761,9 @@ const anyScreenVisible = () => SCREENS.some((id) => $(id).style.display !== 'non
 // A cold open waits on the network before it knows which screen is right —
 // on one bar that is seconds, and every screen starts display:none. The page
 // shows the app's loader meanwhile, never black. It arrives after a beat, so a
-// quick boot goes straight to its screen without a flash. Built here rather
-// than in index.html: a new page over an old worker's cached app.js would
-// otherwise carry a loader no show() of that build knows to remove.
+// quick boot goes straight to its screen without a flash. index.html shows the
+// same words while this file is still on its way (#screen-first), and takes
+// them down itself, because an older app.js under a new page doesn't know them.
 function showBootLoader() {
   const screen = document.createElement('div');
   screen.id = 'screen-boot';
@@ -3764,8 +3773,13 @@ function showBootLoader() {
   col.style.alignItems = 'center';
   col.appendChild(eqLoader('Loading your festivals…'));
   screen.appendChild(col);
+  // The page's own first words (index.html #screen-first) are these ones. If
+  // they are up already, this takes their place without fading in again.
+  const first = $('screen-first');
+  const up = !!first && Number(window.getComputedStyle(first).opacity) > 0;
+  if (first) first.remove();
   document.body.prepend(screen);
-  if (canAnimate(screen, ctx)) {
+  if (!up && canAnimate(screen, ctx)) {
     screen.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CASCADE_MS, delay: 400, easing: EASE_SURFACE, fill: 'backwards' });
   }
 }
