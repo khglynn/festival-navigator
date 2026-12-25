@@ -45,8 +45,15 @@ export async function sendReport({ fid, scope, target, note, why }, { fetchImpl 
   } catch { return false; }
 }
 
+// A crew link pasted in a note is the key to a crew, and a report is no place
+// for one: its secret half goes (api/report.js does the same).
+export const withoutKeys = (text, token = state.getCrewToken()) => {
+  const s = token ? String(text).split(token).join('…') : String(text);
+  return s.replace(/([#&?]|\b)((?:g|p|sp)=)[A-Za-z0-9_%-]{10,}/gi, '$1$2…');
+};
+
 // The same report as an email, everything in it already. Never the crew's link:
-// it is the key to the crew, and Kevin can find it from the names.
+// Kevin can find the crew from the names.
 export function reportMail({ fid, scope, target, note, why }) {
   const fest = festLabelFor(fid, FESTIVAL_INDEX);
   const lines = [
@@ -57,13 +64,13 @@ export function reportMail({ fid, scope, target, note, why }) {
     `Where: ${[fest.name, fest.year].filter(Boolean).join(' ')}${scope === 'fest' ? '' : `, ${target}`}, in the crew “${state.crewName()}”`,
     `Note: ${note.id}`,
   ].filter(Boolean);
-  return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('Report from Festival Navigator')}&body=${encodeURIComponent(lines.join('\n'))}`;
+  return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('Report from Festival Navigator')}&body=${encodeURIComponent(withoutKeys(lines.join('\n')))}`;
 }
 
 // The panel under a note. `open` is the sheet's own { id, why, st }, kept
 // outside the DOM so a crew-mate's sync can redraw the thread around it.
 //   ask → sending → sent, or failed (the email)
-export function reportPanel(where, open, { onChange, onClose, onHide }) {
+export function reportPanel(where, open, { onChange, onClose, onHide, onUnsent }) {
   const { note } = where;
   const box = el('div', 'n-report');
   box.setAttribute('role', 'group');
@@ -81,6 +88,8 @@ export function reportPanel(where, open, { onChange, onClose, onHide }) {
     mail.href = reportMail({ ...where, why: open.why });
     box.append(line('It couldn’t send from here. An email gets to Kevin the same, and it’s already written.'), mail);
   } else {
+    const send = el('button', 'btn-tonal', open.st === 'sending' ? 'Sending…' : 'Send to Kevin');
+    send.type = 'button';
     const q = el('p', 'n-report-q', 'What’s wrong with it?');
     const group = el('div', 'n-report-whys');
     group.setAttribute('role', 'radiogroup');
@@ -90,11 +99,17 @@ export function reportPanel(where, open, { onChange, onClose, onHide }) {
       b.type = 'button';
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(open.why === key));
-      b.addEventListener('click', () => { open.why = key; onChange(); });
+      // In place, not a redraw: whoever got here by keyboard or VoiceOver stays on it.
+      b.addEventListener('click', () => {
+        open.why = key;
+        for (const one of group.children) {
+          one.classList.toggle('active', one === b);
+          one.setAttribute('aria-checked', String(one === b));
+        }
+        send.disabled = false;
+      });
       group.append(b);
     }
-    const send = el('button', 'btn-tonal', open.st === 'sending' ? 'Sending…' : 'Send to Kevin');
-    send.type = 'button';
     send.disabled = !open.why || open.st === 'sending';
     send.addEventListener('click', async () => {
       open.st = 'sending';
@@ -102,6 +117,7 @@ export function reportPanel(where, open, { onChange, onClose, onHide }) {
       const sent = await sendReport({ ...where, why: open.why });
       open.st = sent ? 'sent' : 'failed';
       onChange();
+      if (!sent) onUnsent();
     });
     box.append(q, group, line('Kevin, who makes this app, sees the note, who wrote it and your crew’s name. Nobody in the crew is told.'), send);
   }

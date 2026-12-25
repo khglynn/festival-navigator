@@ -233,7 +233,7 @@ export function openImportSheet(opts) {
   add.type = 'button';
   const addGlyph = el('span', 'imp-add-glyph', '+');
   addGlyph.setAttribute('aria-hidden', 'true');
-  const addWord = el('span', 'imp-add-word', 'Choose images');
+  const addWord = el('span', 'imp-add-word', 'OK, choose images');
   add.append(addGlyph, addWord);
   add.setAttribute('aria-label', 'Choose schedule images');
   add.addEventListener('click', () => input.click());
