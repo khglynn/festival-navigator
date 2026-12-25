@@ -159,9 +159,16 @@ const PLAN_NIGHT_RE = /^\d{4}-\d{2}-\d{2}$/;
 // nothing on anyone else's phone, so a link made there names the canonical
 // host as well.
 const PROD_HOSTS = ['fest', 'festival', 'crew', 'app']; // errlog.js hostKind's names for them
+// And one more: a private copy, this same site served behind its owner's own
+// sign-in, which nobody else can open. Its server says so with a cookie. The
+// cookie is a yes and never an address: a crew token goes only to the
+// canonical host, whatever another site on the domain might set.
+export function privateCopy() {
+  try { return /(?:^|;\s*)fn_copy=1(?:;|$)/.test(document.cookie); } catch { return false; }
+}
 const HOST_NAME_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
 export function shareOrigin() {
-  if (!PROD_HOSTS.includes(hostKind())) return location.origin;
+  if (!PROD_HOSTS.includes(hostKind()) && !privateCopy()) return location.origin;
   let host = '';
   try { host = String((typeof document !== 'undefined' && document.querySelector('meta[name="fn-canonical-host"]')?.content) || '').trim(); } catch { host = ''; }
   return `https://${HOST_NAME_RE.test(host) ? host : 'fest.kevinhg.com'}`;

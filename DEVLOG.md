@@ -2,6 +2,15 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-24 — v138: a private copy's links open for a friend
+
+- **Why.** Kevin keeps a copy of this site behind his own sign-in, for shows the
+  public list may not take. It serves these same files, so a link it handed out
+  named its own address, and a friend who tapped one met a sign-in page.
+- **What.** Its server sets the cookie `fn_copy=1`; `crew.js` `privateCopy()`
+  reads it, and every link handed to someone says fest.kevinhg.com. The coffee
+  row isn't there either: that copy earns nothing. Everyone else sees no change.
+
 ## 2026-12-24 — v137: the things a crew would trip on in a field
 
 - **The number.** It waited on Kevin as v134 and v135 while others went out;
