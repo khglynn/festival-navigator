@@ -135,4 +135,7 @@ for (const entry of index) {
 warnings.forEach((w) => console.log(`⚠️  ${w}`));
 errors.forEach((e) => console.log(`❌ ${e}`));
 console.log(`\n${files.length} festival file(s): ${errors.length} error(s), ${warnings.length} warning(s)`);
-process.exit(errors.length ? 1 : 0);
+// Set the code and let Node end by itself: process.exit() here dropped whatever
+// a piped reader had not taken yet, and the errors print last (#162, 2026-12-25:
+// a report of some 240 lines reached a test on GitHub as 133, exit code 0).
+process.exitCode = errors.length ? 1 : 0;

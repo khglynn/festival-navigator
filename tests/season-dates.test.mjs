@@ -58,8 +58,9 @@ for (const at of MOMENTS) {
     delete env.NODE_TEST_CONTEXT;
     const r = spawnSync(process.execPath, ['--import', HELPER, '--test', '--test-reporter=spec', ...SEASON_FILES.map((f) => `tests/${f}`)],
       { cwd: ROOT, encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024 });
-    const failed = (r.stdout || '').split('\n').filter((l) => /^\s*✖ /.test(l));
+    // The spec reporter's own list of what failed, with each one's reason.
+    const why = (r.stdout || '').split(/^✖ failing tests:$/m)[1] || '';
     assert.match(r.stdout || '', /ℹ pass [1-9]/, `the run at ${at} ran its tests:\n${(r.stdout || '').slice(-800)}${(r.stderr || '').slice(0, 800)}`);
-    assert.equal(r.status, 0, `at ${at}, a season test read the real date:\n${[...new Set(failed)].join('\n')}\n${(r.stderr || '').slice(0, 2000)}`);
+    assert.equal(r.status, 0, `at ${at}, a season test failed (one that passes in the main run most likely read the real date):\n${why.slice(0, 6000)}\n${(r.stderr || '').slice(0, 2000)}`);
   });
 }
