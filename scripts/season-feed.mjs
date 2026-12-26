@@ -124,7 +124,32 @@ export const NOT_MUSIC = /comedy|comedian|stand-?up|trivia|bingo|brunch|screenin
 // titles are just the comedian's name, so NOT_MUSIC never saw them.
 export const NOT_MUSIC_KIND = /comedy|children|family|magic|circus|puppet/i;
 export const COMEDY_ROOM = /\bcomedy\b|\bimprov\b/i;
-export const offScope = (s) => NOT_MUSIC.test(`${s.title || ''} ${s.headliner || ''}`) || NOT_MUSIC_KIND.test(s.kindOf || '') || COMEDY_ROOM.test(s.venue || '');
+// Ticketmaster also passes on listings for rooms another seller sells (their
+// ids start with Z), and the genre on those listings never said comedy: every
+// comedian who got in, Dallas's first week (#162), came that way. But the act
+// on a listing is filed on its own, by genre ("Comedy") and as a person
+// ("Comedian"), so ticketmasterShow asks that too, of a theatre listing named
+// for the act. The mistake to fear is a real show dropped, so any sign of one
+// keeps it: a word below in the title or in how the listing or anyone on it is
+// filed, or an act also filed under music. A play is not its star or its
+// writer ("Mel Brooks' Young Frankenstein"), and a comic play or opera is
+// filed Theatre or Opera first, so only the genre counts, not the subgenre.
+const STAGED = /musical|opera|ballet|\bdance|symphon|orchestra|classical/i;
+const filings = (list, ...levels) => [...new Set((list || []).flatMap((c) => levels.map((l) => c[l]?.name)).filter((n) => n && n !== 'Undefined'))];
+const allFilings = (list) => filings(list, 'segment', 'genre', 'subGenre', 'type', 'subType');
+// Whole words, a possessive kept: "Mel Brooks" doesn't lead "Mel Brooks' …".
+const spoken = (n) => ascii(clean(n)).toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{N}']+/gu, ' ').trim().replace(/^the /, '');
+const leadsTitle = (title, act) => Boolean(spoken(act)) && `${spoken(clean(title).replace(PREFIX, '').replace(EVENING_WITH, ''))} `.startsWith(`${spoken(act)} `);
+function isComic(e, lead) {
+  const says = allFilings(lead?.classifications);
+  return (filings(lead?.classifications, 'genre').includes('Comedy') || says.includes('Comedian')) && !says.includes('Music') && !says.includes('Film')
+    && !STAGED.test([clean(e.name), ...allFilings(e.classifications), ...(e._embedded?.attractions || []).flatMap((x) => allFilings(x.classifications))].join(' / '));
+}
+// A sale that opened four or more years before the night is a seller's test
+// left public ("the Mobile Only 26": Nov 2027, on sale since Nov 2021). The
+// longest real wait among 745 shows that week was a little over two years.
+// Ten and up is a date for "not known", like the 1900 ticketmasterShow drops.
+export const isTest = (s) => { const years = (Date.parse(s.date) - Date.parse(s.onSale)) / (365.25 * 864e5); return years >= 4 && years < 10; };
 // A ticket add-on is not a show: Ticketmaster lists each arena night again
 // as a suite upsell ("Suites: New Order", or "Ariat Arena Suites" as the
 // first act), and sells lawn passes and VIP upgrades as events of their own.
@@ -133,6 +158,47 @@ export const offScope = (s) => NOT_MUSIC.test(`${s.title || ''} ${s.headliner ||
 // Plural "Suites" only: "The Nutcracker Suite" is a show.
 export const ADD_ON = /^\s*(suites|parking)\s*:|\bsuites\s*$|\blawn pass\b|\bvip\b.*\b(upgrade|package)\b/i;
 export const isAddOn = (s) => ADD_ON.test(s.title || '') || ADD_ON.test(s.headliner || '');
+// Why a listing is kept off the list, in words, or null when it belongs.
+const KEEP_OUT = [
+  ['a ticket add-on', isAddOn],
+  ['its title', (s) => NOT_MUSIC.test(`${s.title || ''} ${s.headliner || ''}`)],
+  ['its genre', (s) => NOT_MUSIC_KIND.test(s.kindOf || '')],
+  ['a comedy room', (s) => COMEDY_ROOM.test(s.venue || '')],
+  ['a comedy act', (s) => Boolean(s.comic)],
+  ['a seller\'s test', isTest],
+];
+export const keptOut = (s) => KEEP_OUT.find(([, is]) => is(s))?.[0] || null;
+// A run's listings, sorted: `live` belongs, `out` is kept off. A show a file
+// already has stays whatever the rules say now, because a listing kept out is
+// one no source lists any more to the rest of the run, and the wall hides
+// those with their picks. It is known by its listing's id, or, for a comedian,
+// whose rule came after they were listed, by night, room and name too: an id
+// can change. An add-on never was a show.
+export function sortListings(shows, prevShows) {
+  const ids = new Set(prevShows.flatMap((a) => Object.entries(a.sources || {}).map(([src, id]) => `${src}|${id}`)));
+  const byDate = Map.groupBy(prevShows, (a) => a.date);
+  const sameNight = (s) => (byDate.get(s.date) || []).some((a) => (keyOf(a.venue) === keyOf(s.venue) || nearRoom(a.venue, s.venue)) && leadsTitle(s.title, a.name));
+  const live = [], out = [], stays = [];
+  for (const s of shows) {
+    const why = keptOut(s);
+    if (why && !isAddOn(s) && (ids.has(`${s.source}|${s.id}`) || (s.comic && sameNight(s)))) stays.push({ ...s, why });
+    else if (why) { out.push({ ...s, why }); continue; }
+    live.push(s);
+  }
+  return { live, out, stays };
+}
+// What a dry run prints about them, one line per show and room, with what
+// Ticketmaster files it under: the way to see a wrong one before a real run.
+export function scopeLines({ live, out, stays }) {
+  const rows = (shows) => [...Map.groupBy(shows, (s) => [s.why, s.headliner, s.venue].join('|')).values()]
+    .map((g) => `  ${[g[0].why, g[0].headliner, g[0].venue, g[0].date + (g.length > 1 ? ` and ${g.length - 1} more` : ''), g[0].filed].filter(Boolean).join(' · ')}`).sort();
+  const held = new Set(stays.map((s) => s.id));
+  return [
+    ['kept off the list', out],
+    ['on the list already, so they stay; new, they would be kept off', stays],
+    ['theatre listings that belong', live.filter((s) => s.theatre && !held.has(s.id))],
+  ].flatMap(([head, shows]) => [`${head}: ${shows.length}`, ...rows(shows)]);
+}
 export const saleBefore = (at, date) => typeof at === 'string' && /^\d{4}-\d{2}-\d{2}/.test(at) && at.slice(0, 10) <= date;
 
 // ---- time ------------------------------------------------------------------------
@@ -273,6 +339,11 @@ export function ticketmasterShow(e, city, theatre) {
   const pub = e.sales?.public?.startDateTime;
   const presales = (e.sales?.presales || []).filter((p) => p.startDateTime).map((p) => ({ name: clean(p.name), start: p.startDateTime }));
   const room = e._embedded?.venues?.[0] || {};
+  // The act a listing is named for: on a theatre listing, whoever leads its
+  // title, by the longest name ("Monty Python's Spamalot" over "Monty Python").
+  const acts = e._embedded?.attractions || [];
+  const lead = theatre ? acts.filter((a) => leadsTitle(e.name, a.name)).sort((a, b) => b.name.length - a.name.length)[0] : acts[0];
+  const filed = (list) => allFilings(list).join(' / ') || 'nothing';
   return {
     source: 'ticketmaster', id: e.id, date: nightOf(date, hhmm), time: clockOf(hhmm),
     venue: venueName(room.name, city), address: clean(room.address?.line1) || null,
@@ -280,8 +351,10 @@ export function ticketmasterShow(e, city, theatre) {
     title: clean(e.name), headliner: theatre ? clean(e.name) : attractions[0] || headlinerFromTitle(e.name),
     with: theatre ? [] : attractions.slice(1), doors: null, page: null, theatre,
     // Its own genre ("Comedy", "Children's Theatre"): the theatre search
-    // returns stand-up whose title never says "comedy", and offScope reads it.
-    kindOf: [...new Set((e.classifications || []).flatMap((c) => [c.genre?.name, c.subGenre?.name]).filter((n) => n && n !== 'Undefined'))].join(' '),
+    // returns stand-up whose title never says "comedy", and keptOut reads it.
+    kindOf: [...filings(e.classifications, 'genre'), ...filings(e.classifications, 'subGenre').filter((n) => n !== 'Comedy')].join(' '),
+    comic: Boolean(theatre && isComic(e, lead)),
+    filed: `filed under ${filed(e.classifications)}; ${lead ? `the act under ${filed(lead.classifications)}` : 'no act by that name'}`,
     tickets: e.url ? { url: e.url.replace(/^http:/, 'https:'), at: 'Ticketmaster' } : null,
     // Ticketmaster writes 1900-01-01 for "not known"; a date that can't be true is no date.
     onSale: pub && !pub.startsWith('1900') ? pub : null, presales,
@@ -741,8 +814,9 @@ async function main() {
 
   const jb = run.includes('jambase') ? await readJamBase(city, process.env.JAMBASE_API_KEY, problems) : { shows: [], calls: 0 };
   const tm = run.includes('ticketmaster') ? await readTicketmaster(city, process.env.TICKETMASTER_API_KEY, today, problems) : { shows: [], calls: 0 };
-  const live = [...jb.shows, ...tm.shows].filter((s) => s.date >= today && s.venue && s.headliner
-    && !(city.grounds && city.grounds.test(s.venue)) && !offScope(s) && !isAddOn(s));
+  const sorted = sortListings([...jb.shows, ...tm.shows].filter((s) => s.date >= today && s.venue && s.headliner
+    && !(city.grounds && city.grounds.test(s.venue))), prevShows);
+  const { live } = sorted;
   for (const s of live) s.headliner = tidyHeadliner(s.headliner, s.venue);
   const elsewhere = otherFestShows(city);
   const festNames = festNameKeys(city);
@@ -868,11 +942,13 @@ async function main() {
   }
   const report = { counts, upcoming: future.length, next90, seasons: Object.fromEntries(files.map((f) => [f.id, f.artists.length])), problems, range, errors: errors.slice(0, 10), warnings: warnings.length };
   console.log(JSON.stringify(report, null, 1));
+  if (DRY) console.log(scopeLines(sorted).join('\n'));
   // Names only grow: a season missing a name it held, or one its freeze
   // holds, stops the run before anything is written (freezeUpdate).
   const freeze = freezeUpdate(TRIAL ? {} : fixture.festivals, files, prevById, today);
   errors.push(...freeze.errors);
-  if (errors.length || range.length) { console.error('not written: fix the errors or range problems above'); process.exit(1); }
+  // The code, not process.exit(), which cuts off a long report still in the pipe (#162).
+  if (errors.length || range.length) { console.error('not written: fix the errors or range problems above'); process.exitCode = 1; return; }
   // The index lists each season like a festival: its window, its status
   // (archived once over, as festivals are) and the day the feed last ran.
   const rows = files.map((f) => ({
