@@ -2,6 +2,28 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-26 — The season feed knows a comedian by the act, not the listing
+
+- **Why.** The Dec 25 list (#162) let in some 17 stand-ups (Jimmy Carr, Taylor
+  Tomlinson, Carrot Top) and "the Mobile Only 26", a seller's test. The lists
+  are music and theatre.
+- **How they got past.** Every stand-up came from Ticketmaster's theatre search,
+  on listings it passes on for rooms another seller sells (ids starting with
+  Z). The feed read the listing's genre, and on those it never says comedy.
+- **The fix** (`scripts/season-feed.mjs`, `keptOut`). It asks what the act is
+  filed under, for a theatre listing named after that act. Any sign of a staged
+  work or a band (musical, opera, ballet, dance, classical, music) keeps it. A
+  comic opera or play filed "Opera / Comedy" was dropped until now, and no
+  longer is. A sale that opened four to ten years before the night is a test.
+- **What is listed stays** (`sortListings`). Without that, a rule that starts
+  refusing a show marks it `unlisted`, and the wall hides it with its picks.
+  The Dec 25 lists served back with every theatre act filed as comedy, once as
+  they were and once under new listing numbers: no music or theatre show went.
+- **Not proven yet.** Ticketmaster's replies aren't kept and the key is the
+  Air's, so nobody has seen what it files these acts under. `--dry` now prints
+  every listing kept off, every listed one the rules would refuse, and what
+  each is filed under: read that before the first real run, Dec 31.
+
 ## 2026-12-24 — v138: the public list takes no new JamBase shows, and credits the ones it has
 
 - **Why.** JamBase's free plan is for "hobbyist sites with no revenue model"

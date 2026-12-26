@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { CITIES } from '../scripts/season-cities.mjs';
 import {
   venueName, seasonOf, sourcesRun, ticketmasterWindows, ticketmasterUrl, ticketmasterShow, jamBaseUrl, jamBaseShow, mergeShows,
-  isAddOn, offScope, saleBefore, tidyHeadliner, outOfRange,
+  isAddOn, keptOut, sortListings, scopeLines, saleBefore, tidyHeadliner, outOfRange,
 } from '../scripts/season-feed.mjs';
 import { placeOf } from '../scripts/season-alert.mjs';
 import { seasonLead, seasonNeighbours, seasonOrder } from '../js/v3/events.js';
@@ -246,14 +246,81 @@ test('a ticket add-on is never a show, and a second Ticketmaster listing never r
 test('stand-up from the theatre search reads as comedy by its own genre, and mangled quote bytes are mended', () => {
   const comic = tmListing('c', 'Sommore Â\u0080\u009cThe Chandelier Experienceâ\u0080\u009d', ['Sommore'], { classifications: [{ segment: { name: 'Arts & Theatre' }, genre: { name: 'Comedy' }, subGenre: { name: 'Comedy' } }] });
   assert.equal(comic.title, 'Sommore “The Chandelier Experience”');
-  assert.equal(offScope(comic), true);
+  assert.equal(keptOut(comic), 'its genre');
   // Cap City's listings are the comedian's name, filed as theatre: the room says it.
-  assert.equal(offScope({ title: 'JT Parr', headliner: 'JT Parr', venue: 'Cap City Comedy Club', kindOf: '' }), true);
-  assert.equal(offScope({ title: 'Bluey', headliner: 'Bluey', venue: 'Bass Concert Hall', kindOf: "Children's Theatre" }), true);
+  assert.equal(keptOut({ title: 'JT Parr', headliner: 'JT Parr', venue: 'Cap City Comedy Club', kindOf: '' }), 'a comedy room');
+  assert.equal(keptOut({ title: 'Bluey', headliner: 'Bluey', venue: 'Bass Concert Hall', kindOf: "Children's Theatre" }), 'its genre');
   const band = tmListing('b', 'Greta Van Fleet', ['Greta Van Fleet'], { classifications: [{ segment: { name: 'Music' }, genre: { name: 'Rock' }, subGenre: { name: 'Undefined' } }] });
   assert.equal(band.kindOf, 'Rock');
-  assert.equal(offScope({ ...band, venue: 'Moody Center' }), false);
+  assert.equal(keptOut({ ...band, venue: 'Moody Center' }), null);
   assert.equal(tidyHeadliner('Rawayana - ¿Dónde Es El After?'), 'Rawayana - ¿Dónde Es El After?', 'real accents stay');
+});
+
+// #162's first Dallas week: every comedian who got in came from the theatre
+// search on a listing whose own genre never says comedy, so the act's is asked.
+const filedAs = (segment, genre, subGenre, subType) => ({ segment: { name: segment }, genre: { name: genre }, subGenre: { name: subGenre }, ...(subType && { type: { name: 'Individual' }, subType: { name: subType } }) });
+const PLAIN = filedAs('Arts & Theatre', 'Theatre', 'Miscellaneous');
+const COMIC = filedAs('Arts & Theatre', 'Comedy', 'Comedy');
+const staged = (name, acts, event = PLAIN, theatre = true) => ticketmasterShow({
+  id: `Z-${name}`, name, dates: { start: { localDate: '2027-03-15', localTime: '19:00:00' } }, classifications: [event],
+  _embedded: { venues: [{ name: 'Majestic Theatre' }], attractions: acts.map(([n, ...filed]) => ({ name: n, classifications: filed })) },
+}, CITIES.dfw, theatre);
+test('stand-up on a listing that never says so is known by its act', () => {
+  for (const [title, act] of [['Jimmy Carr', 'Jimmy Carr'], ['Jimmy O. Yang Has No Friends Tour - Ages 18+', 'Jimmy O. Yang'],
+    ['Eric Andre (18 and Over)', 'Eric André'], ['An Evening with Carrot Top', 'Carrot Top'], ['Jimmy O. Yang', 'Jimmy O Yang']]) {
+    assert.equal(keptOut(staged(title, [[act, COMIC]])), 'a comedy act', title);
+  }
+  assert.equal(keptOut(staged('Adam Ray w/ Andrew Santino', [['Andrew Santino', COMIC], ['Adam Ray', COMIC]])), 'a comedy act', 'whichever act is listed first');
+  assert.equal(keptOut(staged('Whitney Cummings', [['Whitney Cummings', filedAs('Arts & Theatre', 'Miscellaneous', 'Undefined', 'Comedian')]])), 'a comedy act', 'by who they are, when the genre says nothing');
+});
+test('a band, a musical, a comic opera or a play is never dropped because its act has a comic side', () => {
+  const musical = filedAs('Arts & Theatre', 'Theatre', 'Musical'), rock = filedAs('Music', 'Rock', 'Rock');
+  for (const [why, show] of Object.entries({
+    'a musical by the listing\'s word': staged('Beetlejuice', [['Beetlejuice', COMIC]], musical),
+    'a musical by the act\'s word': staged('The Book of Mormon (Touring)', [['The Book of Mormon', COMIC, musical]]),
+    'a comic opera': staged('The Barber of Seville', [['The Barber of Seville', COMIC]], filedAs('Arts & Theatre', 'Opera', 'Comic')),
+    'a musical by its title': staged('Shrek - The Musical', [['Shrek', COMIC]]),
+    'a musical by a troupe': staged("Monty Python's Spamalot", [['Monty Python', COMIC], ["Monty Python's Spamalot", musical]]),
+    'a comic opera by the listing\'s word': staged('Gianni Schicchi', [['Gianni Schicchi']], filedAs('Arts & Theatre', 'Opera', 'Comedy')),
+    'a comic play': staged('Noises Off', [['Noises Off', filedAs('Arts & Theatre', 'Theatre', 'Comedy')]], filedAs('Arts & Theatre', 'Theatre', 'Comedy')),
+    'a play with a comedian in it': staged('Waiting for Godot', [['Jimmy Carr', COMIC]]),
+    'a play by a comedian': staged("Steve Martin's Picasso at the Lapin Agile", [['Steve Martin', COMIC]]),
+    'a show by a comedian whose name ends in s': staged("Mel Brooks' Young Frankenstein", [['Mel Brooks', COMIC]]),
+    'a band filed under both': staged('Tenacious D', [['Tenacious D', rock, COMIC]]),
+    'a band filed under comedy, from the music search': staged('Wheeler Walker Jr.', [['Wheeler Walker Jr.', COMIC]], filedAs('Music', 'Country', 'Country'), false),
+    'an act Ticketmaster says nothing about': staged('Bridget Everett', [['Bridget Everett']]),
+    'a listing with no act': staged('Shen Yun', []),
+  })) assert.equal(keptOut(show), null, why);
+});
+test('a listing on sale four or more years ahead is a seller\'s test', () => {
+  const sale = (at) => keptOut({ ...staged('the Mobile Only 26', [], PLAIN, false), date: '2027-11-20', onSale: at });
+  assert.equal(sale('2021-11-13T16:00:00Z'), 'a seller\'s test');
+  for (const at of ['2024-12-18T16:00:00Z', '2000-01-01T06:00:00Z', '9999-12-31T06:00:00Z', null]) assert.equal(sale(at), null, `${at}`);
+});
+test('a show already on the list stays when a rule would now keep it off, and a dry run says so', () => {
+  const [carr, taylor, hamilton] = [staged('Jimmy Carr', [['Jimmy Carr', COMIC]]), staged('Taylor Tomlinson', [['Taylor Tomlinson', COMIC]]), staged('Hamilton', [['Hamilton', PLAIN]])];
+  const onFile = (name, id, more) => ({ name, date: '2027-03-15', venue: 'Majestic Theatre', sources: { ticketmaster: id }, ...more });
+  const names = (prev) => { const r = sortListings([carr, taylor, hamilton], prev); return [r.live, r.out, r.stays].map((l) => l.map((s) => s.headliner)); };
+  assert.deepEqual(names([]), [['Hamilton'], ['Jimmy Carr', 'Taylor Tomlinson'], []]);
+  assert.deepEqual(names([onFile('Jimmy Carr', carr.id)]), [['Jimmy Carr', 'Hamilton'], ['Taylor Tomlinson'], ['Jimmy Carr']]);
+  assert.deepEqual(names([onFile('Jimmy Carr', 'its id before this week')])[2], ['Jimmy Carr'], 'under a new listing number too');
+  assert.deepEqual(names([onFile('Jimmy Carr', 'another', { venue: 'Winspear Opera House' })])[2], [], 'but another room\'s show is another show');
+  assert.deepEqual(names([onFile('Jimmy Carr', carr.id, { unlisted: '2026-12-20' })])[2], ['Jimmy Carr'], 'one Ticketmaster left out for a week comes back');
+  const late = staged('Jimmy Carr (Late Show)', [['Jimmy Carr', COMIC]]);
+  assert.equal(sortListings([late], [onFile('Jimmy Carr', 'before')]).stays.length, 1, 'whatever the listing adds to the name');
+  // An add-on is no show, even beside a real one of the same act that night.
+  const lawn = tmListing('lawn', 'Greta Van Fleet Lawn Pass', ['Greta Van Fleet']);
+  assert.match(lawn.filed, /^filed under nothing; the act under nothing$/, 'a music listing says its filing too');
+  assert.equal(sortListings([lawn], [onFile('Greta Van Fleet', 'lawn')]).live.length, 0);
+  const said = scopeLines(sortListings([carr, taylor, hamilton], [onFile('Jimmy Carr', carr.id)]));
+  assert.deepEqual(said, [
+    'kept off the list: 1',
+    '  a comedy act · Taylor Tomlinson · Majestic Theatre · 2027-03-15 · filed under Arts & Theatre / Theatre / Miscellaneous; the act under Arts & Theatre / Comedy',
+    'on the list already, so they stay; new, they would be kept off: 1',
+    '  a comedy act · Jimmy Carr · Majestic Theatre · 2027-03-15 · filed under Arts & Theatre / Theatre / Miscellaneous; the act under Arts & Theatre / Comedy',
+    'theatre listings that belong: 1',
+    '  Hamilton · Majestic Theatre · 2027-03-15 · filed under Arts & Theatre / Theatre / Miscellaneous; the act under Arts & Theatre / Theatre / Miscellaneous',
+  ]);
 });
 
 test('a tour Ticketmaster marks "(Touring)" is the same show another source names plainly', () => {
