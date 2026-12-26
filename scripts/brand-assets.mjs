@@ -109,9 +109,9 @@ const xml = (s) => String(s).replace(/[&<>"']/g, (c) => (
 
 // One aura layer, with aura.js's own stop structure: full alpha at 0,
 // half at 45%, gone by 78%.
-function auraLayer(id, anchor, color, alpha) {
+function auraLayer(id, anchor, color, alpha, radius = AURA_R) {
   const a = (v) => `<stop offset="${v[0]}" stop-color="${color}" stop-opacity="${v[1]}"/>`;
-  return `<radialGradient id="${id}" cx="${anchor.cx}" cy="${anchor.cy}" r="${AURA_R}">`
+  return `<radialGradient id="${id}" cx="${anchor.cx}" cy="${anchor.cy}" r="${radius}">`
     + [[0, alpha], [0.45, alpha * 0.5], [0.78, 0]].map(a).join('')
     + '</radialGradient>';
 }
@@ -405,14 +405,87 @@ export async function renderPreviews(rows) {
 }
 
 // ---- the iOS app's icon ------------------------------------------------------------
-// The same picture as apple-touch-icon.png (full-bleed, iOS rounds it), at the
-// 1024 the app's asset catalog wants. native/build-www.mjs writes it at build
-// time, so it is never checked in. Opaque on purpose: App Store Connect
-// refuses an icon whose PNG carries an alpha channel, even a fully opaque
-// one, and resvg only writes RGBA, so the rows are re-packed as RGB here.
-export function appIconPng(size = 1024) {
-  const img = raster(markSvg({ size, bleed: true }), []);
-  return opaquePng(Buffer.from(img.pixels), img.width, img.height);
+// Kevin's pick (2026-12-26): the timetable at night. Three stages side by side,
+// each set lit by the people going, and the NOW line across them. It is the
+// app's icon only: the tab, the web icons and the corner of every preview keep
+// the mark above.
+//
+// native/build-www.mjs writes it at build time, at the 1024 the app's asset
+// catalog wants, so it is never checked in. iOS rounds it, and shows one of
+// three pictures by how the phone's Home Screen is set (appIconPng, below).
+const PICK_ALPHA = [0.5, 0.75, 1, 1]; // js/v3/aura.js: levels 1 to 3, then must
+const [CORAL, BLUE, PINK, GREEN] = [0, 1, 2, 3]; // js/v3/palette.js: the first four people in a crew
+// One list a stage, top to bottom, in a 1024-unit box: where a set starts, how
+// long it runs, and who is going ([colour, level], musts first, as the app
+// orders them). The first and last run off the edge, as the wall does.
+const STAGES = [
+  [[-90, 330, [[BLUE, 4], [PINK, 4]]], [274, 470, [[CORAL, 4], [PINK, 4]]], [778, 400, [[BLUE, 3]]]],
+  [[-60, 540, [[PINK, 4], [BLUE, 4]]], [514, 270, [[GREEN, 4], [BLUE, 2]]], [818, 300, [[CORAL, 4], [PINK, 3]]]],
+  [[-200, 330, [[GREEN, 4]]], [164, 520, [[BLUE, 4], [GREEN, 4]]], [718, 420, [[PINK, 4], [CORAL, 4]]]],
+];
+const NOW_AT = 602;
+
+function appIconSvg(size) {
+  const V = 1024;
+  const page = '#0C0A14'; // --page
+  const [edge, width, gap, round] = [34, 296, 34, 48];
+  const defs = [];
+  const cards = STAGES.flatMap((sets, stage) => sets.map(([top, height, going], n) => {
+    const box = `x="${edge + stage * (width + gap)}" y="${top}" width="${width}" height="${height}" rx="${round}"`;
+    const glows = going.map(([who, level], i) => {
+      const id = `s${stage}${n}${i}`;
+      // 1.3, where the mark has .65: a percentage in a CSS radial-gradient is
+      // the radius itself, and this is drawn to match a card on the wall.
+      defs.push(auraLayer(id, ANCHORS[i], hslOf(who), PICK_ALPHA[level - 1], 1.3));
+      return `<rect ${box} fill="url(#${id})"/>`;
+    }).reverse(); // the first person's glow is on top
+    defs.push(`<clipPath id="c${stage}${n}"><rect ${box}/></clipPath>`);
+    return `<g clip-path="url(#c${stage}${n})" style="isolation:isolate"><rect ${box} fill="${T.cardUnpicked}"/>${glows.join('')}`
+      + `<rect ${box} filter="url(#grain)" opacity="0.25" style="mix-blend-mode:overlay"/></g>`;
+  }));
+  // The NOW line: --brand, a step lighter so it still reads as light at 60px,
+  // with the glow its own colour throws on the cards.
+  const glow = (spread, blur, opacity) => {
+    defs.push(`<filter id="g${spread}" filterUnits="userSpaceOnUse" x="-300" y="0" width="${V + 600}" height="${V}">`
+      + `<feGaussianBlur stdDeviation="${blur}"/></filter>`);
+    return `<rect x="${-spread}" y="${NOW_AT - 11 - spread}" width="${V + spread * 2}" height="${22 + spread * 2}" fill="${T.brand}" fill-opacity="${opacity}" filter="url(#g${spread})"/>`;
+  };
+  const now = [glow(40, 60, 0.5), glow(10, 17, 1), `<rect y="${NOW_AT - 11}" width="${V}" height="22" fill="#E9D5FF"/>`];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${V} ${V}">
+  <defs>${defs.join('')}${GRAIN_FILTER}</defs>
+  <rect width="${V}" height="${V}" fill="${page}"/>
+  ${cards.join('\n  ')}
+  ${now.join('\n  ')}
+</svg>`;
+}
+
+// What each Home Screen setting gets. Dark is the same picture a shade down,
+// because it was drawn at night already. Tinted is a grey one that iOS colours
+// itself: brightness alone would sink the blue and pink sets, so the strongest
+// channel counts for a little more than half, then black and white are pulled
+// to the ends.
+const LOOKS = {
+  light: (rgb) => rgb,
+  dark: (rgb) => rgb.map((c) => c * 0.95),
+  tinted: ([r, g, b]) => {
+    const seen = (0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2) ** (1 / 2.2);
+    const v = (0.55 * Math.max(r, g, b) + 0.45 * seen) / 255;
+    const grey = 255 * Math.min(1, Math.max(0, (v - 0.063) / 0.877)) ** 1.15;
+    return [grey, grey, grey];
+  },
+};
+
+// Opaque on purpose: App Store Connect refuses an icon whose PNG carries an
+// alpha channel, even a fully opaque one, and resvg only writes RGBA, so the
+// rows are re-packed as RGB here.
+export function appIconPng(look = 'light', size = 1024) {
+  const img = raster(appIconSvg(size), []);
+  const px = Buffer.from(img.pixels);
+  for (let i = 0; i < px.length; i += 4) {
+    const [r, g, b] = LOOKS[look]([px[i], px[i + 1], px[i + 2]]);
+    px[i] = Math.round(r); px[i + 1] = Math.round(g); px[i + 2] = Math.round(b);
+  }
+  return opaquePng(px, img.width, img.height);
 }
 
 function opaquePng(rgba, width, height) {

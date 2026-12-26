@@ -15,15 +15,15 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 
 | | |
 |---|---|
-| `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file and the two libraries a note's file loads (pdf.js for PDFs, libheif for iPhone photos, under `vendor/`), the shell script first in the page, and the app icon drawn by `scripts/brand-assets.mjs`. |
+| `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file and the two libraries a note's file loads (pdf.js for PDFs, libheif for iPhone photos, under `vendor/`), the shell script first in the page, and the app icon (light, dark and tinted) drawn by `scripts/brand-assets.mjs`. |
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `edgecheck.html`, `edgecheck.js` | The Simulator run's walk through the festival list, a made-up crew's wall and Settings: is anything under the clock, the island or the home indicator? Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results and takes four pictures; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes four pictures and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slot, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
+| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slots, the permission wording and dark style in `Info.plist`, the Back swipe in `SceneDelegate.swift`, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
 
 ## How the app differs from the web, and where each difference lives
 

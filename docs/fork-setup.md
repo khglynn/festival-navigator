@@ -192,7 +192,9 @@ icons and the per-festival 1200×630 preview cards from the mark and
 (its color washes), `ANCHORS` (where they sit) and `MARK_RADIUS`, and
 writes `assets/mark.svg` from that on every run. So change those, not the
 SVG, which the next run overwrites. Then run it, and
-`node scripts/sw-stamp.mjs` (the icons are cached files). A festival
+`node scripts/sw-stamp.mjs` (the icons are cached files). The iPhone app's
+icon is a drawing of its own, a timetable: `appIconSvg()` in the same
+script, drawn when the app is built. A festival
 added with `scripts/add-festival.mjs` gets its card with the add; one
 with no card of its own unfurls with the default card, and
 `npm run brand -- --missing` lists those.

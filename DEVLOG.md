@@ -2,6 +2,24 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-26 — The iPhone app's icon is the timetable, at night
+
+- **Why.** Kevin, of the five apps' icons: "they all need better icons", and
+  then "Lift is the best because it's creative and unique. Festival nav needs
+  one too." He was shown three made from the app's own screens and picked "Now
+  playing": three stages, each set lit by who is going, the NOW line across.
+- **How it is drawn** (`appIconSvg` in `scripts/brand-assets.mjs`). With the
+  app's own colors, glow anchors and levels, so it is a wall in miniature and
+  not a picture of one. The build still draws it; nothing is checked in.
+- **Dark and tinted.** A phone's Home Screen can be either, and iOS makes up
+  what an app leaves out. Dark is a shade down; tinted is a grey picture that
+  iOS colors.
+- **What stays as it was.** The site's tab, its web icons and every link
+  preview keep the square mark: a preview with the timetable on it would be a
+  new design, and he hasn't seen one.
+- **How we know it is in the app.** The Mac check (`native/ci/simulator.sh`)
+  reads the three back out of the built app and keeps the one a phone shows.
+
 ## 2026-12-26 — The season feed knows a comedian by the act, not the listing
 
 - **Why.** The Dec 25 list (#162) let in some 17 stand-ups (Jimmy Carr, Taylor
