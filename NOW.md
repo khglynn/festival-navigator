@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-24 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-25 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -10,10 +10,9 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v137 from `main` (#152, checked 2026-12-24;
-  `node ops/prod-smoke.mjs` says what the three hosts serve).
-- **v138** (2026-12-24, live once its PR is merged): the weekly list takes no
-  new JamBase shows, and a season with theirs on it credits them (DEVLOG).
+- **Live:** v138 from `main` (#157, checked 2026-12-25;
+  `node ops/prod-smoke.mjs` says what the three hosts serve): the weekly
+  list takes no new JamBase shows, and credits theirs (DEVLOG).
 - **v137** (2026-12-24): closing a card never picks
   the artist, no signal is gray and not red, a reload lands on now, and a weak
   first open says so early (DEVLOG). There was no v135.
@@ -22,10 +21,9 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
   Motion stops the movement without slowing the crew's news (DEVLOG).
 - **Held for Apple's review** of the iPhone app: any merge that changes
-  `api/`, `vercel.json` or `data/`. Whether that holds the weekly show list
-  too (item 9) nobody has said: ask Gabby.
-- **No build** (PR #107): the unit suite runs in about half the time, and
-  `npm run coverage` is new.
+  `api/`, `vercel.json` or `data/`. Version 1.0 isn't submitted yet
+  (2026-12-25; #159 comes first). Whether the hold covers the weekly show
+  list too (item 9) once it is, nobody has said: ask Gabby.
 - **v116** (PR #96, 2026-10-19): Portola and ACL are archived, so a
   newcomer lands on EDC Orlando and an old crew reads "this wall is the
   memory"; Settings opens at the top; and a phone whose saved copy cannot
@@ -153,10 +151,10 @@ Each has a default; "3: yes" is enough.
    scripts/add-festival.mjs` adds one as a data push (no restamp, no reload
    strip), a festival whose lineup isn't out sits as a waiting row (dates,
    `expectLineup`, `watchUrl`), and the 2027 festivals are in.
-   Dallas–Fort Worth is v121, #110 (the feed on a city config; DFW's seasons
-   arrive with the next keyed run). Do512 closed its pages and refuses AI
-   readers, so since 2026-12-24 it isn't read; the shows only it listed stay
-   until their date. The public list takes no new JamBase show either (v138,
+   Dallas–Fort Worth is v121, #110 (the feed on a city config); its first
+   five seasons came with the Dec 25 list, #162. Do512 closed its pages and
+   refuses AI readers, so since 2026-12-24 it isn't read; the shows only it
+   listed stay until their date. The public list takes no new JamBase show either (v138,
    its terms: `scripts/season-cities.mjs`, `sources`), so Austin and DFW
    grow from Ticketmaster alone until JamBase says yes. On the Air,
    `gabby-fest-upkeep` (Gabby's repo) runs the lineup watch three times a

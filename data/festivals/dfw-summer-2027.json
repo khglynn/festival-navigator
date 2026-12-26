@@ -1,0 +1,1995 @@
+{
+  "id": "dfw-summer-2027",
+  "kind": "season",
+  "name": "DFW Summer",
+  "year": "'27",
+  "location": "Dallas–Fort Worth, TX",
+  "dates": "Jun – Aug 2027",
+  "startsOn": "2027-06-01",
+  "endsOn": "2027-08-31",
+  "updated": "2026-12-25",
+  "status": "scheduled",
+  "timezone": "America/Chicago",
+  "accent": "250, 204, 90",
+  "artists": [
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-01",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-01-2027/event/0C0064EAA3716CC5",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNjpSA"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-02",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-02-2027/event/0C0064EAA3786CDB",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNrkSh"
+      }
+    },
+    {
+      "name": "Carsie Blanton",
+      "day": "June",
+      "date": "2027-06-03",
+      "venue": "AM/FM",
+      "time": "7 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7sC_",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7sC_"
+      }
+    },
+    {
+      "name": "Stray Kids",
+      "day": "June",
+      "date": "2027-06-03",
+      "venue": "AT&T Stadium",
+      "time": "7:30 PM",
+      "billedAs": "Stray Kids World Tour [RUN IT ARLINGTON]",
+      "tickets": {
+        "url": "https://seatgeek.com/stray-kids-tickets/arlington-texas-at-t-stadium-2027-06-03-7-30-pm/concert/18633460",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-20T14:00:00Z",
+      "presales": [
+        {
+          "name": "STAY Membership Presale",
+          "start": "2026-11-18T17:00:00Z"
+        },
+        {
+          "name": "Artist Presale",
+          "start": "2026-11-18T21:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAAAPU"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-03",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-03-2027/event/0C0064EAA37D6CDF",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNLpSL"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-04",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-04-2027/event/0C0064EAA3826CE5",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNOJSP"
+      }
+    },
+    {
+      "name": "Promising Young Artists Series \"The Fresh 4\"",
+      "day": "June",
+      "date": "2027-06-04",
+      "venue": "Women's Museum",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/promising-young-artists-series-the-fresh-dallas-texas-06-04-2027/event/0C006543D88BD4B3",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-03T21:30:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f2bxW3S"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-05",
+      "venue": "Music Hall at Fair Park",
+      "time": "1:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-05-2027/event/0C0064EAA38D6CEF",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNNpSR"
+      }
+    },
+    {
+      "name": "Caifanes",
+      "day": "June",
+      "date": "2027-06-05",
+      "venue": "House of Blues Dallas",
+      "time": "7 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/caifanes-dallas-texas-06-05-2027/event/0C006584E5DDB4B7",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-12-09T16:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-12-10T16:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Preferred Tickets",
+          "start": "2026-12-11T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_bKPMh3M"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-05",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-05-2027/event/0C0064EAA3886CEA",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNxkSn"
+      }
+    },
+    {
+      "name": "Promising Young Artists Series \"The Fresh 4\"",
+      "day": "June",
+      "date": "2027-06-05",
+      "venue": "Women's Museum",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/promising-young-artists-series-the-fresh-dallas-texas-06-05-2027/event/0C006543D88ED4C2",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-03T21:30:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f2bNcKe"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-06",
+      "venue": "Music Hall at Fair Park",
+      "time": "1 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-06-2027/event/0C0064EAA3996D05",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnNJpVA"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-06",
+      "venue": "Music Hall at Fair Park",
+      "time": "7 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/the-book-of-mormon-touring-dallas-texas-06-06-2027/event/0C0064EAA3936CFF",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-12-03T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CnN0UST"
+      }
+    },
+    {
+      "name": "Hazlett",
+      "day": "June",
+      "date": "2027-06-08",
+      "venue": "Kessler Theater",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7Pge_",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7Pge_"
+      }
+    },
+    {
+      "name": "Lennon Stella",
+      "day": "June",
+      "date": "2027-06-11",
+      "venue": "Echo Lounge",
+      "time": "7 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/lennon-stella-dallas-texas-06-11-2027/event/0C006583CEFD9AFD",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-12-09T16:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Preferred Tickets",
+          "start": "2026-12-11T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_b2CT_lW"
+      }
+    },
+    {
+      "name": "POETS n' JAZZ #4",
+      "day": "June",
+      "date": "2027-06-11",
+      "venue": "Women's Museum",
+      "time": "9 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/poets-n-jazz-4-dallas-texas-06-11-2027/event/0C00654438B54104",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T04:00:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f8zcf77"
+      }
+    },
+    {
+      "name": "POETS n' JAZZ #4",
+      "day": "June",
+      "date": "2027-06-12",
+      "venue": "Women's Museum",
+      "time": "9 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/poets-n-jazz-4-dallas-texas-06-12-2027/event/0C00654438B84107",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T04:00:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f8zm776"
+      }
+    },
+    {
+      "name": "FKJ",
+      "day": "June",
+      "date": "2027-06-14",
+      "venue": "South Side Ballroom",
+      "time": "8 PM",
+      "billedAs": "FKJ - TYBER TOUR",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/fkj-tyber-tour-dallas-texas-06-14-2027/event/0C0064BBF0136C3D",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-06-05T15:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-06-02T15:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-06-02T15:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_5RY7UYW"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-15",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-15-2027/event/0C0064EE8D4136D6",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBu8Khp"
+      }
+    },
+    {
+      "name": "Donny Osmond",
+      "day": "June",
+      "date": "2027-06-15",
+      "venue": "Texas Trust CU Theatre",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7woY",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-30T15:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7woY"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-16",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-16-2027/event/0C0064EE8D4636E4",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBuoNh0"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-17",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-17-2027/event/0C0064EE8D4B36EC",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBu3Shi"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-18",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-18-2027/event/0C0064EE8D5036F2",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBufdhw"
+      }
+    },
+    {
+      "name": "The Black Academy of Arts and Letters",
+      "day": "June",
+      "date": "2027-06-18",
+      "venue": "Women's Museum",
+      "time": "9 PM",
+      "with": [
+        "Jazz At the Muse"
+      ],
+      "billedAs": "Jazz At The Muse Juneteenth Jazz Jam",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/jazz-at-the-muse-juneteenth-jazz-dallas-texas-06-18-2027/event/0C0065443B5F435E",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T04:30:00Z",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f8D9Vur"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-19",
+      "venue": "Music Hall at Fair Park",
+      "time": "1:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-19-2027/event/0C0064EE8D5436FC",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBu4dhH"
+      }
+    },
+    {
+      "name": "Matchbox Twenty",
+      "day": "June",
+      "date": "2027-06-19",
+      "venue": "Dos Equis Pavilion",
+      "time": "7:30 PM",
+      "with": [
+        "The Wallflowers"
+      ],
+      "billedAs": "Matchbox Twenty - 30",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/matchbox-twenty-30-dallas-texas-06-19-2027/event/0C006548A91D782A",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-23T15:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-10-20T22:00:00Z"
+        },
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-10-20T15:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-10-21T15:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Preferred Tickets",
+          "start": "2026-10-23T15:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_fxt69On"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-19",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-19-2027/event/0C0064EE8D593710",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBupKj8"
+      }
+    },
+    {
+      "name": "The Black Academy of Arts and Letters",
+      "day": "June",
+      "date": "2027-06-19",
+      "venue": "Women's Museum",
+      "time": "9 PM",
+      "with": [
+        "Jazz At the Muse"
+      ],
+      "billedAs": "Jazz At The Muse Juneteenth Jazz Jam",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/jazz-at-the-muse-juneteenth-jazz-dallas-texas-06-19-2027/event/0C0065443B624369",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T04:30:00Z",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f8Db0ut"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-20",
+      "venue": "Music Hall at Fair Park",
+      "time": "1 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-20-2027/event/0C0064EE8D5E371F",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBu9NjL"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-20",
+      "venue": "Music Hall at Fair Park",
+      "time": "7 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-20-2027/event/0C0064EE8D62372E",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBubNjm"
+      }
+    },
+    {
+      "name": "Megadeth",
+      "day": "June",
+      "date": "2027-06-22",
+      "venue": "Toyota Music Factory",
+      "time": "7 PM",
+      "with": [
+        "Anthrax",
+        "Kerry King"
+      ],
+      "billedAs": "Megadeth: Vaccination Of The Nations Tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/megadeth-vaccination-of-the-nations-tour-irving-texas-06-22-2027/event/0C00656CE352A4C3",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-20T16:00:00Z",
+      "presales": [
+        {
+          "name": "Cyber Army Presale",
+          "start": "2026-11-17T16:00:00Z"
+        },
+        {
+          "name": "Support Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-11-17T20:00:00Z"
+        },
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-11-17T20:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_pSNfnKd"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-22",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-22-2027/event/0C0064EE8D673732",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBu_Sjw"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-23",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-23-2027/event/0C0064EE8D6C3739",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBuhdjy"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-24",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-24-2027/event/0C0064EE8D703743",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBujdqd"
+      }
+    },
+    {
+      "name": "Legend of Zelda Symphony",
+      "day": "June",
+      "date": "2027-06-25",
+      "venue": "Meyerson Symphony Center",
+      "time": "7:30 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAeKut",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAeKut"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-25",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-25-2027/event/0C0064EE8D75374A",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBuqKq1"
+      }
+    },
+    {
+      "name": "Bee Gees Gold",
+      "day": "June",
+      "date": "2027-06-25",
+      "venue": "Arlington Music Hall",
+      "time": "8 PM",
+      "billedAs": "Bee Gees Gold - A Tribute to The Bee Gees",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAvya_",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAvya_"
+      }
+    },
+    {
+      "name": "42nd Annual Summer Youth Arts Institute Classes",
+      "day": "June",
+      "date": "2027-06-25",
+      "venue": "Bruton Theatre",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/42nd-annual-summer-youth-arts-institute-dallas-texas-06-25-2027/event/0C006543DDF7E063",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-03T22:00:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f2qWXvN"
+      }
+    },
+    {
+      "name": "42nd Annual Summer Youth Arts Institute Classes",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Bruton Theatre",
+      "time": "1 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/42nd-annual-summer-youth-arts-institute-dallas-texas-06-26-2027/event/0C006543DDFAE06D",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-03T22:00:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f2qXmvc"
+      }
+    },
+    {
+      "name": "Buena Vista Social Club",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Bass Performance Hall",
+      "time": "1:30 PM",
+      "billedAs": "Buena Vista Social Club (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7xj8",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7xj8"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Music Hall at Fair Park",
+      "time": "1:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-26-2027/event/0C0064EE8D7A374F",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBurNq2"
+      }
+    },
+    {
+      "name": "42nd Annual Summer Youth Arts Institute Classes",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Bruton Theatre",
+      "time": "4 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/42nd-annual-summer-youth-arts-institute-dallas-texas-06-26-2027/event/0C006543DDFDE06F",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-03T22:00:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f2qTrvR"
+      }
+    },
+    {
+      "name": "Two Friends",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Toyota Music Factory",
+      "time": "7 PM",
+      "billedAs": "Two Friends: Big Bootie World",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/two-friends-big-bootie-world-irving-texas-06-26-2027/event/0C006566FCA4FC82",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-13T16:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-11-12T18:00:00Z"
+        },
+        {
+          "name": "VIP Package Presale",
+          "start": "2026-11-12T15:00:00Z"
+        },
+        {
+          "name": "VIP Packages Public Onsale",
+          "start": "2026-11-13T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_phHt2we"
+      }
+    },
+    {
+      "name": "Buena Vista Social Club",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Bass Performance Hall",
+      "time": "7:30 PM",
+      "billedAs": "Buena Vista Social Club (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7xjo",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7xjo"
+      }
+    },
+    {
+      "name": "Legend of Zelda Symphony",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Meyerson Symphony Center",
+      "time": "7:30 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAeKuI",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAeKuI"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-26",
+      "venue": "Music Hall at Fair Park",
+      "time": "7:30 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-26-2027/event/0C0064EE8D7F3756",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBuLSqp"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-27",
+      "venue": "Music Hall at Fair Park",
+      "time": "1 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-27-2027/event/0C0064EE8D85375E",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBu-Kqr"
+      }
+    },
+    {
+      "name": "Legend of Zelda Symphony",
+      "day": "June",
+      "date": "2027-06-27",
+      "venue": "Meyerson Symphony Center",
+      "time": "2 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAeojd",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAeojd"
+      }
+    },
+    {
+      "name": "Creed",
+      "day": "June",
+      "date": "2027-06-27",
+      "venue": "Dos Equis Pavilion",
+      "time": "7 PM",
+      "with": [
+        "Shinedown",
+        "Tim Montana",
+        "DJ Rock Feed"
+      ],
+      "billedAs": "Creed - the ONE tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/creed-the-one-tour-dallas-texas-06-27-2027/event/0C006584EF44BDD5",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-12T18:00:00Z",
+      "presales": [
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Creed VIP Packages Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Artist Presale",
+          "start": "2026-12-11T16:00:00Z"
+        },
+        {
+          "name": "Artist Presale Creed VIP Packages",
+          "start": "2026-12-11T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_bKRo5M4"
+      }
+    },
+    {
+      "name": "Harry Potter and the Cursed Child",
+      "day": "June",
+      "date": "2027-06-27",
+      "venue": "Music Hall at Fair Park",
+      "time": "7 PM",
+      "billedAs": "Harry Potter and the Cursed Child (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/harry-potter-and-the-cursed-child-dallas-texas-06-27-2027/event/0C0064EE8D8A3766",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T16:00:00Z",
+      "presales": [
+        {
+          "name": "ATTPAC Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Social Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "Misc. Presale",
+          "start": "2026-11-19T16:00:00Z"
+        },
+        {
+          "name": "CEN Presale",
+          "start": "2026-12-01T16:00:00Z"
+        }
+      ],
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_CBuxNqJ"
+      }
+    },
+    {
+      "name": "A Heartwell Ending",
+      "day": "June",
+      "date": "2027-06-28",
+      "venue": "Echo Lounge",
+      "time": "7 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/a-heartwell-ending-dallas-texas-06-28-2027/event/0C00657E2215CBAE",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-04T18:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-12-02T18:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-12-02T18:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-12-03T18:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_9zxAjmm"
+      }
+    },
+    {
+      "name": "Promising Young Artist \"Double Take\"",
+      "day": "July",
+      "date": "2027-07-09",
+      "venue": "Women's Museum",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/promising-young-artist-double-take-dallas-texas-07-09-2027/event/0C0065443EFA4665",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T04:45:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f8XX0_P"
+      }
+    },
+    {
+      "name": "Promising Young Artist \"Double Take\"",
+      "day": "July",
+      "date": "2027-07-10",
+      "venue": "Women's Museum",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/promising-young-artist-double-take-dallas-texas-07-10-2027/event/0C0065443EFE4667",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T04:45:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_f8XT0_E"
+      }
+    },
+    {
+      "name": "Gospel On The Green",
+      "day": "July",
+      "date": "2027-07-13",
+      "venue": "Women's Museum",
+      "time": "4 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/gospel-on-the-green-dallas-texas-07-13-2027/event/0C006544444C4A13",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T05:30:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_fo7K7IK"
+      }
+    },
+    {
+      "name": "Fall Out Boy",
+      "day": "July",
+      "date": "2027-07-13",
+      "venue": "Globe Life Field",
+      "time": "5:30 PM",
+      "with": [
+        "The Offspring",
+        "Good Charlotte",
+        "The Story So Far"
+      ],
+      "billedAs": "Fall Out Boy: Twilight Of The Punks",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/fall-out-boy-twilight-of-the-arlington-texas-07-13-2027/event/0C0065647FE95DE4",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-12T16:00:00Z",
+      "presales": [
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-11-11T16:00:00Z"
+        },
+        {
+          "name": "Artist Presale",
+          "start": "2026-11-11T16:00:00Z"
+        },
+        {
+          "name": "VIP Packages Presale",
+          "start": "2026-11-11T16:00:00Z"
+        },
+        {
+          "name": "VIP Packages Onsale",
+          "start": "2026-11-12T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_poTB4M0"
+      }
+    },
+    {
+      "name": "All Time Low",
+      "day": "July",
+      "date": "2027-07-17",
+      "venue": "Toyota Music Factory",
+      "time": "7 PM",
+      "with": [
+        "3OH!3",
+        "We the Kings"
+      ],
+      "billedAs": "ALT 103.7 Presents All Time Low: So Wrong, It's Right FOREVER",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/alt-1037-presents-all-time-low-irving-texas-07-17-2027/event/0C006582D7DC760B",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Fanclub Presale",
+          "start": "2026-12-08T15:00:00Z"
+        },
+        {
+          "name": "Artist Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-12-09T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_b59M6b5"
+      }
+    },
+    {
+      "name": "The Black Academy of Arts and Letters",
+      "day": "July",
+      "date": "2027-07-17",
+      "venue": "Bruton Theatre",
+      "time": "8 PM",
+      "with": [
+        "Christmas",
+        "Christmas In Concert"
+      ],
+      "billedAs": "50th Anniversary Birthday Gala Reunion \"A Night with TBAAL Alumni\"",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/50th-anniversary-birthday-gala-reunion-a-dallas-texas-07-17-2027/event/0C006544430C4934",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T05:15:00Z",
+      "sources": {
+        "ticketmaster": "vvG1YZ_fodd70V"
+      }
+    },
+    {
+      "name": "KPop Demon Hunters",
+      "day": "July",
+      "date": "2027-07-20",
+      "venue": "American Airlines Center",
+      "time": "7:30 PM",
+      "billedAs": "KPop Demon Hunters Golden World Tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/kpop-demon-hunters-golden-world-tour-dallas-texas-07-20-2027/event/0C006566AE847156",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-20T16:00:00Z",
+      "presales": [
+        {
+          "name": "Mastercard Presale Tickets",
+          "start": "2026-11-18T16:00:00Z"
+        },
+        {
+          "name": "Mastercard VIP Package Presale",
+          "start": "2026-11-18T16:00:00Z"
+        },
+        {
+          "name": "AAC Insider Presale",
+          "start": "2026-11-19T20:00:00Z"
+        },
+        {
+          "name": "FOR THE FANS Presale",
+          "start": "2026-11-19T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_pQm-6Ap"
+      }
+    },
+    {
+      "name": "KPop Demon Hunters",
+      "day": "July",
+      "date": "2027-07-21",
+      "venue": "American Airlines Center",
+      "time": "7:30 PM",
+      "billedAs": "KPop Demon Hunters Golden World Tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/kpop-demon-hunters-golden-world-tour-dallas-texas-07-21-2027/event/0C006566AEEC72EC",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-20T16:00:00Z",
+      "presales": [
+        {
+          "name": "Mastercard Presale Tickets",
+          "start": "2026-11-18T16:00:00Z"
+        },
+        {
+          "name": "Mastercard VIP Package Presale",
+          "start": "2026-11-18T16:00:00Z"
+        },
+        {
+          "name": "AAC Insider Presale",
+          "start": "2026-11-19T20:00:00Z"
+        },
+        {
+          "name": "FOR THE FANS Presale",
+          "start": "2026-11-19T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_pQmD65i"
+      }
+    },
+    {
+      "name": "Stryper",
+      "day": "July",
+      "date": "2027-07-22",
+      "venue": "Arlington Music Hall",
+      "time": "7:30 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAeAvS",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAeAvS"
+      }
+    },
+    {
+      "name": "Third Eye Blind",
+      "day": "July",
+      "date": "2027-07-24",
+      "venue": "Dos Equis Pavilion",
+      "time": "6:15 PM",
+      "with": [
+        "311",
+        "Saves the Day"
+      ],
+      "billedAs": "Third Eye Blind & 311",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/third-eye-blind-311-dallas-texas-07-24-2027/event/0C00658496BF3765",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Third Eye Blind Presale",
+          "start": "2026-12-09T18:00:00Z"
+        },
+        {
+          "name": "311 Presale",
+          "start": "2026-12-09T18:00:00Z"
+        },
+        {
+          "name": "Saves the Day Presale",
+          "start": "2026-12-09T18:00:00Z"
+        },
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-12-08T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_b3pRSqP"
+      }
+    },
+    {
+      "name": "Donny Edwards",
+      "day": "July",
+      "date": "2027-07-24",
+      "venue": "Arlington Music Hall",
+      "time": "7 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAv74P",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAv74P"
+      }
+    },
+    {
+      "name": "Slayyyter",
+      "day": "July",
+      "date": "2027-07-25",
+      "venue": "American Airlines Center",
+      "time": "8 PM",
+      "with": [
+        "The Dare"
+      ],
+      "billedAs": "Slayyyter: wor$t man in the world tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-dallas-texas-07-25-2027/event/0C0065548C96321A",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Amex Presale Tickets®",
+          "start": "2026-12-09T15:00:00Z"
+        },
+        {
+          "name": "Amex Preferred Tickets",
+          "start": "2026-12-09T15:00:00Z"
+        },
+        {
+          "name": "AAC Insider Presale",
+          "start": "2026-12-10T16:00:00Z"
+        },
+        {
+          "name": "Ticketmaster Presale",
+          "start": "2026-12-10T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_43GPNFQ"
+      }
+    },
+    {
+      "name": "Chicago",
+      "day": "August",
+      "date": "2027-08-05",
+      "venue": "Ariat Arena",
+      "time": "7 PM",
+      "with": [
+        "Styx"
+      ],
+      "billedAs": "Chicago & Styx: The Windy Cities Tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/chicago-styx-the-windy-cities-tour-fort-worth-texas-08-05-2027/event/0C00658295D53299",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-12-08T18:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-12-09T16:00:00Z"
+        },
+        {
+          "name": "Ariat Arena Presale",
+          "start": "2026-12-10T16:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Preferred Tickets",
+          "start": "2026-12-11T16:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "vvG1YZ_b14gK1_"
+      }
+    },
+    {
+      "name": "Forrest Frank",
+      "day": "August",
+      "date": "2027-08-06",
+      "venue": "AT&T Stadium",
+      "time": "7 PM",
+      "with": [
+        "Phil Wickham",
+        "Crowder"
+      ],
+      "billedAs": "Forrest Frank w/ Phil Wickham",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAVqw",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAAVqw"
+      }
+    },
+    {
+      "name": "Morgan Wallen",
+      "day": "August",
+      "date": "2027-08-13",
+      "venue": "AT&T Stadium",
+      "time": "5:30 PM",
+      "with": [
+        "HARDY",
+        "Cole Swindell",
+        "Stella Lefty"
+      ],
+      "billedAs": "Morgan Wallen w/ Hardy",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAA8Aa",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-20T16:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAA8Aa"
+      }
+    },
+    {
+      "name": "Remembering Aretha Franklin \"An Amazing Grace\" Tribute",
+      "day": "August",
+      "date": "2027-08-13",
+      "venue": "Women's Museum",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/remembering-aretha-franklin-an-amazing-grace-dallas-texas-08-13-2027/event/0C00654446474BFC",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T05:30:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_fokoVRH"
+      }
+    },
+    {
+      "name": "Morgan Wallen",
+      "day": "August",
+      "date": "2027-08-14",
+      "venue": "AT&T Stadium",
+      "time": "5:30 PM",
+      "with": [
+        "Brooks & Dunn",
+        "Cole Swindell",
+        "Stella Lefty"
+      ],
+      "billedAs": "Morgan Wallen w/ Brooks and Dunn",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAA8A8",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-11-20T16:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAA8A8"
+      }
+    },
+    {
+      "name": "Mat Kearney",
+      "day": "August",
+      "date": "2027-08-14",
+      "venue": "Majestic Theatre",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7s_b",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-30T15:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7s_b"
+      }
+    },
+    {
+      "name": "Remembering Aretha Franklin \"An Amazing Grace\" Tribute",
+      "day": "August",
+      "date": "2027-08-14",
+      "venue": "Women's Museum",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/remembering-aretha-franklin-an-amazing-grace-dallas-texas-08-14-2027/event/0C006544464A4C09",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-05T05:30:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_fok30Ya"
+      }
+    },
+    {
+      "name": "Poetry Smash #8",
+      "day": "August",
+      "date": "2027-08-19",
+      "venue": "Women's Museum",
+      "time": "7:30 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/poetry-smash-8-dallas-texas-08-19-2027/event/0C00654238A8B6D9",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-03T03:30:00Z",
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "vvG1YZ_fFzn5h_"
+      }
+    },
+    {
+      "name": "Jason Isbell and the 400 Unit",
+      "day": "August",
+      "date": "2027-08-25",
+      "venue": "Billy Bob's Texas",
+      "time": "7:30 PM",
+      "with": [
+        "Drive-By Truckers"
+      ],
+      "billedAs": "Jason Isbell & the 400 Unit and Drive By Truckers (18 and Over)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAA4F8",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAA4F8"
+      }
+    },
+    {
+      "name": "Banda MS",
+      "day": "August",
+      "date": "2027-08-27",
+      "venue": "Texas Trust CU Theatre",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-zaf",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-03-27T15:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-zaf"
+      }
+    }
+  ],
+  "dayMeta": {
+    "June": {
+      "date": "Jun 2027"
+    },
+    "July": {
+      "date": "Jul 2027"
+    },
+    "August": {
+      "date": "Aug 2027"
+    }
+  },
+  "venues": {
+    "Music Hall at Fair Park": "https://maps.google.com/?q=Music+Hall+at+Fair+Park%2C+909+1st+Ave%2C+Dallas%2C+TX",
+    "AM/FM": "https://maps.google.com/?q=AM%2FFM%2C+1950+Market+Center+Blvd%2C+Dallas%2C+TX",
+    "AT&T Stadium": "https://maps.google.com/?q=AT%26T+Stadium%2C+One+AT%26T+Way%2C+Arlington%2C+TX",
+    "Women's Museum": "https://maps.google.com/?q=Women's+Museum%2C+3800+Parry+Ave%2C+Dallas%2C+TX",
+    "House of Blues Dallas": "https://maps.google.com/?q=House+of+Blues+Dallas%2C+2200+N+Lamar+St%2C+Dallas%2C+TX",
+    "Kessler Theater": "https://maps.google.com/?q=Kessler+Theater%2C+1230+W.+Davis+Street%2C+Dallas%2C+TX",
+    "Echo Lounge": "https://maps.google.com/?q=Echo+Lounge%2C+1323+N.+Stemmons+Fwy.%2C+Dallas%2C+TX",
+    "South Side Ballroom": "https://maps.google.com/?q=South+Side+Ballroom%2C+1135+Botham+Jean+Blvd%2C+Dallas%2C+TX",
+    "Texas Trust CU Theatre": "https://maps.google.com/?q=Texas+Trust+CU+Theatre%2C+1001+Performance+Place%2C+Grand+Prairie%2C+TX",
+    "Dos Equis Pavilion": "https://maps.google.com/?q=Dos+Equis+Pavilion%2C+3839+S+Fitzhugh%2C+Dallas%2C+TX",
+    "Toyota Music Factory": "https://maps.google.com/?q=Toyota+Music+Factory%2C+300+W+Las+Colinas+Blvd%2C+Irving%2C+TX",
+    "Meyerson Symphony Center": "https://maps.google.com/?q=Meyerson+Symphony+Center%2C+2301+Flora+St.%2C+Dallas%2C+TX",
+    "Arlington Music Hall": "https://maps.google.com/?q=Arlington+Music+Hall%2C+224+North+Center+Street%2C+Arlington%2C+TX",
+    "Bruton Theatre": "https://maps.google.com/?q=Bruton+Theatre%2C+1309+Canton+St%2C+Dallas%2C+TX",
+    "Bass Performance Hall": "https://maps.google.com/?q=Bass+Performance+Hall%2C+525+Commerce+Street%2C+Fort+Worth%2C+TX",
+    "Globe Life Field": "https://maps.google.com/?q=Globe+Life+Field%2C+734+Stadium+Drive%2C+Arlington%2C+TX",
+    "American Airlines Center": "https://maps.google.com/?q=American+Airlines+Center%2C+2500+Victory+Avenue%2C+Dallas%2C+TX",
+    "Ariat Arena": "https://maps.google.com/?q=Ariat+Arena%2C+1911+Montgomery+Street%2C+Fort+Worth%2C+TX",
+    "Majestic Theatre": "https://maps.google.com/?q=Majestic+Theatre%2C+1925+Elm+St.%2C+Dallas%2C+TX",
+    "Billy Bob's Texas": "https://maps.google.com/?q=Billy+Bob's+Texas%2C+2520+Rodeo+Plaza%2C+Fort+Worth%2C+TX"
+  },
+  "meta": {
+    "announcementStatus": "scheduled",
+    "researchedAt": "2026-12-25",
+    "sources": [
+      "https://developer.ticketmaster.com/"
+    ],
+    "feed": {
+      "generatedAt": "2026-12-25T23:21:07.528Z",
+      "counts": {
+        "jambase": 0,
+        "ticketmaster": 1169,
+        "jambaseCalls": 0,
+        "ticketmasterCalls": 26,
+        "merged": 805,
+        "heldAlone": 0,
+        "inAnotherFest": 3,
+        "movedPerJamBaseOnly": 0,
+        "keptFromBefore": 0,
+        "newlyUnlisted": 0,
+        "letGoSkipped": 0
+      },
+      "problems": []
+    },
+    "note": "Generated by scripts/season-feed.mjs; do not hand-edit shows (a re-run keeps names, never overwrites a past show). Plan: claude-plans/2026-11-29-season-2027/PLAN.md."
+  },
+  "days": {}
+}
