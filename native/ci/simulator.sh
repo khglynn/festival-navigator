@@ -14,8 +14,10 @@
 # And that no screen is cut off by the phone's own edges (native/edgecheck.js).
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
-# Exit 0 only when every check passed, every picture was taken and the
-# device archive built with its crew-link entitlement.
+# Exit 0 only when every check passed, every picture of the app was taken and
+# the device archive built with its crew-link entitlement. The two pictures of
+# its icon (icon.png, home-screen.png) are there to look at and may be missing;
+# that the icon's three versions are in the app is checked.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -78,7 +80,7 @@ node -e '
   const icons = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).filter((one) => one.Name === "AppIcon");
   const looks = [...new Set(icons.map((one) => one.Appearance || "plain"))];
   console.log(`   ${looks.length} look(s): ${looks.join(", ")}`);
-  if (looks.length < 3) process.exit(1);
+  if (![/plain|any/i, /dark/i, /tint/i].every((look) => looks.some((one) => look.test(one)))) process.exit(1);
 ' "$OUT/app-pictures.json" || { echo "simulator.sh: the icon needs its light, dark and tinted pictures in the app ($OUT/app-pictures.json)"; exit 1; }
 sips -s format png "$APP/AppIcon60x60@2x.png" --out "$OUT/icon.png" > /dev/null || echo "   no 60-point icon to keep a picture of"
 

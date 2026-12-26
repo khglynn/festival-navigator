@@ -30,7 +30,8 @@
 // is really Anton before a single asset is written.
 //
 // Formats, and why they differ:
-//   - Icons are PNG and carry NO grain. The living favicon is a clean gradient
+//   - The web's icons are PNG and carry NO grain (the iPhone app's does; it
+//     isn't downloaded with a page). The living favicon is a clean gradient
 //     square (js/v3/favicon.js draws no texture), grain is a card/hero FINISH
 //     the app itself drops in low-power and reduced-motion, and at 48px it is
 //     dither. It also costs 5x the bytes: a 512 icon is 87 KB clean and 465 KB
@@ -74,9 +75,9 @@ const MARK_TO = T.pink;
 // js/v3/favicon.js: r = 7 on a 32px canvas.
 const MARK_RADIUS = 7 / 32;
 
-// js/v3/aura.js ANCHORS, as objectBoundingBox fractions. A CSS
-// `radial-gradient(130% 130% at X Y)` is an SVG radialGradient at (X, Y) with
-// r = 0.65 — half of 130%.
+// js/v3/aura.js ANCHORS, as objectBoundingBox fractions. The app draws each
+// as `radial-gradient(130% 130% at X Y)`, an SVG radialGradient at (X, Y) with
+// r = 1.3. The mark's own glows are drawn at half that.
 const ANCHORS = [
   { cx: 0.20, cy: 1.20 },
   { cx: 0.85, cy: -0.20 },
@@ -434,8 +435,7 @@ function appIconSvg(size) {
     const box = `x="${edge + stage * (width + gap)}" y="${top}" width="${width}" height="${height}" rx="${round}"`;
     const glows = going.map(([who, level], i) => {
       const id = `s${stage}${n}${i}`;
-      // 1.3, where the mark has .65: a percentage in a CSS radial-gradient is
-      // the radius itself, and this is drawn to match a card on the wall.
+      // The app's own reach, not the mark's: this matches a card on the wall.
       defs.push(auraLayer(id, ANCHORS[i], hslOf(who), PICK_ALPHA[level - 1], 1.3));
       return `<rect ${box} fill="url(#${id})"/>`;
     }).reverse(); // the first person's glow is on top
