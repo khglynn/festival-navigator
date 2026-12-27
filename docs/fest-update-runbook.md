@@ -5,9 +5,9 @@ phase-two lineup) without orphaning a single pick. A Sonnet-class agent
 following this runbook end to end is the intended operator; Kevin reviews the
 diff, never the transcript. Exemplar of the finished form:
 `data/festivals/portola-2026.json` (timezone, dayMeta with weekday codes,
-days{} with stages + times, afters/events as data, a meta.note that reads
-like a lab notebook). For a section that runs longer than a week, see the
-Late nights section in `data/festivals/acl-2026.json`.
+days{} with stages + times, afters/events as data). For a section that runs
+longer than a week, see the Late nights section in
+`data/festivals/acl-2026.json`.
 
 ## The law (AGENTS.md, with teeth)
 1. Artist names and day strings in a live file are PICK KEYS. Never rename,
@@ -41,7 +41,9 @@ Late nights section in `data/festivals/acl-2026.json`.
    `doors`, never in `time` (a show page prints doors, not a set;
    add-a-festival.md, "Guessing the times").
    `status`: lineup → scheduled ONLY with a real grid. Update
-   meta.researchedAt and write the sourcing story in meta.note.
+   meta.researchedAt and put the sources and their dates in meta.note. It is
+   public: what someone said, who is going and working out loud go in project
+   memory, which isn't in the repo.
 4. Gate: `node scripts/validate-festivals.mjs` (0 errors),
    `npm test` green, `git diff` shows zero changed name/day lines.
 5. If any cached asset changed (it usually did not — data files are not in

@@ -94,3 +94,20 @@ test('the public week: JamBase is never asked, and nothing it already listed goe
     assert.ok(!week.artists.some((a) => a.name.startsWith('Jam Act')), 'no new JamBase show');
   }
 });
+
+test('a comedian already on the list stays through the weeks, picks and all; a new one never gets on', () => {
+  const theatre = (id, name, date, genre) => ({ ...tm(id, name, date, 'Majestic Hall'), search: 'theatre',
+    _embedded: { venues: [{ name: 'Majestic Hall' }], attractions: [{ name, classifications: [{ segment: { name: 'Arts & Theatre' }, genre: { name: genre } }] }] } });
+  const listed = { name: 'Jimmy Carr', day: 'January', date: '2027-01-09', venue: 'Majestic Hall', time: '8 PM', tickets: { url: 'https://www.ticketmaster.com/event/Z1', at: 'Ticketmaster' }, genre: 'theatre', sources: { ticketmaster: 'Z1' } };
+  const ticketmaster = [theatre('Z1', 'Jimmy Carr', '2027-01-09', 'Comedy'), theatre('Z2', 'Carrot Top', '2027-01-10', 'Comedy'), theatre('Z3', 'Hamilton', '2027-01-11', 'Theatre')];
+  const weeks = runs([listed], [{ ticketmaster }, { ticketmaster, today: '2026-12-31' }], []);
+  for (const week of weeks) {
+    assert.equal(week.code, 0, week.err);
+    assert.deepEqual(week.of('Jimmy Carr'), [listed], 'never marked unlisted, which would hide it and its picks');
+    assert.equal(week.of('Carrot Top').length, 0);
+    assert.equal(week.of('Hamilton').length, 1);
+  }
+  const [dry] = runs([listed], [{ ticketmaster }], ['--dry']);
+  assert.match(dry.out, /^kept off the list: 1\n {2}a comedy act · Carrot Top · .*\n.*stay.*: 1\n {2}a comedy act · Jimmy Carr · /m);
+  assert.deepEqual(dry.artists, [listed], 'and a dry run writes nothing');
+});

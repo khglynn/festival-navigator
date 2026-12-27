@@ -15,4 +15,4 @@ App/App/config.xml
 # The app icon is drawn at build time (native/build-www.mjs, from
 # scripts/brand-assets.mjs); the repo's root .gitignore denies every image
 # that is not named there, this one included.
-App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024*.png

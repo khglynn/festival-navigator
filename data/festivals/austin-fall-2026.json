@@ -7,7 +7,7 @@
   "dates": "Sep – Nov 2026",
   "startsOn": "2026-09-01",
   "endsOn": "2026-11-30",
-  "updated": "2026-12-10",
+  "updated": "2026-12-25",
   "status": "archived",
   "timezone": "America/Chicago",
   "accent": "240, 146, 76",
@@ -14288,25 +14288,25 @@
   },
   "meta": {
     "announcementStatus": "scheduled",
-    "researchedAt": "2026-12-10",
+    "researchedAt": "2026-12-25",
     "sources": [
-      "https://do512.com/",
       "https://data.jambase.com/",
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-12-10T12:20:45.932Z",
+      "generatedAt": "2026-12-25T23:20:47.936Z",
       "counts": {
-        "do512": 381,
         "jambase": 0,
-        "ticketmaster": 0,
+        "ticketmaster": 434,
         "jambaseCalls": 0,
-        "ticketmasterCalls": 0,
-        "merged": 377,
-        "inAnotherFest": 1,
+        "ticketmasterCalls": 26,
+        "merged": 473,
+        "heldAlone": 107,
+        "inAnotherFest": 0,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 720,
-        "newlyUnlisted": 2
+        "keptFromBefore": 800,
+        "newlyUnlisted": 1,
+        "letGoSkipped": 0
       },
       "problems": []
     },

@@ -117,14 +117,23 @@ test('nothing binary is checked in for the app: the launch screen is a colour an
   assert.match(launch, /red="0\.0470\d*" green="0\.0392\d*" blue="0\.0784\d*"/, '--page, #0C0A14');
   assert.match(read('assets/v3-tokens.css'), /--page: #0C0A14;/, 'the token the launch screen copies');
   const icons = JSON.parse(read('native/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json'));
-  assert.deepEqual(icons.images.map((i) => i.filename), ['AppIcon-1024.png']);
-  assert.match(read('native/ios/.gitignore'), /AppIcon-1024\.png/);
+  // A phone's Home Screen is light, dark or tinted. A slot the build does not
+  // fill fails the Mac build; a picture no slot names ships nowhere.
+  const slots = icons.images.map((i) => [i.appearances?.[0].value ?? 'light', i.filename]);
+  assert.deepEqual(slots.map(([look]) => look), ['light', 'dark', 'tinted']);
+  const build = read('native/build-www.mjs');
+  assert.match(read('native/ios/.gitignore'), /AppIcon-1024\*\.png/);
   const { appIconPng } = await import('../scripts/brand-assets.mjs');
-  const png = appIconPng();
-  assert.equal(png.readUInt32BE(16), 1024);
-  assert.equal(png.readUInt32BE(20), 1024);
-  assert.equal(png[24], 8, '8 bits a channel');
-  assert.equal(png[25], 2, 'colour type 2: RGB with no alpha channel, which App Store Connect requires of an icon');
+  const drawn = slots.map(([look, file]) => {
+    assert.ok(build.includes(`${look}: '${file}'`), `the build draws ${file}`);
+    const png = appIconPng(look);
+    assert.equal(png.readUInt32BE(16), 1024, look);
+    assert.equal(png.readUInt32BE(20), 1024, look);
+    assert.equal(png[24], 8, `${look}: 8 bits a channel`);
+    assert.equal(png[25], 2, `${look}: colour type 2, RGB with no alpha channel, which App Store Connect requires of an icon`);
+    return png.toString('latin1');
+  });
+  assert.equal(new Set(drawn).size, 3, 'three different pictures');
 });
 
 test('the app is built, never served: native/ stays off the deployed site and its bundle out of git', () => {
