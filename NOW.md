@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-25 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-27 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -13,30 +13,16 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **Live:** v138 from `main` (#157, checked 2026-12-25;
   `node ops/prod-smoke.mjs` says what the three hosts serve): the weekly
   list takes no new JamBase shows, and credits theirs (DEVLOG).
-- **v137** (2026-12-24): closing a card never picks
-  the artist, no signal is gray and not red, a reload lands on now, and a weak
-  first open says so early (DEVLOG). There was no v135.
-- **v136** (2026-12-24): the app stops asking for news while nobody can see
-  it, and "Look it up anyway" goes straight to the preview (DEVLOG).
-- **v134** (2026-12-24): a friend you add shows in Settings at once, and Reduce
-  Motion stops the movement without slowing the crew's news (DEVLOG).
+- **v139** (live once #159 is merged): Report, Hide and a word check on notes.
+  The app's part is "Ready for Apple", below.
+- **Before those:** v137, v136 and v134 (2026-12-24; no v135 was released) and
+  v116, the off-season polish (2026-10-19). What each changed, and v116's
+  rollback, is in DEVLOG; the 2026 season's releases and reviews are in the
+  LEDGER, `claude-plans/2026-09-25-portola-live/LEDGER.md` (closed).
 - **Held for Apple's review** of the iPhone app: any merge that changes
-  `api/`, `vercel.json` or `data/`. Version 1.0 isn't submitted yet
-  (2026-12-25; #159 comes first). Whether the hold covers the weekly show
+  `api/`, `vercel.json` or `data/`, #160 aside. Version 1.0 isn't submitted
+  yet (2026-12-25; #159 comes first). Whether the hold covers the weekly show
   list too (item 9) once it is, nobody has said: ask Gabby.
-- **v116** (PR #96, 2026-10-19): Portola and ACL are archived, so a
-  newcomer lands on EDC Orlando and an old crew reads "this wall is the
-  memory"; Settings opens at the top; and a phone whose saved copy cannot
-  start asks its worker to repair it from the network, proved against the
-  build's own stamp, before reloading. Rollback: Vercel
-  dpl_DEi98ibDvwomqPvfSeo9tpzGfpue (v115 + the Oct 19 deps and data).
-  The season's releases and reviews: the LEDGER,
-  `claude-plans/2026-09-25-portola-live/LEDGER.md` (closed as history).
-- **The same pass:** server functions on Node 24 with neon 1.2 (#93); a
-  Dependabot cooldown and, on npm 11.10+, a 7-day wait for new
-  resolutions (#89); EDC Orlando and Seismic by day (#92);
-  Dependabot on Thursdays (#88); the docs and README (#94). No open
-  license: Kevin declined MIT (#91 closed, #98).
 - **Smoke check for a release:** `node ops/prod-smoke.mjs` (all three hosts,
   build and asset stamp).
 - **Alerts:** PostHog → Slack for a new error and one that came back
@@ -80,10 +66,10 @@ workflows that run them: `native/README.md`).
   then Submit for Review, which publishes the app. While a version is with
   Apple, a run leaves the listing alone and the build goes to TestFlight.
   Signing works since 2026-12-20 (archive signed ad hoc, Apple's cloud
-  signs at export, `native/ci/testflight.sh`). Build 1.129 (4) is in
-  TestFlight, and its screens run under the clock (Kevin hit it on the
-  first page he opened, 2026-12-21); v130 fixes that, so the build Apple reviews is
-  1.130 (5), looked at on a phone first.
+  signs at export, `native/ci/testflight.sh`). Build 1.130 (5) went to
+  TestFlight on 2026-12-22, with the fix for screens under the clock (Kevin
+  hit it in 1.129). The build Apple reviews is the next one, from v139,
+  looked at on a phone first.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there, and your own me link opens
   it as you (Kevin's yes, 2026-12-18). Proven only once a
@@ -92,6 +78,12 @@ workflows that run them: `native/README.md`).
   sets, Off · Musts · All my picks, 15 minutes before each start, on the
   phone alone (`js/v3/alerts.js`). Proven only once a TestFlight build is
   on a phone: the Simulator run builds it, nothing there fires an alert.
+- **Ready for Apple** (v139, #159): Report, Hide and a word check on notes,
+  festivals' own lineups only in the app, and a monthly tip in Settings. Seen
+  in the Simulator on 2026-12-25, not yet on a phone: next is a TestFlight run
+  from `main`. Before Submit: Report's server half (#160) live (until then a
+  report is an email the person sends), and the tip's amounts in App Store
+  Connect (its row stays hidden until then).
 - **Not in the app yet**, each a part of its own, in this order: updates
   without a new build, Spotify sign-in, the person token in the Keychain,
   and the widget he is "not convinced about" (2026-09-29).

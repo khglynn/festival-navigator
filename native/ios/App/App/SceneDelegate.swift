@@ -25,16 +25,30 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// The app's one screen: Capacitor's web view around the bundled web app.
 ///
-/// The one thing added is the edge swipe for Back. Safari has it and so does
+/// Two things are added. One is the edge swipe for Back. Safari has it and so does
 /// the web app on a home screen, and the app's layers (Settings and its
 /// drills, the note sheets, the join shelf) are built to close on Back
 /// (js/v3/router.js). A WKWebView leaves the gesture off unless asked.
 ///
-/// It lives in this file, not one of its own, so the Xcode project file never
-/// needs a hand edit.
+/// The other is the monthly tip: the door between Settings' `<tip-jar>` and
+/// Apple (Shop/, taken from the kit his other apps share; native/README.md, "The
+/// monthly tip"). Capacitor calls this before it loads the page, which is when
+/// the door has to be in place, and Apple hands over unfinished sales once, to
+/// whoever is already listening.
+///
+/// It lives in this file, not one of its own, so a change here never means a
+/// hand edit to the Xcode project file.
 class AppViewController: CAPBridgeViewController {
+    private var tips: ShopDoor?
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.allowsBackForwardNavigationGestures = true
+        guard let web = webView, let home = URL(string: "capacitor://localhost"), let door = ShopDoor(till: AppleTill(), home: home) else { return }
+        tips = door
+        let pages = web.configuration.userContentController
+        door.dress(pages)
+        pages.add(door, name: "kevinhg")
+        door.start()
     }
 }
