@@ -100,6 +100,34 @@ test('when it can’t send, an email with everything in it is offered, and never
   assert.match(decodeURIComponent(reportMail({ fid: FID, scope: 'artist', target: 'Robyn', note: { ...note('Cy', 1, ''), id: 'q', file: { k: 'photo' } }, why: 'other' })), /Attached: Photo[\s\S]*Robyn/);
 });
 
+test('a slow press works in the Report panel, on a note that shows Pin; a hold on the note itself still opens nothing', async () => {
+  fresh();
+  globalThis.fetch = async () => new Response('nope', { status: 404 });
+  notes.openFestNotes(ctx, () => {});
+  // A finger down for longer than the hold that shows a note's words (HOLD_MS),
+  // then the click its lift sends. True when that click got through.
+  const slowPress = async (el) => {
+    const finger = (type) => el.dispatchEvent(Object.assign(new dom.window.MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }), { pointerType: 'touch' }));
+    finger('pointerdown');
+    await new Promise((r) => setTimeout(r, 400));
+    finger('pointerup');
+    return el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+  };
+  tap(button(row('Ben.1.a'), 'Report'));
+  assert.ok(button(row('Ben.1.a'), 'Unpin'), 'the note still has words of its own to hold for');
+  await slowPress(button(row('Ben.1.a'), WHYS[0][1]));
+  assert.equal(button(row('Ben.1.a'), 'Send to Kevin').disabled, false, 'the reason took');
+  await slowPress(button(row('Ben.1.a'), 'Send to Kevin'));
+  await settled(); await settled();
+  const mail = button(row('Ben.1.a'), 'Email it to Kevin');
+  assert.ok(mail, 'the report was tried, and the email is offered');
+  assert.equal(await slowPress(mail), true, 'the email opens');
+  assert.equal(await slowPress(row('Ben.1.a').querySelector('.n-text')), false, 'a hold on the note is for the note');
+  await slowPress(button(row('Ben.1.a'), 'Cancel'));
+  assert.equal(row('Ben.1.a').querySelector('.n-report'), null);
+  notes.closeSheet();
+});
+
 test('a report that fails after its sheet is closed still says so', async () => {
   fresh();
   let answer, unsent = 0;

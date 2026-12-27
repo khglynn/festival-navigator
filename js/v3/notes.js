@@ -553,9 +553,10 @@ function wireReveal(row, noteId, ui) {
     }, HOLD_MS);
   });
   // A hold that began on a picture or a link was for the note: the click its
-  // lift sends must not also open what was under the finger.
+  // lift sends must not also open what was under the finger. The note's own
+  // words and the Report panel are buttons to press, however slowly.
   row.addEventListener('click', (e) => {
-    if (held && !e.target.closest('.n-acts')) { e.preventDefault(); e.stopPropagation(); }
+    if (held && !e.target.closest('.n-acts, .n-report')) { e.preventDefault(); e.stopPropagation(); }
     held = false;
   }, true);
   row.addEventListener('pointermove', (e) => {

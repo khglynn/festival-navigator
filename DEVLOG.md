@@ -49,8 +49,8 @@ Newest first. One entry per meaningful unit of work.
   (guideline 1.2), other companies' show lists (5.2.2), and a schedule photo
   sent to an AI nobody named (5.1.2(i)).
 - **Notes**: Report, Hide and a word check, on the website too, because the
-  notes are shared. Neither is counted in usage: every event carries a name,
-  and Privacy says nobody is told who reported or hid.
+  notes are shared. Neither is counted in usage, because every event there
+  carries a name.
 - **The app leaves out** the city seasons, and every night around a festival
   that came off another company's listing: ACL's late nights, Portola's Afters
   and Folsom. A saved or linked season opens the crew's own festival there and
@@ -63,8 +63,12 @@ Newest first. One entry per meaningful unit of work.
 - **Caught by the edge check:** the bundled list names a season by id alone,
   and a page that didn't know it was the app fell over on the missing name.
   That list is now read the same way wherever it is opened.
+- **Caught by the merge gate (Dec 27):** a slow press in the Report panel did
+  nothing on a note that shows Pin, because the row took it for the hold that
+  brings up a note's words. The panel's own buttons are let through now.
 - **Nothing in `api/`, `vercel.json` or `data/`** moved. The server half of
-  Report is #160.
+  Report is #160: until it is live a report is an email, already written, that
+  the person sends, and Privacy and Support say so.
 
 ## 2026-12-24 — v138: the public list takes no new JamBase shows, and credits the ones it has
 

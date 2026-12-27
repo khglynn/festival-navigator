@@ -935,7 +935,7 @@ export const USAGE = {
   note_write: { target: NOTE_TARGETS, kind: ['new', 'reply', 'edit', 'delete'], len: ['short', 'medium', 'long'] },
   pin: { on: B, target: NOTE_TARGETS },
   // Reporting a note and hiding a person are counted nowhere: every event here
-  // carries the member's name, and privacy.html says nobody is told who did either.
+  // carries the member's name, and who did either is nobody's to read.
   // Files in notes (2026-12-18): what kind, and how it went. Never a name, a
   // size or a word about what is in one.
   file_add: { kind: FILE_KINDS, result: ['ok', 'big', 'kind', 'unreadable'] },

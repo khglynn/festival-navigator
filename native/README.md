@@ -15,11 +15,11 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 
 | | |
 |---|---|
-| `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file and the two libraries a note's file loads (pdf.js for PDFs, libheif for iPhone photos, under `vendor/`), the shell script first in the page, and the app icon (light, dark and tinted) drawn by `scripts/brand-assets.mjs`. |
+| `build-www.mjs` | Builds the bundle, `www/` (not checked in): the service worker's own file list plus every festival file but the city seasons, each without the nights that stay on the website (7 in the next section), and the two libraries a note's file loads (pdf.js for PDFs, libheif for iPhone photos, under `vendor/`), the shell script first in the page, and the app icon (light, dark and tinted) drawn by `scripts/brand-assets.mjs`. |
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `edgecheck.html`, `edgecheck.js` | The Simulator run's walk through the festival list, a made-up crew's wall and Settings: is anything under the clock, the island or the home indicator? Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes four pictures and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes seven pictures and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
 | `take-shop.mjs` | Copies the monthly tip's five files from the kit Kevin's apps share, at one commit (The monthly tip, below). The only thing that writes `ios/App/App/Shop/`. |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
@@ -73,8 +73,9 @@ Guideline 1.2 asks four things of an app where people post to each other. They
 are in the web code, so the website has them too:
 
 - **Report**, on anybody else's note (press and hold) and under an open photo
-  (`js/v3/report.js`). It goes to `POST /api/report`; when that can't take
-  it, the person gets the same report as an email, already written.
+  (`js/v3/report.js`). It goes to Kevin as an email, already written, that
+  the person sends. The app asks `POST /api/report` first, and that is #160:
+  until it is live, every report is the email.
 - **Block** is Hide, in the same panel and in Settings › Crew
   (`js/v3/hidden.js`). It is kept on that phone and never written to the crew.
   Picks stay: they are the plan.
@@ -150,8 +151,10 @@ them together (`tests/native-links.test.mjs`):
    `/.well-known/apple-app-site-association` in the repo root, served as
    JSON (`vercel.json`). Only links whose hash starts with a crew token, on
    `/` or `/f/…`, and the me link: `/` with the person token and nothing
-   after it. Two stay in the browser: a crew link carrying a person token
-   (`&p=`, the Spotify hop) and Spotify's sign-in return (`&sp=`).
+   after it. Three stay in the browser: a crew link carrying a person token
+   (`&p=`, the Spotify hop), Spotify's sign-in return (`&sp=`), and any link
+   to a city season (`/f/austin-*`, `/f/dfw-*`), since the app has no seasons
+   (7, above). A new city gets its own line in that file, or the test fails.
 2. **The app claims the hosts**: `ios/App/App/App.entitlements`, the
    Associated Domains capability for fest., festival. and crew.kevinhg.com
    (old links name the other two). The archive carries them in its ad hoc
