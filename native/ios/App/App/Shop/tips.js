@@ -8,13 +8,14 @@
    Shop.swift and SHOP.md. */
 (() => {
   const door = globalThis.webkit?.messageHandlers?.kevinhg;
-  if (!door || customElements.get('tip-jar')) return;
+  /* Phones from before iOS 15.4 can't put a sheet up, so they get no button either. */
+  if (!door || !globalThis.HTMLDialogElement || customElements.get('tip-jar')) return;
   const APPLES_LICENSE = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
   /* The last thing the app said. All of it comes every time, so the last word is always the truth. */
   let shop = null, reached, number = Math.floor(Math.random() * 1e9);
   const asked = new Map(), jars = new Set();
-  let sheet = null;
+  let sheet = null, refunded = null;           // heard with no sheet up to say it on
 
   const ask = (what, id) => new Promise((done) => {
     asked.set(++number, done);
@@ -25,7 +26,8 @@
     shop = said;
     if (said.answer === 'prices' || said.answer === 'no-prices') reached = said.answer === 'prices';
     jars.forEach(draw);
-    sheet?.draw(said.did === 'news' ? words(said) : undefined);
+    const news = said.did === 'news' && said.answer !== 'changed' ? said : null;
+    if (sheet) sheet.draw(news ? words(news) : undefined); else if (news?.answer === 'gone') refunded = news;
     /* A look is answered twice: at once with what the phone remembers, then with Apple's prices. */
     if (said.answer !== 'here') { asked.get(said.ask)?.(said); asked.delete(said.ask); }
   });
@@ -34,7 +36,7 @@
   document.addEventListener('visibilitychange', () => { if (jars.size && !document.hidden) look(); });
   addEventListener('online', () => { if (jars.size) look(); });
 
-  const tips = () => shop.items.filter((one) => one.kind === 'monthly');
+  const tips = () => shop.items.filter((one) => one.kind === 'monthly');      // a newer app may sell something else as well
   const item = (id) => shop.items.find((one) => one.id === id);
   const named = (id) => { const one = item(id); return one ? `${one.name}${one.price ? `, ${one.price} a month` : ''}` : 'Your monthly tip'; };
   const day = (when, how) => new Intl.DateTimeFormat(document.documentElement.lang || 'en', how).format(new Date(when));
@@ -49,7 +51,7 @@
   /* What to tell the person: nothing about a sheet they closed themselves, and for anything this doesn't know, the careful
      sentence, never "bought". */
   const words = ({ did, answer, why }) => {
-    if (did === 'look' || ['closed', 'managed', 'changed'].includes(answer)) return '';
+    if (did === 'look' || ['closed', 'managed'].includes(answer)) return '';
     if (answer === 'bought') return 'Thank you. It’s on from today.';
     if (answer === 'came') return 'Your tip came through. Thank you.';
     if (answer === 'gone') return 'Your tip was refunded, and it’s stopped.';
@@ -74,7 +76,7 @@
   const draw = (jar) => {
     const on = shop?.monthly, sells = shop?.canBuy && tips().some((one) => one.price);
     const now = on ? thanks() : sells ? shop.sheet.button : '';
-    if (jar.dataset.says === now) return;
+    if (jar.dataset.says === now && !!jar.firstChild === !!now) return;
     jar.dataset.says = now;
     jar.toggleAttribute('data-on', !!on);
     jar.replaceChildren(...(on ? [el('p', 'tip-line', now), button('tip-open', 'Your monthly tip', open)] : sells ? [button('tip-open', now, open)] : []));
@@ -143,7 +145,8 @@
     }
     box.addEventListener('close', () => { box.remove(); sheet = null; });
     sheet = { draw: redraw };
-    redraw('');
+    redraw(refunded && !shop.monthly ? words(refunded) : '');      // once, and not to someone who has left another since
+    refunded = null;
     document.body.append(box);
     box.showModal();
   }

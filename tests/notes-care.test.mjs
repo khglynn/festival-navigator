@@ -100,6 +100,34 @@ test('when it can’t send, an email with everything in it is offered, and never
   assert.match(decodeURIComponent(reportMail({ fid: FID, scope: 'artist', target: 'Robyn', note: { ...note('Cy', 1, ''), id: 'q', file: { k: 'photo' } }, why: 'other' })), /Attached: Photo[\s\S]*Robyn/);
 });
 
+test('a slow press works in the Report panel, on a note that shows Pin; a hold on the note itself still opens nothing', async () => {
+  fresh();
+  globalThis.fetch = async () => new Response('nope', { status: 404 });
+  notes.openFestNotes(ctx, () => {});
+  // A finger down for longer than the hold that shows a note's words (HOLD_MS),
+  // then the click its lift sends. True when that click got through.
+  const slowPress = async (el) => {
+    const finger = (type) => el.dispatchEvent(Object.assign(new dom.window.MouseEvent(type, { bubbles: true, clientX: 5, clientY: 5 }), { pointerType: 'touch' }));
+    finger('pointerdown');
+    await new Promise((r) => setTimeout(r, 400));
+    finger('pointerup');
+    return el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+  };
+  tap(button(row('Ben.1.a'), 'Report'));
+  assert.ok(button(row('Ben.1.a'), 'Unpin'), 'the note still has words of its own to hold for');
+  await slowPress(button(row('Ben.1.a'), WHYS[0][1]));
+  assert.equal(button(row('Ben.1.a'), 'Send to Kevin').disabled, false, 'the reason took');
+  await slowPress(button(row('Ben.1.a'), 'Send to Kevin'));
+  await settled(); await settled();
+  const mail = button(row('Ben.1.a'), 'Email it to Kevin');
+  assert.ok(mail, 'the report was tried, and the email is offered');
+  assert.equal(await slowPress(mail), true, 'the email opens');
+  assert.equal(await slowPress(row('Ben.1.a').querySelector('.n-text')), false, 'a hold on the note is for the note');
+  await slowPress(button(row('Ben.1.a'), 'Cancel'));
+  assert.equal(row('Ben.1.a').querySelector('.n-report'), null);
+  notes.closeSheet();
+});
+
 test('a report that fails after its sheet is closed still says so', async () => {
   fresh();
   let answer, unsent = 0;
@@ -130,6 +158,13 @@ test('a crew link pasted in a note never goes out in the email whole', () => {
     note: { ...note('Ben', 1, `join https://fest.kevinhg.com/f/care-fest#g=${other}&f=care-fest or #p=${other} or ${TOKEN}`), id: 'x' } }));
   assert.ok(!mail.includes(other) && !mail.includes(TOKEN), mail);
   assert.match(mail, /join https:\/\/fest\.kevinhg\.com\/f\/care-fest#g=…&f=care-fest/);
+  // The same key with nothing to say it is one, and inside an encoded link.
+  const hidden = decodeURIComponent(reportMail({ fid: 'beyond-wonderland-gorge-2027', scope: 'fest', target: null, why: 'other',
+    note: { ...note('Ben', 1, `use ${other}, or https://x.test/?to=${encodeURIComponent(`https://fest.kevinhg.com/#g=${other}&f=care-fest`)} tonight`), id: 'Ben.1790449260000.local6' } }));
+  assert.ok(!hidden.includes(other), hidden);
+  assert.match(hidden, /use …, or https:\/\/x\.test\//, 'the rest of the note is there to read');
+  assert.match(hidden, /Beyond Wonderland/i, 'and so is a festival with a long id');
+  assert.match(hidden, /Note: Ben\.1790449260000\.local6$/, 'and which note it was');
 });
 
 test('hiding somebody takes their notes, their pins and every count of them off this phone, and nothing goes to the crew', () => {
@@ -190,6 +225,37 @@ test('a note that fails the word check isn’t saved, the words stay in the fiel
   tap(button(box, 'Save'));
   assert.equal(count(), was + 1);
   notes.closeSheet();
+});
+
+// Written turned round, like the list itself (js/word-check.js).
+const said = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 84) % 26) + 97));
+const HARM = said('xvyy lbhefrys');
+const SHORT = said('xlf');
+
+test('telling a friend not to hurt themselves getting there is saved; telling them to is not', () => {
+  for (const ok of [`don't ${HARM} getting there`, `don’t ${HARM} trying to make the first set`, `dont ${HARM} lol`, `Please do not ${HARM.toUpperCase()} over it`,
+    `don't go ${HARM} for barricade`, `you don't have to ${HARM} to get there by 2`, `no need to ${HARM}, doors are at 1`, `never ${HARM} for an opener`,
+    `try not to ${HARM} on those stairs`, `don't ${SHORT} over parking`, `you shouldn't ${HARM} for a wristband`,
+    `don't you dare ${HARM} over parking`, `you didn't have to ${HARM} for that spot`, `let's not ${HARM} over it`, `don't literally ${HARM}`,
+    `if you want to make it to Sunday don't ${HARM} tonight`, `don't go out there and ${HARM}`, `don't even try to ${HARM} for a spot`,
+    `there's no reason to ${HARM} over parking`, `you should never ${HARM} for an opener`]) assert.equal(wordProblem(ok), null, ok);
+  for (const no of [HARM, `go ${HARM}`, `just ${HARM} already`, `why don't you ${HARM}`, `why dont you go ${HARM}`, `if you don't, ${HARM}`, `don't come. ${HARM}`,
+    `you can't even ${HARM} right`, `don't ${HARM}. actually ${HARM}`, SHORT,
+    `there's no reason not to ${HARM}`, `no reason to not ${HARM}`, `you have no reason to not ${HARM}`, `there's no excuse not to ${HARM}`, `why not to ${HARM}`,
+    `if you don't ${HARM} I will`, `unless you don't ${HARM}`, `you never even ${HARM}`, `why do you never ${HARM}`, `how come you never ${HARM}`,
+    // An insult with no comma in it.
+    `don't even try just ${SHORT}`, `you dont have to try just go ${HARM}`, `don't even try ${SHORT}`, `dont go there ${SHORT}`, `why don't you just ${HARM}`]) assert.ok(wordProblem(no), no);
+});
+
+test('Kike is somebody’s name', () => {
+  for (const ok of ['Kike', 'Kike is bringing the tent', 'ask kike', 'at Kike’s', "Kike's car", 'KIKE!!']) assert.equal(wordProblem(ok), null, ok);
+});
+
+test('a note that is stopped says which words stopped it', () => {
+  assert.equal(wordProblem(`ok ${HARM} then`), `“${HARM}” can’t go in a note. Change it and save again.`);
+  assert.match(wordProblem(`well ${SHORT}!`), new RegExp(`^“${SHORT}” can’t`));
+  const spelled = [...SHORT].join('.');
+  assert.match(wordProblem(spelled), new RegExp(`^“${SHORT}” can’t`), 'one spelled out is named whole');
 });
 
 test('the word check lets friends swear, and never trips on a name in the catalog', () => {

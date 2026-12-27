@@ -2816,6 +2816,23 @@ function everyLocationHidden(fest, ctx, plan) {
   return rows.length > 0 && rows.every((r) => plan.hidden.has(r.label));
 }
 
+// JamBase asks for its credit, linked, on every screen that shows a show of
+// theirs, one a screen, in the footer if there is one ("Concert data by
+// JamBase", rel nofollow: data.jambase.com/api/docs/attribution, read
+// 2026-12-24). Read off the shows on the wall, never off the city: no show of
+// theirs on it, no line.
+const JAMBASE_URL = 'https://www.jambase.com';
+function sourceCredit(root, plan) {
+  if (!plan.months.some((m) => m.weeks.some((w) => w.entries.some((e) => e.sources && e.sources.jambase)))) return;
+  const line = mk('p', 'source-credit', 'Concert data by ');
+  const a = mk('a', '', 'JamBase');
+  a.href = JAMBASE_URL;
+  a.target = '_blank';
+  a.rel = 'noopener nofollow';
+  line.appendChild(a);
+  root.appendChild(line);
+}
+
 function renderSeason(root, ctx, fest) {
   const plan = seasonPlanOf(fest, ctx);
   if (plan.query) {
@@ -2835,6 +2852,7 @@ function renderSeason(root, ctx, fest) {
       empty.setAttribute('role', 'status');
       root.appendChild(empty);
     }
+    sourceCredit(root, plan);
     return;
   }
   if (plan.yours && plan.yours.length) {
@@ -2876,6 +2894,7 @@ function renderSeason(root, ctx, fest) {
     root.appendChild(n);
   }
   festNotesFoot(root, ctx, fest, { invite: !plan.months.length });
+  sourceCredit(root, plan);
 }
 
 // ---- the wall ------------------------------------------------------------------

@@ -7,11 +7,25 @@
   "dates": "Jun – Aug 2027",
   "startsOn": "2027-06-01",
   "endsOn": "2027-08-31",
-  "updated": "2026-12-10",
+  "updated": "2026-12-25",
   "status": "scheduled",
   "timezone": "America/Chicago",
   "accent": "250, 204, 90",
   "artists": [
+    {
+      "name": "Enjambre",
+      "day": "June",
+      "date": "2027-06-01",
+      "venue": "Moonline",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7MO0",
+        "at": "Ticketmaster"
+      },
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AA7MO0"
+      }
+    },
     {
       "name": "Ocean Alley",
       "day": "June",
@@ -21,16 +35,28 @@
       "with": [
         "Winston Surfshirt"
       ],
-      "billedAs": "Ocean Alley w/ Winston Surfshirt",
+      "billedAs": "Ocean Alley North America '27",
       "page": {
         "url": "https://do512.com/events/2027/6/2/ocean-alley-w-winston-surfshirt-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A006556AB9FDD01?utm_source=FB_Venue&utm_medium=OrganicSocial&utm_campaign=MOB_LN_Stubbs&utm_term=Announce_OceanAlley&fbclid=IwY2xjawVMe7BleHRuA2FlbQIxMABwZG9mBWJyaWQRMWlvZndESVNCNFNkQ2NkV3ZzcnRjBmFwcF9pZBAyMjIwMzkxNzg4M",
+        "url": "https://www.ticketmaster.com/ocean-alley-north-america-27-austin-texas-06-02-2027/event/3A006556AB9FDD01",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-10-30T15:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-10-28T15:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-10-28T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_4QlEWVv",
         "do512": "17998225"
       }
     },
@@ -47,21 +73,75 @@
       "onSale": "2026-09-11T15:00:00Z",
       "sources": {
         "ticketmaster": "Z7r9jZ1AAvN1F"
-      },
-      "unlisted": "2026-11-29"
+      }
     },
     {
       "name": "The Book of Mormon",
       "day": "June",
       "date": "2027-06-08",
       "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
       "page": {
         "url": "https://do512.com/events/2027/6/8/the-book-of-mormon-tickets",
         "at": "Do512"
       },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0ke",
+        "at": "Ticketmaster"
+      },
       "genre": "theatre",
       "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0ke",
         "do512": "17106968"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-09",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0kd",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0kd"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-10",
+      "venue": "Bass Concert Hall",
+      "time": "7:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0k7",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0k7"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-11",
+      "venue": "Bass Concert Hall",
+      "time": "8 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0kA",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0kA"
       }
     },
     {
@@ -80,6 +160,45 @@
       }
     },
     {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-12",
+      "venue": "Bass Concert Hall",
+      "time": "2 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0k6",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0k6"
+      }
+    },
+    {
+      "name": "Hazlett",
+      "day": "June",
+      "date": "2027-06-12",
+      "venue": "Scoot Inn",
+      "time": "6 PM",
+      "with": [
+        "Hunter Metts"
+      ],
+      "page": {
+        "url": "https://do512.com/events/2027/6/12/hazlett-tickets",
+        "at": "Do512"
+      },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/hazlett-austin-texas-06-12-2027/event/3A006539D64E5E5A",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-09-30T15:00:00Z",
+      "sources": {
+        "ticketmaster": "G5dIZ_KEpKPyQ",
+        "do512": "17489133"
+      }
+    },
+    {
       "name": "Papa Roach",
       "day": "June",
       "date": "2027-06-12",
@@ -89,39 +208,37 @@
         "Ice Nine Kills",
         "Ninth Key"
       ],
-      "billedAs": "Papa Roach - The Rise of the Roach Tour",
+      "billedAs": "Papa Roach: Rise Of The Roach Tour W/ Ice Nine Kills & Ninth Key",
       "page": {
         "url": "https://do512.com/events/2027/6/12/papa-roach-the-rise-of-the-roach-tour-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A00654EC474DD8D?utm_source=moodysite&utm_medium=web&utm_campaign=papa-roach&utm_content=event-details-page",
+        "url": "https://www.ticketmaster.com/papa-roach-rise-of-the-roach-austin-texas-06-12-2027/event/3A00654EC474DD8D",
         "at": "Ticketmaster"
       },
-      "sources": {
-        "do512": "17971958"
-      }
-    },
-    {
-      "name": "Hazlett",
-      "day": "June",
-      "date": "2027-06-12",
-      "venue": "Scoot Inn",
-      "time": "7 PM",
-      "with": [
-        "Hunter Metts"
+      "onSale": "2026-10-23T15:00:00Z",
+      "presales": [
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-10-21T15:00:00Z"
+        },
+        {
+          "name": "Venue Presale",
+          "start": "2026-10-21T15:00:00Z"
+        },
+        {
+          "name": "Papa Roach Artist Presale",
+          "start": "2026-10-20T17:00:00Z"
+        },
+        {
+          "name": "Reserved by Spotify",
+          "start": "2026-10-20T15:00:00Z"
+        }
       ],
-      "billedAs": "RESCHEDULED - Hazlett",
-      "page": {
-        "url": "https://do512.com/events/2027/6/12/hazlett-tickets",
-        "at": "Do512"
-      },
-      "tickets": {
-        "url": "https://www.ticketmaster.com/hazlett-austin-texas-11-01-2026/event/3A0064CAED7A4FB8?utm_medium=affiliate&fbclid=IwY2xjawSdF3xleHRuA2FlbQIxMABicmlkETFVMFJVZ0dKSjkyYldNM09Uc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHjTXNHQdkQX9f3ty4cDghkaDDHEoaJNP_-o-bZt3H_NQS",
-        "at": "Ticketmaster"
-      },
       "sources": {
-        "do512": "17489133"
+        "ticketmaster": "G5dIZ_fD7quUu",
+        "do512": "17971958"
       }
     },
     {
@@ -136,11 +253,29 @@
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.axs.com/events/1465628/fkj-tickets?skin=acllive&_gl=1*oc9vuz*_gcl_au*NTU3NjgwNDIwLjE3ODA0MjA3Nzk.*_ga*MTcyNDc5NDkxNi4xNzI1MzgyNDAz*_ga_12QE9CF8FS*czE3ODA0MjA3NzgkbzQzMyRnMCR0MTc4MDQyMDc4NCRqNTQkbDAkaDA.*_ga_WE38K849S4*czE3ODA0MjA3NzgkbzQzNSRnM?cid=usaffdostuff",
-        "at": "AXS"
+        "url": "https://www.axs.com/events/1465628/fkj-tickets?skin=acllive&_gl=1*15q48il*_gcl_aw*R0NMLjE3OTcyNzcxNDIuQ2owS0NRaUF4UDdZQmhER0FSSXNBR1k0M2NNUUViYUFVcUEwbWJaSmJPVzBWQlA5eEhGbVJGZEZZd2t0MmdCSkIyQ1FNb0RnZ2VFZTJXY2FBcFRWRUFMd193Y0I.*_gcl_dc*R0NMLjE3OTcyNzc",
+        "at": "Ticketmaster"
       },
+      "onSale": "2026-12-14T21:08:00Z",
       "sources": {
+        "ticketmaster": "G5dIZ_bDfTbUv",
         "do512": "17434196"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-12",
+      "venue": "Bass Concert Hall",
+      "time": "8 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0kk",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0kk"
       }
     },
     {
@@ -159,25 +294,111 @@
       }
     },
     {
+      "name": "Lennon Stella",
+      "day": "June",
+      "date": "2027-06-12",
+      "venue": "Moonline",
+      "time": "8 PM",
+      "with": [
+        "Kate Stephenson"
+      ],
+      "billedAs": "Lennon Stella w/ Kate Stephenson",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAVpF",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAAVpF"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-13",
+      "venue": "Bass Concert Hall",
+      "time": "1 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0kF",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0kF"
+      }
+    },
+    {
+      "name": "The Book of Mormon",
+      "day": "June",
+      "date": "2027-06-13",
+      "venue": "Bass Concert Hall",
+      "time": "6:30 PM",
+      "billedAs": "The Book of Mormon (Touring)",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1A7-0ka",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1A7-0ka"
+      }
+    },
+    {
       "name": "Matchbox Twenty",
       "day": "June",
       "date": "2027-06-16",
       "venue": "Moody Center",
-      "time": "7 PM",
+      "time": "7:30 PM",
       "with": [
         "The Wallflowers"
       ],
-      "billedAs": "Matchbox Twenty w/ the Wallflowers",
+      "billedAs": "Matchbox Twenty - 30",
       "page": {
         "url": "https://do512.com/events/2027/6/16/matchbox-twenty-w-the-wallflowers-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A006546B641D6A4?utm_source=moodysite&utm_medium=web&utm_campaign=matchbox-twenty&utm_content=event-details-page",
+        "url": "https://www.ticketmaster.com/matchbox-twenty-30-austin-texas-06-16-2027/event/3A006546B641D6A4",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-10-23T15:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-10-20T22:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-10-22T15:00:00Z"
+        },
+        {
+          "name": "Venue Presale",
+          "start": "2026-10-22T15:00:00Z"
+        },
+        {
+          "name": "Mastercard Presale",
+          "start": "2026-10-21T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_fQU8qQ0",
         "do512": "17952284"
+      }
+    },
+    {
+      "name": "Brincos Dieras",
+      "day": "June",
+      "date": "2027-06-20",
+      "venue": "ACL Live",
+      "time": "8 PM",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAZPep",
+        "at": "Ticketmaster"
+      },
+      "genre": "theatre",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAZPep"
       }
     },
     {
@@ -190,16 +411,36 @@
         "Anthrax",
         "Kerry King"
       ],
-      "billedAs": "Megadeth: Vaccination of the Nations w/ Anthrax & Kerry King",
+      "billedAs": "Megadeth: Vaccination Of The Nations Tour",
       "page": {
         "url": "https://do512.com/events/2027/6/23/megadeth-vaccination-of-the-nations-w-anthrax-kerry-king-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/megadeth-vaccination-of-the-nations-tour-austin-texas-06-23-2027/event/3A006569C1DD9B99?utm_medium=affiliate&fbclid=IwY2xjawVoQqBleHRuA2FlbQIxMABwZG9mBWJyaWQRMVBoR1BUdnRxbDVQZUhuTEtzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfet2e",
+        "url": "https://www.ticketmaster.com/megadeth-vaccination-of-the-nations-tour-austin-texas-06-23-2027/event/3A006569C1DD9B99",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-11-20T16:00:00Z",
+      "presales": [
+        {
+          "name": "Citi® Strata Elite Preferred Tickets",
+          "start": "2026-11-20T16:00:00Z"
+        },
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-11-17T20:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-11-18T16:00:00Z"
+        },
+        {
+          "name": "Support Presale",
+          "start": "2026-11-19T16:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_pEvM_m_",
         "do512": "18088297"
       }
     },
@@ -214,13 +455,36 @@
         "Tim Montana",
         "DJ Rock Feed"
       ],
-      "billedAs": "Creed - the ONE tour w/ Shinedown & More",
+      "billedAs": "Creed - the ONE tour",
       "page": {
         "url": "https://do512.com/events/2027/6/24/creed-the-one-tour-w-shinedown-more-tickets",
         "at": "Do512"
       },
-      "onSale": "2026-12-12T10:00:00-06:00",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/creed-the-one-tour-austin-texas-06-24-2027/event/3A00658479D92C09",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-12T18:00:00Z",
+      "presales": [
+        {
+          "name": "Citi® Cardmember Presale",
+          "start": "2026-12-08T16:00:00Z"
+        },
+        {
+          "name": "Artist Presale",
+          "start": "2026-12-11T16:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-12-12T15:00:00Z"
+        },
+        {
+          "name": "Venue Presale",
+          "start": "2026-12-12T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_boyU3Ya",
         "do512": "18168695"
       }
     },
@@ -230,16 +494,36 @@
       "date": "2027-06-25",
       "venue": "Moody Amphitheater",
       "time": "8 PM",
-      "billedAs": "Two Friends - Big Bootie World",
+      "billedAs": "Two Friends: Big Bootie World",
       "page": {
         "url": "https://do512.com/events/2027/6/25/two-friends-big-bootie-world-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/two-friends-big-bootie-world-austin-texas-06-25-2027/event/3A006566D9E42D0D?utm_medium=affiliate&fbclid=IwY2xjawVgTxtleHRuA2FlbQIxMABwZG9mBWJyaWQRMUoyNnJCWFR6aDBvWGZUTFRzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEf_aCBWsM2VduFBSYz",
+        "url": "https://www.ticketmaster.com/two-friends-big-bootie-world-austin-texas-06-25-2027/event/3A00656B8C3969B4",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-11-13T16:00:00Z",
+      "presales": [
+        {
+          "name": "VIP Package Presale",
+          "start": "2026-11-12T15:00:00Z"
+        },
+        {
+          "name": "Artist Presale",
+          "start": "2026-11-12T16:00:00Z"
+        },
+        {
+          "name": "Premium Pod Seating",
+          "start": "2026-11-22T23:00:00Z"
+        },
+        {
+          "name": "LIVE NATION PRESALE",
+          "start": "2026-11-12T18:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_pmGCpJV",
         "do512": "18064425"
       }
     },
@@ -249,17 +533,60 @@
       "date": "2027-07-02",
       "venue": "Moody Center",
       "time": "7 PM",
-      "billedAs": "Lizzy McAlpine - The Over Country Tour",
+      "with": [
+        "Searows",
+        "Post Animal"
+      ],
+      "billedAs": "Lizzy McAlpine: The Over Country Tour",
       "page": {
         "url": "https://do512.com/events/2027/7/2/lizzy-mcalpine-the-over-country-tour-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A0065329D25838A",
+        "url": "https://www.ticketmaster.com/lizzy-mcalpine-the-over-country-tour-austin-texas-07-02-2027/event/3A0065329D25838A",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-10-02T15:00:00Z",
+      "presales": [
+        {
+          "name": "Amex Presale Tickets®",
+          "start": "2026-10-01T15:00:00Z"
+        },
+        {
+          "name": "Artist Presale Wave 1",
+          "start": "2026-09-30T15:00:00Z"
+        },
+        {
+          "name": "Artist Presale Wave 2",
+          "start": "2026-09-30T19:00:00Z"
+        },
+        {
+          "name": "Venue Presale",
+          "start": "2026-10-01T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_K1qabC1",
         "do512": "17882379"
+      }
+    },
+    {
+      "name": "All Time Low",
+      "day": "July",
+      "date": "2027-07-16",
+      "venue": "United Heritage Hall",
+      "time": "8 PM",
+      "with": [
+        "3OH!3"
+      ],
+      "billedAs": "All Time Low w/ 3OH!3",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AAAVOy",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-12-11T16:00:00Z",
+      "sources": {
+        "ticketmaster": "Z7r9jZ1AAAVOy"
       }
     },
     {
@@ -271,17 +598,36 @@
       "with": [
         "The Dare"
       ],
-      "billedAs": "Slayyyter - wor$t man in the world tour",
+      "billedAs": "Slayyyter: wor$t man in the world tour",
       "page": {
         "url": "https://do512.com/events/2027/7/27/slayyyter-wort-man-in-the-world-tour-tickets",
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/event/3A006554E5C3547B?_gl=1*1im2nnv*_gcl_au*MTA2NjgzODU3OC4xNzk0NTIzNjk0*_ga*MTY4MTI4Njk1My4xNzg2NTY2ODk0*_ga_VSC89FKEZX*czE3OTYyMzc4MjQkbzMxJGcxJHQxNzk2MjM3ODYxJGoyMyRsMCRoMA..",
+        "url": "https://www.ticketmaster.com/slayyyter-wort-man-in-the-world-austin-texas-07-27-2027/event/3A006554E5C3547B",
         "at": "Ticketmaster"
       },
-      "onSale": "2026-12-11T10:00:00-06:00",
+      "onSale": "2026-12-11T16:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-12-09T19:00:00Z"
+        },
+        {
+          "name": "Ticketmaster Presale",
+          "start": "2026-12-10T16:00:00Z"
+        },
+        {
+          "name": "Venue Presale",
+          "start": "2026-12-10T16:00:00Z"
+        },
+        {
+          "name": "Amex Presale Tickets® VIP Packages",
+          "start": "2026-12-09T15:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_4KPYgoD",
         "do512": "18148069"
       }
     },
@@ -297,10 +643,30 @@
         "at": "Do512"
       },
       "tickets": {
-        "url": "https://www.ticketmaster.com/sienna-spiro-my-house-tour-extended-austin-texas-08-05-2027/event/3A00655130FE71AA?utm_medium=affiliate&fbclid=IwY2xjawVEg6NleHRuA2FlbQIxMABwZG9mBWJyaWQRMXQ5REtDTDdYWlpKcFh6cGtzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEemfC4qsHSA",
+        "url": "https://www.ticketmaster.com/sienna-spiro-my-house-tour-extended-austin-texas-08-05-2027/event/3A00655130FE71AA",
         "at": "Ticketmaster"
       },
+      "onSale": "2026-10-23T15:00:00Z",
+      "presales": [
+        {
+          "name": "Amex Presale Tickets",
+          "start": "2026-10-20T17:00:00Z"
+        },
+        {
+          "name": "Waterloo Greenway Venue Presale",
+          "start": "2026-10-22T15:00:00Z"
+        },
+        {
+          "name": "Amex Preferred Tickets",
+          "start": "2026-10-20T17:00:00Z"
+        },
+        {
+          "name": "Amex Presale Tickets",
+          "start": "2026-10-20T17:00:00Z"
+        }
+      ],
       "sources": {
+        "ticketmaster": "G5dIZ_47YTEkn",
         "do512": "17975219"
       }
     },
@@ -310,13 +676,40 @@
       "date": "2027-08-13",
       "venue": "ACL Live",
       "time": "8 PM",
-      "billedAs": "Mat Kearney - Hanging By A Heartstring Tour",
       "page": {
         "url": "https://do512.com/events/2027/8/13/mat-kearney-hanging-by-a-heartstring-tour-tickets",
         "at": "Do512"
       },
+      "tickets": {
+        "url": "https://www.ticketmaster.com/event/Z7r9jZ1AA7t0p",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-10-30T15:00:00Z",
       "sources": {
+        "ticketmaster": "Z7r9jZ1AA7t0p",
         "do512": "18001572"
+      }
+    },
+    {
+      "name": "Dermot Kennedy",
+      "day": "August",
+      "date": "2027-08-31",
+      "venue": "Moody Amphitheater",
+      "time": "7 PM",
+      "billedAs": "Dermot Kennedy: The Weight of the Woods Tour",
+      "tickets": {
+        "url": "https://www.ticketmaster.com/dermot-kennedy-the-weight-of-the-austin-texas-08-31-2027/event/3A006478E7C4E970",
+        "at": "Ticketmaster"
+      },
+      "onSale": "2026-04-03T17:00:00Z",
+      "presales": [
+        {
+          "name": "Artist Presale",
+          "start": "2026-04-02T17:00:00Z"
+        }
+      ],
+      "sources": {
+        "ticketmaster": "G5dIZ_6NEsCPY"
       }
     }
   ],
@@ -332,37 +725,38 @@
     }
   },
   "venues": {
+    "Moonline": "https://maps.google.com/?q=Moonline%2C+2015+E.+Riverside+Dr.%2C+Austin%2C+TX",
     "Stubb's": "https://maps.google.com/?q=Stubb's+Waller+Creek+Amphitheater,+801+Red+River+St,+Austin",
     "Radio/East": "https://maps.google.com/?q=Radio%2FEast%2C+3504+Montopolis+Dr%2C+Austin%2C+TX",
     "Bass Concert Hall": "https://maps.google.com/?q=Bass+Concert+Hall,+2350+Robert+Dedman+Dr,+Austin",
     "Long Center": "https://maps.google.com/?q=Long+Center+for+the+Performing+Arts,+701+W+Riverside+Dr,+Austin",
-    "Moody Center": "https://maps.google.com/?q=Moody+Center,+2001+Robert+Dedman+Dr,+Austin",
     "Scoot Inn": "https://maps.google.com/?q=Historic+Scoot+Inn,+1308+E+4th+St,+Austin",
+    "Moody Center": "https://maps.google.com/?q=Moody+Center,+2001+Robert+Dedman+Dr,+Austin",
     "ACL Live": "https://maps.google.com/?q=ACL+Live+at+the+Moody+Theater,+310+W+Willie+Nelson+Blvd,+Austin",
     "Germania Amphitheater": "https://maps.google.com/?q=Germania+Insurance+Amphitheater,+9201+Circuit+of+the+Americas+Blvd,+Austin",
-    "Moody Amphitheater": "https://maps.google.com/?q=Moody+Amphitheater+at+Waterloo+Park,+Austin"
+    "Moody Amphitheater": "https://maps.google.com/?q=Moody+Amphitheater+at+Waterloo+Park,+Austin",
+    "United Heritage Hall": "https://maps.google.com/?q=United+Heritage+Hall%2C+1900+E+Crossing+Place+Building+1%2C+Austin%2C+TX"
   },
   "meta": {
     "announcementStatus": "scheduled",
-    "researchedAt": "2026-12-10",
+    "researchedAt": "2026-12-25",
     "sources": [
-      "https://do512.com/",
-      "https://data.jambase.com/",
       "https://developer.ticketmaster.com/"
     ],
     "feed": {
-      "generatedAt": "2026-12-10T12:20:45.932Z",
+      "generatedAt": "2026-12-25T23:20:47.936Z",
       "counts": {
-        "do512": 381,
         "jambase": 0,
-        "ticketmaster": 0,
+        "ticketmaster": 434,
         "jambaseCalls": 0,
-        "ticketmasterCalls": 0,
-        "merged": 377,
-        "inAnotherFest": 1,
+        "ticketmasterCalls": 26,
+        "merged": 473,
+        "heldAlone": 107,
+        "inAnotherFest": 0,
         "movedPerJamBaseOnly": 0,
-        "keptFromBefore": 720,
-        "newlyUnlisted": 2
+        "keptFromBefore": 800,
+        "newlyUnlisted": 1,
+        "letGoSkipped": 0
       },
       "problems": []
     },

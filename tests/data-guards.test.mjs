@@ -12,7 +12,7 @@
 //     (2026-12-08; its other half is tests/season-names-base.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -154,7 +154,7 @@ test('Portola declares its three drop-in rooms and is clean; without the grid\'s
 
 // A throwaway copy of the tree with one extra festival in it, run through the
 // same command CI runs.
-function validateWith({ file, index, frozen }) {
+function guardTree({ file, index, frozen }) {
   const dir = mkdtempSync(join(tmpdir(), 'fest-guards-'));
   for (const d of ['data', 'scripts', 'api', 'js']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
   cpSync(join(ROOT, 'tests', 'fixtures'), join(dir, 'tests', 'fixtures'), { recursive: true });
@@ -164,6 +164,10 @@ function validateWith({ file, index, frozen }) {
   const fixture = JSON.parse(readFileSync(join(dir, 'tests/fixtures/live-pick-keys.json'), 'utf8'));
   fixture.festivals['guard-fest'] = frozen;
   writeFileSync(join(dir, 'tests/fixtures/live-pick-keys.json'), JSON.stringify(fixture));
+  return dir;
+}
+function validateWith(guard) {
+  const dir = guardTree(guard);
   try {
     return { ok: true, out: execFileSync(process.execPath, [join(dir, 'scripts/validate-festivals.mjs')], { encoding: 'utf8' }) };
   } catch (e) {
@@ -181,6 +185,25 @@ test('the CI command passes the guard festival when the freeze holds every key a
   const r = validateWith(guardFest());
   assert.ok(r.ok, r.out);
   assert.deepEqual(lines(r.out, /./), []);
+});
+
+// The errors print after every warning, so a report cut short loses exactly the
+// part that matters. A city's shows add warnings by the dozen, and the week
+// Dallas joined, tests on GitHub got half the report (#162). The reader here is
+// busy while the validator prints, as a loaded machine is.
+test('a long report arrives whole, its errors and count included, however late the reader is', async () => {
+  const g = guardFest();
+  g.index.status = 'scheduled';
+  for (let i = 0; i < 3000; i++) g.file.artists.push({ name: 'Fresh', day: 'Saturday' });
+  const child = spawn(process.execPath, [join(guardTree(g), 'scripts/validate-festivals.mjs')], { stdio: ['ignore', 'pipe', 'inherit'] });
+  let out = '';
+  child.stdout.setEncoding('utf8').on('data', (d) => { out += d; });
+  const closed = new Promise((resolve) => { child.on('close', resolve); });
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+  assert.equal(await closed, 1);
+  assert.equal(lines(out, /duplicate artist/).length, 3000);
+  assert.ok(lines(out, /❌.*status "lineup" but index\.json says "scheduled"/).length, out.slice(-500));
+  assert.match(out, /1 error\(s\), \d+ warning\(s\)\n$/);
 });
 
 test('a name or day label a crew can pick that the freeze does not hold fails CI, and says which command fixes it', () => {

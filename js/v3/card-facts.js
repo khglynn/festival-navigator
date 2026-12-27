@@ -578,7 +578,7 @@ function sourceDoor({ text, url, at }, className, why) {
   if (url) {
     w.href = url;
     w.target = '_blank';
-    w.rel = 'noopener';
+    w.rel = 'noopener nofollow'; // nofollow is JamBase's rule for a show's links (wall.js sourceCredit)
     // Nobody sees the seller (events.js, 2026-09-26) — but the accessible
     // label may still name it ("Tix $69 — buy tickets at AXS"), since that
     // is not something a sighted person reads off the card.

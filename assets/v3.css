@@ -1445,6 +1445,9 @@ tip-jar .tip-line { margin: 0; padding: 13px 14px 0; color: var(--text-secondary
 /* A season search that answered nothing (wall.js renderSeason) — the lineup's
  * own "no match" line, as a class instead of an inline style. */
 .season-empty { color: var(--text-tertiary); font-size: 12px; font-weight: 600; text-align: center; padding: 30px 0; }
+/* Whose listings these are (wall.js sourceCredit): the season's last line. */
+.source-credit { margin: 0; padding: 22px 0 6px; color: var(--text-tertiary); font-size: 12px; font-weight: 600; text-align: center; }
+.source-credit a { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; padding: 14px 6px; margin: -14px -6px; }
 .wall-empty { text-align: center; padding: 30px 0; }
 .wall-empty p { margin: 0; }
 .wall-empty .lead { color: var(--text-secondary); font-size: 12px; font-weight: 700; }

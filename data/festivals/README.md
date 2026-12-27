@@ -12,6 +12,9 @@ a festival file by exactly three strings, and the crew doc cannot rename a key
    included — and every pick and note under it is orphaned for every crew.
    When set times drop, copy the spellings that are already in `artists[]`
    into `days{}`; put billing extras ("(DJ Set)", "(Live)") in `meta.note`.
+   That field is public: a source, a date or a billing extra, never what
+   someone said, who is going or working out loud (that goes in project
+   memory, which isn't in the repo).
 2. **A day label is a day-note key.** `days{}` keys must equal the
    `artists[].day` values the lineup phase used ("Saturday", never "Sat" or
    "Saturday W1"). Combined labels ("Saturday & Sunday") are fine — they
