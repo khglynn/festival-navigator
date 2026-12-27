@@ -19,7 +19,7 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `edgecheck.html`, `edgecheck.js` | The Simulator run's walk through the festival list, a made-up crew's wall and Settings: is anything under the clock, the island or the home indicator? Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes four pictures and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes seven pictures on two sizes of iPhone and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
@@ -166,12 +166,16 @@ TestFlight build on a phone is the test of an alert itself.
 ## The Simulator run
 
 `native/ci/simulator.sh [out-dir]` builds a test build (the self-check page
-and the fixture gallery inside, crash reports off), boots the newest iPhone
-Simulator, and opens the app four times: on the self-check, as a new person
-sees it, on the edge check (above), and on `gallery.html`. The self-check prints one `FN-CHECK` line a
-check on the app's console and the script fails unless all pass. Its server
-checks read the live site, so they pass only once the server change that
-lets the app's origin in is live (v122). Last, it runs
+and the fixture gallery inside, crash reports off), boots the newest plain
+iPhone Simulator, and opens the app four times: on the self-check, as a new
+person sees it, on the edge check (above), and on `gallery.html`. Then the
+last three again on an iPhone 15 Pro Max, the size of Kevin's phone (the
+`kevins-` pictures). Every picture is taken before anything is judged, and
+the edge check has to pass on both phones. The self-check prints one
+`FN-CHECK` line a check on the app's console and the script fails unless all
+pass. It gets a second go only when the Mac was too slow for it, never after
+a real failure. Its server checks read the live site, so they pass only once
+the server change that lets the app's origin in is live (v122). Last, it runs
 `ci/testflight.sh --archive-only` (TestFlight, below): the device build,
 checked for its crew-link entitlement, its log saved beside the pictures as
 `device-archive.log`.

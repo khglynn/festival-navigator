@@ -130,11 +130,22 @@ xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 
 echo "== the self-check, inside the app"
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
-# A Mac still busy with the boot can leave a plugin's first answer hanging
-# (run 52031444501, 2026-12-27): once more, on a phone that has settled.
-if ! grep -aq "FN-SELFCHECK {" "$OUT/selfcheck.console.log"; then
-  echo "   it never finished, so once more"
+# A Mac still busy with the boot can be too slow for it. In run 52031444501
+# (2026-12-27) the plugin gave no answer in the page's 4 s, and the page had
+# got no further when the 90 s here ran out. So a go that found nothing wrong
+# but that silence, or found nothing wrong and never finished, gets one more,
+# on a phone without the app again. Any other failure stands, and so does
+# whatever the second go says.
+only_slow() {
+  local console="$OUT/selfcheck.console.log" wrong
+  wrong="$(grep -a "FN-CHECK FAIL" "$console" || true)"
+  [ -z "$(grep -v "(no answer in 4 s)" <<< "$wrong")" ] || return 1
+  [ -n "$wrong" ] || ! grep -aq "FN-SELFCHECK {" "$console"
+}
+if only_slow; then
+  echo "   the Mac was too slow for it, so once more"
   mv "$OUT/selfcheck.console.log" "$OUT/selfcheck, first go.console.log"
+  xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 fi
 echo "== the app as a new person opens it"
@@ -149,6 +160,17 @@ shoot gallery gallery.html "" 20
 # turn the page, so a picture without it fails nothing.
 sleep 2
 xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
+
+# Before anything is judged: a run that fails is when his pictures help most.
+echo "== the same screens on Kevin's phone, an iPhone 15 Pro Max"
+xcrun simctl shutdown "$UDID"
+UDID="$(xcrun simctl create "Kevin's phone" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$RUNTIME")" \
+  || { echo "simulator.sh: this Mac couldn't make an iPhone 15 Pro Max to run on, so nothing was judged"; exit 1; }
+start_phone
+shoot kevins-first-open "" "" 20
+shoot kevins-wall native-edgecheck.html FN-EDGES 120
+shoot kevins-gallery gallery.html "" 20
+xcrun simctl delete "$UDID" || true
 
 echo "== result"
 grep -a "FN-CHECK" "$OUT/selfcheck.console.log" | sed 's/^.*FN-CHECK /   /' || true
@@ -168,7 +190,7 @@ if [ "${LOADS:-0}" -gt 1 ]; then
   exit 1
 fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
-for picture in selfcheck first-open wall gallery; do
+for picture in selfcheck first-open wall gallery kevins-first-open kevins-wall kevins-gallery; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
 done
 if [ "$FAILED" != "0" ]; then
@@ -189,17 +211,7 @@ nothing_cut_off() {
 }
 nothing_cut_off wall
 
-echo "== the same screens on Kevin's phone, an iPhone 15 Pro Max"
-xcrun simctl shutdown "$UDID"
-UDID="$(xcrun simctl create "Kevin's phone" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$RUNTIME")"
-start_phone
-shoot kevins-first-open "" "" 20
-shoot kevins-wall native-edgecheck.html FN-EDGES 120
-shoot kevins-gallery gallery.html "" 20
-xcrun simctl delete "$UDID" || true
-for picture in kevins-first-open kevins-wall kevins-gallery; do
-  test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
-done
+echo "   and on Kevin's phone"
 nothing_cut_off kevins-wall
 echo "   the Simulator: every check passed; pictures in $OUT"
 
