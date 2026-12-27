@@ -37,11 +37,7 @@ DEVLOG.
 11. Festival date strings read unevenly in the picker ("Jun 25, Jun 26,
     Jun 27, Jun 28"; "(8-day event, seventh edition)"): trim them in
     data/festivals/index.json and each file (off-season walk, 2026-10-19).
-12. Before April 2027, the iOS app must build with the iOS 27 SDK (Xcode
-    27): Apple refuses older uploads from then. Move the two iOS workflows'
-    `macos-26` runner to one with Xcode 27 once GitHub ships it (Apple's
-    warning on TestFlight run 50691931968, 2026-12-20).
-13. A text holding half an emoji makes `/api/crew` answer 500, not 400
+12. A text holding half an emoji makes `/api/crew` answer 500, not 400
     (Postgres refuses it). The app cleans notes of them; the server's answer
     waits with every `api/` change for Apple's review (2026-12-23).
 

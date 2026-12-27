@@ -22,7 +22,7 @@ concurrency:
 jobs:
   upload:
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: xcode-27 # the Mac ios.yml checks it on
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
