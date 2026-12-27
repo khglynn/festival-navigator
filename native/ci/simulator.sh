@@ -11,7 +11,8 @@
 # (native/selfcheck.html) says so on the app's console, one FN-CHECK line a
 # check and an FN-SELFCHECK total, which this script reads. It only reads
 # from the server; it never writes, and a test build sends no reports.
-# And that no screen is cut off by the phone's own edges (native/edgecheck.js).
+# And that no screen is cut off by the phone's own edges (native/edgecheck.js),
+# on the iPhone most of the crew carries and on Kevin's, which is bigger.
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
 # Exit 0 only when every check passed, every picture of the app was taken and
@@ -37,8 +38,9 @@ npx cap sync ios
 
 echo "== a Simulator to run on"
 # The newest iOS runtime's plain iPhone (the size most of the crew carries),
-# else its Pro, else any iPhone.
-UDID="$(xcrun simctl list devices available -j | python3 -c '
+# else its Pro. A runtime with neither is passed over: the Macs with Xcode 27
+# have some that hold only the folding iPhone Duo.
+read -r UDID RUNTIME <<< "$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
 runtimes = json.load(sys.stdin)["devices"]
 def version(name):
@@ -46,14 +48,15 @@ def version(name):
     return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
 for runtime in sorted((r for r in runtimes if "iOS" in r), key=version, reverse=True):
     phones = [d for d in runtimes[runtime] if d["name"].startswith("iPhone")]
-    for pattern in (r"^iPhone \d+$", r"^iPhone \d+ Pro$", r"^iPhone"):
+    for pattern in (r"^iPhone \d+$", r"^iPhone \d+ Pro$"):
         for d in phones:
             if re.search(pattern, d["name"]):
                 sys.stderr.write("   %s on %s\n" % (d["name"], runtime.rsplit(".", 1)[-1]))
-                print(d["udid"])
+                print(d["udid"], runtime)
                 sys.exit(0)
-sys.exit("no iPhone Simulator is installed on this Mac")
+sys.exit("no plain or Pro iPhone Simulator is installed on this Mac")
 ')"
+[ -n "$UDID" ] || exit 1
 
 echo "== build"
 xcodebuild -list -project ios/App/App.xcodeproj
@@ -84,11 +87,14 @@ node -e '
 ' "$OUT/app-pictures.json" || { echo "simulator.sh: the icon needs its light, dark and tinted pictures in the app ($OUT/app-pictures.json)"; exit 1; }
 sips -s format png "$APP/AppIcon60x60@2x.png" --out "$OUT/icon.png" > /dev/null || echo "   no 60-point icon to keep a picture of"
 
+start_phone() {
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  xcrun simctl bootstatus "$UDID" -b
+  xcrun simctl ui "$UDID" appearance dark || true
+  xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+}
 echo "== boot"
-xcrun simctl boot "$UDID" 2>/dev/null || true
-xcrun simctl bootstatus "$UDID" -b
-xcrun simctl ui "$UDID" appearance dark || true
-xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+start_phone
 
 # Open the app on one page of its bundle, wait, and take its picture. The page
 # is chosen in the built app's own config (Capacitor's server.appStartPath),
@@ -124,6 +130,13 @@ xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 
 echo "== the self-check, inside the app"
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
+# A Mac still busy with the boot can leave a plugin's first answer hanging
+# (run 52031444501, 2026-12-27): once more, on a phone that has settled.
+if ! grep -aq "FN-SELFCHECK {" "$OUT/selfcheck.console.log"; then
+  echo "   it never finished, so once more"
+  mv "$OUT/selfcheck.console.log" "$OUT/selfcheck, first go.console.log"
+  shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
+fi
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
 echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
@@ -164,13 +177,30 @@ if [ "$FAILED" != "0" ]; then
 fi
 # What a person would see cut off, by name. A walk that saw no edge at all, or
 # stopped halfway, fails too: it would pass whatever the app did.
-grep -a "FN-EDGE " "$OUT/wall.console.log" | sed 's/^.*FN-EDGE /   CUT OFF  /' || true
-EDGES="$(grep -a -o 'FN-EDGES {.*}' "$OUT/wall.console.log" | tail -n 1 | sed 's/^FN-EDGES //')" || true
-echo "   the edges: ${EDGES:-the walk never finished}"
-node -e '
-  const e = JSON.parse(process.argv[1] || "null");
-  if (!e || e.broke || e.looked < 9 || !(e.edge && e.edge.top > 0) || e.found) process.exit(1);
-' "$EDGES" || { echo "simulator.sh: something is cut off by the phone, or the walk could not look (its console is $OUT/wall.console.log)"; exit 1; }
+nothing_cut_off() {
+  local console="$OUT/$1.console.log" edges
+  grep -a "FN-EDGE " "$console" | sed 's/^.*FN-EDGE /   CUT OFF  /' || true
+  edges="$(grep -a -o 'FN-EDGES {.*}' "$console" | tail -n 1 | sed 's/^FN-EDGES //')" || true
+  echo "   the edges: ${edges:-the walk never finished}"
+  node -e '
+    const e = JSON.parse(process.argv[1] || "null");
+    if (!e || e.broke || e.looked < 9 || !(e.edge && e.edge.top > 0) || e.found) process.exit(1);
+  ' "$edges" || { echo "simulator.sh: something is cut off by the phone, or the walk could not look (its console is $console)"; exit 1; }
+}
+nothing_cut_off wall
+
+echo "== the same screens on Kevin's phone, an iPhone 15 Pro Max"
+xcrun simctl shutdown "$UDID"
+UDID="$(xcrun simctl create "Kevin's phone" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$RUNTIME")"
+start_phone
+shoot kevins-first-open "" "" 20
+shoot kevins-wall native-edgecheck.html FN-EDGES 120
+shoot kevins-gallery gallery.html "" 20
+xcrun simctl delete "$UDID" || true
+for picture in kevins-first-open kevins-wall kevins-gallery; do
+  test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
+done
+nothing_cut_off kevins-wall
 echo "   the Simulator: every check passed; pictures in $OUT"
 
 # Last, because it rebuilds the bundle as the crew gets it (no self-check):

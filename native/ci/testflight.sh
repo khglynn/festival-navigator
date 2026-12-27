@@ -89,6 +89,9 @@ grep -q "com.apple.developer.associated-domains" "$WORK/entitlements.txt" \
 grep -q "applinks:fest.kevinhg.com" "$WORK/entitlements.txt" \
   || { cat "$WORK/entitlements.txt"; echo "testflight.sh: the archived app's crew-link entitlement doesn't name fest.kevinhg.com"; exit 1; }
 echo "== the archive holds the app, signed ad hoc, with its crew-link entitlement"
+# The kit it was built with, from the app itself, which is where Apple reads
+# it: from April 2027 an upload has to say iphoneos27 or later.
+echo "== built with the $(plutil -extract DTSDKName raw "$APP/Info.plist") SDK"
 if [ -n "$ARCHIVE_ONLY" ]; then
   echo "testflight.sh: archive $VERSION checked; --archive-only, so nothing goes to Apple."
   exit 0
