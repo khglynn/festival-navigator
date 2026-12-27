@@ -153,7 +153,7 @@ that keeps the tests green, and the traps a real fork hit.
    | `GEMINI_API_KEY` | no | AI festival research (`api/festival-add.js`) and the schedule-image import (`api/import-schedule.js`); every call is metered in dollars, off for the month at $50 (`api/_lib/gemini-spend.mjs`) |
    | `GEMINI_MODEL` | no | pins a Gemini model; default `gemini-flash-latest` |
    | `OWNER_SPOTIFY_CLIENT_ID` | no | your Spotify app, offered to your crew |
-   | `SLACK_WEBHOOK_URL` | no | where Spotify access requests get sent, and the month's Gemini heads-up ($20) and stop ($50) |
+   | `SLACK_WEBHOOK_URL` | no | where Spotify access requests and reported notes get sent, and the month's Gemini heads-up ($20) and stop ($50); without it, a report is an email the person sends |
    | `APPROVE_SECRET` | no | signs the approve link in that Slack message |
    | `PUBLIC_BASE_URL` | no | your origin, for that approve link |
 
@@ -194,7 +194,7 @@ indexed) and [`BACKLOG.md`](BACKLOG.md) (the list for later).
 | the repo root | The web app's pages and icons. They sit in the root, not a folder, because the site is served from the repo as it is: there is no build step, so a file's path is its address. |
 | `js/`, `assets/`, `vendor/` | The app: its code (`js/v3/` is the interface), its styles and fonts, and two small libraries kept in the repo. |
 | `data/` | What the app knows: festivals, city seasons and the venue registry, as JSON. |
-| `api/`, `db/` | The server: seven small functions on Vercel, and the database schema. |
+| `api/`, `db/` | The server: eight small functions on Vercel, and the database schema. |
 | `native/` | The iOS app, a shell around the web app. |
 | `scripts/` | Commands run by hand or by CI: validate the data, stamp a release, draw the brand art. |
 | `tests/` | The suites, and `tests/browser/` for the ones that need a real browser. |
@@ -244,6 +244,7 @@ api/access.js                 Spotify access requests (Slack approve flow)
 api/festival-add.js           AI lineup research (set times too, once published): returns a candidate; saves it as the crew's own festival once confirmed, and a copy for everyone when the crew leaves the tick on; lookups count against limits in the database (`api/_lib/add-asks.mjs`)
 api/import-schedule.js        reads a schedule image; returns only what is printed, stores nothing
 api/file.js                   signed links for the photos, videos and PDFs in notes: the phone uploads and downloads straight to private storage, and no address is public
+api/report.js                 a reported note, read from the crew and sent to the owner's Slack; writes nothing
 api/share.js                  per-festival link previews: index.html with its OG tags swapped
 api/_lib/                     validation + guards shared by client and server
 db/schema.sql                 Neon Postgres schema incl. the atomic jsonb_deep_merge()

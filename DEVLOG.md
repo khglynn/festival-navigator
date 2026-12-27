@@ -2,6 +2,18 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-27 — v140: a reported note reaches Kevin on Slack
+
+- **What.** `POST /api/report` (`api/report.js`), the server half of v139's
+  Report. It reads the note from the crew, so what reaches Kevin is what was
+  posted, and tells him through the Slack hook the app already uses. It writes
+  nothing, and nobody in the crew can tell.
+- **No crew's key goes with it.** A link or a bare code in the note is cut, and
+  a short hash stands in for the crew; the file says how to find it from that.
+- **The email stays** for when Slack or the signal can't take it.
+- **The words came with it.** Privacy, Support and the docs said email while
+  v139 was alone, and say Slack from here, so they turn true together.
+
 ## 2026-12-26 — The iPhone app's icon is the timetable, at night
 
 - **Why.** Kevin, of the five apps' icons: "they all need better icons", and
