@@ -136,13 +136,18 @@ const MESSAGES = {
 // Kevin's heads-up: the app's Slack hook, the one its Spotify requests
 // already reach him on (api/access.js). False when it isn't set (Gabby's desk
 // on the Air): the message then waits for the next metered call that can send it.
-export async function slackNotify(text) {
+// A Slack that doesn't answer throws after `waitMs`: somebody is waiting on
+// every one of these. And Slack opens no link for a preview, which it would by
+// default: a reported note's (api/report.js) is nobody's to visit unasked.
+export const SLACK_WAIT_MS = 5000;
+export async function slackNotify(text, { waitMs = SLACK_WAIT_MS } = {}) {
   const url = process.env.SLACK_WEBHOOK_URL;
   if (!url) return false;
   const r = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: `🎪 ${text}` }),
+    body: JSON.stringify({ text: `🎪 ${text}`, unfurl_links: false, unfurl_media: false }),
+    signal: AbortSignal.timeout(waitMs),
   });
   return r.ok;
 }

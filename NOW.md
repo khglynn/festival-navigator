@@ -10,19 +10,19 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 
 ## Live on production
 
-- **Live:** v138 from `main` (#157, checked 2026-12-25;
-  `node ops/prod-smoke.mjs` says what the three hosts serve): the weekly
-  list takes no new JamBase shows, and credits theirs (DEVLOG).
-- **v139** (live once #159 is merged): Report, Hide and a word check on notes.
-  The app's part is "Ready for Apple", below.
-- **Before those:** v137, v136 and v134 (2026-12-24; no v135 was released) and
+- **Live:** v139 from `main` (#159, checked 2026-12-27;
+  `node ops/prod-smoke.mjs` says what the three hosts serve): Report, Hide and
+  a word check on notes. The app's part is "Ready for Apple", below.
+- **v140** (waits for Kevin's yes; it replaces #160): a reported note reaches
+  him on Slack (`api/report.js`), and not as an email the person sends.
+- **Before those:** v138, v137, v136 and v134 (2026-12-24; no v135) and
   v116, the off-season polish (2026-10-19). What each changed, and v116's
   rollback, is in DEVLOG; the 2026 season's releases and reviews are in the
   LEDGER, `claude-plans/2026-09-25-portola-live/LEDGER.md` (closed).
 - **Held for Apple's review** of the iPhone app: any merge that changes
-  `api/`, `vercel.json` or `data/`, #160 aside. Version 1.0 isn't submitted
-  yet (2026-12-25; #159 comes first). Whether the hold covers the weekly show
-  list too (item 9) once it is, nobody has said: ask Gabby.
+  `api/`, `vercel.json` or `data/`, v140 aside. Version 1.0 isn't submitted
+  yet (2026-12-27). Whether the hold covers the weekly show list too (item 9)
+  once it is, nobody has said: ask Gabby.
 - **Smoke check for a release:** `node ops/prod-smoke.mjs` (all three hosts,
   build and asset stamp).
 - **Alerts:** PostHog → Slack for a new error and one that came back
@@ -68,7 +68,7 @@ workflows that run them: `native/README.md`).
   Signing works since 2026-12-20 (archive signed ad hoc, Apple's cloud
   signs at export, `native/ci/testflight.sh`). Build 1.130 (5) went to
   TestFlight on 2026-12-22, with the fix for screens under the clock (Kevin
-  hit it in 1.129). The build Apple reviews is the next one, from v139,
+  hit it in 1.129). The build Apple reviews is the next one, from v140,
   looked at on a phone first.
 - **Crew links open the app** (built 2026-12-13, Universal Links): a
   friend's link opens the app and joins there, and your own me link opens
@@ -81,9 +81,9 @@ workflows that run them: `native/README.md`).
 - **Ready for Apple** (v139, #159): Report, Hide and a word check on notes,
   festivals' own lineups only in the app, and a monthly tip in Settings. Seen
   in the Simulator on 2026-12-25, not yet on a phone: next is a TestFlight run
-  from `main`. Before Submit: Report's server half (#160) live (until then a
-  report is an email the person sends), and the tip's amounts in App Store
-  Connect (its row stays hidden until then).
+  from `main`. Before Submit: one report seen to arrive in Slack from the live
+  site (v140), and the tip's amounts in App Store Connect (its row stays
+  hidden until then).
 - **Not in the app yet**, each a part of its own, in this order: updates
   without a new build, Spotify sign-in, the person token in the Keychain,
   and the widget he is "not convinced about" (2026-09-29).
