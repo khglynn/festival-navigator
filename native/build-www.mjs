@@ -112,7 +112,10 @@ export function buildWww({ root = ROOT, out = join(HERE, 'www'), home = null, se
   return { out, files: files.length + 1 };
 }
 
-const ICON = join(HERE, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png');
+// One picture for each way a phone's Home Screen can be set. The names are the
+// ones in the icon set's Contents.json.
+const ICONS = join(HERE, 'ios/App/App/Assets.xcassets/AppIcon.appiconset');
+const ICON_FILES = { light: 'AppIcon-1024.png', dark: 'AppIcon-1024-dark.png', tinted: 'AppIcon-1024-tinted.png' };
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -131,8 +134,8 @@ async function main() {
   // Imported here, not at the top: the brand script needs the repo's dev
   // dependencies (resvg), and the tests of the functions above do not.
   const { appIconPng } = await import('../scripts/brand-assets.mjs');
-  writeFileSync(ICON, appIconPng());
-  console.log(`build-www: app icon drawn (${ICON.slice(ROOT.length + 1)})`);
+  for (const [look, file] of Object.entries(ICON_FILES)) writeFileSync(join(ICONS, file), appIconPng(look));
+  console.log(`build-www: app icon drawn, light, dark and tinted (${ICONS.slice(ROOT.length + 1)})`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

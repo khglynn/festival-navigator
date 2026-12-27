@@ -14,8 +14,10 @@
 # And that no screen is cut off by the phone's own edges (native/edgecheck.js).
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
-# Exit 0 only when every check passed, every picture was taken and the
-# device archive built with its crew-link entitlement.
+# Exit 0 only when every check passed, every picture of the app was taken and
+# the device archive built with its crew-link entitlement. The two pictures of
+# its icon (icon.png, home-screen.png) are there to look at and may be missing;
+# that the icon's three versions are in the app is checked.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -70,6 +72,18 @@ fi
 APP="$BUILD/Build/Products/Debug-iphonesimulator/App.app"
 test -d "$APP" || { echo "simulator.sh: no app at $APP"; exit 1; }
 
+echo "== the icon it was built with"
+# Read out of the built app, not from the files that went in: its catalog's
+# list, and the picture iOS puts on the Home Screen at 60 points.
+xcrun assetutil --info "$APP/Assets.car" > "$OUT/app-pictures.json"
+node -e '
+  const icons = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).filter((one) => one.Name === "AppIcon");
+  const looks = [...new Set(icons.map((one) => one.Appearance || "plain"))];
+  console.log(`   ${looks.length} look(s): ${looks.join(", ")}`);
+  if (![/plain|any/i, /dark/i, /tint/i].every((look) => looks.some((one) => look.test(one)))) process.exit(1);
+' "$OUT/app-pictures.json" || { echo "simulator.sh: the icon needs its light, dark and tinted pictures in the app ($OUT/app-pictures.json)"; exit 1; }
+sips -s format png "$APP/AppIcon60x60@2x.png" --out "$OUT/icon.png" > /dev/null || echo "   no 60-point icon to keep a picture of"
+
 echo "== boot"
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
@@ -116,6 +130,12 @@ echo "== nothing under the clock, the island or the home indicator (native/edgec
 shoot wall native-edgecheck.html FN-EDGES 120
 echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
 shoot gallery gallery.html "" 20
+
+# The app has just closed, so this is the Home Screen. Its icon is in the
+# picture when the Simulator put it on the page that shows; nothing here can
+# turn the page, so a picture without it fails nothing.
+sleep 2
+xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
 
 echo "== result"
 grep -a "FN-CHECK" "$OUT/selfcheck.console.log" | sed 's/^.*FN-CHECK /   /' || true
