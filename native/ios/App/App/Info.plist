@@ -32,6 +32,8 @@
 	<string>Record the sound of a video you take for a note.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save a card or your plan to your photos.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIUserInterfaceStyle</key>
 	<string>Dark</string>
 	<key>UIApplicationSceneManifest</key>

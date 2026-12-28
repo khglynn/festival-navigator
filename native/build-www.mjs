@@ -7,9 +7,10 @@
 //   node native/build-www.mjs --home <https://…> server calls go to another host
 //                                                (a preview deploy, for a test build)
 //   node native/build-www.mjs --selfcheck        a test build: also bundles native/selfcheck.html,
-//                                                the edge check (edgecheck.js) and the fixture
-//                                                gallery (gallery.html), and sends no crash
-//                                                reports or usage
+//                                                the edge check (edgecheck.js), the widgets'
+//                                                (glancecheck.html) and the fixture gallery
+//                                                (gallery.html), and sends no crash reports or
+//                                                usage
 //
 // What goes in is not a second list: it is the service worker's own
 // (APP_CORE and APP_EXTRAS in service-worker.js, which the suite already
@@ -26,7 +27,8 @@
 // festival data is network-first with the bundled copy underneath).
 //
 // And the app icon: the brand script draws it (scripts/brand-assets.mjs), so
-// no picture of it is checked in.
+// no picture of it is checked in. The widgets' typefaces are made here too, from
+// the site's own (fonts.mjs).
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -126,6 +128,9 @@ export function buildWww({ root = ROOT, out = join(HERE, 'www'), home = null, se
     // Is anything under the clock or the home indicator, on a real iOS page.
     cpSync(join(HERE, 'edgecheck.html'), join(out, 'native-edgecheck.html'));
     writeFileSync(join(out, 'native-edgecheck.js'), `window.__fnCutOff = ${cutOffHere};\n${readFileSync(join(HERE, 'edgecheck.js'), 'utf8')}`);
+    // A made-up night for the widgets and the card, told as the app tells it.
+    cpSync(join(HERE, 'glancecheck.html'), join(out, 'native-glancecheck.html'));
+    cpSync(join(HERE, 'made-up-night.mjs'), join(out, 'native-made-up-night.js'));
     const check = readFileSync(join(HERE, 'selfcheck.html'), 'utf8');
     writeFileSync(join(out, 'native-selfcheck.html'), home === null ? check : check.replace('<head>', `<head>\n<script>window.__fnNativeHome=${JSON.stringify(home)};</script>`));
   }
@@ -156,6 +161,9 @@ async function main() {
   const { appIconPng } = await import('../scripts/brand-assets.mjs');
   for (const [look, file] of Object.entries(ICON_FILES)) writeFileSync(join(ICONS, file), appIconPng(look));
   console.log(`build-www: app icon drawn, light, dark and tinted (${ICONS.slice(ROOT.length + 1)})`);
+  const { widgetFonts } = await import('./fonts.mjs');
+  await widgetFonts();
+  console.log('build-www: the widgets’ typefaces made (native/ios/App/Widgets)');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

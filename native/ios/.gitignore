@@ -16,3 +16,6 @@ App/App/config.xml
 # scripts/brand-assets.mjs); the repo's root .gitignore denies every image
 # that is not named there, this one included.
 App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-1024*.png
+
+# The widgets' typefaces, made from the site's own at build time (native/fonts.mjs).
+App/Widgets/*.ttf

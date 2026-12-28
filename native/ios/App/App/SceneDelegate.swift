@@ -25,12 +25,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// The app's one screen: Capacitor's web view around the bundled web app.
 ///
-/// Two things are added. One is the edge swipe for Back. Safari has it and so does
+/// Three things are added. One is the edge swipe for Back. Safari has it and so does
 /// the web app on a home screen, and the app's layers (Settings and its
 /// drills, the note sheets, the join shelf) are built to close on Back
 /// (js/v3/router.js). A WKWebView leaves the gesture off unless asked.
 ///
-/// The other is the monthly tip: the door between Settings' `<tip-jar>` and
+/// Another is where the page leaves what the widgets and the card on the lock
+/// screen show (Glances.swift). The page looks for that handler before it says
+/// anything, and it's only there on an iPhone that has them, iOS 17 and up.
+///
+/// The last is the monthly tip: the door between Settings' `<tip-jar>` and
 /// Apple (Shop/, taken from the kit his other apps share; native/README.md, "The
 /// monthly tip"). Capacitor calls this before it loads the page, which is when
 /// the door has to be in place, and Apple hands over unfinished sales once, to
@@ -44,9 +48,11 @@ class AppViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.allowsBackForwardNavigationGestures = true
-        guard let web = webView, let home = URL(string: "capacitor://localhost"), let door = ShopDoor(till: AppleTill(), home: home) else { return }
-        tips = door
+        guard let web = webView, let home = URL(string: "capacitor://localhost") else { return }
         let pages = web.configuration.userContentController
+        if #available(iOS 17.0, *) { pages.add(Glances(home: home), name: "glance") }
+        guard let door = ShopDoor(till: AppleTill(), home: home) else { return }
+        tips = door
         door.dress(pages)
         pages.add(door, name: "kevinhg")
         door.start()
