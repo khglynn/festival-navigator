@@ -2,7 +2,7 @@
 
 Newest first. One entry per meaningful unit of work.
 
-## 2026-12-28 — v140: where to go next, with the phone locked
+## 2026-12-28 — v141: where to go next, with the phone locked
 
 - **Why.** Kevin wasn't sure about a widget in September. The case he said yes
   to: it's loud, you have one hand, and this moves to your next set by itself
@@ -21,6 +21,39 @@ Newest first. One entry per meaningful unit of work.
   iOS moves a clock by itself and not the word "min".
 - **Not proven yet.** Written on a machine with no Xcode: the timing is tested,
   the look isn't, until the Simulator run and then a phone.
+
+## 2026-12-28 — A sample crew, for somebody who just walked in (v140)
+
+- **Why.** Kevin's own site is about to send people here, and what they found
+  was an empty first page: a crew is reachable only by its link. Gabby's call,
+  not Kevin's words.
+- **What it is.** `/?sample`, and a row on the first page while a phone has no
+  crews. Five invented friends (the names the design rigs already used) and
+  "You" at Portola 2026, on its Saturday at 7:42 PM: sets on, a now line, and
+  people who want different things. The visitor is already in it, so the first
+  tap picks; nobody types a name.
+- **How.** The app isn't told. `js/sample.js` runs before any module and swaps
+  what the page stands on: storage for memory, `/api/` for a few lines that
+  merge like the server (`js/sample-crew.js`), the clock for that night's. All
+  of it or none: a browser that refuses one swap gets the ordinary app. The
+  other way, a real crew anybody could open, was a public token to a row in the
+  live database, for strangers to write in.
+- **What had to be kept away from it.** The photos waiting to go
+  (`js/v3/outbox.js`): a pretend server refusing a friend's real queued photo
+  would have lost it, so the sample has no IndexedDB. And this tab's
+  `fn_pending_absorb`, for the same reason. Usage isn't counted there; crash
+  reports still are sent.
+- **Left out.** Folsom, which shares Portola's weekend. Settings, invites,
+  photos and Report: nothing in a pretend crew for them to do. The iPhone app's
+  first page has no row for it: not tried on a phone.
+- **What its review caught.** A page at a new address meets the build before
+  it: v139's cached app, opened on `/?sample`, rewrote the address to a crew
+  link nobody can open, and the reload into v140 said so. index.html reads that
+  link as the sample's address, and `release-upgrade.test.mjs` now walks the
+  sample over the live build. And a page that is a stand-in has to leave by a
+  real load with no history entry of its own: with one, Back showed an ordinary
+  first page at the sample's address.
+- `shiftDate` moved from the tests to `js/shift-date.mjs`, one copy for both.
 
 ## 2026-12-26 — The iPhone app's icon is the timetable, at night
 

@@ -21,7 +21,7 @@ export async function nights() {
     return { now, ...glanceOf(crews, await sourcesOf(crews, 'picks', async () => file, { now }), now) };
   };
   const long = JSON.parse(JSON.stringify({ file: fest, crew: doc }).replaceAll('Skrillex', 'King Gizzard & The Lizard Wizard').replaceAll('Robyn', 'Fisher b2b Chris Lake').replaceAll('T-Mobile', 'American Express').replaceAll('"colorIndex":0', '"colorIndex":4'));
-  const sips = { id: 'sips', name: 'Sips & Sounds', status: 'lineup', dates: 'March 5–6, 2027', startsOn: '2027-03-05', location: 'Austin, TX', artists: [{ name: 'Someone' }] };
+  const sips = { id: 'sips', name: 'Sips & Sounds', status: 'lineup', dates: 'March 5–6, 2027', startsOn: '2027-03-05', location: 'Austin, TX', timezone: 'America/Chicago', artists: [{ name: 'Someone' }] };
   return {
     'next': await say(eight15 - 23 * MIN),
     'clash': await say(eight15 + 10 * MIN),

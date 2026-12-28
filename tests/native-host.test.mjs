@@ -48,10 +48,11 @@ test('the me link (carried to a new phone) and every link a person reads name th
 
 test('no module hands a person a link built on the page’s raw origin: the app’s opens nothing anywhere else', async () => {
   // The places a raw origin is right: history's own URL (crewLink's default,
-  // which shareLink and pageOrigin override), pageOrigin itself, and Spotify's
-  // return address, which the app never reaches (availableHere).
+  // which shareLink and pageOrigin override), pageOrigin itself, Spotify's
+  // return address, which the app never reaches (availableHere), and the
+  // sample asking whether a request is this page's own (it hands out no link).
   const { readFileSync, readdirSync } = await import('node:fs');
-  const allowed = { 'js/crew.js': 3, 'js/spotify.js': 2 };
+  const allowed = { 'js/crew.js': 3, 'js/spotify.js': 2, 'js/sample.js': 2 };
   const count = (file) => (readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').match(/location\.origin/g) || []).length;
   const files = [...readdirSync(new URL('../js', import.meta.url)).filter((f) => /\.m?js$/.test(f)).map((f) => `js/${f}`),
     ...readdirSync(new URL('../js/v3', import.meta.url)).filter((f) => /\.m?js$/.test(f)).map((f) => `js/v3/${f}`)];

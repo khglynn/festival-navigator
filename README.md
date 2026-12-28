@@ -27,6 +27,9 @@ Adding one is one command and a data push, not a release:
   like real life.
 - **Your own link brings it all back.** "My link" on the front page is yours
   alone. Open it on a new phone and every crew you're in comes with it.
+- **A look before you start.** [`/?sample`](https://fest.kevinhg.com/?sample)
+  is the whole app on a made-up crew at a real festival, one tap from an empty
+  first page. Pick and write notes in it; nothing is sent or kept.
 - **Inviting is a QR or a text.** "+ Invite someone" opens one sheet: the
   crew link as a QR in the app's own look (a friend points their camera at
   it), a card you can save, or the link to paste into a chat. A pasted link

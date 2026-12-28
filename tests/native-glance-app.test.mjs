@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { asTheApp } from './helpers/as-the-app.mjs';
 import { pointerClick } from './helpers/pointer-click.mjs';
 import { bootShell, settleUntil } from './helpers/shell-rig.mjs';
 
@@ -21,17 +22,7 @@ test('the wall comes up, and the widgets know tonight; a pick made there reaches
   globalThis.webkit = { messageHandlers: { glance: { postMessage: (m) => told.push(structuredClone(m)) } } };
   const shell = await bootShell({
     url: 'https://localhost/',
-    // jsdom gives a page on capacitor:// no history to write, so the address is an
-    // ordinary one, and only errlog.js hostKind(), which reads window.location, is
-    // told it's the app's.
-    setup: (dom) => {
-      const whole = (of, over) => new Proxy(of, { get: (_, k) => {
-        if (k in over) return over[k];
-        const v = Reflect.get(of, k, of);
-        return typeof v === 'function' && /^[a-z]/.test(String(k)) ? v.bind(of) : v;
-      } });
-      globalThis.window = whole(dom.window, { location: whole(dom.window.location, { protocol: 'capacitor:' }) });
-    },
+    setup: asTheApp,
     now: '2026-10-03T23:40:00Z', // Saturday of ACL's first weekend, 6:40 PM in Austin: Bleachers is on, Lorde is at 8:15
     storage: { fn_welcome_v1: '1', fn_crews_v3: JSON.stringify([{ token: TOKEN, name: 'Glance Crew' }]), fn_active_crew_v3: TOKEN,
       [`fn_crew_doc_v3_${TOKEN}`]: JSON.stringify(DOC), [`fn_me_v3_${TOKEN}`]: 'Kevin', [`fn_crew_fest_v3_${TOKEN}`]: ACL },

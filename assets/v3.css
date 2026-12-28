@@ -246,6 +246,16 @@ html { touch-action: manipulation; }
                 font: inherit; font-weight: 700; color: var(--tonal-text); white-space: nowrap;
                 position: relative; min-height: 0; }
 .welcome-more::after { content: ''; position: absolute; inset: -14px -8px; }
+/* The sample crew (/?sample, js/sample.js). Its word stands where the festival's
+ * name does, in the app's own colour: it is the app talking, not the festival. */
+.is-sample .fest-link .fest-name { color: rgb(var(--brand)); }
+.is-sample .app-header .gear-btn, .is-sample .f-add { display: none; }
+#sample-strip { display: flex; align-items: center; gap: 10px; margin-top: 11px; padding: 10px 13px;
+                border: 1px solid var(--border-emphasis); border-radius: var(--r-row); background: var(--card); }
+#sample-strip span { flex: 1; color: var(--text-body); font-size: 12px; font-weight: 600; line-height: 1.45; }
+#sample-strip .btn-tonal { flex: none; font-size: 11.5px; padding: 7px 13px; white-space: nowrap; }
+.sample-row { text-decoration: none; }
+.sample-row .words { flex: 1; min-width: 0; }
 /* A toast's one action never breaks across lines ("Not / me", 2026-09-23). */
 .undo-toast .undo-btn { white-space: nowrap; }
 .mark { height: 12px; border-radius: var(--r-pill); color: #fff; font-weight: 800;

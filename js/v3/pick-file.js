@@ -11,7 +11,7 @@
 import { ACCEPT, MAX_BYTES } from './file-rules.js';
 import { mark, FILE_WORD, fileFact } from './media.js';
 import { track } from '../errlog.js';
-
+import { inSample } from '../sample-crew.js';
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -145,9 +145,10 @@ export function filePicker({ onChange, onInstead }) {
     get busy() { return !!working; },
     get open() { return !strip.hidden; },
     // What a paste or a drop carries, if it carries a file. A copied web page
-    // brings a picture of itself along with its words: words win.
+    // brings a picture of itself along with its words: words win. The sample
+    // crew keeps words alone (v3.css takes its + away).
     from(data) {
-      if (!data || (data.types && [...data.types].includes('text/plain'))) return false;
+      if (!data || inSample() || (data.types && [...data.types].includes('text/plain'))) return false;
       const f = data.files && data.files[0];
       if (f) take(f);
       return !!f;
