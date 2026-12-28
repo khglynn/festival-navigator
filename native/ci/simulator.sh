@@ -157,12 +157,15 @@ echo "== the self-check, inside the app"
 # notifications, and on GitHub's Macs with iOS 27 the service that answers can
 # come up 14 minutes after the phone does (2026-12-28). A notification sent
 # from here only comes back once it has, so that is waited for first, at most
-# 20 minutes. It isn't shown: nobody has said yes to the app on this phone.
+# 20 minutes (142 is perl's alarm). What comes back is a no, and nothing is
+# shown: nobody has said yes to the app on this phone.
 xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 xcrun simctl install "$UDID" "$APP"
+ASKED=$SECONDS SAID=0
 echo '{"aps":{"alert":"Is anybody there?"}}' \
-  | perl -e 'alarm shift; exec @ARGV or exit 127' 1200 xcrun simctl push "$UDID" "$BUNDLE_ID" - > /dev/null \
-  || echo "   the phone's notification service never answered"
+  | perl -e 'alarm shift; exec @ARGV or exit 127' 1200 xcrun simctl push "$UDID" "$BUNDLE_ID" - > /dev/null 2>&1 || SAID=$?
+if [ "$SAID" = 142 ]; then echo "   the phone's notification service never answered"
+else echo "   the phone's notification service answered after $((SECONDS - ASKED)) s"; fi
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 # A Mac still busy with the boot can be too slow for it. In run 52031444501
 # (2026-12-27) the plugin gave no answer in the page's 4 s, and the page had
@@ -193,6 +196,7 @@ WHOSE=kevins-
 shoot first-open "" "" 20
 shoot wall native-edgecheck.html FN-EDGES 240
 shoot gallery gallery.html "" 20
+xcrun simctl shutdown "$UDID" || true
 xcrun simctl delete "$UDID" || true
 
 echo "== result"
