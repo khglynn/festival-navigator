@@ -123,7 +123,7 @@ walk('forgetting a crew takes two taps, touches nothing in it, and its link brin
   await page.waitForSelector('#screen-landing', { state: 'visible' });
   await me.reload();
   await page.waitForSelector('#screen-landing', { state: 'visible' });
-  assert.equal(await page.locator('#landing-fests .fest-row').count(), 0);
+  assert.deepEqual(await page.locator('#landing-fests .fest-row').evaluateAll((rows) => rows.map((r) => r.classList.contains('sample-row'))), [true], 'no crew left, only the door to the sample');
   assert.deepEqual(await local.doc(), before);
   await me.open('/join', '#wall-root .card');
   await me.settings();

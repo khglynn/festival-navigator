@@ -134,6 +134,12 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   `vercel dev` pulls the REAL cloud env, production Neon included; it runs
   the `dev` script, which refuses it unless `FN_REAL_DB=yes`. So `dev` must
   stay `scripts/local.mjs` (`tests/local-copy.test.mjs`).
+- **The sample crew is `/?sample`** (`js/sample.js`, `js/sample-crew.js`): the
+  whole app on invented friends at Portola 2026, on its Saturday night. That
+  page's storage, `/api/` and clock are stand-ins, so the app mostly doesn't
+  know. A new way to reach the server or keep something on the phone needs its
+  stand-in there, and a door that only makes sense in a real crew asks
+  `inSample()`. No real person's name, pick or note goes in it.
 - **The service worker will serve you a stale app while you are testing.** A
   browser that already has the old SW keeps serving the OLD cached JS/CSS
   after a deploy; `curl | md5` says the server is right and the browser is

@@ -30,7 +30,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { serveStatic, TYPES } from '../tests/helpers/static-server.mjs';
-import { shiftDate } from '../tests/helpers/test-clock.mjs';
+import { shiftDate } from '../js/shift-date.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOCAL_URL = 'postgres://local:local@local.invalid/festival';

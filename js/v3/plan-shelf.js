@@ -37,6 +37,7 @@ import { GROW_MS, OUT_MS, REFRESH_MS, CASCADE_MS, STAGGER_MS, EASE_ARRIVE, EASE_
 import { planDays, planHead, planText, rowsKey, stopKey, PLAN_NAME } from './plan-rows.js';
 import { measureFoot, safeTop } from './foot.js';
 import { track } from '../errlog.js';
+import { inSample } from '../sample-crew.js';
 
 const ID = 'plan';
 const OPEN_AT = 1 / 3;       // released past a third of the way, it opens (and short of two thirds, an open plan closes)
@@ -225,7 +226,8 @@ function build(host) {
   shareSaid = spanOf('sr-only');
   shareSaid.setAttribute('aria-live', 'polite');
   footEl.append(footOpens, share, shareSaid);
-  body.append(headEl, listEl, footEl);
+  body.append(headEl, listEl);
+  if (!inSample()) body.append(footEl); // "Our picks", and who picked them, are nobody's there
   el.append(grab, body);
   frame.appendChild(el);
   // Right after the day rail in the page's order, so a keyboard meets the
