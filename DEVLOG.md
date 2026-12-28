@@ -2,6 +2,24 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-28 — v140: where to go next, with the phone locked
+
+- **Why.** Kevin wasn't sure about a widget in September. The case he said yes
+  to: it's loud, you have one hand, and this moves to your next set by itself
+  with no signal. "Build it. Dynamic Island too".
+- **What.** A Home Screen widget, wide and small, two on the lock screen, and a
+  card there and in the Dynamic Island. How it works: `native/README.md`,
+  "Widgets and the card".
+- **The page thinks and the Swift draws**, because only the page's half can be
+  tested off a Mac, and because the wall already knows what a set is.
+  `alerts.js` lends its list of sets, so an alert and a widget can't disagree.
+- **Where the drawings changed.** Friends' initials are gone from all of it. A
+  card's glow on the wall is everyone who picked it, so here it's your colour and
+  the app's violet. The island counts in seconds, 22:41, because iOS moves a
+  clock by itself and not the word "min".
+- **Not proven yet.** Written on a machine with no Xcode: the timing is tested,
+  the look isn't, until the Simulator run and then a phone.
+
 ## 2026-12-26 — The iPhone app's icon is the timetable, at night
 
 - **Why.** Kevin, of the five apps' icons: "they all need better icons", and

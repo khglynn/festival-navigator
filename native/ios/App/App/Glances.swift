@@ -47,26 +47,32 @@ import WidgetKit
     }
 
     /// iOS takes a card down eight hours after it went up, and a festival day is longer. So one that's been up for four is swapped for a new
-    /// one when the app is open. And a card somebody swiped away stays away for the night: `kept` is how that's told from one iOS took down.
-    private static let kept = "card", eightHours: TimeInterval = 8 * 3600
+    /// one when the app is open. And a card somebody swiped away stays away for the night: this is how that's told from one iOS took down.
+    /// It's a file, because Apple asks an app that keeps anything in UserDefaults to file a reason.
+    private struct Kept: Codable { var night: String, began: Date }
+    private static let kept = Glance.folder?.appendingPathComponent("card.json"), eightHours: TimeInterval = 8 * 3600
 
     private static func show(_ card: SetAttributes.ContentState?, night: String) async {
         let up = Card.activities.filter { $0.activityState == .active || $0.activityState == .stale }
-        let was = UserDefaults.standard.dictionary(forKey: kept), began = was?["began"] as? Date ?? .distantPast, age = Date.now.timeIntervalSince(began)
+        let was = kept.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
+        let age = was.map { Date.now.timeIntervalSince($0.began) } ?? .infinity
         guard let card else {
-            if !up.isEmpty { UserDefaults.standard.removeObject(forKey: kept) }
+            if !up.isEmpty, let kept { try? FileManager.default.removeItem(at: kept) }
             for one in Card.activities { await one.end(nil, dismissalPolicy: .immediate) }
             return
         }
         // Out of date the moment the first set starts, which is when iOS draws it again with the second.
         let content = ActivityContent(state: card, staleDate: card.first.begins)
         if let one = up.first, age < eightHours / 2 || UIApplication.shared.applicationState != .active { await one.update(content); return }
-        if up.isEmpty, was?["night"] as? String == night, age < eightHours { return }
+        if up.isEmpty, was?.night == night, age < eightHours { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled, let new = try? Card.request(attributes: SetAttributes(), content: content) else {
             await up.first?.update(content)
             return
         }
-        UserDefaults.standard.set(["night": night, "began": Date.now], forKey: kept)
+        if let kept, let data = try? JSONEncoder().encode(Kept(night: night, began: .now)) {
+            try? FileManager.default.createDirectory(at: kept.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: kept, options: .atomic)
+        }
         for one in Card.activities where one.id != new.id { await one.end(nil, dismissalPolicy: .immediate) }
     }
 }
