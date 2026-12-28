@@ -75,6 +75,10 @@
       check(!!(perm && /^(prompt|granted|denied)$/.test(perm.display)), 'The plugin answers (notification permission)', perm ? perm.display : 'no answer in 4 s');
     } catch (e) { check(false, 'The plugin answers (notification permission)', String(e && e.message || e)); }
   }
+  // The widgets and the card (App/Glances.swift): the page looks for this before
+  // it says anything. It's there from iOS 17.
+  var door = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.glance;
+  check(!!(door && typeof door.postMessage === 'function'), 'The widgets’ door is open');
   // The monthly tip (Shop/): the page's half is in, and the app's half answers a
   // look. No price is expected here: a Simulator has no shop to ask.
   check(!!(window.customElements && customElements.get('tip-jar')), 'The tip’s script is in the page');

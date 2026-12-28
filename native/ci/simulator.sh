@@ -12,6 +12,10 @@
 # check and an FN-SELFCHECK total, which this script reads. It only reads
 # from the server; it never writes, and a test build sends no reports.
 # And that no screen is cut off by the phone's own edges (native/edgecheck.js).
+# And that the widgets and the card say what the page told them: a made-up night
+# (native/glancecheck.html), looked at on the Home Screen, the lock screen and in
+# the Dynamic Island, and the card turning to the second set by itself
+# (ios/App/Checks). Their pictures are the ones named "widgets" and "drawn".
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
 # Exit 0 only when every check passed, every picture of the app was taken and
@@ -57,10 +61,12 @@ sys.exit("no iPhone Simulator is installed on this Mac")
 
 echo "== build"
 xcodebuild -list -project ios/App/App.xcodeproj
+# Signed ad hoc, as the archive is: the folder the app and its widgets share comes
+# with the signature, and a Simulator gives an unsigned app none.
 set +e
-xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-  -sdk iphonesimulator -destination "platform=iOS Simulator,id=$UDID" \
-  -derivedDataPath "$BUILD" CODE_SIGNING_ALLOWED=NO > "$OUT/xcodebuild.log" 2>&1
+xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+  -sdk iphonesimulator -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$BUILD" \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER= > "$OUT/xcodebuild.log" 2>&1
 BUILT=$?
 set -e
 tail -n 25 "$OUT/xcodebuild.log"
@@ -90,19 +96,25 @@ xcrun simctl bootstatus "$UDID" -b
 xcrun simctl ui "$UDID" appearance dark || true
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
-# Open the app on one page of its bundle, wait, and take its picture. The page
-# is chosen in the built app's own config (Capacitor's server.appStartPath),
-# so one build serves every picture. $3 is a line to wait for on the app's
-# console (up to $4 seconds); without one, a fixed wait.
-shoot() {
-  local name="$1" page="$2" until="${3:-}" wait="${4:-15}"
+# Which page of its bundle the app opens on, in the built app's own config
+# (Capacitor's server.appStartPath), so one build serves every picture. The app
+# is signed again after: its signature covers that file.
+opens_on() {
   node -e '
     const fs = require("fs");
     const [file, page] = process.argv.slice(1);
     const c = JSON.parse(fs.readFileSync(file, "utf8"));
     if (page) c.server = { ...(c.server || {}), appStartPath: page }; else if (c.server) delete c.server.appStartPath;
     fs.writeFileSync(file, JSON.stringify(c, null, 2));
-  ' "$APP/capacitor.config.json" "$page"
+  ' "$APP/capacitor.config.json" "$1"
+  codesign --force --sign - --preserve-metadata=identifier,entitlements,flags "$APP"
+}
+
+# Open the app on one page, wait, and take its picture. $3 is a line to wait for
+# on the app's console (up to $4 seconds); without one, a fixed wait.
+shoot() {
+  local name="$1" page="$2" until="${3:-}" wait="${4:-15}"
+  opens_on "$page"
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl install "$UDID" "$APP"
   xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > "$OUT/$name.console.log" 2>&1 &
@@ -146,6 +158,28 @@ shoot gallery gallery.html "" 20
 sleep 2
 xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
 
+# On a phone that hasn't had the app. A check that fails gets a second go: these
+# press on the phone's own Home Screen, which is sometimes slow to answer.
+echo "== the widgets and the card, on a made-up night (ios/App/Checks)"
+xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+opens_on native-glancecheck.html
+rm -rf "$BUILD/widgets.xcresult" "$BUILD/widgets"
+WIDGETS_PASSED=1
+xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+  -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$BUILD" -resultBundlePath "$BUILD/widgets.xcresult" \
+  -retry-tests-on-failure -test-iterations 2 > "$OUT/widgets.log" 2>&1 || WIDGETS_PASSED=""
+grep -E "^Test Case .*(passed|failed)|error:" "$OUT/widgets.log" | cut -c1-300 | sed 's/^/   /' | head -n 40 || true
+xcrun xcresulttool export attachments --path "$BUILD/widgets.xcresult" --output-path "$BUILD/widgets" > /dev/null 2>&1 || true
+python3 - "$BUILD/widgets" "$OUT" <<'PY' || true
+import json, pathlib, re, shutil, sys
+made, out = map(pathlib.Path, sys.argv[1:])
+for test in json.loads((made / "manifest.json").read_text()):
+    for one in test["attachments"]:
+        if one["exportedFileName"].endswith(".mp4"): continue  # Xcode films a failure, and one can be 700 MB
+        name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}(?=\.)", "", one["suggestedHumanReadableName"])  # "drawn, next_0_1B2C….png"
+        shutil.copy(made / one["exportedFileName"], out / re.sub(r"[^\w .,()+-]", "", name))
+PY
+
 echo "== result"
 grep -a "FN-CHECK" "$OUT/selfcheck.console.log" | sed 's/^.*FN-CHECK /   /' || true
 TOTAL="$(grep -a -o 'FN-SELFCHECK {.*}' "$OUT/selfcheck.console.log" | tail -n 1 | sed 's/^FN-SELFCHECK //')" || true
@@ -180,6 +214,7 @@ node -e '
   const e = JSON.parse(process.argv[1] || "null");
   if (!e || e.broke || e.looked < 9 || !(e.edge && e.edge.top > 0) || e.found) process.exit(1);
 ' "$EDGES" || { echo "simulator.sh: something is cut off by the phone, or the walk could not look (its console is $OUT/wall.console.log)"; exit 1; }
+[ -n "$WIDGETS_PASSED" ] || { echo "simulator.sh: the widgets or the card failed a check ($OUT/widgets.log, and the pictures named widgets and drawn)"; exit 1; }
 echo "   the Simulator: every check passed; pictures in $OUT"
 
 # Last, because it rebuilds the bundle as the crew gets it (no self-check):
@@ -190,7 +225,7 @@ echo "== the device archive (native/ci/testflight.sh --archive-only)"
 ARCHIVED=0
 "$HERE/testflight.sh" --archive-only || ARCHIVED=$?
 ARCHIVE_WORK="${RUNNER_TEMP:-$NATIVE/ci-build}/testflight"
-for f in archive.log entitlements.txt; do
+for f in archive.log entitlements.txt widgets-entitlements.txt; do
   [ -f "$ARCHIVE_WORK/$f" ] && cp "$ARCHIVE_WORK/$f" "$OUT/device-$f"
 done
 if [ "$ARCHIVED" -ne 0 ]; then

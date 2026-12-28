@@ -259,7 +259,7 @@ test('a page with no plugin bridge (the web, a test page) runs as before', () =>
 test('the Xcode project signs with the entitlement, in every configuration', () => {
   const project = read('native/ios/App/App.xcodeproj/project.pbxproj');
   const set = [...project.matchAll(/CODE_SIGN_ENTITLEMENTS = ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(set, ['App/App.entitlements', 'App/App.entitlements'], 'Debug and Release');
+  assert.deepEqual(set, ['App/App.entitlements', 'App/App.entitlements', 'Widgets/Widgets.entitlements', 'Widgets/Widgets.entitlements'], 'Debug and Release, of the app and of its widgets');
   assert.ok(existsSync(join(ROOT, 'native/ios/App', set[0])));
 });
 

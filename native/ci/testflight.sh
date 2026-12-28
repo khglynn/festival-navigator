@@ -88,7 +88,16 @@ grep -q "com.apple.developer.associated-domains" "$WORK/entitlements.txt" \
   || { cat "$WORK/entitlements.txt"; echo "testflight.sh: the archived app carries no crew-link entitlement (associated-domains)"; exit 1; }
 grep -q "applinks:fest.kevinhg.com" "$WORK/entitlements.txt" \
   || { cat "$WORK/entitlements.txt"; echo "testflight.sh: the archived app's crew-link entitlement doesn't name fest.kevinhg.com"; exit 1; }
-echo "== the archive holds the app, signed ad hoc, with its crew-link entitlement"
+# And the widgets are in it, sharing a folder with the app: without the App Group
+# in both signatures they'd install and never have a word to say.
+WIDGETS="$APP/PlugIns/FestivalWidgets.appex"
+[ -d "$WIDGETS" ] || { echo "testflight.sh: the archived app has no widgets in it"; exit 1; }
+codesign -d --entitlements - "$WIDGETS" > "$WORK/widgets-entitlements.txt" 2>&1 || true
+for f in entitlements.txt widgets-entitlements.txt; do
+  grep -q "group.com.kevinhg.festival" "$WORK/$f" \
+    || { cat "$WORK/$f"; echo "testflight.sh: the folder the app and its widgets share isn't in both signatures ($f)"; exit 1; }
+done
+echo "== the archive holds the app and its widgets, signed ad hoc, with the crew-link entitlement and the folder they share"
 if [ -n "$ARCHIVE_ONLY" ]; then
   echo "testflight.sh: archive $VERSION checked; --archive-only, so nothing goes to Apple."
   exit 0

@@ -1,0 +1,1280 @@
+{
+ "next": {
+  "now": 1790988720000,
+  "glance": {
+   "v": 1,
+   "tint": "#f56447",
+   "sets": [
+    {
+     "name": "The Chainsmokers",
+     "stage": "Snapchat",
+     "at": 1790986200000,
+     "to": 1790991000000,
+     "starts": "7:10",
+     "ends": "8:30",
+     "tint": "#f56447",
+     "glow": 0.75
+    },
+    {
+     "name": "Skrillex",
+     "stage": "T-Mobile",
+     "at": 1790990100000,
+     "to": 1790996400000,
+     "starts": "8:15",
+     "ends": "10:00",
+     "tint": "#f56447",
+     "glow": 1
+    },
+    {
+     "name": "Charli xcx",
+     "stage": "American Express",
+     "at": 1790991600000,
+     "to": 1790997000000,
+     "starts": "8:40",
+     "ends": "10:10",
+     "tint": "#f56447",
+     "glow": 1
+    },
+    {
+     "name": "Robyn",
+     "stage": "T-Mobile",
+     "at": 1791000900000,
+     "to": 1791004500000,
+     "starts": "11:15",
+     "ends": "12:15",
+     "tint": "#f56447",
+     "glow": 0.5
+    }
+   ],
+   "moments": [
+    {
+     "from": 0,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:15"
+     ],
+     "next": 1,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "The Chainsmokers is still on",
+     "say": {
+      "top": "Next",
+      "big": "Skrillex",
+      "line": "8:15 · T-Mobile",
+      "foot": "then Charli xcx, 8:40"
+     }
+    },
+    {
+     "from": 1790990100000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "Skrillex is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Robyn, 11:15"
+     }
+    },
+    {
+     "from": 1790991000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "Skrillex is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Robyn, 11:15"
+     }
+    },
+    {
+     "from": 1790991600000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790996400000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790997000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791000900000,
+     "look": "lanes",
+     "head": [
+      "Last one",
+      "today"
+     ],
+     "next": -1,
+     "rows": [
+      {
+       "set": 3,
+       "say": "T-Mobile, till 12:15"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "On now",
+      "big": "Robyn",
+      "line": "T-Mobile, till 12:15",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791004500000,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "No picks ahead"
+     }
+    }
+   ]
+  },
+  "live": {
+   "night": "made-up-night 2026-10-02",
+   "first": {
+    "name": "Skrillex",
+    "stage": "T-Mobile",
+    "at": 1790990100000,
+    "to": 1790996400000,
+    "starts": "8:15",
+    "ends": "10:00",
+    "tint": "#f56447",
+    "glow": 1,
+    "short": "Skrillex",
+    "after": "then Charli xcx"
+   },
+   "then": {
+    "name": "Charli xcx",
+    "stage": "American Express",
+    "at": 1790991600000,
+    "to": 1790997000000,
+    "starts": "8:40",
+    "ends": "10:10",
+    "tint": "#f56447",
+    "glow": 1,
+    "short": "Charli xcx",
+    "after": "then Robyn"
+   }
+  }
+ },
+ "clash": {
+  "now": 1790990700000,
+  "glance": {
+   "v": 1,
+   "tint": "#f56447",
+   "sets": [
+    {
+     "name": "The Chainsmokers",
+     "stage": "Snapchat",
+     "at": 1790986200000,
+     "to": 1790991000000,
+     "starts": "7:10",
+     "ends": "8:30",
+     "tint": "#f56447",
+     "glow": 0.75
+    },
+    {
+     "name": "Skrillex",
+     "stage": "T-Mobile",
+     "at": 1790990100000,
+     "to": 1790996400000,
+     "starts": "8:15",
+     "ends": "10:00",
+     "tint": "#f56447",
+     "glow": 1
+    },
+    {
+     "name": "Charli xcx",
+     "stage": "American Express",
+     "at": 1790991600000,
+     "to": 1790997000000,
+     "starts": "8:40",
+     "ends": "10:10",
+     "tint": "#f56447",
+     "glow": 1
+    },
+    {
+     "name": "Robyn",
+     "stage": "T-Mobile",
+     "at": 1791000900000,
+     "to": 1791004500000,
+     "starts": "11:15",
+     "ends": "12:15",
+     "tint": "#f56447",
+     "glow": 0.5
+    }
+   ],
+   "moments": [
+    {
+     "from": 0,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "Skrillex is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Robyn, 11:15"
+     }
+    },
+    {
+     "from": 1790991000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "Skrillex is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Robyn, 11:15"
+     }
+    },
+    {
+     "from": 1790991600000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790996400000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790997000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791000900000,
+     "look": "lanes",
+     "head": [
+      "Last one",
+      "today"
+     ],
+     "next": -1,
+     "rows": [
+      {
+       "set": 3,
+       "say": "T-Mobile, till 12:15"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "On now",
+      "big": "Robyn",
+      "line": "T-Mobile, till 12:15",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791004500000,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "No picks ahead"
+     }
+    }
+   ]
+  },
+  "live": {
+   "night": "made-up-night 2026-10-02",
+   "first": {
+    "name": "Charli xcx",
+    "stage": "American Express",
+    "at": 1790991600000,
+    "to": 1790997000000,
+    "starts": "8:40",
+    "ends": "10:10",
+    "tint": "#f56447",
+    "glow": 1,
+    "short": "Charli xcx",
+    "after": "then Robyn"
+   },
+   "then": {
+    "name": "Robyn",
+    "stage": "T-Mobile",
+    "at": 1791000900000,
+    "to": 1791004500000,
+    "starts": "11:15",
+    "ends": "12:15",
+    "tint": "#f56447",
+    "glow": 0.5,
+    "short": "Robyn",
+    "after": "last one today"
+   }
+  }
+ },
+ "last one": {
+  "now": 1791001500000,
+  "glance": {
+   "v": 1,
+   "tint": "#f56447",
+   "sets": [
+    {
+     "name": "Robyn",
+     "stage": "T-Mobile",
+     "at": 1791000900000,
+     "to": 1791004500000,
+     "starts": "11:15",
+     "ends": "12:15",
+     "tint": "#f56447",
+     "glow": 0.5
+    }
+   ],
+   "moments": [
+    {
+     "from": 0,
+     "look": "lanes",
+     "head": [
+      "Last one",
+      "today"
+     ],
+     "next": -1,
+     "rows": [
+      {
+       "set": 0,
+       "say": "T-Mobile, till 12:15"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "On now",
+      "big": "Robyn",
+      "line": "T-Mobile, till 12:15",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791004500000,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "No picks ahead"
+     }
+    }
+   ]
+  },
+  "live": null
+ },
+ "morning": {
+  "now": 1790957700000,
+  "glance": {
+   "v": 1,
+   "tint": "#f56447",
+   "sets": [
+    {
+     "name": "The Chainsmokers",
+     "stage": "Snapchat",
+     "at": 1790986200000,
+     "to": 1790991000000,
+     "starts": "7:10",
+     "ends": "8:30",
+     "tint": "#f56447",
+     "glow": 0.75
+    },
+    {
+     "name": "Skrillex",
+     "stage": "T-Mobile",
+     "at": 1790990100000,
+     "to": 1790996400000,
+     "starts": "8:15",
+     "ends": "10:00",
+     "tint": "#f56447",
+     "glow": 1
+    },
+    {
+     "name": "Charli xcx",
+     "stage": "American Express",
+     "at": 1790991600000,
+     "to": 1790997000000,
+     "starts": "8:40",
+     "ends": "10:10",
+     "tint": "#f56447",
+     "glow": 1
+    },
+    {
+     "name": "Robyn",
+     "stage": "T-Mobile",
+     "at": 1791000900000,
+     "to": 1791004500000,
+     "starts": "11:15",
+     "ends": "12:15",
+     "tint": "#f56447",
+     "glow": 0.5
+    }
+   ],
+   "moments": [
+    {
+     "from": 0,
+     "look": "list",
+     "head": [
+      "Next at",
+      "7:10"
+     ],
+     "next": 0,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile, while The Chainsmokers is on"
+      },
+      {
+       "set": 2,
+       "say": "American Express, while Skrillex is on"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "The Chainsmokers",
+      "line": "7:10 · Snapchat",
+      "foot": "then Skrillex, 8:15"
+     }
+    },
+    {
+     "from": 1790980800000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "7:10"
+     ],
+     "next": 0,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "The Chainsmokers",
+      "line": "7:10 · Snapchat",
+      "foot": "then Skrillex, 8:15"
+     }
+    },
+    {
+     "from": 1790986200000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:15"
+     ],
+     "next": 1,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "The Chainsmokers is still on",
+     "say": {
+      "top": "Next",
+      "big": "Skrillex",
+      "line": "8:15 · T-Mobile",
+      "foot": "then Charli xcx, 8:40"
+     }
+    },
+    {
+     "from": 1790990100000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "Skrillex is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Robyn, 11:15"
+     }
+    },
+    {
+     "from": 1790991000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "Skrillex is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Robyn, 11:15"
+     }
+    },
+    {
+     "from": 1790991600000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 1,
+       "say": "T-Mobile, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790996400000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790997000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 3,
+       "say": "T-Mobile"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Robyn",
+      "line": "11:15 · T-Mobile",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791000900000,
+     "look": "lanes",
+     "head": [
+      "Last one",
+      "today"
+     ],
+     "next": -1,
+     "rows": [
+      {
+       "set": 3,
+       "say": "T-Mobile, till 12:15"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "On now",
+      "big": "Robyn",
+      "line": "T-Mobile, till 12:15",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791004500000,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "No picks ahead"
+     }
+    }
+   ]
+  },
+  "live": null
+ },
+ "long names": {
+  "now": 1790988720000,
+  "glance": {
+   "v": 1,
+   "tint": "#f5c147",
+   "sets": [
+    {
+     "name": "The Chainsmokers",
+     "stage": "Snapchat",
+     "at": 1790986200000,
+     "to": 1790991000000,
+     "starts": "7:10",
+     "ends": "8:30",
+     "tint": "#f5c147",
+     "glow": 0.75
+    },
+    {
+     "name": "King Gizzard & The Lizard Wizard",
+     "stage": "American Express",
+     "at": 1790990100000,
+     "to": 1790996400000,
+     "starts": "8:15",
+     "ends": "10:00",
+     "tint": "#f5c147",
+     "glow": 1
+    },
+    {
+     "name": "Charli xcx",
+     "stage": "American Express",
+     "at": 1790991600000,
+     "to": 1790997000000,
+     "starts": "8:40",
+     "ends": "10:10",
+     "tint": "#f5c147",
+     "glow": 1
+    },
+    {
+     "name": "Fisher b2b Chris Lake",
+     "stage": "American Express",
+     "at": 1791000900000,
+     "to": 1791004500000,
+     "starts": "11:15",
+     "ends": "12:15",
+     "tint": "#f5c147",
+     "glow": 0.5
+    }
+   ],
+   "moments": [
+    {
+     "from": 0,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:15"
+     ],
+     "next": 1,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "American Express"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "The Chainsmokers is still on",
+     "say": {
+      "top": "Next",
+      "big": "King Gizzard & The Lizard Wizard",
+      "line": "8:15 · American Express",
+      "foot": "then Charli xcx, 8:40"
+     }
+    },
+    {
+     "from": 1790990100000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 0,
+       "say": "Snapchat, till 8:30"
+      },
+      {
+       "set": 1,
+       "say": "American Express, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      }
+     ],
+     "still": "King Gizzard & The Lizard Wizard is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Fisher b2b Chris Lake, 11:15"
+     }
+    },
+    {
+     "from": 1790991000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "8:40"
+     ],
+     "next": 2,
+     "rows": [
+      {
+       "set": 1,
+       "say": "American Express, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express"
+      },
+      {
+       "set": 3,
+       "say": "American Express"
+      }
+     ],
+     "still": "King Gizzard & The Lizard Wizard is still on",
+     "say": {
+      "top": "Next",
+      "big": "Charli xcx",
+      "line": "8:40 · American Express",
+      "foot": "then Fisher b2b Chris Lake, 11:15"
+     }
+    },
+    {
+     "from": 1790991600000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 1,
+       "say": "American Express, till 10:00"
+      },
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "American Express"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Fisher b2b Chris Lake",
+      "line": "11:15 · American Express",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790996400000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 2,
+       "say": "American Express, till 10:10"
+      },
+      {
+       "set": 3,
+       "say": "American Express"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Fisher b2b Chris Lake",
+      "line": "11:15 · American Express",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1790997000000,
+     "look": "lanes",
+     "head": [
+      "Next at",
+      "11:15"
+     ],
+     "next": 3,
+     "rows": [
+      {
+       "set": 3,
+       "say": "American Express"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "Next",
+      "big": "Fisher b2b Chris Lake",
+      "line": "11:15 · American Express",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791000900000,
+     "look": "lanes",
+     "head": [
+      "Last one",
+      "today"
+     ],
+     "next": -1,
+     "rows": [
+      {
+       "set": 3,
+       "say": "American Express, till 12:15"
+      }
+     ],
+     "still": "",
+     "say": {
+      "top": "On now",
+      "big": "Fisher b2b Chris Lake",
+      "line": "American Express, till 12:15",
+      "foot": "last one today"
+     }
+    },
+    {
+     "from": 1791004500000,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "No picks ahead"
+     }
+    }
+   ]
+  },
+  "live": {
+   "night": "made-up-night 2026-10-02",
+   "first": {
+    "name": "King Gizzard & The Lizard Wizard",
+    "stage": "American Express",
+    "at": 1790990100000,
+    "to": 1790996400000,
+    "starts": "8:15",
+    "ends": "10:00",
+    "tint": "#f5c147",
+    "glow": 1,
+    "short": "King",
+    "after": "then Charli xcx"
+   },
+   "then": {
+    "name": "Charli xcx",
+    "stage": "American Express",
+    "at": 1790991600000,
+    "to": 1790997000000,
+    "starts": "8:40",
+    "ends": "10:10",
+    "tint": "#f5c147",
+    "glow": 1,
+    "short": "Charli xcx",
+    "after": "then Fisher b2b Chris Lake"
+   }
+  }
+ },
+ "months away": {
+  "now": 1790990100000,
+  "glance": {
+   "v": 1,
+   "tint": "#f56447",
+   "sets": [],
+   "moments": [
+    {
+     "from": 0,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "Your next one",
+      "line": "Mar 5–6 · Austin",
+      "foot": "",
+      "big": "Sips & Sounds"
+     }
+    },
+    {
+     "from": 1804528800000,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "No picks ahead"
+     }
+    }
+   ]
+  },
+  "live": null
+ },
+ "nothing": {
+  "now": 1790990100000,
+  "glance": {
+   "v": 1,
+   "tint": "#f56447",
+   "sets": [],
+   "moments": [
+    {
+     "from": 0,
+     "look": "words",
+     "head": [
+      "",
+      ""
+     ],
+     "next": -1,
+     "rows": [],
+     "still": "",
+     "say": {
+      "top": "",
+      "line": "Pick a set and it shows up here.",
+      "foot": "",
+      "big": "Nothing picked yet"
+     }
+    }
+   ]
+  },
+  "live": null
+ }
+}

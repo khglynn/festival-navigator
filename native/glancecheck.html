@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Festival: the widgets' night</title>
+<!-- A test page (native/build-www.mjs with the self-check flag). It tells the app
+     about a made-up night the way the app's own page does, through the same code
+     (js/v3/glance.js), and the first set starts in three to four minutes, so
+     ios/App/Checks can watch the card turn to the second. The button is how it
+     knows it has all been said. -->
+<style>
+  html { background: #0C0A14; color: #EDEAF4; font: 17px/1.4 -apple-system, sans-serif; }
+  body { margin: 0; padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px; }
+  button { font: inherit; padding: 14px 20px; }
+</style>
+</head>
+<body>
+<p id="said">Telling the widgets…</p>
+<script type="module">
+  import { glanceOf, glanceDoor } from '/js/v3/glance.js';
+  import { picksFor } from '/js/v3/model.js';
+  import { madeUpNight, ME } from '/native-made-up-night.js';
+
+  const now = Date.now();
+  const first = (Math.floor(now / 60000) + 4) * 60000;
+  const { fest, doc } = madeUpNight(now, first);
+  const source = { fid: fest.id, fest, picks: picksFor(doc, fest.id), me: ME, person: doc.people[ME], folded: [] };
+  const door = glanceDoor();
+  if (door) door.postMessage(glanceOf([{ doc, me: ME }], [source], now));
+  const said = document.createElement('button');
+  said.textContent = door ? 'All said' : 'No door';
+  document.getElementById('said').replaceWith(said);
+  console.log('FN-GLANCE ' + said.textContent);
+</script>
+</body>
+</html>

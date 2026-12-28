@@ -284,3 +284,26 @@ test('it’s told on the way out, at once, with the pick just made', async (t) =
   assert.equal(live.then.name, 'Charli xcx');
   assert.equal(root.sent.length, 2, 'a change while one was being told is told once after it, not lost');
 });
+
+// ---- the Simulator's looks --------------------------------------------------------------
+test('what the Simulator draws is what the page says now (node tests/helpers/nights.mjs writes it again)', async () => {
+  const { nights, written, FILE } = await import('./helpers/nights.mjs');
+  assert.equal(readFileSync(FILE, 'utf8'), written(await nights()));
+});
+
+test('the made-up night is an evening whatever hour the check runs at, with its first set where it was asked for', async () => {
+  const { madeUpNight, eveningZone, ME } = await import('../native/made-up-night.mjs');
+  for (let hour = 0; hour < 24; hour++) {
+    for (const minute of [0, 29, 59]) {
+      const now = Date.UTC(2026, 11, 31, hour, minute, 12);
+      const first = (Math.floor(now / MIN) + 4) * MIN;
+      const { fest, doc } = madeUpNight(now, first);
+      const { glance, live } = G.glanceOf([{ doc, me: ME }], [sourceOf(doc, { me: ME, fest })], now);
+      assert.equal(live.first.name, 'Skrillex', `${hour}:${minute}`);
+      assert.equal(live.first.at, first, eveningZone(now).zone);
+      assert.equal(live.then.name, 'Charli xcx');
+      assert.deepEqual(glance.moments[0].rows.map((r) => glance.sets[r.set].name), ['The Chainsmokers', 'Skrillex', 'Charli xcx']);
+      assert.match(live.first.starts, /^[78]:/);
+    }
+  }
+});
