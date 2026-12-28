@@ -97,7 +97,7 @@ private struct Lane: View {
                 if from < width, to > from { block.frame(width: to - from, height: height).offset(x: from) }
                 // In its block, after the line. One that starts too far along has its words before it.
                 if from < width * 0.52 { words(.leading).padding(.leading, max(from + 9, 50 * across)).padding(.trailing, 10) }
-                else { words(.trailing).frame(width: min(from - 9, width - 14)).padding(.leading, 0) }
+                else { words(.trailing).padding(.leading, 50 * across).frame(width: min(from - 9, width - 14)) }
             }
             .frame(width: width, height: height, alignment: .topLeading)
         } else {

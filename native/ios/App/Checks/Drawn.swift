@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import UIKit
 import WidgetKit
 import XCTest
 
