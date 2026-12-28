@@ -153,11 +153,16 @@ sleep 2
 xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
 
 echo "== the self-check, inside the app"
-# After the pictures, on a phone without the app again. A Simulator on iOS 27
-# has nothing to say about notifications for its first minutes: asked before
-# them, 35 s and 90 s after the boot, it was silent both times (run
-# 52382043355, 2026-12-28).
+# After the pictures, on a phone without the app again. It asks the phone about
+# notifications, and on GitHub's Macs with iOS 27 the service that answers can
+# come up 14 minutes after the phone does (2026-12-28). A notification sent
+# from here only comes back once it has, so that is waited for first, at most
+# 20 minutes. It isn't shown: nobody has said yes to the app on this phone.
 xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+xcrun simctl install "$UDID" "$APP"
+echo '{"aps":{"alert":"Is anybody there?"}}' \
+  | perl -e 'alarm shift; exec @ARGV or exit 127' 1200 xcrun simctl push "$UDID" "$BUNDLE_ID" - > /dev/null \
+  || echo "   the phone's notification service never answered"
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 # A Mac still busy with the boot can be too slow for it. In run 52031444501
 # (2026-12-27) the plugin gave no answer in the page's 4 s, and the page had
