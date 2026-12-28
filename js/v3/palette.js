@@ -40,6 +40,18 @@ export function hslOf(colorIndex, alpha) {
     : `hsla(${c.h},${c.s}%,${c.l}%,${alpha})`;
 }
 
+// The same colour as #rrggbb, for the iPhone's widgets (glance.js): Swift reads
+// no hsl().
+export function hexOf(colorIndex) {
+  const { h, s, l } = BOARD[((colorIndex % BOARD.length) + BOARD.length) % BOARD.length];
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const part = (n) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0');
+  };
+  return `#${part(0)}${part(8)}${part(4)}`;
+}
+
 // Lighter tint for strokes: same hue, saturation capped at 85, lightness 82.
 // YOU are the only white-stroked element, handled by the caller via isYou.
 export function strokeOf(colorIndex, isYou = false) {

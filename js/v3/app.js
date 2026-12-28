@@ -86,6 +86,7 @@ import { footTop, jumpLine, measureFoot, measureOffer, safeBottom, safeTop } fro
 // The warm open (2026-09-23): paint from what this phone holds, freshen after.
 import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
 import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
+import { startGlance, glanceSoon } from './glance.js'; // and its widgets (2026-12-28)
 import { getLS } from '../util.js';
 import { deepMerge } from '../merge.js'; // another crew's saved doc plus its unsent picks, as state.js reads its own
 
@@ -360,9 +361,10 @@ function refreshCtx() {
   // Every path that changes what Our plan counts comes through here — a pick
   // (which never repaints the wall), a friend's pick, a fold, a member, a new
   // festival file — so this is where the cached plan goes stale.
-  planDirty = true;  // The same paths change what the iOS app's set alerts should say (a no-op
-  // until startAlerts has wired them, and everywhere but the app).
+  planDirty = true;  // The same paths change what the iOS app's set alerts and widgets should say (a
+  // no-op until wireAlerts has wired them, and everywhere but the app).
   alertsSoon();
+  glanceSoon();
 }
 
 // Every date on the day axis, in the wall's order — the grid days (both
@@ -1478,12 +1480,17 @@ function applyLocalPick(artist, person, level) {
 // festival's fold as the show menu left it; a festival this page has not
 // opened is read from this phone's copy without opening it (festivals.js
 // peekFestival), and one the catalog calls over is not read at all.
+// The widgets read the same picks the same way (glance.js), alerts on or off.
 function wireAlerts() {
-  startAlerts({
+  const picks = {
     crews: alertCrews,
     festOf: (fid) => peekFestival(fid),
     folded: (fid) => loadFolded(fid),
     meta: (fid) => FESTIVAL_INDEX.find((f) => f.id === fid) || null,
+  };
+  startGlance(picks);
+  startAlerts({
+    ...picks,
     // Landing on the set: only on the festival on screen, with the wall up and
     // nothing over it. Anything else just opens the app, as iOS already has.
     onTap: ({ fid, artist }) => {

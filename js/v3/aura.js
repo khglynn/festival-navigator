@@ -6,7 +6,7 @@ import { hslOf, strokeOf } from './palette.js';
 import { initialOf } from '../util.js';
 
 export const CARD_BASE = '#1C1731';
-const PICK_ALPHA = [0.5, 0.75, 1.0]; // levels 1-3; must (4) renders at 1.0
+export const PICK_ALPHA = [0.5, 0.75, 1.0]; // levels 1-3; must (4) renders at 1.0
 const ANCHORS = ['20% 120%', '85% -20%', '-15% 30%', '115% 70%'];
 
 // people: [{ name, colorIndex, isYou, level }] — level 1-3 picked, 4 must.
