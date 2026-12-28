@@ -100,6 +100,11 @@ start_phone
 # is chosen in the built app's own config (Capacitor's server.appStartPath),
 # so one build serves every picture. $3 is a line to wait for on the app's
 # console (up to $4 seconds); without one, a fixed wait.
+#
+# A picture of a page that hasn't painted is one flat colour, and a small file:
+# 78 KB in run 52401797227 (2026-12-28), which passed with it. The emptiest
+# real screen is over 200.
+blank() { [ "$(wc -c < "$1" 2>/dev/null || echo 0)" -lt 120000 ]; }
 WHOSE="" # in front of a picture's name once it is Kevin's phone
 shoot() {
   local name="$WHOSE$1" page="$2" until="${3:-}" wait="${4:-15}"
@@ -130,7 +135,12 @@ shoot() {
     fi
     if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
   done
-  xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
+  # On a slow Mac the page can still be coming: two minutes more, at most.
+  for _ in $(seq 24); do
+    xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
+    ! blank "$OUT/$name.png" || { sleep 5; continue; }
+    break
+  done
   kill "$console" 2>/dev/null || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 }
@@ -219,6 +229,7 @@ fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
 for picture in selfcheck {,kevins-}{first-open,report,settings,tip,wall,gallery}; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
+  ! blank "$OUT/$picture.png" || { echo "simulator.sh: $picture.png is a blank screen"; exit 1; }
 done
 if [ "$FAILED" != "0" ]; then
   echo "simulator.sh: $FAILED self-check(s) failed: $TOTAL"

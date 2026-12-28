@@ -220,7 +220,7 @@ edge check stops for three more pictures: Report open, Settings, and the tip's
 sheet, wearing made-up amounts because a Simulator has no price from Apple.
 Then all but the self-check again on an iPhone 15 Pro Max, the size of
 Kevin's phone (the `kevins-` pictures). Every picture is taken before anything
-is judged, and the edge check has to pass on both phones. The self-check
+is judged, a blank one fails, and the edge check has to pass on both phones. The self-check
 prints one `FN-CHECK` line a check on the app's console and the script fails
 unless all pass. It gets a second go only when the Mac was too slow for it,
 never after a real failure. Its server checks read the live site, so they pass
