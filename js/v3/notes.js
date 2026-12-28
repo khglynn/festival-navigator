@@ -47,6 +47,7 @@ import { wordsInto } from './links.js';
 import { mark, noteFile } from './media.js';
 import { noteLine, pinsRow } from './pins.js';
 import { filePicker } from './pick-file.js';
+import { inSample } from '../sample-crew.js';
 import { send as sendFile, waitingNotes, waitingTargets } from './outbox.js';
 import { reportPanel } from './report.js';
 import { setHidden } from './hidden.js';
@@ -466,8 +467,9 @@ function noteRow(note, ctx, opts = {}) {
     addAct(edit);
   }
   // Somebody else's note can be reported, or the person hidden (report.js).
+  // Nobody wrote the sample crew's.
   const reporting = ui && ui.report && ui.report.id === note.id;
-  if (note.author !== ctx.meName && ui && !note.sending && !reporting) {
+  if (note.author !== ctx.meName && ui && !note.sending && !reporting && !inSample()) {
     const report = mkAction('Report');
     report.addEventListener('click', () => { ui.report = { id: note.id, why: null, st: 'ask' }; opts.onReport(); bringUp(document.getElementById('artist-sheet'), note.id); });
     addAct(report);

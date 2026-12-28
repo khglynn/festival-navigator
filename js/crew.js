@@ -12,6 +12,7 @@
 import { loadJSON, saveLS, getLS, removeLS, timeoutSignal, errorText } from './util.js';
 import { hostKind } from './errlog.js';
 import { NAME_LIMITS, validName } from './name-rules.mjs';
+import { inSample, SAMPLE_ADDRESS } from './sample-crew.js';
 
 const K = {
   crews: 'fn_crews_v3',            // [{token, name}]
@@ -91,6 +92,10 @@ const FEST_ID_RE = /^[a-z0-9-]{1,64}$/;
 // member's phone opens their link and lands on their own circle, picks
 // already theirs (Kevin note 5, 2026-07-12).
 export function crewLink(token, festId, meName, show = null, view = null, { plan = null, origin = null } = {}) {
+  const at = origin || location.origin; // shareLink names the canonical host; the address bar never does
+  // The sample crew has one address, whichever link is asked for: its token
+  // opens nothing anywhere else (js/sample.js).
+  if (inSample()) return `${at}${SAMPLE_ADDRESS}`;
   const ok = Boolean(festId) && FEST_ID_RE.test(festId);
   // A fest-scoped share link puts the festival in the PATH:
   //   https://fest.kevinhg.com/f/edc-orlando-2026#g=<token>&f=edc-orlando-2026
@@ -117,7 +122,6 @@ export function crewLink(token, festId, meName, show = null, view = null, { plan
   // logs and referrer headers, and a crew token IS that crew's data
   // (CLAUDE.md, with teeth). A festival id is public catalogue information; a
   // token is not. A crew-wide link with no festival keeps the plain `/#g=`.
-  const at = origin || location.origin; // shareLink names the canonical host; the address bar never does
   const base = ok ? `${at}/f/${festId}` : `${at}/`;
   const f = ok ? `&f=${festId}` : '';
   const m = meName ? `&me=${encodeURIComponent(meName)}` : '';

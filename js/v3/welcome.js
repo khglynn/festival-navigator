@@ -82,6 +82,16 @@ export const WORDS = {
   firstSub: 'Every friend gets a color, and a card lights up with everyone who picks it. Tap any artist, then + to be first.',
 };
 
+// The sample crew's card (/?sample, js/sample.js): the one place that says all
+// of it, so what follows can be the app itself.
+export const SAMPLE_WORDS = {
+  label: 'A sample crew',
+  line: 'It’s Saturday night at Portola.',
+  sub: 'The festival was real, the friends are made up. The more color on a card, the more of them picked it. Tap one to add yours.',
+  yes: WORDS.look,
+  join: 'Start your own',
+};
+
 export function welcomeCopy({ crewName = '', festName = '', people = [], picked = false, guest = true, meName = null } = {}) {
   const fest = festName || 'this festival';
   const label = crewName || 'Your crew';
@@ -175,9 +185,10 @@ export function showWelcome(host, { copy, faces = [], ctx = null, onGotIt, onHow
   // "More info" is the explanation's last words, not a third button: the
   // card's choice is two doors of one width (the guest shelf round,
   // 2026-09-25 — the three-button row was the misalignment Kevin saw).
+  // The sample's card has none: that page is about a crew you are in.
   const sub = node('div', 'bring-sub', `${copy.sub} `);
-  const more = node('button', 'welcome-more', copy.more);
-  sub.appendChild(more);
+  const more = copy.more ? node('button', 'welcome-more', copy.more) : null;
+  if (more) sub.appendChild(more);
   text.append(node('div', 'bring-line', copy.line), sub);
   const actions = node('div', 'bring-actions');
   // Two halves: the way to pick on the LEFT, filled — the main action, where
@@ -223,7 +234,7 @@ export function showWelcome(host, { copy, faces = [], ctx = null, onGotIt, onHow
   // More info (the How it works page) leaves the card where it is: Settings hides it with the wall,
   // and coming back finds it still there for its quiet button — which is also the
   // moment anything waiting behind it (the bring-your-picks offer) may ask.
-  more.addEventListener('click', () => { if (onHow) onHow(); });
+  if (more) more.addEventListener('click', () => { if (onHow) onHow(); });
   // "Pick shows": the ordinary join, with nothing waiting — the app
   // marks the welcome read and takes the card down on the way (askToJoin).
   if (join) join.addEventListener('click', () => onJoin());

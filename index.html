@@ -42,7 +42,7 @@
     <!-- This page's own build, the same number as the worker's CACHE_VERSION
          — written by node scripts/sw-stamp.mjs, never by hand. A crash report
          from a page no worker controls names its build from here. -->
-    <meta name="fn-build" content="v139">
+    <meta name="fn-build" content="v140">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -163,7 +163,7 @@
         <div style="color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.5;">
           Add your fests, then your people.<br>Got a link? Just open it.</div>
         <div id="landing-you"></div>
-        <div class="micro-label">Your festivals</div>
+        <div class="micro-label" id="landing-fests-label">Your festivals</div>
         <div id="landing-fests" style="display: flex; flex-direction: column; gap: 7px;"></div>
         <div id="landing-empty" style="color: var(--text-tertiary); font-size: 11.5px; font-weight: 600; text-align: center;">
           Nothing yet — add a festival or open a link someone shared.</div>
@@ -585,6 +585,15 @@
           panel('Still loading \u2014 the signal\u2019s weak. Keep this open, or try again.');
         }, 10000);
       })();
+    </script>
+    <!-- /?sample, and nowhere else: the app on a made-up crew, for somebody who
+         just walked in. js/sample.js stands in for this phone's storage and the
+         server, so it has to run before any module below reads either; written
+         in place, it runs first, in order. -->
+    <script>
+      if (/[?&]sample(?=[=&]|$)/.test(location.search) && !/[#&][gp]=|^#new$/.test(location.hash)) {
+        document.write('<script type="module" src="/js/sample.js"><\/script>');
+      }
     </script>
     <!-- The crash journal hooks in from a module script of its OWN, before
          app.js: a module that fails to parse (syntax an older Safari doesn't
