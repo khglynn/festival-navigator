@@ -26,6 +26,13 @@ Newest first. One entry per meaningful unit of work.
 - **Left out.** Folsom, which shares Portola's weekend. Settings, invites,
   photos and Report: nothing in a pretend crew for them to do. The iPhone app's
   first page has no row for it: not tried on a phone.
+- **What its review caught.** A page at a new address meets the build before
+  it: v139's cached app, opened on `/?sample`, rewrote the address to a crew
+  link nobody can open, and the reload into v140 said so. index.html reads that
+  link as the sample's address, and `release-upgrade.test.mjs` now walks the
+  sample over the live build. And a page that is a stand-in has to leave by a
+  real load with no history entry of its own: with one, Back showed an ordinary
+  first page at the sample's address.
 - `shiftDate` moved from the tests to `js/shift-date.mjs`, one copy for both.
 
 ## 2026-12-26 — The iPhone app's icon is the timetable, at night
