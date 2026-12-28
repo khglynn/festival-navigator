@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-27 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-28 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -15,7 +15,8 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
   list takes no new JamBase shows, and credits theirs (DEVLOG).
 - **v139** (#159, merged): Report, Hide and a word check on notes. The app's
   part is "Ready for Apple", below.
-- **v140** (2026-12-28, live once merged): a sample crew, `/?sample`.
+- **v140** (#168, live once merged): a sample crew, `/?sample`. Its first
+  review's findings are fixed; next is the gate's own review, then the merge.
 - **Before those:** v137, v136 and v134 (2026-12-24; no v135 was released) and
   v116, the off-season polish (2026-10-19). What each changed, and v116's
   rollback, is in DEVLOG; the 2026 season's releases and reviews are in the

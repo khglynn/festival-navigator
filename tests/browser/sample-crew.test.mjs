@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { startLocal } from '../../scripts/local.mjs';
 import { launchBrowser, launchWebkit, NO_BROWSER } from '../helpers/browser.mjs';
 import { withPhones } from '../helpers/friend.mjs';
+import { SAMPLE_ADDRESS, SAMPLE_FEST, SAMPLE_TOKEN } from '../../js/sample-crew.js';
 
 const engines = { Chromium: await launchBrowser(), WebKit: await launchWebkit() };
 test.after(async () => { for (const b of Object.values(engines)) if (b) await b.close(); });
@@ -86,6 +87,35 @@ for (const engine of Object.keys(engines)) {
     assert.deepEqual(await local.doc(), crew, 'nor in the crew');
   });
 
+  walk(engine, 'every way back into it is the sample, and every way out is a page of its own', async (local, phone) => {
+    const { page, ...me } = await phone();
+    const sent = [];
+    await page.exposeFunction('sent', (what) => { sent.push(what); });
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: async (what) => window.sent(what) }); });
+    // What an old build leaves in the address bar.
+    await me.open(`/f/${SAMPLE_FEST}#g=${SAMPLE_TOKEN}&f=${SAMPLE_FEST}`, '#wall-root .card');
+    await inTheSample(page);
+    const { pathname, search, hash } = new URL(page.url());
+    assert.equal(pathname + search + hash, SAMPLE_ADDRESS);
+    await page.getByRole('button', { name: 'Look around' }).tap();
+    await page.waitForSelector('#welcome-card', { state: 'detached' });
+
+    // A second start of the same page, as after a lost signal.
+    await page.evaluate(() => { document.querySelector('#wall-root .card').dataset.was = 'first'; window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    await page.waitForFunction(() => !document.querySelector('#wall-root .card[data-was]') && !!document.querySelector('#wall-root .card')?.offsetParent);
+    await inTheSample(page);
+
+    await page.locator('#dock-fest-link').tap();
+    await page.getByRole('option', { name: 'Share the link' }).tap();
+    await page.waitForFunction(() => document.body.dataset.busy !== 'show-menu');
+    assert.deepEqual(sent.map(({ text, url }) => [text, url.replace(local.origin, '')]), [['Have a look around: a real festival, and a made-up crew.', SAMPLE_ADDRESS]]);
+    assert.equal(await page.locator('.plan-share').count(), 0, 'nobody’s picks to send');
+
+    await page.evaluate(() => { location.hash = '#new'; });
+    await page.waitForFunction(() => !window.__fnSample && !!document.querySelector('#create-fests .fest-row')?.offsetParent);
+    assert.deepEqual(await kept(page), {}, 'and the sample left nothing behind');
+  }, { seed: false });
+
   walk(engine, '“Start your own” is the real app again', async (local, phone) => {
     const { page, ...me } = await phone();
     await me.open('/?sample', '#wall-root .card');
@@ -96,6 +126,14 @@ for (const engine of Object.keys(engines)) {
     assert.deepEqual(await kept(page), {}, 'and the sample left nothing behind');
   }, { seed: false });
 }
+
+walk('Chromium', 'a phone that stays offline sends no report and no count from the sample either', async (local, phone) => {
+  const { page, ctx, ...me } = await phone();
+  await ctx.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('fn_settings_v1', JSON.stringify({ stayOffline: true, lowPower: true })); });
+  await me.open('/?sample', '#wall-root .card');
+  await inTheSample(page);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('fn_settings_v1'))), { lowPower: true, crashReports: false });
+}, { seed: false });
 
 walk('Chromium', 'a browser that won’t let the sample stand in opens the ordinary app instead', async (local, phone) => {
   const { page, ctx, ...me } = await phone();

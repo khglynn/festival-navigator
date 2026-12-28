@@ -180,6 +180,7 @@ export function shareLink(token, festId, meName, show = null, view = null, opts 
 // what this is" (design brief §6, Codex's wording, trimmed). Both invite
 // shares send it: the Invite sheet and Settings' Share invite.
 export function inviteText(festName) {
+  if (inSample()) return 'Have a look around: a real festival, and a made-up crew.';
   const fest = festName ? ` for ${festName}` : '';
   return `Come see what we’ve picked${fest}. You can just look, or add yourself and pick with us.`;
 }

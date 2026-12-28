@@ -589,8 +589,11 @@
     <!-- /?sample, and nowhere else: the app on a made-up crew, for somebody who
          just walked in. js/sample.js stands in for this phone's storage and the
          server, so it has to run before any module below reads either; written
-         in place, it runs first, in order. -->
+         in place, it runs first, in order. A phone still on a build from before
+         the sample rewrites its address to a crew link nobody can open, so that
+         link (js/sample-crew.js SAMPLE_TOKEN) is the sample's address too. -->
     <script>
+      if (/[#&]g=the-sample-crew-of-portola(?=&|$)/.test(location.hash)) history.replaceState(null, '', '/?sample');
       if (/[?&]sample(?=[=&]|$)/.test(location.search) && !/[#&][gp]=|^#new$/.test(location.hash)) {
         document.write('<script type="module" src="/js/sample.js"><\/script>');
       }

@@ -5068,7 +5068,6 @@ function addPerson(token, canonical, person) {
 // before") as a REAL history entry — browser back from the landing returns
 // to the wall you left.
 function goToFestList() {
-  if (inSample()) { location.assign('/'); return; } // your own list, on a page of its own (startYourOwn)
   closeSheet();
   resetLayers();
   history.pushState(null, '', '/');
@@ -5401,6 +5400,7 @@ async function restoreFromMeLink(token, current = () => true) {
 }
 
 function renderLanding() {
+  if (inSample()) { location.assign('/'); return; } // your own list is a page of its own (startYourOwn)
   letGoOfWallPlace();
   show('screen-landing');
   document.title = 'Festival Navigator';
@@ -6647,7 +6647,7 @@ export async function boot() {
     // pasted) must say so. Falling through to the landing page told the person
     // nothing at all — the app quietly acting as if they had never clicked.
     if (crew.hashHasBrokenToken()) { renderBadLink('', { gone: false, malformed: true }); return; }
-    const token = crew.bootTokenFor(crew.tokenFromHash(), crew.activeCrewToken(), isFirst);
+    const token = crew.bootTokenFor(crew.tokenFromHash(), crew.activeCrewToken(), isFirst || inSample()); // the sample's address names no crew: every boot there is of the sample
     if (!token) { await catalog(); if (current()) renderLanding(); return; }
 
     // The warm open (2026-09-23). When this phone can paint EXACTLY the wall

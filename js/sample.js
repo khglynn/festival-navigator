@@ -5,7 +5,9 @@
 // what it stands on. The phone's storage is swapped for memory and the server
 // for sample-crew.js, so a stranger can pick and write notes, a friend with
 // crews of their own can look at the sample, and neither can touch a real
-// crew, a queued photo or a saved name. Nothing is sent but crash reports.
+// crew, a queued photo or a saved name. All that is sent is what the app sends
+// from any page, a crash report and the page-view count (errlog.js), and a phone
+// that turned those off, or stays offline, sends neither from here.
 //
 // All or nothing: every swap is made and checked before the page is called the
 // sample. One that fails puts back the ones before it, and the page is the
@@ -51,9 +53,13 @@ function swapIn(what) {
 function open() {
   const mine = readable('localStorage');
   // What this phone chose about itself, not about its crews. Stay offline isn't
-  // carried: the sample asks the network for nothing but the lineup.
+  // carried, because the lineup has to come from somewhere; what it says about
+  // reports and the count is.
   let chose = {};
-  try { const { lowPower, crashReports } = JSON.parse(mine.getItem(SETTINGS)) || {}; chose = { lowPower, crashReports }; } catch { /* nothing chosen, or storage is blocked */ }
+  try {
+    const { lowPower, crashReports, stayOffline } = JSON.parse(mine.getItem(SETTINGS)) || {};
+    chose = { lowPower, crashReports: stayOffline ? false : crashReports };
+  } catch { /* nothing chosen, or storage is blocked */ }
   const phone = memoryStore();
   phone.setItem(SETTINGS, JSON.stringify(chose));
   phone.setItem('fn_crews_v3', JSON.stringify([{ token: SAMPLE_TOKEN, name: 'A sample crew' }]));
@@ -87,8 +93,9 @@ function open() {
   navigator.sendBeacon = (to, body) => (new URL(to, location.href).pathname.startsWith('/api/') ? true : !!beacon && beacon(to, body));
 
   shiftDate(Date.parse(SAMPLE_MOMENT));
-  // A real crew's link or your own, opened in this tab: a page of its own.
-  window.addEventListener('hashchange', () => { if (/[#&][gp]=/.test(location.hash)) location.replace(`/${location.hash}`); });
+  // A real crew's link, your own or a new crew, opened in this tab: a page of
+  // its own.
+  window.addEventListener('hashchange', () => { if (/[#&][gp]=|^#new$/.test(location.hash)) location.replace(`/${location.hash}`); });
   document.documentElement.classList.add('is-sample');
   window.__fnSample = true;
 }

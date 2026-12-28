@@ -14,6 +14,8 @@ const crew = (method, body, query = `t=${SAMPLE_TOKEN}`) => answer({ name: 'crew
 test('the sample is a crew the real server would take', () => {
   assert.deepEqual(validateMergedDoc(sampleDoc()), { ok: true });
   assert.match(SAMPLE_TOKEN, TOKEN_RE, 'the app reads it as it reads any crew’s');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(page.includes(`[#&]g=${SAMPLE_TOKEN}(`), 'and index.html knows a link to it for the sample');
 });
 
 test('everything picked, and every card with a note, is on the wall it shows', () => {
