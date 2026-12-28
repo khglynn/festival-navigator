@@ -13,8 +13,8 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **Live:** v139 from `main` (#159, checked 2026-12-27;
   `node ops/prod-smoke.mjs` says what the three hosts serve): Report, Hide and
   a word check on notes. The app's part is "Ready for Apple", below.
-- **v140** (waits for Kevin's yes; it replaces #160): a reported note reaches
-  him on Slack (`api/report.js`), and not as an email the person sends.
+- **v140** (live once #166 is merged; it replaces #160): a reported note reaches
+  Kevin on Slack (`api/report.js`), and not as an email the person sends.
 - **Before those:** v138, v137, v136 and v134 (2026-12-24; no v135) and
   v116, the off-season polish (2026-10-19). What each changed, and v116's
   rollback, is in DEVLOG; the 2026 season's releases and reviews are in the
@@ -81,9 +81,9 @@ workflows that run them: `native/README.md`).
 - **Ready for Apple** (v139, #159): Report, Hide and a word check on notes,
   festivals' own lineups only in the app, and a monthly tip in Settings. Seen
   in the Simulator on 2026-12-25, not yet on a phone: next is a TestFlight run
-  from `main`. Before Submit: one report seen to arrive in Slack from the live
-  site (v140), and the tip's amounts in App Store Connect (its row stays
-  hidden until then).
+  from `main`. Before Submit: one report from the live site (v140), on a note
+  with a link in it, seen to arrive in Slack with no preview; and the tip's
+  amounts in App Store Connect (its row stays hidden until then).
 - **Not in the app yet**, each a part of its own, in this order: updates
   without a new build, Spotify sign-in, the person token in the Keychain,
   and the widget he is "not convinced about" (2026-09-29).
