@@ -18,6 +18,9 @@
 // the web fetches those 4 MB on first use and never ahead). So a file the web
 // app gains reaches the iOS app the same day, with nothing to remember here.
 //
+// What stays out: the city seasons and the late-night lists js/app-content.js
+// names. The files that ship are written through it, so none of it is in the app.
+//
 // The one addition: native/shell.js goes first in the page's <head>, where it
 // stands in for the service worker (server calls go to the canonical host,
 // festival data is network-first with the bundled copy underneath).
@@ -29,6 +32,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { appCoreFiles } from '../scripts/sw-stamp.mjs';
 import { place } from '../vendor/place.mjs';
+import { appCatalog, appFestival } from '../js/app-content.js';
 import { cutOffHere } from '../tests/helpers/iphone.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -56,11 +60,23 @@ export function onDemandFiles(root = ROOT) {
   return [...dirs].flatMap((d) => readdirSync(join(root, 'vendor', d)).map((f) => `/vendor/${d}/${f}`));
 }
 
+// A festival file as the app ships it, or null for one it doesn't. The list
+// keeps a season's id and kind, nothing more: with no signal the app still has
+// to know that a crew's "austin-winter-2027" is one of the website's.
+const CATALOG = 'index.json';
+export function shippedData(name, json) {
+  if (name !== CATALOG) return appFestival(json);
+  const ours = new Set(appCatalog(json).list);
+  return json.map((f) => (ours.has(f) ? f : { id: f.id, kind: f.kind }));
+}
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
 // Every file of the bundle, as paths from the web root ('/js/sync.js').
 export function bundleFiles(root = ROOT) {
   const sw = readFileSync(join(root, 'service-worker.js'), 'utf8');
-  const data = readdirSync(join(root, 'data/festivals'))
-    .filter((f) => f.endsWith('.json'))
+  const dir = join(root, 'data/festivals');
+  const data = readdirSync(dir)
+    .filter((f) => f.endsWith('.json') && shippedData(f, readJson(join(dir, f))))
     .map((f) => `/data/festivals/${f}`);
   const all = [...appCoreFiles(sw), ...appExtraFiles(sw), ...onDemandFiles(root), ...data]
     .filter((f) => f !== '/' && !NOT_IN_THE_APP.has(f));
@@ -93,7 +109,11 @@ export function buildWww({ root = ROOT, out = join(HERE, 'www'), home = null, se
   for (const f of files) {
     const from = join(root, f);
     if (!existsSync(from)) throw new Error(`the service worker lists ${f}, and it is not in the repo`);
-    cpSync(from, join(out, f), { recursive: false });
+    if (!f.startsWith('/data/festivals/')) { cpSync(from, join(out, f), { recursive: false }); continue; }
+    const was = readJson(from);
+    const ours = shippedData(f.slice('/data/festivals/'.length), was);
+    if (ours === was) cpSync(from, join(out, f), { recursive: false });
+    else { mkdirSync(dirname(join(out, f)), { recursive: true }); writeFileSync(join(out, f), JSON.stringify(ours)); }
   }
   const page = nativePage(readFileSync(join(root, 'index.html'), 'utf8'), { home });
   writeFileSync(join(out, 'index.html'), selfcheck ? withoutReports(page).replace(SHELL_TAG, `${SHELL_TAG}\n    <script src="/native-edgecheck.js"></script>`) : page);
