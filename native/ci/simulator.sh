@@ -139,7 +139,25 @@ shoot() {
 # in it, and "a new person" is one of the pictures.
 xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 
+echo "== the app as a new person opens it"
+shoot first-open "" "" 20
+echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
+shoot wall native-edgecheck.html FN-EDGES 240
+echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
+shoot gallery gallery.html "" 20
+
+# The app has just closed, so this is the Home Screen. Its icon is in the
+# picture when the Simulator put it on the page that shows; nothing here can
+# turn the page, so a picture without it fails nothing.
+sleep 2
+xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
+
 echo "== the self-check, inside the app"
+# After the pictures, on a phone without the app again. A Simulator on iOS 27
+# has nothing to say about notifications for its first minutes: asked before
+# them, 35 s and 90 s after the boot, it was silent both times (run
+# 52382043355, 2026-12-28).
+xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 # A Mac still busy with the boot can be too slow for it. In run 52031444501
 # (2026-12-27) the plugin gave no answer in the page's 4 s, and the page had
@@ -159,18 +177,6 @@ if only_slow; then
   xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
   shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 fi
-echo "== the app as a new person opens it"
-shoot first-open "" "" 20
-echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
-shoot wall native-edgecheck.html FN-EDGES 240
-echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
-shoot gallery gallery.html "" 20
-
-# The app has just closed, so this is the Home Screen. Its icon is in the
-# picture when the Simulator put it on the page that shows; nothing here can
-# turn the page, so a picture without it fails nothing.
-sleep 2
-xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
 
 # Before anything is judged: a run that fails is when his pictures help most.
 echo "== the same screens on Kevin's phone, an iPhone 15 Pro Max"

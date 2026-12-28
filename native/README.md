@@ -213,9 +213,10 @@ TestFlight build on a phone is the test of an alert itself.
 
 `native/ci/simulator.sh [out-dir]` builds a test build (the self-check page
 and the fixture gallery inside, crash reports off), boots the newest plain
-iPhone Simulator, and opens the app four times: on the self-check, as a new
-person sees it, on the edge check (above), and on `gallery.html`. The edge
-check stops for three more pictures: Report open, Settings, and the tip's
+iPhone Simulator, and opens the app four times: as a new person sees it, on
+the edge check (above), on `gallery.html`, and last on the self-check, because
+a Simulator on iOS 27 is silent about notifications for its first minutes. The
+edge check stops for three more pictures: Report open, Settings, and the tip's
 sheet, wearing made-up amounts because a Simulator has no price from Apple.
 Then all but the self-check again on an iPhone 15 Pro Max, the size of
 Kevin's phone (the `kevins-` pictures). Every picture is taken before anything
