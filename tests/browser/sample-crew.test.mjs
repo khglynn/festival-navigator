@@ -85,6 +85,8 @@ for (const engine of Object.keys(engines)) {
     assert.equal(await page.locator('#dock-fest-name').textContent(), 'PORTOLA ’26'.replace('’', '\''), 'back on their own wall');
     assert.deepEqual(await kept(page), mine, 'nothing on the phone moved');
     assert.deepEqual(await local.doc(), crew, 'nor in the crew');
+    await page.goBack();
+    await inTheSample(page); // Back is the sample again, not a first page at its address
   });
 
   walk(engine, 'every way back into it is the sample, and every way out is a page of its own', async (local, phone) => {

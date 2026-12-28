@@ -5068,6 +5068,7 @@ function addPerson(token, canonical, person) {
 // before") as a REAL history entry — browser back from the landing returns
 // to the wall you left.
 function goToFestList() {
+  if (inSample()) { renderLanding(); return; } // the page it opens is the entry: one of ours under it would give Back the wrong page
   closeSheet();
   resetLayers();
   history.pushState(null, '', '/');
