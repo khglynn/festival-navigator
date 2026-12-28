@@ -14,8 +14,10 @@
 # And that no screen is cut off by the phone's own edges (native/edgecheck.js).
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
-# Exit 0 only when every check passed, every picture was taken and the
-# device archive built with its crew-link entitlement.
+# Exit 0 only when every check passed, every picture of the app was taken and
+# the device archive built with its crew-link entitlement. The two pictures of
+# its icon (icon.png, home-screen.png) are there to look at and may be missing;
+# that the icon's three versions are in the app is checked.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -70,6 +72,18 @@ fi
 APP="$BUILD/Build/Products/Debug-iphonesimulator/App.app"
 test -d "$APP" || { echo "simulator.sh: no app at $APP"; exit 1; }
 
+echo "== the icon it was built with"
+# Read out of the built app, not from the files that went in: its catalog's
+# list, and the picture iOS puts on the Home Screen at 60 points.
+xcrun assetutil --info "$APP/Assets.car" > "$OUT/app-pictures.json"
+node -e '
+  const icons = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).filter((one) => one.Name === "AppIcon");
+  const looks = [...new Set(icons.map((one) => one.Appearance || "plain"))];
+  console.log(`   ${looks.length} look(s): ${looks.join(", ")}`);
+  if (![/plain|any/i, /dark/i, /tint/i].every((look) => looks.some((one) => look.test(one)))) process.exit(1);
+' "$OUT/app-pictures.json" || { echo "simulator.sh: the icon needs its light, dark and tinted pictures in the app ($OUT/app-pictures.json)"; exit 1; }
+sips -s format png "$APP/AppIcon60x60@2x.png" --out "$OUT/icon.png" > /dev/null || echo "   no 60-point icon to keep a picture of"
+
 echo "== boot"
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
@@ -93,10 +107,19 @@ shoot() {
   xcrun simctl install "$UDID" "$APP"
   xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > "$OUT/$name.console.log" 2>&1 &
   local console=$!
-  local waited=0
+  local waited=0 taken=0 asked
   while [ "$waited" -lt "$wait" ]; do
     sleep 1
     waited=$((waited + 1))
+    # The page stopped for a picture (edgecheck.js): take it under its own name.
+    asked="$(grep -a -o 'FN-PICTURE [a-z-]*' "$OUT/$name.console.log" 2>/dev/null | sed -n "$((taken + 1))p" | cut -d' ' -f2)" || true
+    if [ -n "$asked" ]; then
+      taken=$((taken + 1))
+      xcrun simctl io "$UDID" screenshot "$OUT/$asked.png"
+      # And tell the page, which is standing still for it: a file in the
+      # installed app, where the page can read it.
+      echo taken > "$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" app)/public/native-picture-$asked.txt"
+    fi
     if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
   done
   xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
@@ -113,9 +136,15 @@ shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
 echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
-shoot wall native-edgecheck.html FN-EDGES 120
+shoot wall native-edgecheck.html FN-EDGES 240
 echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
 shoot gallery gallery.html "" 20
+
+# The app has just closed, so this is the Home Screen. Its icon is in the
+# picture when the Simulator put it on the page that shows; nothing here can
+# turn the page, so a picture without it fails nothing.
+sleep 2
+xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
 
 echo "== result"
 grep -a "FN-CHECK" "$OUT/selfcheck.console.log" | sed 's/^.*FN-CHECK /   /' || true
@@ -135,7 +164,7 @@ if [ "${LOADS:-0}" -gt 1 ]; then
   exit 1
 fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
-for picture in selfcheck first-open wall gallery; do
+for picture in selfcheck first-open report settings tip wall gallery; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
 done
 if [ "$FAILED" != "0" ]; then

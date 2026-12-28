@@ -28,8 +28,8 @@ const el = (tag, cls, text) => {
 };
 
 // opts: { note, who, when, ctx, from (the tile or picture it grows out of),
-//         avatar, replies, pinned, onThread, onPin, onClose }
-// onThread and onPin are left out where they'd do nothing.
+//         avatar, replies, pinned, onThread, onPin, onReport, onClose }
+// onThread, onPin and onReport are left out where they'd do nothing.
 export function openViewer(opts) {
   closeViewer({ instant: true });
   const { note, ctx, from } = opts;
@@ -77,6 +77,7 @@ export function openViewer(opts) {
     door(pinned ? 'Unpin' : 'Pin', (b) => { pinned = !pinned; opts.onPin(pinned); b.textContent = pinned ? 'Unpin' : 'Pin'; });
   }
   door('Save', (b) => saveFile(file, b, say));
+  if (opts.onReport) door('Report', () => opts.onReport());
   foot.append(doors);
   root.append(head, stage, say, foot);
   document.body.append(root);

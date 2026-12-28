@@ -75,6 +75,17 @@
       check(!!(perm && /^(prompt|granted|denied)$/.test(perm.display)), 'The plugin answers (notification permission)', perm ? perm.display : 'no answer in 4 s');
     } catch (e) { check(false, 'The plugin answers (notification permission)', String(e && e.message || e)); }
   }
+  // The monthly tip (Shop/): the page's half is in, and the app's half answers a
+  // look. No price is expected here: a Simulator has no shop to ask.
+  check(!!(window.customElements && customElements.get('tip-jar')), 'The tip’s script is in the page');
+  try {
+    var shop = await new Promise(function (res) {
+      setTimeout(function () { res(null); }, 6000);
+      window.addEventListener('kevinhg:shop', function (e) { res(e.detail); }, { once: true });
+      window.webkit.messageHandlers.kevinhg.postMessage({ shop: { do: 'look', ask: 1 } });
+    });
+    check(!!(shop && shop.sheet && shop.items && shop.items.length), 'The tip’s door answers', shop ? shop.items.length + ' amounts, purchases ' + (shop.canBuy ? 'allowed' : 'off') : 'no answer in 6 s');
+  } catch (e) { check(false, 'The tip’s door answers', String(e && e.message || e)); }
   say('fyi', 'Service worker: ' + ('serviceWorker' in navigator ? 'present' : 'none, as expected'));
   say('fyi', 'Cache storage: ' + (typeof window.caches === 'object' ? 'present' : 'none'));
   say('fyi', 'Share sheet (navigator.share): ' + (typeof navigator.share === 'function' ? 'yes' : 'no'));

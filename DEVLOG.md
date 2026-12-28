@@ -2,6 +2,24 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-26 — The iPhone app's icon is the timetable, at night
+
+- **Why.** Kevin, of the five apps' icons: "they all need better icons", and
+  then "Lift is the best because it's creative and unique. Festival nav needs
+  one too." He was shown three made from the app's own screens and picked "Now
+  playing": three stages, each set lit by who is going, the NOW line across.
+- **How it is drawn** (`appIconSvg` in `scripts/brand-assets.mjs`). With the
+  app's own colors, glow anchors and levels, so it is a wall in miniature and
+  not a picture of one. The build still draws it; nothing is checked in.
+- **Dark and tinted.** A phone's Home Screen can be either, and iOS makes up
+  what an app leaves out. Dark is a shade down; tinted is a grey picture that
+  iOS colors.
+- **What stays as it was.** The site's tab, its web icons and every link
+  preview keep the square mark: a preview with the timetable on it would be a
+  new design, and he hasn't seen one.
+- **How we know it is in the app.** The Mac check (`native/ci/simulator.sh`)
+  reads the three back out of the built app and keeps the one a phone shows.
+
 ## 2026-12-26 — The season feed knows a comedian by the act, not the listing
 
 - **Why.** The Dec 25 list (#162) let in some 17 stand-ups (Jimmy Carr, Taylor
@@ -23,6 +41,34 @@ Newest first. One entry per meaningful unit of work.
   Air's, so nobody has seen what it files these acts under. `--dry` now prints
   every listing kept off, every listed one the rules would refuse, and what
   each is filed under: read that before the first real run, Dec 31.
+
+## 2026-12-24 — v139: the iPhone app, ready for Apple
+
+- **Why.** Kevin wants his apps up with a monthly tip and no obvious refusal.
+  What Apple would have refused: notes with no report, block or filter
+  (guideline 1.2), other companies' show lists (5.2.2), and a schedule photo
+  sent to an AI nobody named (5.1.2(i)).
+- **Notes**: Report, Hide and a word check, on the website too, because the
+  notes are shared. Neither is counted in usage, because every event there
+  carries a name.
+- **The app leaves out** the city seasons, and every night around a festival
+  that came off another company's listing: ACL's late nights, Portola's Afters
+  and Folsom. A saved or linked season opens the crew's own festival there and
+  says so. The website keeps them all, and season links stay in the browser.
+- **Caught by the independent review:** a crew with nothing but a season would
+  have had the catalog's default festival written into it, for everyone. It
+  gets a stand-in for that open now, saved nowhere.
+- **The tip**: the shared kit's files, unchanged, on Capacitor
+  (`native/README.md`, "The monthly tip").
+- **Caught by the edge check:** the bundled list names a season by id alone,
+  and a page that didn't know it was the app fell over on the missing name.
+  That list is now read the same way wherever it is opened.
+- **Caught by the merge gate (Dec 27):** a slow press in the Report panel did
+  nothing on a note that shows Pin, because the row took it for the hold that
+  brings up a note's words. The panel's own buttons are let through now.
+- **Nothing in `api/`, `vercel.json` or `data/`** moved. The server half of
+  Report is #160: until it is live a report is an email, already written, that
+  the person sends, and Privacy and Support say so.
 
 ## 2026-12-24 — v138: the public list takes no new JamBase shows, and credits the ones it has
 

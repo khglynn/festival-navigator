@@ -124,10 +124,16 @@ function noteMap(doc, fid, scope, target) {
   return (scope === 'fest' ? notes : notes[target]) || {};
 }
 
+// Whose notes this phone hides (hidden.js, which sets it). Read here and in
+// threadsFor's stub, so a hidden person's notes, photos and pins, and every
+// count of them, go everywhere at once.
+let hiddenHere = () => false;
+export function hideNotesBy(fn) { hiddenHere = fn; }
+
 // Sorted oldest-first (conversation order); tombstones dropped.
 export function notesFor(doc, fid, scope, target) {
   return Object.entries(noteMap(doc, fid, scope, target))
-    .filter(([, n]) => n && n.deleted !== true && typeof n.text === 'string')
+    .filter(([, n]) => n && n.deleted !== true && typeof n.text === 'string' && !hiddenHere(n.author))
     .map(([id, n]) => ({ id, ...n }))
     .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 }
@@ -290,7 +296,7 @@ export function threadsFor(doc, fid, scope, target, pinnedIds = [], extra = []) 
     if (rootIds.has(n.re)) { byRoot.get(n.re).replies.push(n); continue; }
     if (!stubs.has(n.re)) {
       const gone = map[n.re];
-      const t = { root: null, stubAuthor: (gone && gone.author) || null, replies: [] };
+      const t = { root: null, stubAuthor: (gone && gone.author) || null, stubHidden: !!gone && gone.deleted !== true && hiddenHere(gone.author), replies: [] };
       stubs.set(n.re, t); threads.push(t);
     }
     stubs.get(n.re).replies.push(n);
@@ -345,7 +351,7 @@ export function findNote(doc, fid, noteId) {
 // merged-board arc. A crew whose doc was never cached can't name its fests
 // and falls back to a single crew-named row (fid null).
 
-export function landingPairs(crews, docFor, festIndex, { now = new Date() } = {}) {
+export function landingPairs(crews, docFor, festIndex, { now = new Date(), skip = () => false } = {}) {
   // Date order, not index order (Kevin, 2026-07-14: "sort by and show dates").
   // Upcoming fests soonest-first; archived ones sink below, most recent
   // first, muted by the renderer. startsOn is an ISO string, so plain string
@@ -375,7 +381,7 @@ export function landingPairs(crews, docFor, festIndex, { now = new Date() } = {}
   const pairs = [];
   for (const c of crews) {
     const doc = docFor(c.token);
-    const fids = doc ? Object.keys(doc.festivals || {}) : [];
+    const fids = doc ? Object.keys(doc.festivals || {}).filter((fid) => !skip(fid)) : []; // skip: what the iPhone app leaves out (festivals.js notInApp)
     const people = doc
       ? Object.entries(doc.people || {}).filter(([, p]) => p && !p.removed).map(([n, p]) => ({ name: n, p }))
       : [];

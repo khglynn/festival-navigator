@@ -16,12 +16,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const page = read('index.html');
 
-test('the bundle is the service worker’s own shell list plus every festival file', () => {
+test('the bundle is the service worker’s own shell list plus every festival file (what the app leaves out: native-content.test.mjs)', () => {
   const files = bundleFiles();
   for (const f of appCoreFiles(read('service-worker.js'))) {
     if (f !== '/') assert.ok(files.includes(f), `${f} is in APP_CORE and missing from the app`);
   }
-  for (const f of readdirSync(join(ROOT, 'data/festivals')).filter((n) => n.endsWith('.json'))) {
+  const seasons = new Set(JSON.parse(read('data/festivals/index.json')).filter((f) => f.kind === 'season').map((f) => `${f.id}.json`));
+  for (const f of readdirSync(join(ROOT, 'data/festivals')).filter((n) => n.endsWith('.json') && !seasons.has(n))) {
     assert.ok(files.includes(`/data/festivals/${f}`), `${f}: every festival ships in the app, the floor under a phone with no signal`);
   }
   assert.ok(files.includes('/vendor/html2canvas.min.js'), 'the extras come along');
@@ -63,7 +64,7 @@ test('a real build: every file lands, the shell is the checked-in one, and the s
     assert.equal(readFileSync(join(out, 'native-shell.js'), 'utf8'), read('native/shell.js'));
     assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), nativePage(page));
     assert.equal(readFileSync(join(out, 'js/v3/app.js'), 'utf8'), read('js/v3/app.js'));
-    assert.equal(readFileSync(join(out, 'data/festivals/index.json'), 'utf8'), read('data/festivals/index.json'));
+    assert.equal(readFileSync(join(out, 'data/festivals/coachella-2027.json'), 'utf8'), read('data/festivals/coachella-2027.json'));
     assert.ok(!existsSync(join(out, 'native-selfcheck.html')), 'never in a build someone installs');
     assert.ok(!existsSync(join(out, 'native-edgecheck.html')) && !existsSync(join(out, 'native-edgecheck.js')), 'nor the edge check');
     assert.ok(!existsSync(join(out, 'service-worker.js')));
@@ -116,14 +117,23 @@ test('nothing binary is checked in for the app: the launch screen is a colour an
   assert.match(launch, /red="0\.0470\d*" green="0\.0392\d*" blue="0\.0784\d*"/, '--page, #0C0A14');
   assert.match(read('assets/v3-tokens.css'), /--page: #0C0A14;/, 'the token the launch screen copies');
   const icons = JSON.parse(read('native/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json'));
-  assert.deepEqual(icons.images.map((i) => i.filename), ['AppIcon-1024.png']);
-  assert.match(read('native/ios/.gitignore'), /AppIcon-1024\.png/);
+  // A phone's Home Screen is light, dark or tinted. A slot the build does not
+  // fill fails the Mac build; a picture no slot names ships nowhere.
+  const slots = icons.images.map((i) => [i.appearances?.[0].value ?? 'light', i.filename]);
+  assert.deepEqual(slots.map(([look]) => look), ['light', 'dark', 'tinted']);
+  const build = read('native/build-www.mjs');
+  assert.match(read('native/ios/.gitignore'), /AppIcon-1024\*\.png/);
   const { appIconPng } = await import('../scripts/brand-assets.mjs');
-  const png = appIconPng();
-  assert.equal(png.readUInt32BE(16), 1024);
-  assert.equal(png.readUInt32BE(20), 1024);
-  assert.equal(png[24], 8, '8 bits a channel');
-  assert.equal(png[25], 2, 'colour type 2: RGB with no alpha channel, which App Store Connect requires of an icon');
+  const drawn = slots.map(([look, file]) => {
+    assert.ok(build.includes(`${look}: '${file}'`), `the build draws ${file}`);
+    const png = appIconPng(look);
+    assert.equal(png.readUInt32BE(16), 1024, look);
+    assert.equal(png.readUInt32BE(20), 1024, look);
+    assert.equal(png[24], 8, `${look}: 8 bits a channel`);
+    assert.equal(png[25], 2, `${look}: colour type 2, RGB with no alpha channel, which App Store Connect requires of an icon`);
+    return png.toString('latin1');
+  });
+  assert.equal(new Set(drawn).size, 3, 'three different pictures');
 });
 
 test('the app is built, never served: native/ stays off the deployed site and its bundle out of git', () => {
