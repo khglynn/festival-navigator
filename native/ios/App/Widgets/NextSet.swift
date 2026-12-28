@@ -67,10 +67,18 @@ private struct Wide: View {
                 }
                 if drawing.lanes { NowLine(height: box.size.height).offset(x: 39 * across, y: 36 * down) }
                 HStack(spacing: 5) {
-                    Text(head.0.uppercased())
-                    Text(head.1.uppercased()).foregroundStyle(Color.lilac)
+                    HStack(spacing: 5) {
+                        Text(head.0.uppercased())
+                        Text(head.1.uppercased()).foregroundStyle(Color.lilac)
+                    }
+                    .font(.anton(21)).foregroundStyle(.white).layoutPriority(1)
+                    Spacer(minLength: 8)
+                    if let friends = drawing.next?.friends {
+                        Pills(friends: friends)
+                        Text(friends.say).font(.inter(11.5)).foregroundStyle(Color(hex: "#c6cbd6")).accessibilityHidden(true)
+                    }
                 }
-                .font(.anton(21)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, 14).padding(.top, 11 * down)
             }
         }

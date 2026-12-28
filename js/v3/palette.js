@@ -40,10 +40,12 @@ export function hslOf(colorIndex, alpha) {
     : `hsla(${c.h},${c.s}%,${c.l}%,${alpha})`;
 }
 
-// The same colour as #rrggbb, for the iPhone's widgets (glance.js): Swift reads
-// no hsl().
-export function hexOf(colorIndex) {
-  const { h, s, l } = BOARD[((colorIndex % BOARD.length) + BOARD.length) % BOARD.length];
+// The same two as #rrggbb, for the iPhone's widgets (glance.js): Swift reads no
+// hsl().
+const boardAt = (colorIndex) => BOARD[((colorIndex % BOARD.length) + BOARD.length) % BOARD.length];
+export const hexOf = (colorIndex) => hexOfHsl(boardAt(colorIndex));
+export const strokeHexOf = (colorIndex) => { const { h, s } = boardAt(colorIndex); return hexOfHsl({ h, s: Math.min(s, 85), l: 82 }); };
+function hexOfHsl({ h, s, l }) {
   const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
   const part = (n) => {
     const k = (n + h / 30) % 12;

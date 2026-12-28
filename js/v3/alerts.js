@@ -236,14 +236,15 @@ export function catalogSaysOver(row, now) {
 // The festivals with a pick of yours at this level, across every crew this
 // phone has a name in, with their files: the one this page loaded, else this
 // phone's copy.
-//   crews: [{ doc, me }] — a crew with no `me` (a guest view) adds nothing
+//   crews: [{ doc, me, hides? }] — a crew with no `me` (a guest view) adds
+//     nothing; `hides(name)`: whether this phone hides them there (glance.js)
 //   festOf: async fid => fest | null; folded: fid => keys; meta: fid => catalog row
 export async function sourcesOf(crews, level, festOf, { folded = () => [], meta = () => null, now = Date.now() } = {}) {
   const floor = FLOOR[level];
   if (!floor) return [];
   const out = [];
   const files = new Map(); // fid -> fest | null: one read per festival, however many crews share it
-  for (const { doc, me } of crews || []) {
+  for (const { doc, me, hides = null } of crews || []) {
     if (!me || !doc || !doc.festivals) continue;
     const person = doc.people && doc.people[me];
     if (person && person.removed) continue; // a name this crew has removed picks nothing
@@ -262,7 +263,7 @@ export async function sourcesOf(crews, level, festOf, { folded = () => [], meta 
       if (!fest) continue;
       let fold = [];
       try { fold = folded(fid); } catch { fold = []; }
-      out.push({ fid, fest, picks, me, person: person || null, folded: Array.isArray(fold) ? fold : [] });
+      out.push({ fid, fest, picks, me, people: doc.people || {}, hides, folded: Array.isArray(fold) ? fold : [] });
     }
   }
   return out;

@@ -81,4 +81,16 @@ test('the pictures: a minute at a time while it matters, right ones after that, 
     const [{ drawings: never }] = draw(null, 0, at(0));
     assert.deepEqual(never.map((d) => d.look), ['never told']);
   });
+
+  await t.test('a page from before the friends, one with them, and one with more than this app knows', () => {
+    const [{ drawings: [before] }] = draw(night, at(0), at(3, 52));
+    assert.deepEqual([before.next, before.friends, before.lights], ['B', undefined, undefined], 'nothing about them, and it still draws');
+    const pill = (letter) => ({ letter, tint: '#5185f5', edge: '#a9c1f9' });
+    const going = (pills, more, say) => night.map((s) => ({ ...s, aura: [{ tint: s.tint, glow: 1 }, { tint: '#5185f5', glow: 0.5, later: 'something' }], friends: { pills: pills.map(pill), more, say, later: 1 } }));
+    const said = (...args) => draw(going(...args), at(0), at(3, 52))[0].drawings[0];
+    assert.equal(said(['J'], 0, 'is going too').friends, 'J is going too');
+    assert.equal(said(['J', 'M'], 0, 'are going too').friends, 'J and M are going too');
+    assert.equal(said(['J', 'M'], 3, 'are going too').friends, 'J, M and 3 more are going too', 'what VoiceOver reads');
+    assert.equal(said(['J'], 0, 'is going too').lights, 2);
+  });
 });

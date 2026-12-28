@@ -23,8 +23,12 @@
 // The rules (tests/native-glance.test.mjs):
 //   · YOUR picks only, one to must, in every crew this phone has a name in:
 //     the same sets, times and fold as the set alerts (alerts.js pickedSets).
-//     Nothing about a friend is in it, so nothing about one is on a lock
-//     screen. The glow is your own colour at your pick's own strength.
+//   · Who else is going is the wall's own answer: that crew's people who picked
+//     it, in the wall's order, with the letter and the colour their mark has
+//     there (aura.js), and the glow is that card's own aura. A set you picked in
+//     two crews is the one on screen's: two crews' people are never put
+//     together. Never a name, only its letter. Somebody hidden on this phone is
+//     on the wall (hidden.js: their picks are the plan) but not on any of this.
 //   · Every time is an instant, and every word for one is on the festival's
 //     own clock, whatever clock the phone is on.
 //   · A guessed start says "~", and a set says "till" only with a printed end.
@@ -35,8 +39,9 @@ import { picksFor } from './model.js';
 import { festivalClock, zonedInstant, clockLabel, DAY_ROLLOVER_HOUR } from './now.js';
 import { weekdayOfIso } from './events.js';
 import { colorIndexOf } from './wall.js';
-import { PICK_ALPHA } from './aura.js';
-import { hexOf } from './palette.js';
+import { PICK_ALPHA, ordered, initialFor } from './aura.js';
+import { hexOf, strokeHexOf } from './palette.js';
+import { initialOf } from '../util.js';
 import { hostKind } from '../errlog.js';
 
 const MIN = 60000;
@@ -51,22 +56,53 @@ const SOON_MS = 1200;
 const plain = (label) => label.replace(/ [AP]M$/, '');
 const printedEnd = (act) => typeof act.time === 'string' && / - (?!close)/i.test(act.time) && !act.endApprox;
 
+const strengthOf = (level) => (level >= 4 ? 1 : PICK_ALPHA[level - 1]);
+
+// Everyone on a set, as the wall's card has them (card-facts.js factsFor).
+function peopleOn(name, { picks, me, people = {}, hides = null }) {
+  return ordered(Object.entries(picks[name] || {})
+    .filter(([n, level]) => level >= 1 && people[n] && !people[n].removed && (n === me || !(hides && hides(n))))
+    .map(([n, level]) => ({ name: n, level, colorIndex: colorIndexOf(n, people[n]), isYou: n === me })));
+}
+// The card's glow, a light for each of them. The corners come round again after
+// four, under the ones already there, so past eight there is nothing to see.
+const LIGHTS = 8;
+const auraOf = (people) => people.slice(0, LIGHTS).map((p) => ({ tint: hexOf(p.colorIndex), glow: strengthOf(p.level) }));
+// Who else: up to three marks, or two and how many more. Null for nobody. Two
+// people with one initial have two letters, as on the wall, unless that is all
+// there is of a name.
+export const PILLS = 3;
+export function friendsOf(people) {
+  const others = people.filter((p) => !p.isYou);
+  if (!others.length) return null;
+  const letterOf = (p) => { const l = initialFor(p, others); return l === initialOf(p.name, 99) ? initialOf(p.name) : l; };
+  const shown = others.length > PILLS ? others.slice(0, PILLS - 1) : others;
+  return {
+    pills: shown.map((p) => ({ letter: letterOf(p), tint: hexOf(p.colorIndex), edge: strokeHexOf(p.colorIndex) })),
+    more: others.length - shown.length,
+    say: others.length === 1 ? 'is going too' : 'are going too',
+  };
+}
+
 // Your picks that aren't over, soonest first, a must before a maybe at the same
 // minute. One set picked in two crews is one set, at the most you want it.
 export function setsAhead(sources, now) {
   const byKey = new Map();
   for (const src of sources || []) {
-    const tint = hexOf(colorIndexOf(src.me, src.person));
+    const tint = hexOf(colorIndexOf(src.me, (src.people || {})[src.me]));
     for (const { key, at, level, fid, iso, zone, place, act } of pickedSets(src)) {
       const to = Number.isFinite(act.to) && act.to > act.from ? at + (act.to - act.from) * MIN : at + HOUR;
-      if (to <= now || (byKey.has(key) && byKey.get(key).level >= level)) continue;
+      if (to <= now) continue;
+      const known = byKey.get(key);
+      if (known) { if (level > known.level) Object.assign(known, { level, tint, glow: strengthOf(level) }); continue; }
+      const people = peopleOn(act.name, src);
       const label = clockLabel(act.from);
       const about = act.approx ? '~' : '';
       byKey.set(key, {
         name: act.name, stage: place.place || '', at, to,
         starts: about + plain(label), full: `${weekdayOfIso(iso)} ${about}${label}`,
         ends: printedEnd(act) && Number.isFinite(act.to) ? plain(clockLabel(act.to)) : '',
-        tint, glow: level >= 4 ? 1 : PICK_ALPHA[level - 1],
+        tint, glow: strengthOf(level), aura: auraOf(people), friends: friendsOf(people),
         level, fid, night: iso, zone, dropIn: !!place.dropIn,
       });
     }
@@ -187,7 +223,8 @@ export function liveOf(sets, now) {
   return { night: `${first.fid} ${first.night}`, first: card(first), ...(then ? { then: card(then) } : {}) };
 }
 
-const sent = ({ name, stage, at, to, starts, ends, tint, glow }) => ({ name, stage, at, to, starts, ends, tint, glow });
+// `tint` and `glow`, yours alone, are what an app from before `aura` draws with.
+const sent = ({ name, stage, at, to, starts, ends, tint, glow, aura, friends }) => ({ name, stage, at, to, starts, ends, tint, glow, aura, ...(friends ? { friends } : {}) });
 
 // Everything the app is told, for these crews' picks at this moment.
 export function glanceOf(crews, sources, now, { meta = () => null } = {}) {

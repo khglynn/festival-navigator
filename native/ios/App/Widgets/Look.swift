@@ -41,26 +41,49 @@ struct Poster: View {
     }
 }
 
-/// Your pick's glow, as its card has it on the wall: your colour from one corner, as strong as you picked it, on the card's own dark. In
-/// the app everyone else's colours come from the other corners. Nothing of theirs leaves it, so here the other corner is the app's violet.
+/// A set's glow, as its card has it on the wall (js/v3/aura.js): a light for each of you on it, in your own colours and as strong as each
+/// picked it, from four corners in turn, on the card's own dark.
 struct Glow: View {
     /// On a Home Screen set to one colour, or to glass, iOS paints anything solid white. So there it's a thin pane.
     @Environment(\.widgetRenderingMode) private var mode
-    let tint: String, strength: Double
-    init(_ pick: Glance.Pick) { tint = pick.tint; strength = pick.glow }
-    init(tint: String) { self.tint = tint; strength = 0.75 }
+    private let lights: [Glance.Light]
+    init(_ pick: Glance.Pick) { lights = pick.aura ?? [Glance.Light(tint: pick.tint, glow: pick.glow)] }
+    /// With no set to show: your colour, and the app's own violet.
+    init(tint: String) { lights = [Glance.Light(tint: tint, glow: 0.75), Glance.Light(tint: "#c084fc", glow: 0.75)] }
+
+    private static let corners = [UnitPoint(x: 0.2, y: 1.2), UnitPoint(x: 0.85, y: -0.2), UnitPoint(x: -0.15, y: 0.3), UnitPoint(x: 1.15, y: 0.7)]
 
     var body: some View {
         if mode == .fullColor {
             ZStack {
                 Color.card
-                light(.brand, 0.8, from: UnitPoint(x: 1, y: -0.1))
-                light(Color(hex: tint), strength, from: UnitPoint(x: 0, y: 1.1))
+                // The first is on top.
+                ForEach(Array(lights.enumerated().reversed()), id: \.offset) { place, light in
+                    let colour = Color(hex: light.tint)
+                    EllipticalGradient(stops: [.init(color: colour.opacity(light.glow), location: 0), .init(color: colour.opacity(light.glow * 0.5), location: 0.45), .init(color: colour.opacity(0), location: 0.78)],
+                                       center: Self.corners[place % 4], startRadiusFraction: 0, endRadiusFraction: 1.3)
+                }
             }
         } else { Color.white.opacity(0.14) }
     }
-    private func light(_ colour: Color, _ strength: Double, from corner: UnitPoint) -> some View {
-        EllipticalGradient(stops: [.init(color: colour.opacity(strength), location: 0), .init(color: colour.opacity(strength * 0.5), location: 0.45), .init(color: colour.opacity(0), location: 0.78)],
-                           center: corner, startRadiusFraction: 0, endRadiusFraction: 1.3)
+}
+
+/// Who else is going, by the letter and the colour their mark has on the wall.
+struct Pills: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    let friends: Glance.Friends
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(friends.pills.enumerated()), id: \.offset) { _, one in pill(one.letter, fill: Color(hex: one.tint).opacity(0.55), edge: Color(hex: one.edge)) }
+            if friends.more > 0 { pill("+\(friends.more)", fill: .page.opacity(0.55), edge: .white.opacity(0.55)) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(friends.aloud)
+    }
+    private func pill(_ words: String, fill: Color, edge: Color) -> some View {
+        Text(words).font(.system(size: 9, weight: .heavy)).foregroundStyle(.white).lineLimit(1).fixedSize()
+            .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 16)
+            .background(mode == .fullColor ? fill : Color.white.opacity(0.2), in: .capsule)
+            .overlay { Capsule().strokeBorder(mode == .fullColor ? edge : Color.white.opacity(0.7), lineWidth: 1.3) }
     }
 }

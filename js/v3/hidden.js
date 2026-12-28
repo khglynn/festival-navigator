@@ -13,12 +13,15 @@ import { loadJSON, saveLS, removeLS } from '../util.js';
 const KEY = (token) => `fn_hidden_v1_${token}`;
 let at = null;   // the crew `list` was read for
 let list = [];   // [{ name, pid }]
+const keptFor = (token) => {
+  const kept = token ? loadJSON(KEY(token), []) : [];
+  return Array.isArray(kept) ? kept.filter((h) => h && typeof h.name === 'string') : [];
+};
 function mine() {
   const token = state.getCrewToken();
   if (token !== at) {
     at = token;
-    const kept = token ? loadJSON(KEY(token), []) : [];
-    list = Array.isArray(kept) ? kept.filter((h) => h && typeof h.name === 'string') : [];
+    list = keptFor(token);
   }
   return list;
 }
@@ -28,6 +31,12 @@ export function isHidden(name) {
   if (!hidden.length || name === crew.me(at)) return false; // never yourself
   const pid = (state.people()[name] || {}).pid;
   return hidden.some((h) => h.name === name || (pid && h.pid === pid));
+}
+// The same question about a crew that may not be the one on screen, whose people
+// are `people` (glance.js: the iPhone's widgets read every crew you're in).
+export function hidesIn(token, people = {}) {
+  const hidden = keptFor(token);
+  return (name) => hidden.some((h) => h.name === name || (!!h.pid && h.pid === (people[name] || {}).pid));
 }
 hideNotesBy(isHidden); // the one place every note is read (model.js notesFor)
 

@@ -13,10 +13,12 @@ Newest first. One entry per meaningful unit of work.
 - **The page thinks and the Swift draws**, because only the page's half can be
   tested off a Mac, and because the wall already knows what a set is.
   `alerts.js` lends its list of sets, so an alert and a widget can't disagree.
-- **Where the drawings changed.** Friends' initials are gone from all of it. A
-  card's glow on the wall is everyone who picked it, so here it's your colour and
-  the app's violet. The island counts in seconds, 22:41, because iOS moves a
-  clock by itself and not the word "min".
+- **Friends are on it as he drew them**: letters and "are going too" on the wide
+  widget, letters on the card, and every set in its own aura from the wall. A
+  first build left them out, on a wrong brief. Never a name, and nobody he has
+  hidden.
+- **Where the drawings changed.** The island counts in seconds, 22:41, because
+  iOS moves a clock by itself and not the word "min".
 - **Not proven yet.** Written on a machine with no Xcode: the timing is tested,
   the look isn't, until the Simulator run and then a phone.
 

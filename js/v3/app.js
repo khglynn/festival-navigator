@@ -87,6 +87,7 @@ import { footTop, jumpLine, measureFoot, measureOffer, safeBottom, safeTop } fro
 import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
 import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
 import { startGlance, glanceSoon } from './glance.js'; // and its widgets (2026-12-28)
+import { hidesIn, isHidden } from './hidden.js'; // who stays off them
 import { getLS } from '../util.js';
 import { deepMerge } from '../merge.js'; // another crew's saved doc plus its unsent picks, as state.js reads its own
 
@@ -190,6 +191,7 @@ const ctx = {
   // to say so, and the person believes it went.
   onReportUnsent: () => showToast($('toast-root'), 'Your report didn’t send. Open the note and tap Report to try again.', 8000),
   onHidden: (name) => {
+    glanceSoon();
     repaintWall();
     refreshOpenSheet();
     showToast($('toast-root'), `${name}’s notes and photos are hidden on this phone. Settings brings them back.`, 6000);
@@ -1508,13 +1510,15 @@ function wireAlerts() {
 // link opened as a guest, or a switch of crew, never cancels your alerts.
 function alertCrews() {
   const active = state.getCrewToken();
-  const out = active && state.crewDoc ? [{ doc: state.crewDoc, me: crew.me(active) }] : [];
+  const out = active && state.crewDoc ? [{ doc: state.crewDoc, me: crew.me(active), hides: isHidden }] : [];
   for (const c of crew.knownCrews()) {
     if (!c || !c.token || c.token === active) continue;
     const me = crew.me(c.token);
     if (!me) continue;
     const saved = state.cachedDoc(c.token);
-    if (saved) out.push({ doc: deepMerge(saved, state.cachedPending(c.token)), me });
+    if (!saved) continue;
+    const doc = deepMerge(saved, state.cachedPending(c.token));
+    out.push({ doc, me, hides: hidesIn(c.token, doc.people) });
   }
   return out;
 }

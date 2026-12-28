@@ -51,7 +51,10 @@ test('the wall comes up, and the widgets know tonight; a pick made there reaches
   assert.deepEqual(glance.moments[0].rows.map((r) => [glance.sets[r.set].name, r.say]), [['Bleachers', 'T-Mobile, till 7:15'], ['Lorde', 'T-Mobile']]);
   assert.equal(glance.moments[0].say.line, '8:15 · T-Mobile');
   assert.equal(live.first.name, 'Lorde');
-  assert.doesNotMatch(JSON.stringify(told), /Turnstile|Drew/);
+  assert.deepEqual(live.first.friends.pills.map((p) => p.letter), ['D'], 'Drew has it too');
+  assert.equal(live.first.aura.length, 2);
+  assert.equal(glance.sets.find((s) => s.name === 'Bleachers').friends, undefined);
+  assert.doesNotMatch(JSON.stringify(told), /Turnstile|Drew/, 'a letter, not a name; and not a set only Drew picked');
 
   // A pick, the way a card makes one: Turnstile again, on weekend 2's Friday.
   const before = told.length;
@@ -60,4 +63,12 @@ test('the wall comes up, and the widgets know tonight; a pick made there reaches
   pointerClick(shell.dom.window, card, 'mouse');
   await settleUntil(() => told.length > before, { timeout: 8000 });
   assert.ok(told.at(-1).glance.sets.some((s) => s.name === 'Turnstile'), 'the pick is in what the app heard next');
+
+  // Hidden on this phone, Drew is off the lock screen as the app is put away.
+  const { setHidden } = await import('../js/v3/hidden.js');
+  setHidden('Drew', true);
+  const { refreshGlance } = await import('../js/v3/glance.js');
+  await refreshGlance();
+  assert.equal(told.at(-1).live.first.friends, undefined);
+  assert.equal(told.at(-1).live.first.aura.length, 1);
 });

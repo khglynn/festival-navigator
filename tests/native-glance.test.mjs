@@ -14,7 +14,8 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () 
 
 const G = await import('../js/v3/glance.js');
 const { picksFor } = await import('../js/v3/model.js');
-const { hexOf } = await import('../js/v3/palette.js');
+const { hexOf, strokeHexOf, strokeOf } = await import('../js/v3/palette.js');
+const { auraLayers } = await import('../js/v3/aura.js');
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
@@ -46,7 +47,7 @@ const docOf = (mine, more = {}) => ({
   v: 4, people: { Kevin: { colorIndex: 0 }, Drew: { colorIndex: 2 } },
   festivals: { [FID]: { selections: Object.fromEntries([...Object.entries(mine).map(([n, level]) => [n, { Kevin: level }]), ...Object.entries(more)]) } },
 });
-const sourceOf = (doc, { me = 'Kevin', fest = FEST, folded = [] } = {}) => ({ fid: fest.id, fest, picks: picksFor(doc, fest.id), me, person: doc.people[me], folded });
+const sourceOf = (doc, { me = 'Kevin', fest = FEST, folded = [], hides = null } = {}) => ({ fid: fest.id, fest, picks: picksFor(doc, fest.id), me, people: doc.people, folded, hides });
 const told = (mine, now, opts) => { const doc = docOf(mine); return G.glanceOf([{ doc, me: 'Kevin' }], [sourceOf(doc, opts)], now); };
 const nowOf = (mine, now, opts) => { const { glance, live } = told(mine, now, opts); return { ...glance.moments[0], names: glance.moments[0].rows.map((r) => glance.sets[r.set].name), sets: glance.sets, live }; };
 
@@ -200,14 +201,91 @@ test('the card waits for the night: up three hours before a set, not the evening
   assert.equal(nowOf({ 'Late Owl': 1, 'Last Act': 4 }, la(FRI, 23)).live.then, undefined, 'tomorrow’s is not what comes after tonight’s last');
 });
 
-test('nothing about a friend is in it: their picks change not one byte', () => {
-  const mine = docOf(PICKS);
-  const crowded = docOf(PICKS, { Fisher: { Drew: 4 }, 'Late Owl': { Drew: 4 } });
-  crowded.festivals[FID].selections.Skrillex.Drew = 4;
-  crowded.festivals[FID].notes = { artist: { Skrillex: { n1: { by: 'Drew', text: 'meet at the pole' } } } };
-  const say = (doc) => JSON.stringify(G.glanceOf([{ doc, me: 'Kevin' }], [sourceOf(doc)], la(FRI, 12)));
-  assert.equal(say(crowded), say(mine));
-  assert.doesNotMatch(say(crowded), /Drew|Kevin|pole/, 'and no name, not even yours');
+// Who else is on Skrillex, by the order they were written in.
+const CREW = { Jess: 1, Max: 3, Lena: 2, Jonah: 4, Al: 5, Ana: 6, J: 7 };
+const withFriends = (levels, more = {}) => {
+  const doc = docOf(PICKS, more);
+  for (const [n, c] of Object.entries(CREW)) doc.people[n] = { colorIndex: c, pid: `pid_${n}` };
+  Object.assign(doc.festivals[FID].selections.Skrillex, levels);
+  return doc;
+};
+const skrillexIn = (doc, opts) => G.glanceOf([{ doc, me: 'Kevin' }], [sourceOf(doc, opts)], la(FRI, 12)).glance.sets.find((s) => s.name === 'Skrillex');
+const lettersIn = (doc, opts) => { const { friends } = skrillexIn(doc, opts); return friends && [friends.pills.map((p) => p.letter).join(' '), friends.more, friends.say]; };
+
+test('who else is going: a letter and a colour each, up to three, then two and how many more', () => {
+  assert.equal(lettersIn(withFriends({})), undefined, 'nobody: nothing there');
+  assert.deepEqual(lettersIn(withFriends({ Jess: 4 })), ['J', 0, 'is going too']);
+  assert.deepEqual(lettersIn(withFriends({ Jess: 4, Max: 1 })), ['J M', 0, 'are going too'], 'the drawing’s own');
+  assert.deepEqual(lettersIn(withFriends({ Jess: 1, Max: 1, Lena: 4 })), ['L J M', 0, 'are going too'], 'musts first, as on the wall');
+  assert.deepEqual(lettersIn(withFriends({ Jess: 1, Max: 1, Lena: 1, Drew: 1 })), ['J M', 2, 'are going too']);
+  const [pill] = skrillexIn(withFriends({ Jess: 4 })).friends.pills;
+  assert.deepEqual(pill, { letter: 'J', tint: hexOf(1), edge: strokeHexOf(1) });
+  assert.equal(strokeOf(1), 'hsl(221,85%,82%)');
+  assert.equal(strokeHexOf(1), '#aac3f8', 'the same edge the wall draws');
+});
+
+test('the letters are the wall’s: two for two people with one initial, and never the whole of a name', () => {
+  assert.deepEqual(lettersIn(withFriends({ Jess: 1, Jonah: 1 })), ['JE JO', 0, 'are going too']);
+  assert.deepEqual(lettersIn(withFriends({ Al: 1, Ana: 1 })), ['A AN', 0, 'are going too'], '"AL" would be all of Al');
+  const doc = withFriends({ Jess: 4, Max: 2, Lena: 3, Jonah: 1, Drew: 4 }, { Fisher: { Drew: 4 } });
+  doc.festivals[FID].notes = { artist: { Skrillex: { n1: { by: 'Drew', text: 'meet at the pole' } } } };
+  const said = JSON.stringify(G.glanceOf([{ doc, me: 'Kevin' }], [sourceOf(doc)], la(FRI, 19, 52)));
+  assert.doesNotMatch(said, /Jess|Max|Lena|Jonah|Drew|Kevin|pole|pid_/i, 'no name, not even yours, and nothing anyone wrote');
+  assert.doesNotMatch(said, /Fisher/, 'a set only a friend picked isn’t yours to be sent to');
+});
+
+test('nobody who is hidden here or gone from the crew: no letter, and no light in the glow', () => {
+  const doc = withFriends({ Jess: 4, Max: 2 });
+  const hides = (n) => n === 'Jess' || n === 'Kevin';
+  assert.deepEqual(lettersIn(doc, { hides }), ['M', 0, 'is going too']);
+  assert.equal(skrillexIn(doc, { hides }).aura.length, 2, 'you are never hidden from yourself');
+  doc.people.Max.removed = true;
+  assert.equal(lettersIn(doc, { hides }), undefined);
+  assert.deepEqual(skrillexIn(doc, { hides }).aura, [{ tint: hexOf(0), glow: 1 }]);
+  assert.equal(lettersIn(withFriends({ Stranger: 4 })), undefined, 'a pick with nobody behind it');
+});
+
+test('who is hidden is asked of each crew, by name and by the person, whichever is on screen', async () => {
+  const { hidesIn } = await import('../js/v3/hidden.js');
+  const kept = { fn_hidden_v1_one: JSON.stringify([{ name: 'Jess', pid: 'pid_1' }]), fn_hidden_v1_bad: '{"no":1}' };
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => ({ getItem: (k) => kept[k] ?? null, setItem() {}, removeItem() {} }) });
+  try {
+    const people = { Jessie: { pid: 'pid_1' }, Max: { pid: 'pid_2' }, Bo: {} };
+    const one = hidesIn('one', people);
+    assert.deepEqual(['Jess', 'Jessie', 'Max', 'Bo'].map(one), [true, true, false, false], 'renamed, she is still hidden');
+    assert.deepEqual(['two', 'bad', null].map((token) => hidesIn(token, people)('Jess')), [false, false, false]);
+  } finally { Object.defineProperty(globalThis, 'localStorage', was); }
+});
+
+test('the glow is the wall’s own aura for that card, light for light', () => {
+  const levels = { Jess: 2, Max: 4, Lena: 1 };
+  const doc = withFriends(levels);
+  const { aura } = skrillexIn(doc);
+  const wall = auraLayers([['Kevin', 4], ...Object.entries(levels)].map(([name, level]) => ({ name, level, colorIndex: doc.people[name].colorIndex })));
+  const lights = [...wall.matchAll(/at [^,]+, hsla\((\d+),(\d+)%,(\d+)%,([\d.]+)\) 0%/g)].map((m) => [m[1], Number(m[4])]);
+  assert.deepEqual(aura.map((l) => l.glow), lights.map(([, a]) => a), 'in the same order, as strong');
+  assert.deepEqual(aura.map((l) => l.tint), [0, 3, 1, 2].map(hexOf), 'you and Max want it most');
+  assert.equal(lights.length, 4);
+});
+
+test('a crowd: eight lights at the most, and a card iOS will always take', () => {
+  const doc = docOf({ Skrillex: 4, 'Charli xcx': 4 });
+  for (let i = 0; i < 24; i++) {
+    doc.people[`Person ${i}`] = { colorIndex: i };
+    for (const set of ['Skrillex', 'Charli xcx']) doc.festivals[FID].selections[set][`Person ${i}`] = 4;
+  }
+  const { live, glance } = G.glanceOf([{ doc, me: 'Kevin' }], [sourceOf(doc)], la(FRI, 19, 52));
+  assert.equal(live.first.aura.length, 8);
+  assert.deepEqual([live.first.friends.pills.length, live.first.friends.more], [2, 22]);
+  assert.ok(Buffer.byteLength(JSON.stringify(live)) < 2048, `${Buffer.byteLength(JSON.stringify(live))} bytes; iOS turns away 4 KB`);
+  assert.ok(live.then.friends && glance.sets[0].aura);
+});
+
+test('an app from before the friends still has what it draws with', () => {
+  const { live, glance } = G.glanceOf([{ doc: withFriends({ Jess: 4 }), me: 'Kevin' }], [sourceOf(withFriends({ Jess: 4 }))], la(FRI, 19, 52));
+  for (const s of [...glance.sets, live.first, live.then]) assert.ok(/^#[0-9a-f]{6}$/.test(s.tint) && s.glow > 0, s.name);
+  assert.equal(glance.v, 1, 'only added to');
 });
 
 test('your colour at your pick’s own strength; one set in two crews is one, at the most you want it', () => {
@@ -221,6 +299,12 @@ test('your colour at your pick’s own strength; one set in two crews is one, at
     const { glance } = G.glanceOf(docs.map((doc) => ({ doc, me: 'Kevin' })), docs.map((doc) => sourceOf(doc)), la(FRI, 12));
     assert.deepEqual(glance.sets.map((s) => [s.name, s.glow]), [['Skrillex', 1]]);
   }
+  // Two crews' people are never put together: the crew on screen, which comes first, speaks for it.
+  a.festivals[FID].selections.Skrillex.Drew = 4;
+  b.people.Zed = { colorIndex: 9 };
+  b.festivals[FID].selections.Skrillex.Zed = 4;
+  const seen = (docs) => G.glanceOf(docs.map((doc) => ({ doc, me: 'Kevin' })), docs.map((doc) => sourceOf(doc)), la(FRI, 12)).glance.sets[0].friends.pills.map((p) => p.letter);
+  assert.deepEqual([seen([a, b]), seen([b, a])], [['D'], ['Z']]);
 });
 
 test('a real two-weekend festival: the weekend you hid isn’t in it, and more picks than fit stop short of saying "last one"', () => {
@@ -299,6 +383,7 @@ test('the made-up night is an evening whatever hour the check runs at, with its 
       const first = (Math.floor(now / MIN) + 4) * MIN;
       const { fest, doc } = madeUpNight(now, first);
       const { glance, live } = G.glanceOf([{ doc, me: ME }], [sourceOf(doc, { me: ME, fest })], now);
+      assert.deepEqual([live.first, live.then].map(({ friends }) => [friends.pills.map((p) => p.letter).join(''), friends.more]), [['JM', 0], ['LEJ', 2]]);
       assert.equal(live.first.name, 'Skrillex', `${hour}:${minute}`);
       assert.equal(live.first.at, first, eveningZone(now).zone);
       assert.equal(live.then.name, 'Charli xcx');

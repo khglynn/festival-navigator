@@ -19,15 +19,15 @@
 <p id="said">Telling the widgets…</p>
 <script type="module">
   import { glanceOf, glanceDoor } from '/js/v3/glance.js';
-  import { picksFor } from '/js/v3/model.js';
+  import { sourcesOf } from '/js/v3/alerts.js';
   import { madeUpNight, ME } from '/native-made-up-night.js';
 
   const now = Date.now();
   const first = (Math.floor(now / 60000) + 4) * 60000;
   const { fest, doc } = madeUpNight(now, first);
-  const source = { fid: fest.id, fest, picks: picksFor(doc, fest.id), me: ME, person: doc.people[ME], folded: [] };
+  const crews = [{ doc, me: ME }];
   const door = glanceDoor();
-  if (door) door.postMessage(glanceOf([{ doc, me: ME }], [source], now));
+  if (door) door.postMessage(glanceOf(crews, await sourcesOf(crews, 'picks', async () => fest, { now }), now));
   const said = document.createElement('button');
   said.textContent = door ? 'All said' : 'No door';
   document.getElementById('said').replaceWith(said);

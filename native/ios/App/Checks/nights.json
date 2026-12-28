@@ -13,7 +13,28 @@
      "starts": "7:10",
      "ends": "8:30",
      "tint": "#f56447",
-     "glow": 0.75
+     "glow": 0.75,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f547e7",
+       "glow": 0.5
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "L",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       }
+      ],
+      "more": 0,
+      "say": "is going too"
+     }
     },
     {
      "name": "Skrillex",
@@ -23,7 +44,37 @@
      "starts": "8:15",
      "ends": "10:00",
      "tint": "#f56447",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 1
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       },
+       {
+        "letter": "M",
+        "tint": "#26d980",
+        "edge": "#b1f1d1"
+       }
+      ],
+      "more": 0,
+      "say": "are going too"
+     }
     },
     {
      "name": "Charli xcx",
@@ -33,7 +84,45 @@
      "starts": "8:40",
      "ends": "10:10",
      "tint": "#f56447",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f547e7",
+       "glow": 1
+      },
+      {
+       "tint": "#f56447",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f5c147",
+       "glow": 0.75
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "LE",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       },
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       }
+      ],
+      "more": 2,
+      "say": "are going too"
+     }
     },
     {
      "name": "Robyn",
@@ -43,7 +132,13 @@
      "starts": "11:15",
      "ends": "12:15",
      "tint": "#f56447",
-     "glow": 0.5
+     "glow": 0.5,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.5
+      }
+     ]
     }
    ],
    "moments": [
@@ -267,6 +362,36 @@
     "ends": "10:00",
     "tint": "#f56447",
     "glow": 1,
+    "aura": [
+     {
+      "tint": "#f56447",
+      "glow": 1
+     },
+     {
+      "tint": "#477ef5",
+      "glow": 1
+     },
+     {
+      "tint": "#26d980",
+      "glow": 1
+     }
+    ],
+    "friends": {
+     "pills": [
+      {
+       "letter": "J",
+       "tint": "#477ef5",
+       "edge": "#aac3f8"
+      },
+      {
+       "letter": "M",
+       "tint": "#26d980",
+       "edge": "#b1f1d1"
+      }
+     ],
+     "more": 0,
+     "say": "are going too"
+    },
     "short": "Skrillex",
     "after": "then Charli xcx"
    },
@@ -279,6 +404,44 @@
     "ends": "10:10",
     "tint": "#f56447",
     "glow": 1,
+    "aura": [
+     {
+      "tint": "#f547e7",
+      "glow": 1
+     },
+     {
+      "tint": "#f56447",
+      "glow": 1
+     },
+     {
+      "tint": "#477ef5",
+      "glow": 1
+     },
+     {
+      "tint": "#26d980",
+      "glow": 0.75
+     },
+     {
+      "tint": "#f5c147",
+      "glow": 0.75
+     }
+    ],
+    "friends": {
+     "pills": [
+      {
+       "letter": "LE",
+       "tint": "#f547e7",
+       "edge": "#f8aaf2"
+      },
+      {
+       "letter": "J",
+       "tint": "#477ef5",
+       "edge": "#aac3f8"
+      }
+     ],
+     "more": 2,
+     "say": "are going too"
+    },
     "short": "Charli xcx",
     "after": "then Robyn"
    }
@@ -298,7 +461,28 @@
      "starts": "7:10",
      "ends": "8:30",
      "tint": "#f56447",
-     "glow": 0.75
+     "glow": 0.75,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f547e7",
+       "glow": 0.5
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "L",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       }
+      ],
+      "more": 0,
+      "say": "is going too"
+     }
     },
     {
      "name": "Skrillex",
@@ -308,7 +492,37 @@
      "starts": "8:15",
      "ends": "10:00",
      "tint": "#f56447",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 1
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       },
+       {
+        "letter": "M",
+        "tint": "#26d980",
+        "edge": "#b1f1d1"
+       }
+      ],
+      "more": 0,
+      "say": "are going too"
+     }
     },
     {
      "name": "Charli xcx",
@@ -318,7 +532,45 @@
      "starts": "8:40",
      "ends": "10:10",
      "tint": "#f56447",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f547e7",
+       "glow": 1
+      },
+      {
+       "tint": "#f56447",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f5c147",
+       "glow": 0.75
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "LE",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       },
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       }
+      ],
+      "more": 2,
+      "say": "are going too"
+     }
     },
     {
      "name": "Robyn",
@@ -328,7 +580,13 @@
      "starts": "11:15",
      "ends": "12:15",
      "tint": "#f56447",
-     "glow": 0.5
+     "glow": 0.5,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.5
+      }
+     ]
     }
    ],
    "moments": [
@@ -522,6 +780,44 @@
     "ends": "10:10",
     "tint": "#f56447",
     "glow": 1,
+    "aura": [
+     {
+      "tint": "#f547e7",
+      "glow": 1
+     },
+     {
+      "tint": "#f56447",
+      "glow": 1
+     },
+     {
+      "tint": "#477ef5",
+      "glow": 1
+     },
+     {
+      "tint": "#26d980",
+      "glow": 0.75
+     },
+     {
+      "tint": "#f5c147",
+      "glow": 0.75
+     }
+    ],
+    "friends": {
+     "pills": [
+      {
+       "letter": "LE",
+       "tint": "#f547e7",
+       "edge": "#f8aaf2"
+      },
+      {
+       "letter": "J",
+       "tint": "#477ef5",
+       "edge": "#aac3f8"
+      }
+     ],
+     "more": 2,
+     "say": "are going too"
+    },
     "short": "Charli xcx",
     "after": "then Robyn"
    },
@@ -534,6 +830,12 @@
     "ends": "12:15",
     "tint": "#f56447",
     "glow": 0.5,
+    "aura": [
+     {
+      "tint": "#f56447",
+      "glow": 0.5
+     }
+    ],
     "short": "Robyn",
     "after": "last one today"
    }
@@ -553,7 +855,13 @@
      "starts": "11:15",
      "ends": "12:15",
      "tint": "#f56447",
-     "glow": 0.5
+     "glow": 0.5,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.5
+      }
+     ]
     }
    ],
    "moments": [
@@ -614,7 +922,28 @@
      "starts": "7:10",
      "ends": "8:30",
      "tint": "#f56447",
-     "glow": 0.75
+     "glow": 0.75,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f547e7",
+       "glow": 0.5
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "L",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       }
+      ],
+      "more": 0,
+      "say": "is going too"
+     }
     },
     {
      "name": "Skrillex",
@@ -624,7 +953,37 @@
      "starts": "8:15",
      "ends": "10:00",
      "tint": "#f56447",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 1
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       },
+       {
+        "letter": "M",
+        "tint": "#26d980",
+        "edge": "#b1f1d1"
+       }
+      ],
+      "more": 0,
+      "say": "are going too"
+     }
     },
     {
      "name": "Charli xcx",
@@ -634,7 +993,45 @@
      "starts": "8:40",
      "ends": "10:10",
      "tint": "#f56447",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f547e7",
+       "glow": 1
+      },
+      {
+       "tint": "#f56447",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f5c147",
+       "glow": 0.75
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "LE",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       },
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       }
+      ],
+      "more": 2,
+      "say": "are going too"
+     }
     },
     {
      "name": "Robyn",
@@ -644,7 +1041,13 @@
      "starts": "11:15",
      "ends": "12:15",
      "tint": "#f56447",
-     "glow": 0.5
+     "glow": 0.5,
+     "aura": [
+      {
+       "tint": "#f56447",
+       "glow": 0.5
+      }
+     ]
     }
    ],
    "moments": [
@@ -933,7 +1336,28 @@
      "starts": "7:10",
      "ends": "8:30",
      "tint": "#f5c147",
-     "glow": 0.75
+     "glow": 0.75,
+     "aura": [
+      {
+       "tint": "#f5c147",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f547e7",
+       "glow": 0.5
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "L",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       }
+      ],
+      "more": 0,
+      "say": "is going too"
+     }
     },
     {
      "name": "King Gizzard & The Lizard Wizard",
@@ -943,7 +1367,37 @@
      "starts": "8:15",
      "ends": "10:00",
      "tint": "#f5c147",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f5c147",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 1
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       },
+       {
+        "letter": "M",
+        "tint": "#26d980",
+        "edge": "#b1f1d1"
+       }
+      ],
+      "more": 0,
+      "say": "are going too"
+     }
     },
     {
      "name": "Charli xcx",
@@ -953,7 +1407,45 @@
      "starts": "8:40",
      "ends": "10:10",
      "tint": "#f5c147",
-     "glow": 1
+     "glow": 1,
+     "aura": [
+      {
+       "tint": "#f547e7",
+       "glow": 1
+      },
+      {
+       "tint": "#f5c147",
+       "glow": 1
+      },
+      {
+       "tint": "#477ef5",
+       "glow": 1
+      },
+      {
+       "tint": "#26d980",
+       "glow": 0.75
+      },
+      {
+       "tint": "#f5c147",
+       "glow": 0.75
+      }
+     ],
+     "friends": {
+      "pills": [
+       {
+        "letter": "LE",
+        "tint": "#f547e7",
+        "edge": "#f8aaf2"
+       },
+       {
+        "letter": "J",
+        "tint": "#477ef5",
+        "edge": "#aac3f8"
+       }
+      ],
+      "more": 2,
+      "say": "are going too"
+     }
     },
     {
      "name": "Fisher b2b Chris Lake",
@@ -963,7 +1455,13 @@
      "starts": "11:15",
      "ends": "12:15",
      "tint": "#f5c147",
-     "glow": 0.5
+     "glow": 0.5,
+     "aura": [
+      {
+       "tint": "#f5c147",
+       "glow": 0.5
+      }
+     ]
     }
    ],
    "moments": [
@@ -1187,6 +1685,36 @@
     "ends": "10:00",
     "tint": "#f5c147",
     "glow": 1,
+    "aura": [
+     {
+      "tint": "#f5c147",
+      "glow": 1
+     },
+     {
+      "tint": "#477ef5",
+      "glow": 1
+     },
+     {
+      "tint": "#26d980",
+      "glow": 1
+     }
+    ],
+    "friends": {
+     "pills": [
+      {
+       "letter": "J",
+       "tint": "#477ef5",
+       "edge": "#aac3f8"
+      },
+      {
+       "letter": "M",
+       "tint": "#26d980",
+       "edge": "#b1f1d1"
+      }
+     ],
+     "more": 0,
+     "say": "are going too"
+    },
     "short": "King",
     "after": "then Charli xcx"
    },
@@ -1199,6 +1727,44 @@
     "ends": "10:10",
     "tint": "#f5c147",
     "glow": 1,
+    "aura": [
+     {
+      "tint": "#f547e7",
+      "glow": 1
+     },
+     {
+      "tint": "#f5c147",
+      "glow": 1
+     },
+     {
+      "tint": "#477ef5",
+      "glow": 1
+     },
+     {
+      "tint": "#26d980",
+      "glow": 0.75
+     },
+     {
+      "tint": "#f5c147",
+      "glow": 0.75
+     }
+    ],
+    "friends": {
+     "pills": [
+      {
+       "letter": "LE",
+       "tint": "#f547e7",
+       "edge": "#f8aaf2"
+      },
+      {
+       "letter": "J",
+       "tint": "#477ef5",
+       "edge": "#aac3f8"
+      }
+     ],
+     "more": 2,
+     "say": "are going too"
+    },
     "short": "Charli xcx",
     "after": "then Fisher b2b Chris Lake"
    }

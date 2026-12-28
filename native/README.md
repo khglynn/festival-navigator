@@ -247,8 +247,18 @@ it down after eight hours, so the app swaps an old one for a new one. Swiped
 away, it stays away for the night. iOS 26 can start a card later by itself, but
 only with a sound, so the app doesn't ask it to.
 
-**Nothing about a friend is in any of it**, only your own picks and your own
-colour: a lock screen is read by whoever picks the phone up.
+**Who else is going** is on the wide widget and the card, as Kevin's drawings
+have it: a letter and a colour for up to three of your crew, or two and "+N", and
+each set's glow is its card's own from the wall. The rules are the wall's
+(`js/v3/aura.js`), with three of their own, because a lock screen is read by
+whoever picks the phone up. A name never leaves the page, only its letter.
+Somebody hidden on this phone (`js/v3/hidden.js`) isn't on it, though the wall
+keeps their picks. And a set you picked in two crews shows one crew's people, the
+one on screen's, never both together. The lock screen's own two widgets say
+nothing about anyone.
+
+An app and a page can be of different ages: what's sent is only added to, and a
+page that says nothing about friends gets your own glow and no letters.
 
 **Two names at Apple.** The widgets are `com.kevinhg.festival.widgets`, and the
 folder is the App Group above. Apple makes both for good the first time a

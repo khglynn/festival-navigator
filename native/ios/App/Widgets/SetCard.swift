@@ -75,7 +75,10 @@ struct Panel: View {
                     Text(card.line).font(.inter(14.5)).lineLimit(1).minimumScaleFactor(0.7).shadow(color: .page.opacity(0.4), radius: 3, y: 1)
                 }
                 Spacer(minLength: 0)
-                CardClock(card: card).font(.anton(38)).frame(width: clock, alignment: .trailing).shadow(color: .page.opacity(0.35), radius: 3, y: 1)
+                VStack(alignment: .trailing, spacing: 9) {
+                    CardClock(card: card).font(.anton(38)).frame(width: clock, alignment: .trailing).shadow(color: .page.opacity(0.35), radius: 3, y: 1)
+                    if let friends = card.pick.friends { Pills(friends: friends) }
+                }
             }
             .foregroundStyle(.white)
             .padding(EdgeInsets(top: 13, leading: 16, bottom: 12, trailing: 16))

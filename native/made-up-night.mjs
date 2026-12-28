@@ -1,6 +1,7 @@
 // One made-up night for the Simulator's look at the widgets and the card: the
 // drawing Kevin said yes to (2026-12-28), with someone on, someone soon and a
-// clash after. The acts are ACL 2026's; the times and the picks are nobody's.
+// clash after, two friends going to the next set and four to the one after (two of
+// them with one initial, so two letters). The acts are ACL 2026's; the times, the picks and the people are nobody's.
 // Read by glancecheck.html in a test build, and by the tests.
 export const ME = 'Ada';
 const FID = 'made-up-night';
@@ -35,6 +36,12 @@ export function madeUpNight(now, first) {
     days: { Friday: { stages: ['T-Mobile', 'Snapchat', 'American Express'], artists } },
     dayMeta: { Friday: { wd: 'Fri', iso: new Date(now + shift).toISOString().slice(0, 10) } },
   };
-  const selections = { 'The Chainsmokers': { [ME]: 2 }, Skrillex: { [ME]: 4 }, 'Charli xcx': { [ME]: 3 }, Robyn: { [ME]: 1 } };
-  return { fest, doc: { v: 4, people: { [ME]: { colorIndex: 0 } }, festivals: { [FID]: { selections } } } };
+  const selections = {
+    'The Chainsmokers': { [ME]: 2, Lena: 1 },
+    Skrillex: { [ME]: 4, Jess: 4, Max: 3 },
+    'Charli xcx': { [ME]: 3, Lena: 4, Jess: 3, Max: 2, Lou: 2 },
+    Robyn: { [ME]: 1 },
+  };
+  const people = { [ME]: { colorIndex: 0 }, Jess: { colorIndex: 1 }, Lena: { colorIndex: 2 }, Max: { colorIndex: 3 }, Lou: { colorIndex: 4 } };
+  return { fest, doc: { v: 4, people, festivals: { [FID]: { selections } } } };
 }
