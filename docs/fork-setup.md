@@ -173,7 +173,7 @@ SELECT jsonb_deep_merge('{"a":{"x":1}}'::jsonb, '{"a":{"y":2}}'::jsonb);
 | `DATABASE_URL` | yes | Set for Development, Preview AND Production. Missing on Preview means every preview deploy answers 500. |
 | `GEMINI_API_KEY` | no | AI festival research (`api/festival-add.js`) and reading picks from a festival app's schedule images (`api/import-schedule.js`). |
 | `GEMINI_MODEL` | no | Pins an exact Gemini model id. Default: the floating `gemini-flash-latest` alias (Ray's fix, `api/_lib/guard.mjs`). |
-| `OWNER_SPOTIFY_CLIENT_ID` / `SLACK_WEBHOOK_URL` / `APPROVE_SECRET` | no | Together, the Spotify access-request flow (step 1). |
+| `OWNER_SPOTIFY_CLIENT_ID` / `SLACK_WEBHOOK_URL` / `APPROVE_SECRET` | no | Together, the Spotify access-request flow (step 1). `SLACK_WEBHOOK_URL` alone is also where a reported note goes (`api/report.js`). |
 | `PUBLIC_BASE_URL` | no | Your canonical origin. Needed on any domain but upstream's, or the access-request flow sends no Slack message. |
 
 To run the app locally, `npm run dev`: the real app and server code on a

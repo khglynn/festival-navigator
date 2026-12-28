@@ -4,11 +4,16 @@
 // it is a speed bump against casual abuse, not a hard wall — acceptable for a
 // hobby deployment where the worst case is a burned Gemini free-tier quota.
 
-const buckets = new Map(); // `${bucket}:${ip}` -> {count, since}
+const buckets = new Map(); // key -> {count, since}
 
+// One address's share.
 export function rateLimited(req, bucket, max, windowMs) {
   const ip = (req.headers['x-forwarded-for'] || 'unknown').toString().split(',')[0].trim();
-  const key = `${bucket}:${ip}`;
+  return pastLimit(`${bucket}:${ip}`, max, windowMs);
+}
+
+// Counts one more against `key`, and says whether that is past `max` for the window.
+export function pastLimit(key, max, windowMs) {
   const now = Date.now();
   const rec = buckets.get(key) || { count: 0, since: now };
   if (now - rec.since > windowMs) { rec.count = 0; rec.since = now; }

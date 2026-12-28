@@ -242,6 +242,46 @@ walk('a note, its answer, a change of words and a change of mind: each reaches t
   assert.equal(await theirs.locator('#artist-sheet .n-reply').getByText('with you in ten').count(), 1, 'the answer stays');
 });
 
+walk('a note reported reaches Kevin on Slack and nobody in the crew; with Slack down, the email is there instead', async (local, phone) => {
+  const web = globalThis.fetch;
+  const slack = 'https://hooks.slack.invalid/made-up';
+  const heard = [];
+  let up = true;
+  process.env.SLACK_WEBHOOK_URL = slack;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url) !== slack) return web(url, opts);
+    heard.push(JSON.parse(opts.body).text);
+    return new Response('', { status: up ? 200 : 503 });
+  };
+  try {
+    const { page, ...ana } = await phone();
+    await ana.asMember('Ana');
+    await ana.openCard('Dog Blood');
+    const before = await local.doc();
+    const note = page.locator('#artist-sheet .n-note').filter({ hasText: 'Soulwax is at 9:55' });
+    const report = async () => {
+      await hold(page, note.locator('.n-text'));
+      await note.getByRole('button', { name: 'Report' }).tap();
+      await note.getByRole('radio', { name: 'It shares something private' }).tap();
+      await note.getByRole('button', { name: 'Send to Kevin' }).tap();
+    };
+    await report();
+    await note.getByText(/^Sent to Kevin\./).waitFor();
+    assert.equal(heard.length, 1);
+    assert.match(heard[0], /reported a note as sharing something private\.\nDorothea Featherstonehay wrote it on portola-2026, Dog Blood, in the crew "The local crew"\.\nIt says:\n>Soulwax is at 9:55/);
+    assert.ok(!heard[0].includes(local.crew.token) && !heard[0].includes('Ana'), 'not the crew’s key, nor who reported it');
+
+    await note.getByRole('button', { name: 'Done' }).tap();
+    up = false;
+    await report();
+    await note.getByRole('link', { name: 'Email it to Kevin' }).waitFor();
+    assert.deepEqual(await local.doc(), before, 'nothing is written, either time');
+  } finally {
+    globalThis.fetch = web;
+    delete process.env.SLACK_WEBHOOK_URL;
+  }
+});
+
 // How often a phone asks for news is Low power's business alone. Reduce Motion
 // used to turn Low power on behind its switch, and a friend's pick took five
 // minutes to show. And a phone nobody is looking at doesn't ask at all: it used to

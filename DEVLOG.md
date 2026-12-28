@@ -2,6 +2,28 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-27 — v140: a reported note reaches Kevin on Slack
+
+- **What.** `POST /api/report` (`api/report.js`), the server half of v139's
+  Report. It reads the note from the crew, so what reaches Kevin is what was
+  posted, and tells him through the Slack hook the app already uses. It writes
+  nothing, and nobody in the crew can tell.
+- **No crew's key goes with it.** A link or a bare code in the note is cut, and
+  a short hash stands in for the crew; the file says how to find it from that.
+- **The email stays** for when Slack or the signal can't take it.
+- **The words came with it.** Privacy, Support and the docs said email while
+  v139 was alone, and say Slack from here, so they turn true together.
+- **Read again before it went out** (#160 closed when #159 merged; this is the
+  same work on the new `main`), and four things changed. A Slack that hangs is
+  given up on after 5 seconds, while the app still listens. Slack no longer
+  opens a reported note's links for a preview, which put the picture in front
+  of Kevin and showed the link's owner a visit. 30 reports an hour from
+  everyone together is the most that reach Slack from one server, beside the 20
+  from one address. And every line of the note is quoted, so none can pass for
+  the report's own.
+- **Not in it:** a reported photo arrives as "It has a photo", not the picture,
+  and taking a note down is still by hand, in the database.
+
 ## 2026-12-26 — The iPhone app's icon is the timetable, at night
 
 - **Why.** Kevin, of the five apps' icons: "they all need better icons", and

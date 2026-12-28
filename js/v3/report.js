@@ -2,11 +2,11 @@
 // people post to each other for a way to report, an answer to it, and a way to
 // block (guideline 1.2); hidden.js is the block.
 //
-// It opens in place, under the note, the way Edit does. It asks the server
-// first, and nothing answers POST /api/report until #160 is live, so today every
-// report goes the other way: an email, already written, that the person sends
-// themselves. With #160 that stays the way through when the server can't take
-// it, signal or none.
+// It opens in place, under the note, the way Edit does. The server looks the
+// note up in the crew itself (api/report.js), so what reaches Kevin is what was
+// posted and not what this phone says was. When the server can't take it, the
+// same report goes as an email the person sends themselves, so there is always
+// a way through, signal or none.
 import * as state from '../state.js';
 import { FESTIVAL_INDEX } from '../festivals.js';
 import { festLabelFor } from './model.js';
@@ -15,7 +15,7 @@ import { appSettings } from './settings.js';
 import { timeoutSignal } from '../util.js';
 
 export const REPORT_EMAIL = 'ping@kevinhg.com'; // the one support.html and Lift give
-// The server half (#160) takes these same four words.
+// The same four words api/report.js takes (tests/report-api.test.mjs).
 export const WHYS = [
   ['hateful', 'It’s hateful or a threat'],
   ['sexual', 'It’s sexual'],
@@ -46,7 +46,7 @@ export async function sendReport({ fid, scope, target, note, why }, { fetchImpl 
 }
 
 // A crew link pasted in a note is the key to a crew, and a report is no place
-// for one: its secret half goes.
+// for one: its secret half goes (api/report.js does the same).
 export const withoutKeys = (text, token = state.getCrewToken()) => {
   const s = token ? String(text).split(token).join('…') : String(text);
   return s.replace(/([#&?]|\b)((?:g|p|sp)=)[A-Za-z0-9_%-]{10,}/gi, '$1$2…');

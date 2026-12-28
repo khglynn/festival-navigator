@@ -73,9 +73,9 @@ Guideline 1.2 asks four things of an app where people post to each other. They
 are in the web code, so the website has them too:
 
 - **Report**, on anybody else's note (press and hold) and under an open photo
-  (`js/v3/report.js`). It goes to Kevin as an email, already written, that
-  the person sends. The app asks `POST /api/report` first, and that is #160:
-  until it is live, every report is the email.
+  (`js/v3/report.js`). It goes to `POST /api/report` (`api/report.js`), which
+  reads the note from the crew and tells Kevin on Slack; when that can't take
+  it, the person gets the same report as an email, already written.
 - **Block** is Hide, in the same panel and in Settings › Crew
   (`js/v3/hidden.js`). It is kept on that phone and never written to the crew.
   Picks stay: they are the plan.

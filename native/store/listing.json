@@ -56,7 +56,7 @@
     "files": ["1-board.jpg", "2-notes.jpg", "3-plan.jpg"]
   },
   "privacy": {
-    "note": "Typed into App Store Connect, App Privacy (no API). From the code: crew docs (api/crew.js), crash reports and usage (js/errlog.js), the schedule photo (api/import-schedule.js), files in notes (api/file.js). Tracking: none of it.",
+    "note": "Typed into App Store Connect, App Privacy (no API). From the code: crew docs (api/crew.js), crash reports and usage (js/errlog.js), the schedule photo (api/import-schedule.js), files in notes (api/file.js), a reported note (api/report.js, to Kevin's Slack). Tracking: none of it.",
     "tracking": false,
     "collected": [
       { "type": "Name", "why": "the name a person goes by in a crew", "purposes": ["App Functionality", "Analytics"], "linked": true },
