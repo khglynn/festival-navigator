@@ -1006,6 +1006,7 @@ let stretchClean = true;  // reports stayed on for the whole stretch
 export function track(name, props) {
   try {
     if (typeof name !== 'string' || !has(USAGE, name)) { usageDropped++; return; }
+    if (window.__fnSample === true) return; // the sample crew (js/sample.js): nobody's real picks or crew to count
     // Off counts nothing, and a stretch that saw Off sends no summary.
     if (!reporting()) { stretchClean = false; return; }
     tallies[name] = (tallies[name] || 0) + 1;

@@ -23,7 +23,7 @@ import { renderSettings, refreshCrewShown, appSettings, openSubviewByKey } from 
 import { onStorageWriteFail, saveLS, errorText, timeoutSignal, initialOf } from '../util.js';
 import { router, encodeNotesKey, decodeNotesKey } from './router.js';
 import { wireCardZoom, wireCardFocusZoom, zoomCard, unzoom, dismissZoom, zoomedCard, zoomContains, zoomSnapshot, refreshZoom, festPlaceLine, fingerHand, keyHand, focusQuietly } from './card-facts.js';
-import { hookGlobalErrors, configureReports, record, track } from '../errlog.js';
+import { hookGlobalErrors, configureReports, record, track, hostKind } from '../errlog.js';
 import { isSeason, seasonLine, seasonLead, seasonOrder, seasonIsOver, seasonNeighbours, lineupDue } from './events.js'; // a city season (2026-09-25); a waiting festival (v123)
 // The crash journal listens from the first module tick — an error during
 // boot is exactly the kind nobody can describe later (2026-08-31). index.html
@@ -73,7 +73,9 @@ import { planBringPicks, bringFromSource, bringOfferCopy, bringDoneLine, bringAn
 import { showActionToast } from './wall.js';
 import { openImportSheet } from './import.js'; // picks from a festival app's schedule export (2026-09-26)
 // First open, wall first (v92, 2026-09-25): a guest's welcome, once per phone.
-import { welcomeCopy, welcomeSeen, rememberWelcomeSeen, joinedWelcomeSeen, rememberJoinedWelcomeSeen, showWelcome, dismissWelcome, welcomeCard, WORDS } from './welcome.js';
+import { welcomeCopy, welcomeSeen, rememberWelcomeSeen, joinedWelcomeSeen, rememberJoinedWelcomeSeen, showWelcome, dismissWelcome, welcomeCard, WORDS, SAMPLE_WORDS } from './welcome.js';
+// The sample crew (2026-12-28): what a stranger is shown. js/sample.js stands in for the phone and the server; here is only what the page says differently.
+import { inSample, SAMPLE_ADDRESS, SAMPLE_FEST, SAMPLE_FRIENDS } from '../sample-crew.js';
 // The guest shelf round (v92, 2026-09-25): a guest is asked on a shelf over the wall.
 import { showJoinShelf, joinShelf } from './join-shelf.js';
 // Our plan (2026-09-26): the model, the phone's peek-and-day shelf, and the
@@ -1523,8 +1525,9 @@ function applyFestTheme() {
   $('fest-sub').replaceChildren(festPlaceLine(fest)); // the venue is a door to the map when the fest file knows where it is
   // Dock (mobile bottom) and day rail (desktop top) carry the same fest
   // name + sync dot — one component vocabulary, two positions (note 1.1).
-  $('dock-fest-name').textContent = dockLinkLabel(fest);
-  $('rail-fest-name').textContent = festLinkLabel(fest);
+  // The sample crew says so there, where it is on screen wherever you scroll.
+  $('dock-fest-name').textContent = inSample() ? 'SAMPLE' : dockLinkLabel(fest);
+  $('rail-fest-name').textContent = inSample() ? 'SAMPLE' : festLinkLabel(fest);
   holdSeasonNameWidth(fest);
   document.title = `${fest.name} — Festival Navigator`;
   startFavicon(fest.accent, { still: still(ctx) });
@@ -1608,7 +1611,7 @@ function renderPersonChips() {
   // what it does (v93, Kevin: "Invite someone I think, not add someone"): a
   // bare "+ Add" beside a row of names could as well have meant a pick, a
   // note or a festival — and what it hands you is their invite link.
-  if (ctx.meName) {
+  if (ctx.meName && !inSample()) {
     const add = document.createElement('button');
     add.className = 'person-chip add';
     add.textContent = '+ Invite someone';
@@ -2894,7 +2897,7 @@ function openShowMenu(wrap, link, pop, { onClose = null } = {}) {
 // sort-control.js, and not from a list of selectors in the stylesheet. The
 // popover keeps its listbox presentation; the <li> around each button is
 // packaging, so the button carries the option role.
-function showMenuRow(label, { key = null, on = null, settings = false } = {}) {
+function showMenuRow(label, { key = null, on = null, settings = false, chev = settings } = {}) {
   const li = document.createElement('li');
   li.setAttribute('role', 'presentation');
   const row = document.createElement('button');
@@ -2914,12 +2917,12 @@ function showMenuRow(label, { key = null, on = null, settings = false } = {}) {
   const text = document.createElement('span');
   text.textContent = label;
   row.append(check, text);
-  if (settings) {
-    const chev = document.createElement('span');
-    chev.className = 'chev';
-    chev.textContent = '›';
-    chev.setAttribute('aria-hidden', 'true');
-    row.appendChild(chev);
+  if (chev) {
+    const mark = document.createElement('span');
+    mark.className = 'chev';
+    mark.textContent = '›';
+    mark.setAttribute('aria-hidden', 'true');
+    row.appendChild(mark);
   }
   li.appendChild(row);
   return row;
@@ -3126,13 +3129,15 @@ function buildShowMenu(rooms, folded, { views = false } = {}) {
   if (rooms.length > 1) pop.appendChild(menuDivider());
   if (views) pop.append(viewRow(), menuDivider());
   pop.append(shareLinkRow().parentElement, menuDivider());
-  const settings = showMenuRow('Settings', { settings: true });
-  settings.addEventListener('click', () => {
+  // A sample crew has nothing to set; its way on is a crew of your own.
+  const last = inSample() ? showMenuRow('Start your own', { chev: true }) : showMenuRow('Settings', { settings: true });
+  last.addEventListener('click', () => {
+    if (inSample()) { startYourOwn(); return; }
     closeShowMenu({ instant: true });
     openSettings();
     router.push('settings');
   });
-  pop.appendChild(settings.parentElement);
+  pop.appendChild(last.parentElement);
   return pop;
 }
 
@@ -3142,7 +3147,7 @@ function buildShowMenu(rooms, folded, { views = false } = {}) {
 // phone is showing, and the row says so under its words (the v92 rule: every
 // place that hands out a link says what it opens on) — repainted with the
 // checks, since a room tapped in the open menu changes it.
-const SHARE_ROW_WORDS = () => (canShare() ? 'Share the crew link' : 'Copy the crew link');
+const SHARE_ROW_WORDS = () => `${canShare() ? 'Share' : 'Copy'} the ${inSample() ? '' : 'crew '}link`;
 function shareLinkRow() {
   const row = showMenuRow(SHARE_ROW_WORDS());
   row.classList.add('share-link');
@@ -3317,12 +3322,12 @@ function peopleMenuData() {
   const active = state.activePeople();
   return {
     people: active.map(([name, p]) => ({ name, color: hslOf(colorIndexOf(name, p)) })),
-    me: ctx.meName,
+    me: inSample() ? null : ctx.meName, // its "You" is already the name
     guest,
     highlighted: ctx.filterPeople || [],
     // Nobody else in the crew: nobody to pick as (PEOPLE-BUILD.md).
-    pickAs: !guest && active.some(([n]) => n !== ctx.meName),
-    invite: !guest,
+    pickAs: !guest && !inSample() && active.some(([n]) => n !== ctx.meName),
+    invite: !guest && !inSample(),
     plan: menuHasPlan ? peopleMenuPlanRow : null,
   };
 }
@@ -3593,6 +3598,7 @@ function repaintWall({ place = null, byTime = false } = {}) {
 // the screen calmly saying you were looking at Electric Forest while showing
 // you Lollapalooza (finish pass, 2026-07-12).
 function updateArchiveNote() {
+  if (inSample()) { showSampleStrip(); return; }
   const existing = document.getElementById('archive-note');
   const fest = state.fest();
   if (fest.status !== 'archived') { if (existing) existing.remove(); return; }
@@ -3612,6 +3618,26 @@ function updateArchiveNote() {
   bar.textContent = text;
   insertStrip(bar);
 }
+
+
+// The sample crew (/?sample) says what it is at the top of the wall, for good:
+// the welcome card said it once, and is gone at the first tap.
+function showSampleStrip() {
+  if (document.getElementById('sample-strip')) return;
+  const bar = document.createElement('div');
+  bar.id = 'sample-strip';
+  const msg = document.createElement('span');
+  msg.textContent = 'A sample: real festival, made-up friends. Nothing you do here is kept.';
+  const own = document.createElement('button');
+  own.className = 'btn-tonal';
+  own.textContent = SAMPLE_WORDS.join;
+  own.addEventListener('click', startYourOwn);
+  bar.append(msg, own);
+  insertStrip(bar);
+}
+// Out of the sample is a page of its own: this one's storage and server are
+// pretend (js/sample.js), and only a real load has the phone's own back.
+function startYourOwn() { location.assign('/#new'); }
 
 
 // Toolbar strips insert in call order (audit 1.4): each lands after the last
@@ -4049,8 +4075,9 @@ async function batchCreateFlow(myName) {
 // the wall as a List; Board, the default, sends nothing.
 function shareView() {
   // A stand-in's rooms and view are another festival's: a link for the one
-  // this phone wants carries none of them (Copilot's review of v107).
-  if (state.isShownForNow()) return null;
+  // this phone wants carries none of them (Copilot's review of v107). Nor does
+  // the sample's, which is one plain address.
+  if (state.isShownForNow() || inSample()) return null;
   const rooms = roomsOnWall();
   const folded = ctx.folded || [];
   const show = isSeason(state.fest()) ? null : showOf(rooms, folded); // a season's locations stay on the phone
@@ -5041,6 +5068,7 @@ function addPerson(token, canonical, person) {
 // before") as a REAL history entry — browser back from the landing returns
 // to the wall you left.
 function goToFestList() {
+  if (inSample()) { renderLanding(); return; } // the page it opens is the entry: one of ours under it would give Back the wrong page
   closeSheet();
   resetLayers();
   history.pushState(null, '', '/');
@@ -5373,6 +5401,7 @@ async function restoreFromMeLink(token, current = () => true) {
 }
 
 function renderLanding() {
+  if (inSample()) { location.assign('/'); return; } // your own list is a page of its own (startYourOwn)
   letGoOfWallPlace();
   show('screen-landing');
   document.title = 'Festival Navigator';
@@ -5526,7 +5555,52 @@ function renderLanding() {
     return !!doc && (Object.keys(model.picksFor(doc, pair.fid)).length > 0 || model.totalNoteCount(doc, pair.fid) > 0);
   };
   appendPairs(list, model.landingPairs(crews, state.cachedDoc, FESTIVAL_INDEX, { skip: notInApp }), FESTIVAL_INDEX, { row: landingRow, kept: hasSomething });
-  $('landing-empty').style.display = crews.length ? 'none' : '';
+  // Nobody's yet: a sample to look at. Not in the iPhone app, where it hasn't
+  // been tried on a phone (2026-12-28).
+  const sample = !crews.length && hostKind() !== 'app';
+  $('landing-fests-label').textContent = sample ? 'Or look at one first' : 'Your festivals';
+  $('landing-empty').style.display = crews.length || sample ? 'none' : '';
+  if (sample) list.appendChild(sampleRow());
+}
+
+// The sample crew's door, in a festival row's own shape: what you would have.
+function sampleRow() {
+  const row = document.createElement('a');
+  row.className = 'fest-row sample-row';
+  row.href = SAMPLE_ADDRESS;
+  const label = model.festLabelFor(SAMPLE_FEST, FESTIVAL_INDEX);
+  const left = document.createElement('div');
+  left.className = 'words';
+  const nm = document.createElement('span');
+  nm.className = 'fest-name';
+  if (label.accent) nm.style.color = `rgb(${label.accent})`;
+  nm.textContent = label.name;
+  if (label.year) {
+    const yr = document.createElement('span');
+    yr.className = 'yr';
+    yr.textContent = ` ${label.year}`;
+    nm.appendChild(yr);
+  }
+  const sub = document.createElement('div');
+  sub.className = 'fest-dates';
+  sub.textContent = 'A sample crew, Saturday night';
+  left.append(nm, sub);
+  const faces = document.createElement('span');
+  faces.className = 'avatar-cluster';
+  faces.setAttribute('aria-hidden', 'true');
+  for (const { name, colorIndex } of SAMPLE_FRIENDS) {
+    const a = document.createElement('span');
+    a.className = 'avatar';
+    a.style.background = hslOf(colorIndex, 0.5);
+    a.style.border = `1px solid ${strokeOf(colorIndex, false)}`;
+    a.textContent = initialOf(name);
+    faces.appendChild(a);
+  }
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.textContent = '›';
+  row.append(left, faces, chev);
+  return row;
 }
 
 // Recognize you (2026-09-23). A crew link this device had no claim in used to
@@ -5635,8 +5709,8 @@ function offerWhenSheetCloses() {
 // before any join can land (welcome.js). Like the offer it waits for an open
 // sheet, then arrives with its beat; its button is when the offer may ask.
 let welcomeWaiter = null;
-let welcomeHere = null; // 'guest' | 'joined' | null — who this entry is, set by enterApp
-const welcomeDue = () => (welcomeHere === 'guest' ? !welcomeSeen()
+let welcomeHere = null; // 'guest' | 'joined' | 'sample' | null — who this entry is, set by enterApp
+const welcomeDue = () => (welcomeHere === 'guest' || welcomeHere === 'sample' ? !welcomeSeen()
   : welcomeHere === 'joined' ? !joinedWelcomeSeen() : false);
 function maybeWelcome() {
   if (!welcomeDue() || welcomeCard() || !state.getCrewToken()) return;
@@ -5644,7 +5718,7 @@ function maybeWelcome() {
   if (document.getElementById('artist-sheet')) { welcomeWhenSheetCloses(); return; }
   const people = state.activePeople();
   const picked = Object.keys(model.picksFor(state.crewDoc, ctx.fid)).length > 0;
-  const copy = welcomeCopy({
+  const copy = inSample() ? SAMPLE_WORDS : welcomeCopy({
     crewName: state.crewName(), festName: (state.fest() || {}).name,
     people: people.map(([n]) => n), picked, guest: !ctx.meName, meName: ctx.meName,
   });
@@ -5656,7 +5730,7 @@ function maybeWelcome() {
   showWelcome($('screen-app'), {
     copy, faces, ctx,
     onGotIt: () => { pulseJoinRing(); maybeOfferBringPicks(); },
-    onJoin: () => askToJoin(null),
+    onJoin: () => (inSample() ? startYourOwn() : askToJoin(null)),
     onHow: () => {
       openSettings();
       router.push('settings');
@@ -6147,7 +6221,7 @@ async function enterApp(token, doc, current = () => true, customs = fetchCustomF
   ctx.pastOpen.clear();
   // New here (v92): a guest, or the join screen's answer. A phone that knows
   // you or recognizes you lands as it did in v91, with no card.
-  welcomeHere = !ctx.meName ? 'guest' : joined ? 'joined' : null;
+  welcomeHere = inSample() ? 'sample' : !ctx.meName ? 'guest' : joined ? 'joined' : null;
   renderPersonChips();
   renderYou();
   repaintWall();
@@ -6574,7 +6648,7 @@ export async function boot() {
     // pasted) must say so. Falling through to the landing page told the person
     // nothing at all — the app quietly acting as if they had never clicked.
     if (crew.hashHasBrokenToken()) { renderBadLink('', { gone: false, malformed: true }); return; }
-    const token = crew.bootTokenFor(crew.tokenFromHash(), crew.activeCrewToken(), isFirst);
+    const token = crew.bootTokenFor(crew.tokenFromHash(), crew.activeCrewToken(), isFirst || inSample()); // the sample's address names no crew: every boot there is of the sample
     if (!token) { await catalog(); if (current()) renderLanding(); return; }
 
     // The warm open (2026-09-23). When this phone can paint EXACTLY the wall

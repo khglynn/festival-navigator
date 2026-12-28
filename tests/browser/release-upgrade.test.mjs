@@ -92,7 +92,9 @@ const workerBuild = (page) => page.evaluate(() => new Promise((resolve) => {
   setTimeout(() => resolve(null), 3000);
 }));
 
-async function walk(engine, { previous, dressed }) {
+// `opens`: where the phone goes once N+1 is live, its own crew unless said.
+const SAMPLE = '/?sample';
+async function walk(engine, { previous, dressed, opens = `/#g=${TOKEN}&f=${FID}` }) {
   const ctx = await engine.newContext({ viewport: { width: 390, height: 844 } });
   const panels = [];
   const errors = [];
@@ -146,7 +148,7 @@ async function walk(engine, { previous, dressed }) {
     if (dressed) { server.overlay.clear(); crewApi(); } else server.setRoot(ROOT);
     errors.length = 0;
     panels.length = 0;
-    await page.goto(url, { waitUntil: 'commit' });
+    await page.goto(server.origin + opens, { waitUntil: 'commit' });
 
     // 3. It ends on build N+1: N+1's worker in control, N+1's page, the app
     //    running, the wall on screen.
@@ -158,6 +160,10 @@ async function walk(engine, { previous, dressed }) {
     }, NEXT, { timeout: 60000, every: 500, what: `the phone on ${NEXT}` });
     if (dressed) assert.equal(await page.evaluate(() => window.__fnBuildMark), undefined, 'build N+1’s app, not N’s');
     await page.waitForTimeout(1500); // nothing more happens after it lands
+    if (opens === SAMPLE) {
+      assert.deepEqual(await page.evaluate(() => [location.pathname + location.search + location.hash, window.__fnSample, document.getElementById('dock-fest-name').textContent, document.querySelectorAll('#wall-root .card').length > 0]),
+        [SAMPLE, true, 'SAMPLE', true], 'still the sample, at its own address');
+    }
 
     assert.deepEqual(panels, [], 'the Try again panel never showed');
     assert.deepEqual(errors.filter((m) => /SyntaxError|binding|export|import|module/i.test(m)), [], 'no module that could not link');
@@ -290,9 +296,13 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
       t.skip(`PREV_BUILD (${ref}) is ${previous} with the same stamp, the same build as this tree: no upgrade to walk, the dressed pair covers it`);
       return;
     }
-    server.overlay.clear();
-    crewApi();
-    server.setRoot(prevDir);
-    await walk(engine, { previous, dressed: false });
+    // Its own crew, and the sample (v140): a build from before it has its own
+    // idea of that page's address, and the reload has to land on the sample.
+    for (const opens of [undefined, SAMPLE]) {
+      server.overlay.clear();
+      crewApi();
+      server.setRoot(prevDir);
+      await walk(engine, { previous, dressed: false, opens });
+    }
   });
 }
