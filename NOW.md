@@ -13,8 +13,9 @@ how we got here belongs in DEVLOG.md, and the long list in BACKLOG.md.
 - **Live:** v138 from `main` (#157, checked 2026-12-25;
   `node ops/prod-smoke.mjs` says what the three hosts serve): the weekly
   list takes no new JamBase shows, and credits theirs (DEVLOG).
-- **v139** (live once #159 is merged): Report, Hide and a word check on notes.
-  The app's part is "Ready for Apple", below.
+- **v139** (#159, merged): Report, Hide and a word check on notes. The app's
+  part is "Ready for Apple", below.
+- **v140** (2026-12-28, live once merged): a sample crew, `/?sample`.
 - **Before those:** v137, v136 and v134 (2026-12-24; no v135 was released) and
   v116, the off-season polish (2026-10-19). What each changed, and v116's
   rollback, is in DEVLOG; the 2026 season's releases and reviews are in the

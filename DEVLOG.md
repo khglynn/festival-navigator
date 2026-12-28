@@ -2,6 +2,32 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-28 — A sample crew, for somebody who just walked in (v140)
+
+- **Why.** Kevin's own site is about to send people here, and what they found
+  was an empty first page: a crew is reachable only by its link. Gabby's call,
+  not Kevin's words.
+- **What it is.** `/?sample`, and a row on the first page while a phone has no
+  crews. Five invented friends (the names the design rigs already used) and
+  "You" at Portola 2026, on its Saturday at 7:42 PM: sets on, a now line, and
+  people who want different things. The visitor is already in it, so the first
+  tap picks; nobody types a name.
+- **How.** The app isn't told. `js/sample.js` runs before any module and swaps
+  what the page stands on: storage for memory, `/api/` for a few lines that
+  merge like the server (`js/sample-crew.js`), the clock for that night's. All
+  of it or none: a browser that refuses one swap gets the ordinary app. The
+  other way, a real crew anybody could open, was a public token to a row in the
+  live database, for strangers to write in.
+- **What had to be kept away from it.** The photos waiting to go
+  (`js/v3/outbox.js`): a pretend server refusing a friend's real queued photo
+  would have lost it, so the sample has no IndexedDB. And this tab's
+  `fn_pending_absorb`, for the same reason. Usage isn't counted there; crash
+  reports still are sent.
+- **Left out.** Folsom, which shares Portola's weekend. Settings, invites,
+  photos and Report: nothing in a pretend crew for them to do. The iPhone app's
+  first page has no row for it: not tried on a phone.
+- `shiftDate` moved from the tests to `js/shift-date.mjs`, one copy for both.
+
 ## 2026-12-26 — The iPhone app's icon is the timetable, at night
 
 - **Why.** Kevin, of the five apps' icons: "they all need better icons", and

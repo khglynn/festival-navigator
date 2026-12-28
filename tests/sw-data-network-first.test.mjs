@@ -375,7 +375,7 @@ test('navigations: a redirect or the 404 page is the server\'s real answer and p
   const opaque = { type: 'opaqueredirect', status: 0, ok: false };
   const redirect = bootWorker({ cached: { '/': 'shell' }, fetchImpl: async () => opaque });
   assert.equal((await dispatch(redirect, '/f/nope', { mode: 'navigate' })).resp, opaque);
-  const missing = bootWorker({ cached: { '/': 'shell' }, fetchImpl: () => delayed('WYA?', 5, 404) });
+  const missing = bootWorker({ cached: { '/': 'shell' }, fetchImpl: () => delayed('WYA?', 0, 404) });
   assert.equal((await dispatch(missing, '/nowhere', { mode: 'navigate' })).body, 'WYA?');
 });
 
