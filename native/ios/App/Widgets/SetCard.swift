@@ -12,9 +12,10 @@ struct SetCard: Widget {
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let card = Card(context.state, turned: context.isStale)
+            // Its top line is well in from the sides: iOS rounds off what's in the corners.
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Text(card.top).font(.inter(14)).padding(.leading, 24).padding(.top, 14).lineLimit(1).minimumScaleFactor(0.7) }
-                DynamicIslandExpandedRegion(.trailing) { Text(card.after).font(.inter(13)).opacity(0.85).padding(.trailing, 22).padding(.top, 14).lineLimit(1).minimumScaleFactor(0.7) }
+                DynamicIslandExpandedRegion(.leading) { Text(card.top).font(.inter(14)).padding(.leading, 33).padding(.top, 15).lineLimit(1).minimumScaleFactor(0.7) }
+                DynamicIslandExpandedRegion(.trailing) { Text(card.after).font(.inter(13)).opacity(0.85).padding(.trailing, 33).padding(.top, 15).lineLimit(1).minimumScaleFactor(0.7) }
                 DynamicIslandExpandedRegion(.bottom) { Panel(card: card).padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 13) }
             } compactLeading: {
                 NamePlate(pick: card.pick)

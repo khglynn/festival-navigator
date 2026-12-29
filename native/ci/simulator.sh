@@ -148,7 +148,7 @@ shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
 echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
-shoot wall native-edgecheck.html FN-EDGES 240
+shoot wall native-edgecheck.html FN-EDGES 600
 echo "== the fixture wall (gallery.html: a fictional crew, the app's own cards)"
 shoot gallery gallery.html "" 20
 

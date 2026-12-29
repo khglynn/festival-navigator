@@ -9,18 +9,26 @@ import XCTest
         app.launch()
         XCTAssert(app.webViews.buttons["All said"].waitForExistence(timeout: 90), "the page never said it, or the app has no door for it")
         sleep(2)
-        island(as: "widgets 1 the island")
-        lock()
-        take("widgets 2 the card")
+        XCUIDevice.shared.press(.home)
+        look(for: "Skrillex", until: .now.addingTimeInterval(100))      // a Mac can take a minute to draw the first one
+        take("widgets 1 the card")
         let always = phone.buttons["Allow"]                       // asked under the first card
-        if always.waitForExistence(timeout: 3) { always.tap(); sleep(1); take("widgets 2 the card, allowed") }
+        if always.waitForExistence(timeout: 3) { always.tap(); sleep(1); take("widgets 1 the card, allowed") }
+        island(as: "widgets 2 the island")
         app.terminate()
         // The first set starts four minutes after the page said so, at the most. The screen goes dark long before that, so it's woken to look.
-        let turned = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Skrillex is on'")).firstMatch, late = Date.now.addingTimeInterval(330)
-        while !turned.exists, Date.now < late { sleep(6); lock() }
+        let turned = look(for: "Skrillex is on", until: .now.addingTimeInterval(330))
         take("widgets 3 the card, turned")
-        XCTAssert(turned.exists, "the first set started and the card didn't turn to the second\n\(phone.debugDescription)")
+        XCTAssert(turned, "the first set started and the card didn't turn to the second\n\(phone.debugDescription)")
         island(as: "widgets 4 the island, turned")
+    }
+
+    /// On the lock screen, waking it to look: is it there by then?
+    @discardableResult private func look(for words: String, until late: Date) -> Bool {
+        let it = phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
+        lock()
+        while !it.exists, Date.now < late { sleep(6); lock() }
+        return it.exists
     }
 
     func test2_TheWidgets() {
