@@ -271,19 +271,25 @@ test('the hold\'s click-eater stands down at a key: an Enter\'s click is never e
 test('Tab walks the shelf\'s own controls and wraps, moved by the sheet itself (Safari\'s Tab skips buttons)', async () => {
   await tap(cardOf('Robyn'));
   const sheet = shelf();
-  // jsdom lays nothing out: give every control a box, as a browser would.
-  for (const n of sheet.querySelectorAll('button, input, textarea, a[href]')) n.getClientRects = () => [{}];
+  // jsdom lays nothing out: give every control on show a box, as a browser
+  // would. The hidden ones (the file input behind the photo button, the pin
+  // that waits for a draft) get none, and Tab passes them by.
+  const controls = [...sheet.querySelectorAll('button, input, textarea, a[href], [tabindex="0"]')];
+  const doors = controls.filter((n) => !n.disabled && !n.closest('[hidden]'));
+  assert.ok(controls.some((n) => n.closest('[hidden]')), 'the shelf has hidden controls to pass by');
+  for (const n of doors) n.getClientRects = () => [{}];
   const tabKey = (shiftKey = false) => {
     const e = new window.KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
     (document.activeElement || sheet).dispatchEvent(e);
     return e.defaultPrevented;
   };
   sheet.focus();
-  const doors = [...sheet.querySelectorAll('button, input, textarea, a[href], [tabindex="0"]')].filter((n) => !n.disabled);
   assert.equal(tabKey(), true, 'the sheet moved focus itself');
   assert.equal(document.activeElement, doors[0], 'from the sheet, the first control');
-  for (let i = 1; i < doors.length; i++) tabKey();
-  assert.equal(document.activeElement, doors[doors.length - 1], 'every control in order');
+  for (const door of doors.slice(1)) {
+    tabKey();
+    assert.equal(document.activeElement, door, 'every control in order');
+  }
   tabKey();
   assert.equal(document.activeElement, doors[0], 'and it wraps, never out onto the wall');
   tabKey(true);

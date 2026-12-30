@@ -11,6 +11,12 @@ updates:
       semver-patch-days: 7
       semver-minor-days: 7
       semver-major-days: 30
+    # pdf.js stays on 4.10.38 (vendor/README.md says why), so its new majors
+    # aren't offered. Only `update-types` here, never `versions`: that one
+    # would hold back a security fix too.
+    ignore:
+      - dependency-name: "pdfjs-dist"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]

@@ -2,6 +2,18 @@
 
 Newest first. One entry per meaningful unit of work.
 
+## 2026-12-30 — jsdom 31 goes in, pdf.js 6 doesn't (tests and settings only)
+
+- **jsdom 30.1.1 to 31.3.0.** Three tests failed on it, each because it now
+  does what a browser does and the test had leaned on the old way. It rounds
+  the pixels it is given. It won't focus a row in a closed menu. And it won't
+  focus a hidden control, which the shelf's Tab test had given a made-up box.
+  The app was right in all three: the same keys, walked in Chromium and WebKit.
+- **pdf.js stays on 4.10.38.** 6.5.438's build still asks for Safari 18, and no
+  published advisory names 4.10.38. Dependabot stops offering its majors by
+  `update-types`, which its own code skips for security updates; `versions`
+  would have held those back too.
+
 ## 2026-12-28 — A sample crew, for somebody who just walked in (v140)
 
 - **Why.** Kevin's own site is about to send people here, and what they found

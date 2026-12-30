@@ -29,8 +29,11 @@ Safari 18 and up, and 5.x keeps two image decoders in separate `.wasm`
 binaries. 4.10.38 is made for Safari 16.4 (an iPhone 8's last system), and
 everything a page needs is in these two files. It is outside the range of both
 "arbitrary JavaScript" advisories (GHSA-wgrm-67xf-hhpq, 4.1.392 and earlier;
-GHSA-hq66-cqwq-w95j, 5.6.83 to 6.2.107), and attach.js turns its `eval` path
-off as well. Move up once iOS 18 is the floor, or if an advisory names it.
+GHSA-hq66-cqwq-w95j, 5.6.83 to 6.2.107; read again 2026-12-30), and attach.js
+turns its `eval` path off as well. Move up once iOS 18 is the floor, or if an
+advisory names it. Until then Dependabot doesn't offer its new majors
+(`.github/dependabot.yml`); an advisory that names it still brings the fix as a
+pull request, and turns CI's `npm audit` red.
 
 **Why libheif-js's wasm bundle.** The wasm rides inside the module as text, so
 there is one file and no second fetch; it has no `eval`;

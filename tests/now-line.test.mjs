@@ -75,7 +75,9 @@ test('the wall draws the now line on today’s grid only, with a clock label on 
   assert.equal(grid.dataset.iso, '2026-09-27', 'Sunday, not Saturday');
   const startRow = Number(grid.dataset.startRow);
   const expected = ((17 * 60 + 42) / 15 - startRow) * 24 - 1;
-  assert.equal(lines[0].style.top, `${expected}px`);
+  // Read as a number: a browser rounds the pixels it is given (450.19999999999993 comes back 450.2).
+  assert.match(lines[0].style.top, /^[\d.]+px$/);
+  assert.ok(Math.abs(parseFloat(lines[0].style.top) - expected) < 0.01, `${lines[0].style.top}, expected ${expected}px`);
   const label = root.querySelector('.now-label');
   assert.equal(label.textContent, '5:42 PM');
   root.remove();

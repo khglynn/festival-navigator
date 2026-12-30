@@ -279,7 +279,7 @@ incidents behind these rules are in DEVLOG.md; search it by the date.
   manipulation — and a transform from the lead's scroll event only where
   the engine lacks it (iOS before 26). Never set a strip's scrollLeft;
   anything that mirrors or restores scroll positions skips
-  `isStripScroller`. Traps: jsdom's `CSS.supports` says yes to everything
+  `isStripScroller`. Traps: jsdom's `CSS.supports` says it has timelines
   (detect with `typeof window.ScrollTimeline`), and the tokens file's two
   motion kill rules (`!important` on `*`, whose `animation` shorthand even
   resets `animation-timeline`) would freeze the follow, so the follow's
