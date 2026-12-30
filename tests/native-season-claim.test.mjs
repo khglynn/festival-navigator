@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { settleUntil } from './helpers/shell-rig.mjs';
 import { openSeasonCrew } from './helpers/season-crew.mjs';
 
-const TOKEN = 'seasonclaim_guest_01234'; // gitleaks:allow (made up for this test: no such crew)
+const TOKEN = 'season-crew-season-crew'; // made up: no such crew
 const it = await openSeasonCrew(TOKEN);
 test.after(() => it.shell.close());
 

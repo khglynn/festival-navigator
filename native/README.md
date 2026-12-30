@@ -19,12 +19,12 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `edgecheck.html`, `edgecheck.js` | The Simulator run's walk through the festival list, a made-up crew's wall and Settings: is anything under the clock, the island or the home indicator? Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes seven pictures and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes its pictures on two sizes of iPhone and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
 | `take-shop.mjs` | Copies the monthly tip's five files from the kit Kevin's apps share, at one commit (The monthly tip, below). The only thing that writes `ios/App/App/Shop/`. |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slots, the permission wording and dark style in `Info.plist`, the Back swipe and the tip's door in `SceneDelegate.swift`, the `Shop` group in the project file, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
+| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slots, the permission wording and dark style in `Info.plist`, the Back swipe, the tip's door and iOS's own blur under the clock turned off in `SceneDelegate.swift`, the `Shop` group in the project file, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
 
 ## How the app differs from the web, and where each difference lives
 
@@ -212,14 +212,20 @@ TestFlight build on a phone is the test of an alert itself.
 ## The Simulator run
 
 `native/ci/simulator.sh [out-dir]` builds a test build (the self-check page
-and the fixture gallery inside, crash reports off), boots the newest iPhone
-Simulator, and opens the app four times: on the self-check, as a new person
-sees it, on the edge check (above), and on `gallery.html`. The edge check stops
-for three more pictures: Report open, Settings, and the tip's sheet, wearing
-made-up amounts because a Simulator has no price from Apple. The self-check prints one `FN-CHECK` line a
-check on the app's console and the script fails unless all pass. Its server
-checks read the live site, so they pass only once the server change that
-lets the app's origin in is live (v122). Last, it runs
+and the fixture gallery inside, crash reports off), boots the newest plain
+iPhone Simulator, and opens the app four times: as a new person sees it, on
+the edge check (above), on `gallery.html`, and last on the self-check, because
+a Simulator on iOS 27 is silent about notifications for its first minutes. The
+edge check stops for three more pictures: Report open, Settings, and the tip's
+sheet, wearing made-up amounts because a Simulator has no price from Apple.
+Then all but the self-check again on an iPhone 15 Pro Max, the size of
+Kevin's phone (the `kevins-` pictures). Every picture is taken before anything
+is judged, a blank one fails, and the edge check has to pass on both phones. The self-check
+prints one `FN-CHECK` line a check on the app's console and the script fails
+unless all pass. It gets a second go only when the Mac was too slow for it,
+never after a real failure. Its server checks read the live site, so they pass
+only once the server change that lets the app's origin in is live (v122).
+Last, it runs
 `ci/testflight.sh --archive-only` (TestFlight, below): the device build,
 checked for its crew-link entitlement, its log saved beside the pictures as
 `device-archive.log`.

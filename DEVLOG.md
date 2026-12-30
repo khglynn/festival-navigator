@@ -321,7 +321,7 @@ Both found by #154's walks, which pressed what nobody had tested.
   first and six walks of the second fail on v131. The edge walk now also fails
   on anything past the side of the screen.
 - **Nothing in `api/`, `vercel.json` or `data/`** moved: the iPhone app is
-  with Apple. Left for after: BACKLOG, real fixes 13.
+  with Apple. Left for after: BACKLOG, real fixes 12.
 
 ## 2026-12-22 — v131: Kevin's feedback orb
 

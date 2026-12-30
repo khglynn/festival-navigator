@@ -11,7 +11,8 @@
 # (native/selfcheck.html) says so on the app's console, one FN-CHECK line a
 # check and an FN-SELFCHECK total, which this script reads. It only reads
 # from the server; it never writes, and a test build sends no reports.
-# And that no screen is cut off by the phone's own edges (native/edgecheck.js).
+# And that no screen is cut off by the phone's own edges (native/edgecheck.js),
+# on the iPhone most of the crew carries and on Kevin's, which is bigger.
 #
 # FN_HOME=https://host sends the test build's server calls to another host.
 # Exit 0 only when every check passed, every picture of the app was taken and
@@ -37,8 +38,9 @@ npx cap sync ios
 
 echo "== a Simulator to run on"
 # The newest iOS runtime's plain iPhone (the size most of the crew carries),
-# else its Pro, else any iPhone.
-UDID="$(xcrun simctl list devices available -j | python3 -c '
+# else its Pro. A runtime with neither is passed over: the Macs with Xcode 27
+# have some that hold only the folding iPhone Duo.
+read -r UDID RUNTIME <<< "$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
 runtimes = json.load(sys.stdin)["devices"]
 def version(name):
@@ -46,14 +48,15 @@ def version(name):
     return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
 for runtime in sorted((r for r in runtimes if "iOS" in r), key=version, reverse=True):
     phones = [d for d in runtimes[runtime] if d["name"].startswith("iPhone")]
-    for pattern in (r"^iPhone \d+$", r"^iPhone \d+ Pro$", r"^iPhone"):
+    for pattern in (r"^iPhone \d+$", r"^iPhone \d+ Pro$"):
         for d in phones:
             if re.search(pattern, d["name"]):
                 sys.stderr.write("   %s on %s\n" % (d["name"], runtime.rsplit(".", 1)[-1]))
-                print(d["udid"])
+                print(d["udid"], runtime)
                 sys.exit(0)
-sys.exit("no iPhone Simulator is installed on this Mac")
+sys.exit("no plain or Pro iPhone Simulator is installed on this Mac")
 ')"
+[ -n "$UDID" ] || exit 1
 
 echo "== build"
 xcodebuild -list -project ios/App/App.xcodeproj
@@ -84,18 +87,27 @@ node -e '
 ' "$OUT/app-pictures.json" || { echo "simulator.sh: the icon needs its light, dark and tinted pictures in the app ($OUT/app-pictures.json)"; exit 1; }
 sips -s format png "$APP/AppIcon60x60@2x.png" --out "$OUT/icon.png" > /dev/null || echo "   no 60-point icon to keep a picture of"
 
+start_phone() {
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  xcrun simctl bootstatus "$UDID" -b
+  xcrun simctl ui "$UDID" appearance dark || true
+  xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+}
 echo "== boot"
-xcrun simctl boot "$UDID" 2>/dev/null || true
-xcrun simctl bootstatus "$UDID" -b
-xcrun simctl ui "$UDID" appearance dark || true
-xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+start_phone
 
 # Open the app on one page of its bundle, wait, and take its picture. The page
 # is chosen in the built app's own config (Capacitor's server.appStartPath),
 # so one build serves every picture. $3 is a line to wait for on the app's
 # console (up to $4 seconds); without one, a fixed wait.
+#
+# A picture of a page that hasn't painted is one flat colour, and a small file:
+# 78 KB in run 52401797227 (2026-12-28), which passed with it. The emptiest
+# real screen is over 200.
+blank() { [ "$(wc -c < "$1" 2>/dev/null || echo 0)" -lt 120000 ]; }
+WHOSE="" # in front of a picture's name once it is Kevin's phone
 shoot() {
-  local name="$1" page="$2" until="${3:-}" wait="${4:-15}"
+  local name="$WHOSE$1" page="$2" until="${3:-}" wait="${4:-15}"
   node -e '
     const fs = require("fs");
     const [file, page] = process.argv.slice(1);
@@ -111,18 +123,24 @@ shoot() {
   while [ "$waited" -lt "$wait" ]; do
     sleep 1
     waited=$((waited + 1))
-    # The page stopped for a picture (edgecheck.js): take it under its own name.
+    # The page stopped for a picture (edgecheck.js): take it under its own
+    # name, and whose phone it is.
     asked="$(grep -a -o 'FN-PICTURE [a-z-]*' "$OUT/$name.console.log" 2>/dev/null | sed -n "$((taken + 1))p" | cut -d' ' -f2)" || true
     if [ -n "$asked" ]; then
       taken=$((taken + 1))
-      xcrun simctl io "$UDID" screenshot "$OUT/$asked.png"
+      xcrun simctl io "$UDID" screenshot "$OUT/$WHOSE$asked.png"
       # And tell the page, which is standing still for it: a file in the
       # installed app, where the page can read it.
       echo taken > "$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" app)/public/native-picture-$asked.txt"
     fi
     if [ -n "$until" ] && grep -q "$until" "$OUT/$name.console.log" 2>/dev/null; then sleep 1; break; fi
   done
-  xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
+  # On a slow Mac the page can still be coming: two minutes more, at most.
+  for _ in $(seq 24); do
+    xcrun simctl io "$UDID" screenshot "$OUT/$name.png"
+    ! blank "$OUT/$name.png" || { sleep 5; continue; }
+    break
+  done
   kill "$console" 2>/dev/null || true
   xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 }
@@ -131,8 +149,6 @@ shoot() {
 # in it, and "a new person" is one of the pictures.
 xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 
-echo "== the self-check, inside the app"
-shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
 echo "== the app as a new person opens it"
 shoot first-open "" "" 20
 echo "== nothing under the clock, the island or the home indicator (native/edgecheck.js), ending on a wall"
@@ -145,6 +161,53 @@ shoot gallery gallery.html "" 20
 # turn the page, so a picture without it fails nothing.
 sleep 2
 xcrun simctl io "$UDID" screenshot "$OUT/home-screen.png" || true
+
+echo "== the self-check, inside the app"
+# After the pictures, on a phone without the app again. It asks the phone about
+# notifications, and on GitHub's Macs with iOS 27 the service that answers can
+# come up 14 minutes after the phone does (2026-12-28). A notification sent
+# from here only comes back once it has, so that is waited for first, at most
+# 20 minutes (142 is perl's alarm). What comes back is a no, and nothing is
+# shown: nobody has said yes to the app on this phone.
+xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+xcrun simctl install "$UDID" "$APP"
+ASKED=$SECONDS SAID=0
+echo '{"aps":{"alert":"Is anybody there?"}}' \
+  | perl -e 'alarm shift; exec @ARGV or exit 127' 1200 xcrun simctl push "$UDID" "$BUNDLE_ID" - > /dev/null 2>&1 || SAID=$?
+if [ "$SAID" = 142 ]; then echo "   the phone's notification service never answered"
+else echo "   the phone's notification service answered after $((SECONDS - ASKED)) s"; fi
+shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
+# A Mac still busy with the boot can be too slow for it. In run 52031444501
+# (2026-12-27) the plugin gave no answer in the page's 4 s, and the page had
+# got no further when the 90 s here ran out. So a go that found nothing wrong
+# but that silence, or found nothing wrong and never finished, gets one more,
+# on a phone without the app again. Any other failure stands, and so does
+# whatever the second go says.
+only_slow() {
+  local console="$OUT/selfcheck.console.log" wrong
+  wrong="$(grep -a "FN-CHECK FAIL" "$console" || true)"
+  [ -z "$(grep -v "(no answer in 4 s)" <<< "$wrong")" ] || return 1
+  [ -n "$wrong" ] || ! grep -aq "FN-SELFCHECK {" "$console"
+}
+if only_slow; then
+  echo "   the Mac was too slow for it, so once more"
+  mv "$OUT/selfcheck.console.log" "$OUT/selfcheck, first go.console.log"
+  xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+  shoot selfcheck native-selfcheck.html FN-SELFCHECK 90
+fi
+
+# Before anything is judged: a run that fails is when his pictures help most.
+echo "== the same screens on Kevin's phone, an iPhone 15 Pro Max"
+xcrun simctl shutdown "$UDID"
+UDID="$(xcrun simctl create "Kevin's phone" com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max "$RUNTIME")" \
+  || { echo "simulator.sh: this Mac couldn't make an iPhone 15 Pro Max to run on, so nothing was judged"; exit 1; }
+start_phone
+WHOSE=kevins-
+shoot first-open "" "" 20
+shoot wall native-edgecheck.html FN-EDGES 240
+shoot gallery gallery.html "" 20
+xcrun simctl shutdown "$UDID" || true
+xcrun simctl delete "$UDID" || true
 
 echo "== result"
 grep -a "FN-CHECK" "$OUT/selfcheck.console.log" | sed 's/^.*FN-CHECK /   /' || true
@@ -164,8 +227,9 @@ if [ "${LOADS:-0}" -gt 1 ]; then
   exit 1
 fi
 FAILED="$(node -e 'console.log(JSON.parse(process.argv[1]).fail)' "$TOTAL")"
-for picture in selfcheck first-open report settings tip wall gallery; do
+for picture in selfcheck {,kevins-}{first-open,report,settings,tip,wall,gallery}; do
   test -s "$OUT/$picture.png" || { echo "simulator.sh: no picture $picture.png"; exit 1; }
+  ! blank "$OUT/$picture.png" || { echo "simulator.sh: $picture.png is a blank screen"; exit 1; }
 done
 if [ "$FAILED" != "0" ]; then
   echo "simulator.sh: $FAILED self-check(s) failed: $TOTAL"
@@ -173,13 +237,20 @@ if [ "$FAILED" != "0" ]; then
 fi
 # What a person would see cut off, by name. A walk that saw no edge at all, or
 # stopped halfway, fails too: it would pass whatever the app did.
-grep -a "FN-EDGE " "$OUT/wall.console.log" | sed 's/^.*FN-EDGE /   CUT OFF  /' || true
-EDGES="$(grep -a -o 'FN-EDGES {.*}' "$OUT/wall.console.log" | tail -n 1 | sed 's/^FN-EDGES //')" || true
-echo "   the edges: ${EDGES:-the walk never finished}"
-node -e '
-  const e = JSON.parse(process.argv[1] || "null");
-  if (!e || e.broke || e.looked < 9 || !(e.edge && e.edge.top > 0) || e.found) process.exit(1);
-' "$EDGES" || { echo "simulator.sh: something is cut off by the phone, or the walk could not look (its console is $OUT/wall.console.log)"; exit 1; }
+nothing_cut_off() {
+  local console="$OUT/$1.console.log" edges
+  grep -a "FN-EDGE " "$console" | sed 's/^.*FN-EDGE /   CUT OFF  /' || true
+  edges="$(grep -a -o 'FN-EDGES {.*}' "$console" | tail -n 1 | sed 's/^FN-EDGES //')" || true
+  echo "   the edges: ${edges:-the walk never finished}"
+  node -e '
+    const e = JSON.parse(process.argv[1] || "null");
+    if (!e || e.broke || e.looked < 9 || !(e.edge && e.edge.top > 0) || e.found) process.exit(1);
+  ' "$edges" || { echo "simulator.sh: something is cut off by the phone, or the walk could not look (its console is $console)"; exit 1; }
+}
+nothing_cut_off wall
+
+echo "   and on Kevin's phone"
+nothing_cut_off kevins-wall
 echo "   the Simulator: every check passed; pictures in $OUT"
 
 # Last, because it rebuilds the bundle as the crew gets it (no self-check):
