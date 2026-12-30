@@ -79,9 +79,10 @@
     cut(name);
     console.log('FN-PICTURE ' + name);
     // Stand still until ci/simulator.sh says it has it, by putting this file in
-    // the installed app. A fixed wait was once too short: one took 11 seconds.
+    // the installed app. A fixed wait was once too short (one took 11 seconds),
+    // and so was a minute and a half: a busy Mac only began after 100 seconds.
     for (var i = 0; app && !(await there('/native-picture-' + name + '.txt')); i++) {
-      if (i > 180) throw new Error('nobody took the picture of ' + name);
+      if (i > 480) throw new Error('nobody took the picture of ' + name);
       await pause(500);
     }
   }

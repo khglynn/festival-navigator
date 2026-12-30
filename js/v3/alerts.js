@@ -73,22 +73,26 @@ export function alertId(key) {
   return (h >>> 0) % 0x7fffffff || 1;
 }
 
-// One festival's alerts for one person, every one whatever the clock, soonest
-// first: alertsFor cuts them to what is still ahead. Built from the shown
-// places only (the fold), and kept per file object (a changed file is a new
-// object) and per what it was built from: the names you picked at this level,
-// the fold, the lead. A refresh that changed nothing here rebuilds nothing.
-const built = new WeakMap(); // fest -> Map(signature -> alerts)
+// One festival's sets for one person, every one whatever the clock, soonest
+// first: what the alerts are made from, and the widgets too (glance.js).
+// Built from the shown places only (the fold), and kept per file object (a
+// changed file is a new object) and per what it was built from: the names you
+// picked at this level or above, how much, and the fold. A refresh that
+// changed nothing here rebuilds nothing.
+//   Each: { key, at (ms), level, fid, iso, zone, place, act }: `place` and
+//   `act` as plan.js placesOf has them.
+const built = new WeakMap(); // fest -> Map(signature -> sets)
 const BUILT_MAX = 8; // signatures kept per file: a few crews and levels, never a pile
-function festAlerts(fid, fest, picks, me, floor, folded, lead) {
-  const mine = Object.keys(picks).filter((n) => ((picks[n] || {})[me] || 0) >= floor).sort();
-  const sig = JSON.stringify([fid, me, floor, lead, folded, mine]);
+export function pickedSets({ fid, fest, picks, me, folded = [] }, floor = FLOOR.picks) {
+  const mine = Object.keys(picks).map((n) => [n, (picks[n] || {})[me] || 0]).filter(([, level]) => level >= floor)
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  const sig = JSON.stringify([fid, folded, mine]);
   let memo = built.get(fest);
   if (!memo) { memo = new Map(); built.set(fest, memo); }
   if (memo.has(sig)) return memo.get(sig);
   const list = [];
   if (mine.length) {
-    const picked = new Set(mine);
+    const picked = new Map(mine);
     const zone = fest.timezone || null;
     for (const place of placesOf(fest, folded)) {
       if (place.shown === false) continue; // the show menu hides it: the weekend or room you are not at
@@ -96,11 +100,9 @@ function festAlerts(fid, fest, picks, me, floor, folded, lead) {
       for (const act of place.acts) {
         if (!picked.has(act.name)) continue;
         if (!act.time || !Number.isFinite(act.from)) continue; // on the bill, time unknown
-        const start = zonedInstant(place.iso, act.from, zone);
-        if (start == null) continue;
-        const key = `${fid}|${place.id}|${act.name}|${act.from}`;
-        const body = `${place.place} at ${act.approx ? '~' : ''}${clockLabel(act.from)}`;
-        list.push({ key, at: start - lead * 60000, title: act.name, body, fid, artist: act.name, zone });
+        const at = zonedInstant(place.iso, act.from, zone);
+        if (at == null) continue;
+        list.push({ key: `${fid}|${place.id}|${act.name}|${act.from}`, at, level: picked.get(act.name), fid, iso: place.iso, zone, place, act });
       }
     }
     list.sort((a, b) => a.at - b.at);
@@ -109,6 +111,10 @@ function festAlerts(fid, fest, picks, me, floor, folded, lead) {
   memo.set(sig, list);
   return list;
 }
+
+const alertOf = ({ key, at, fid, zone, place, act }, lead) => ({
+  key, at: at - lead * 60000, title: act.name, body: `${place.place} at ${act.approx ? '~' : ''}${clockLabel(act.from)}`, fid, artist: act.name, zone,
+});
 
 // The alerts these picks call for, soonest first, at most `max`.
 //   sources: [{ fid, fest, picks, me?, folded? }] — picks as model.picksFor
@@ -126,7 +132,8 @@ export function alertsFor(sources, { me, level, now, lead = LEAD_MIN, max = PEND
     const who = src && (src.me || me);
     if (!who || !src.fest || !src.picks) continue;
     const folded = Array.isArray(src.folded) ? src.folded : [];
-    for (const a of festAlerts(src.fid, src.fest, src.picks, who, floor, folded, lead)) {
+    for (const set of pickedSets({ ...src, me: who, folded }, floor)) {
+      const a = alertOf(set, lead);
       if (a.at <= now || seen.has(a.key)) continue; // gone by, or the same set from another crew
       seen.add(a.key);
       out.push(a);
@@ -229,14 +236,15 @@ export function catalogSaysOver(row, now) {
 // The festivals with a pick of yours at this level, across every crew this
 // phone has a name in, with their files: the one this page loaded, else this
 // phone's copy.
-//   crews: [{ doc, me }] — a crew with no `me` (a guest view) adds nothing
+//   crews: [{ doc, me, hides? }] — a crew with no `me` (a guest view) adds
+//     nothing; `hides(name)`: whether this phone hides them there (glance.js)
 //   festOf: async fid => fest | null; folded: fid => keys; meta: fid => catalog row
 export async function sourcesOf(crews, level, festOf, { folded = () => [], meta = () => null, now = Date.now() } = {}) {
   const floor = FLOOR[level];
   if (!floor) return [];
   const out = [];
   const files = new Map(); // fid -> fest | null: one read per festival, however many crews share it
-  for (const { doc, me } of crews || []) {
+  for (const { doc, me, hides = null } of crews || []) {
     if (!me || !doc || !doc.festivals) continue;
     const person = doc.people && doc.people[me];
     if (person && person.removed) continue; // a name this crew has removed picks nothing
@@ -255,7 +263,7 @@ export async function sourcesOf(crews, level, festOf, { folded = () => [], meta 
       if (!fest) continue;
       let fold = [];
       try { fold = folded(fid); } catch { fold = []; }
-      out.push({ fid, fest, picks, me, folded: Array.isArray(fold) ? fold : [] });
+      out.push({ fid, fest, picks, me, people: doc.people || {}, hides, folded: Array.isArray(fold) ? fold : [] });
     }
   }
   return out;

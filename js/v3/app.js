@@ -88,6 +88,8 @@ import { footTop, jumpLine, measureFoot, measureOffer, safeBottom, safeTop } fro
 // The warm open (2026-09-23): paint from what this phone holds, freshen after.
 import { festivalIndexFromCache, festivalFromCache, fetchFestivalFile, cachedCustomFestivals, heldFestivalId, peekFestival } from '../festivals.js';
 import { startAlerts, alertsSoon } from './alerts.js'; // the iOS app's set alerts (2026-12-18)
+import { startGlance, glanceSoon } from './glance.js'; // and its widgets (2026-12-28)
+import { hidesIn, isHidden } from './hidden.js'; // who stays off them
 import { getLS } from '../util.js';
 import { deepMerge } from '../merge.js'; // another crew's saved doc plus its unsent picks, as state.js reads its own
 
@@ -191,6 +193,7 @@ const ctx = {
   // to say so, and the person believes it went.
   onReportUnsent: () => showToast($('toast-root'), 'Your report didn’t send. Open the note and tap Report to try again.', 8000),
   onHidden: (name) => {
+    glanceSoon();
     repaintWall();
     refreshOpenSheet();
     showToast($('toast-root'), `${name}’s notes and photos are hidden on this phone. Settings brings them back.`, 6000);
@@ -362,9 +365,10 @@ function refreshCtx() {
   // Every path that changes what Our plan counts comes through here — a pick
   // (which never repaints the wall), a friend's pick, a fold, a member, a new
   // festival file — so this is where the cached plan goes stale.
-  planDirty = true;  // The same paths change what the iOS app's set alerts should say (a no-op
-  // until startAlerts has wired them, and everywhere but the app).
+  planDirty = true;  // The same paths change what the iOS app's set alerts and widgets should say (a
+  // no-op until wireAlerts has wired them, and everywhere but the app).
   alertsSoon();
+  glanceSoon();
 }
 
 // Every date on the day axis, in the wall's order — the grid days (both
@@ -1480,12 +1484,20 @@ function applyLocalPick(artist, person, level) {
 // festival's fold as the show menu left it; a festival this page has not
 // opened is read from this phone's copy without opening it (festivals.js
 // peekFestival), and one the catalog calls over is not read at all.
+// The widgets read the same picks the same way (glance.js), alerts on or off.
+// The sample crew's are nobody's (/?sample): neither is wired there, so what
+// this phone has from its own crews stays as it was.
 function wireAlerts() {
-  startAlerts({
+  if (inSample()) return;
+  const picks = {
     crews: alertCrews,
     festOf: (fid) => peekFestival(fid),
     folded: (fid) => loadFolded(fid),
     meta: (fid) => FESTIVAL_INDEX.find((f) => f.id === fid) || null,
+  };
+  startGlance(picks);
+  startAlerts({
+    ...picks,
     // Landing on the set: only on the festival on screen, with the wall up and
     // nothing over it. Anything else just opens the app, as iOS already has.
     onTap: ({ fid, artist }) => {
@@ -1503,13 +1515,15 @@ function wireAlerts() {
 // link opened as a guest, or a switch of crew, never cancels your alerts.
 function alertCrews() {
   const active = state.getCrewToken();
-  const out = active && state.crewDoc ? [{ doc: state.crewDoc, me: crew.me(active) }] : [];
+  const out = active && state.crewDoc ? [{ doc: state.crewDoc, me: crew.me(active), hides: isHidden }] : [];
   for (const c of crew.knownCrews()) {
     if (!c || !c.token || c.token === active) continue;
     const me = crew.me(c.token);
     if (!me) continue;
     const saved = state.cachedDoc(c.token);
-    if (saved) out.push({ doc: deepMerge(saved, state.cachedPending(c.token)), me });
+    if (!saved) continue;
+    const doc = deepMerge(saved, state.cachedPending(c.token));
+    out.push({ doc, me, hides: hidesIn(c.token, doc.people) });
   }
   return out;
 }

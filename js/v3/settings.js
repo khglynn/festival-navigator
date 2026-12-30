@@ -21,6 +21,7 @@ import { nameProblem, NAME_LIMITS } from '../name-rules.mjs';
 import { matchFestival } from '../festival-match.mjs';
 import { loadJSON, saveLS, getLS, removeLS, errorText, initialOf } from '../util.js';
 import { hiddenNames, isHidden, setHidden } from './hidden.js'; // whose notes this phone hides (2026-12-24)
+import { glanceSoon } from './glance.js'; // and who stays off the iPhone's widgets with them
 import { cancelledNames, isSeason, festWhenLine } from './events.js'; // a cancelled act never goes into a playlist (2026-09-23)
 
 // {lowPower, stayOffline, crashReports}. The key's home is js/errlog.js: the
@@ -830,7 +831,7 @@ function crewSection(ctx, actions) {
       return row;
     }));
   };
-  function hideHere(name, on) { setHidden(name, on); paintHidden(); }
+  function hideHere(name, on) { setHidden(name, on); paintHidden(); glanceSoon(); }
   paintHidden();
   crewPaints.push(paintHidden);
   card.appendChild(hiddenHost);

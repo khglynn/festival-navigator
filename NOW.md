@@ -85,9 +85,12 @@ workflows that run them: `native/README.md`).
   from `main`. Before Submit: Report's server half (#160) live (until then a
   report is an email the person sends), and the tip's amounts in App Store
   Connect (its row stays hidden until then).
+- **Widgets and the Dynamic Island** (Kevin's yes, 2026-12-28; v141, not
+  merged): `native/README.md`, "Widgets and the card". A TestFlight run with
+  them in registers two names at Apple for good, so it waits for his yes, and
+  the merge waits for the build that's in review.
 - **Not in the app yet**, each a part of its own, in this order: updates
-  without a new build, Spotify sign-in, the person token in the Keychain,
-  and the widget he is "not convinced about" (2026-09-29).
+  without a new build, Spotify sign-in, the person token in the Keychain.
 
 ## Open with Kevin
 

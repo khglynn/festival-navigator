@@ -8,5 +8,9 @@
 		<string>applinks:festival.kevinhg.com</string>
 		<string>applinks:crew.kevinhg.com</string>
 	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.kevinhg.festival</string>
+	</array>
 </dict>
 </plist>

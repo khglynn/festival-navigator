@@ -19,12 +19,14 @@ Capacitor, and what was ruled out: `claude-plans/2026-09-29-native-apps-stack.md
 | `shell.js` | The app's stand-in for the service worker, loaded only inside the app: server calls go to fest.kevinhg.com, festival data is live-first with the phone's last copy and the bundled copy underneath, and a crew link a friend taps comes into the page (Crew links, below). |
 | `selfcheck.html` | A test page the Simulator run opens and pictures. Never in a build someone installs. |
 | `edgecheck.html`, `edgecheck.js` | The Simulator run's walk through the festival list, a made-up crew's wall and Settings: is anything under the clock, the island or the home indicator? Never in a build someone installs. |
-| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes seven pictures and reads the icon back out of the built app; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
+| `glancecheck.html`, `made-up-night.mjs` | The Simulator run's made-up night, told to the widgets the way the app's page tells them. Never in a build someone installs. |
+| `fonts.mjs` | Makes the widgets' two typefaces from the site's own files as the app is built, so none is checked in. |
+| `ci/simulator.sh` | Builds the app for the Simulator, runs it, reads the self-check's and the edge check's results, takes seven pictures and reads the icon back out of the built app; puts the widgets and the card up on a made-up night and pictures those; then builds the device archive a TestFlight run makes, with no key. Any Mac with Xcode. |
 | `ci/testflight.sh` | Archives, signs and uploads a build to TestFlight (TestFlight, below). |
 | `take-shop.mjs` | Copies the monthly tip's five files from the kit Kevin's apps share, at one commit (The monthly tip, below). The only thing that writes `ios/App/App/Shop/`. |
 | `store/` | The App Store listing: its words and answers (`listing.json`), the screenshots drawn from the app's own code (`screenshots.mjs`, captioned by `frame.html`), and the script that sends them to Apple (`push-listing.mjs`). The App Store, below. |
 | `capacitor.config.json`, `package.json` | Capacitor, pinned to one exact version, and its two plugins, pinned exactly too: App (8.1.2) and Local Notifications (8.3.1, for set alerts below), both on the plugin line for Capacitor 8 (plugins number their own releases). Its own package, so the site's dependencies stay as they were. |
-| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slots, the permission wording and dark style in `Info.plist`, the Back swipe and the tip's door in `SceneDelegate.swift`, the `Shop` group in the project file, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
+| `ios/` | The Xcode project Capacitor generated, with these hand changes: a launch screen that is only the page colour (`--page`, so the wall grows out of it; no comment in that file, Xcode's storyboard reader refuses one before the root element), the icon slots, the permission wording and dark style in `Info.plist`, the Back swipe and the tip's door in `SceneDelegate.swift`, the `Shop` group in the project file, the crew-link entitlement (`App/App.entitlements`, named by `CODE_SIGN_ENTITLEMENTS` in the project file), the widgets' target and what the app shares with it (`App/Widgets/`, `App/Shared/`), the Simulator's checks (`App/Checks/`) with the scheme that runs them, and iPhone only (`TARGETED_DEVICE_FAMILY = 1`, `arm64` required, no iPad orientations). |
 
 ## How the app differs from the web, and where each difference lives
 
@@ -109,7 +111,9 @@ Each is a part of its own, in the order they matter to a crew:
 2. **Spotify sign-in.** It needs the system sign-in sheet and a redirect of
    the app's own, so Settings does not offer Spotify in the app
    (`js/spotify.js` `availableHere`).
-3. **The person token in the Keychain**, then a widget.
+3. **The person token in the Keychain.**
+4. **A tap on a widget landing on its set**, as a tap on a set alert does. For
+   now it opens the app where it was.
 
 ## Build it
 
@@ -133,7 +137,11 @@ The tests for all of this run with the rest of the suite (`npm test`):
 `tests/native-server.test.mjs`, `tests/native-host.test.mjs`,
 `tests/native-links.test.mjs`, `tests/native-alerts.test.mjs`,
 `tests/native-store.test.mjs`, `tests/native-content.test.mjs`,
-`tests/native-shop.test.mjs`.
+`tests/native-shop.test.mjs`, `tests/native-glance.test.mjs`,
+`tests/native-widgets.test.mjs` and `tests/native-glance-swift.test.mjs`. That
+last one runs the widgets' own Swift, so it needs a Swift compiler: GitHub's
+Linux runners have one, and `SWIFTC=<path>` names one kept somewhere else.
+Without either it is skipped, and says so.
 
 ## Crew links
 
@@ -209,6 +217,56 @@ Only a real phone shows one. The Simulator run builds the plugin in and its
 self-check asks that the plugin is on the bridge and answers; the first
 TestFlight build on a phone is the test of an alert itself.
 
+## Widgets and the card
+
+Where to go next with the phone locked and no signal (Kevin's yes to the
+drawings, 2026-12-28): your next pick, when, on which stage, and what comes
+after it or clashes. From iOS 17.
+
+- **Home Screen**, wide: a small timetable with a NOW line, where a clash is two
+  blocks side by side; hours before a set, a list. Small: the next one.
+- **Lock screen**: the next set in words, or the minutes left in a ring.
+- **The card** (a Live Activity), on the lock screen and in the Dynamic Island:
+  it counts down to the next set, and when that starts it turns to the one after.
+
+**Who does what.** The page does all the thinking (`js/v3/glance.js`): your
+picks in every crew this phone has a name in, with the set alerts' own sets and
+times, and what to show from each moment something changes, for every day ahead.
+It hands that to the app on each change and on the way out of it, through a
+handler named `glance`. An app without one isn't sent anything. The app
+(`App/App/Glances.swift`) keeps it in a folder it shares with the widgets, the
+App Group `group.com.kevinhg.festival`, and puts the card up. The widgets
+(`App/Widgets/`) only draw. `App/Shared/Drawing.swift` lays the pictures out:
+one a minute for the next hour that matters, then one at each change, with set
+times and no minutes, so one that stays up too long is never wrong.
+
+**What the card can't do.** iOS draws it again once, at the time it's told, so
+with no signal it knows two sets; opening the app gives it the next two. It
+comes up when the app is open and a set is under three hours off, and iOS takes
+it down after eight hours, so the app swaps an old one for a new one. Swiped
+away, it stays away for the night. iOS 26 can start a card later by itself, but
+only with a sound, so the app doesn't ask it to.
+
+**Who else is going** is on the wide widget and the card, as Kevin's drawings
+have it: a letter and a colour for up to three of your crew, or two and "+N", and
+each set's glow is its card's own from the wall. The rules are the wall's
+(`js/v3/aura.js`), with three of their own, because a lock screen is read by
+whoever picks the phone up. A name never leaves the page, only its letter.
+Somebody hidden on this phone (`js/v3/hidden.js`) isn't on it, though the wall
+keeps their picks. And a set you picked in two crews shows one crew's people, the
+one on screen's, never both together. The lock screen's own two widgets say
+nothing about anyone.
+
+An app and a page can be of different ages: what's sent is only added to, and a
+page that says nothing about friends gets your own glow and no letters.
+
+**Two names at Apple.** The widgets are `com.kevinhg.festival.widgets`, and the
+folder is the App Group above. Apple makes both for good the first time a
+TestFlight run signs them. The Simulator run and the archive it makes don't.
+
+What a test here can't show is a real lock screen: the first TestFlight build on
+a phone is the test of that.
+
 ## The Simulator run
 
 `native/ci/simulator.sh [out-dir]` builds a test build (the self-check page
@@ -219,9 +277,13 @@ for three more pictures: Report open, Settings, and the tip's sheet, wearing
 made-up amounts because a Simulator has no price from Apple. The self-check prints one `FN-CHECK` line a
 check on the app's console and the script fails unless all pass. Its server
 checks read the live site, so they pass only once the server change that
-lets the app's origin in is live (v122). Last, it runs
+lets the app's origin in is live (v122). Then the widgets (`ios/App/Checks`):
+the card on a made-up night, on the lock screen and in the island, until it turns
+by itself; the widgets on the Home Screen; and every one of them drawn at each
+moment in `Checks/nights.json`, the lock screen's too (the pictures named
+"widgets" and "drawn"). Last, it runs
 `ci/testflight.sh --archive-only` (TestFlight, below): the device build,
-checked for its crew-link entitlement, its log saved beside the pictures as
+checked for its crew-link entitlement and the widgets' shared folder, its log saved beside the pictures as
 `device-archive.log`.
 
 ## TestFlight

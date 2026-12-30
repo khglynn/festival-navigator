@@ -67,11 +67,13 @@ test('a real build: every file lands, the shell is the checked-in one, and the s
     assert.equal(readFileSync(join(out, 'data/festivals/coachella-2027.json'), 'utf8'), read('data/festivals/coachella-2027.json'));
     assert.ok(!existsSync(join(out, 'native-selfcheck.html')), 'never in a build someone installs');
     assert.ok(!existsSync(join(out, 'native-edgecheck.html')) && !existsSync(join(out, 'native-edgecheck.js')), 'nor the edge check');
+    assert.ok(!existsSync(join(out, 'native-glancecheck.html')) && !existsSync(join(out, 'native-made-up-night.js')), 'nor the widgets’ made-up night');
     assert.ok(!existsSync(join(out, 'service-worker.js')));
     assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /<meta name="fn-report-key" content="phc_/, 'a real build reports as the web does');
     buildWww({ out, selfcheck: true });
     assert.ok(existsSync(join(out, 'native-selfcheck.html')));
     assert.ok(existsSync(join(out, 'gallery.html')), 'the fixture gallery, for the pictures');
+    assert.ok(existsSync(join(out, 'native-glancecheck.html')) && existsSync(join(out, 'native-made-up-night.js')), 'and a night for the widgets');
     assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /<meta name="fn-report-key" content="" /, 'a test build sends no reports: a Simulator is not a person');
     assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /native-shell\.js"><\/script>\s*<script src="\/native-edgecheck\.js">/, 'and carries the edge check, right after the shell');
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -83,7 +85,9 @@ test('the app ships its web code inside it: no remote URL, and one app ID in bot
   assert.equal((cap.server || {}).url, undefined, 'never fest.kevinhg.com loaded remotely (claude-plans/2026-09-29-native-apps-stack.md)');
   const project = read('native/ios/App/App.xcodeproj/project.pbxproj');
   const ids = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
-  assert.ok(ids.length >= 2 && ids.every((id) => id === cap.appId), `the Xcode project and capacitor.config.json name one app: ${ids} / ${cap.appId}`);
+  // Debug and Release of three targets: the app, its widgets, and the Simulator's checks.
+  assert.deepEqual([...new Set(ids)], [cap.appId, `${cap.appId}.widgets`, `${cap.appId}.checks`], 'the Xcode project and capacitor.config.json name one app');
+  assert.equal(ids.length, 6);
   assert.match(read('native/ios/App/App/Info.plist'), new RegExp(`<key>CFBundleDisplayName</key>\\s*<string>${cap.appName}</string>`));
 });
 
