@@ -1,6 +1,6 @@
 # NOW — festival-navigator
 
-**last-updated: 2026-12-28 · mode: off-season, building 2027** (the 2026
+**last-updated: 2026-12-30 · mode: off-season, building 2027** (the 2026
 season is over; Kevin said Go on the 2027 plan on Nov 29, item 9 under Open
 with Kevin. The seasons, the iOS app and the upkeep are being built in
 parallel, each on its own PR)
@@ -130,10 +130,10 @@ Each has a default; "3: yes" is enough.
    Vercel project in the codercom team (his login; it deploys every push),
    and the 2026-08-27 and 2026-09-23 backup branches (auto mode refused
    those two deletes): console.neon.tech, project floral-meadow-70237530.
-7. **Dependabot #106** (four minor and patch bumps) is red on `checks`,
-   so the required checks keep it from merging. #105 took pglite and
-   Playwright by hand and held jsdom back: its bump fails "the show menu's
-   rows are real buttons, and still options in the listbox".
+7. **pdf.js stays on 4.10.38** (2026-12-30): the 6.x build is made for
+   Safari 18 and up, and an iPhone 8 stops at 16. Dependabot no longer
+   offers its majors; a security fix still arrives. Default: move up once
+   iOS 18 is the floor (`vendor/README.md`).
 8. **Ray's fork (raypp2)**: before any of his code comes over, say in one
    line that the repo is all rights reserved since Oct 19 (#98); he forked
    under MIT.

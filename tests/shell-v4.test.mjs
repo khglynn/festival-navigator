@@ -154,10 +154,14 @@ test('the show menu\'s rows are real buttons, and still options in the listbox',
     }
     assert.equal(pop.getAttribute('role'), 'listbox');
   }
-  // Focusable with no tabindex of its own, which is the whole point.
+  // Focusable with no tabindex of its own, which is the whole point. The menu
+  // is open for it: nothing inside a closed one can take focus.
+  click($('dock-fest-link'));
   const row = menu('dock').querySelector('[data-room="Folsom"]');
   row.focus();
   assert.equal(dom.window.document.activeElement, row, 'a keyboard can stand on a row');
+  click($('dock-fest-link'));
+  assert.equal(menu('dock').style.display, 'none', 'closed again for the next test');
 });
 
 // v93 (Kevin): the menu stays up while you choose, so it has ways out of its
